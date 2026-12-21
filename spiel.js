@@ -1,13 +1,13 @@
 'use strict';
 /* Spielablauf, Eingabe, Anzeige */
 {
-const $=i=>document.getElementById(i), VER='Prototyp 0.1', KEY='rookie2_v1', RUNDEN=10;
-let SV={shot:55,drib:55,speed:55,lvl:30,ton:true,links:false,best:0,tipps:0};
-try{ Object.assign(SV,JSON.parse(localStorage.getItem(KEY)||'{}')); }catch(e){}
+const $=i=>document.getElementById(i), VER='Prototyp 0.2', KEY='rookie2_v1', RUNDEN=10;
+let SV={shot:55,lay:55,drib:55,speed:55,lvl:30,ton:true,links:false,best:0,tipps:0};
+try{ const a=JSON.parse(localStorage.getItem(KEY)||'{}'); if(a.shot!=null&&a.lay==null) a.lay=a.shot; Object.assign(SV,a); }catch(e){}
 const save=()=>{ try{ localStorage.setItem(KEY,JSON.stringify(SV)); }catch(e){} };
 const ruhig=matchMedia('(prefers-reduced-motion:reduce)').matches, buzz=n=>{ try{ navigator.vibrate&&navigator.vibrate(n); }catch(e){} };
 let state='menu',sim,B,figs=[],hud=$('hud'),g=hud.getContext('2d'),W=0,H=0,D=1,acc=0,last=0,T=0,slow=1,slowT=0,n=0,pts=0,st,floats=[],meter=null,ballOff=null,lastBall=null,jt=0,next=0,paused=false,frames=[];
-const TIPPS=['Zieh mit dem Daumen irgendwo über den Platz. Wurf halten, im Grünen loslassen.','Lauf an und reiß die Richtung herum: Crossover. Dein Gegner braucht einen Moment.','Ringe zeigen, wer frei ist: Grün ist frei. Mitspieler antippen = Pass.','Tipp Wurf nur kurz an: Dein Gegner springt vielleicht auf die Täuschung.','Ruf einen Block und lauf eng daran vorbei. Danach rollt dein Mitspieler zum Korb.','Steh nicht zu lang vor ihm. Holt er aus („!“), weich mit einem Richtungswechsel aus.'];
+const TIPPS=['Zieh mit dem Daumen irgendwo über den Platz. Wurf halten, im Grünen loslassen.','Lauf an und reiß die Richtung herum: Crossover. Dein Gegner braucht einen Moment.','Ringe zeigen, wer frei ist: Grün ist frei. Mitspieler antippen = Pass.','Tipp Wurf nur kurz an: Dein Gegner springt vielleicht auf die Täuschung.','Ruf einen Block und lauf eng daran vorbei. Danach rollt dein Mitspieler zum Korb.','Steh nicht zu lang vor ihm. Holt er aus („!“), weich mit einem Richtungswechsel aus.','Fehlwurf? Der Wurf-Knopf wird zum Rebound-Knopf. Stell dich unter den Ball und spring rechtzeitig ab.'];
 
 const LOOK={a:{jersey:0xffd23f,shorts:0xfff4dc,numCol:'#2a1650',band:0xffffff},b:{jersey:0xff4657,shorts:0x4a1f4f,numCol:'#ffffff',band:0x4a1f4f}};
 const KOPF=[[{skin:0xc98658,hair:'band',shoe:0xff5a36,num:'1',sleeve:0x2a1650,band:0xff5a36},{skin:0xf0c19a,hair:'zopf',hairCol:0xb5532a,shoe:0xffffff,num:'7'},{skin:0x7d4c31,hair:'afro',shoe:0x1cbcab,num:'23',band:0xffffff}],[{skin:0xe0aa7d,hair:'iro',shoe:0xffffff,num:'9'},{skin:0x8a5638,hair:'dutt',shoe:0xffd23f,num:'14'},{skin:0xf0c19a,hair:'glatze',shoe:0xffffff,num:'50'}]];
@@ -37,7 +37,7 @@ for(const e of['contextmenu','gesturestart']) document.addEventListener(e,x=>x.p
 addEventListener('blur',()=>{ for(const k in keys) keys[k]=false; inp.id=null; }); document.addEventListener('visibilitychange',()=>{ if(document.hidden&&state==='play'&&!paused) pause(); });
 
 /* ---------- Ablauf ---------- */
-const params=()=>({st:{shot:SV.shot/100,drib:SV.drib/100,speed:SV.speed/100},lvl:clamp(SV.lvl/100+n*.012,0,1)});
+const params=()=>({st:{shot:SV.shot/100,lay:SV.lay/100,drib:SV.drib/100,speed:SV.speed/100},lvl:clamp(SV.lvl/100+n*.012,0,1)});
 function angriff(){ const p=params(); sim=new Sim(p); meter=null; ballOff=null; lastBall=null; next=0; slow=1; slowT=0; figs.forEach((f,i)=>{ const q=sim.all[i]; f.pv.x=f.pv.z=0; f.cheer=0; f.fall=0; f.lean.set(0,0,0); f.amp=0; }); $('ang').textContent=(n+1)+'/'+RUNDEN; const t=SV.tipps<TIPPS.length&&state==='play'?TIPPS[SV.tipps]:''; $('tipp').hidden=!t; $('tipp').firstElementChild.textContent=t; }
 function serie(){ state='play'; paused=false; n=0; pts=0; st={w:0,t:0,a:0,p:0,k:0,d:0}; $('pkt').textContent='0'; for(const i of['start','fazit','ein']) $(i).hidden=true; for(const i of['oben','wurf','block']) $(i).hidden=false; angriff(); }
 function weiter(){ if(SV.tipps<TIPPS.length){ SV.tipps++; save(); } n++; $('schleier').style.opacity=1; setTimeout(()=>{ if(n>=RUNDEN) fazit(); else angriff(); $('schleier').style.opacity=0; },170); }
@@ -48,7 +48,7 @@ let woher=null; const einAuf=v=>{ woher=v; $(v).hidden=true; $('ende').hidden=tr
 $('menuB').onclick=pause; $('los').onclick=()=>{ Ton.init(); Ton.klick(); serie(); }; $('noch').onclick=()=>{ Ton.klick(); serie(); }; $('zuEin').onclick=()=>einAuf('start'); $('fEin').onclick=()=>einAuf('fazit');
 $('einZu').onclick=()=>{ $('ein').hidden=true; if(state==='play'){ paused=false; Object.assign(sim.st,params().st); sim.lvl=params().lvl; } else $(woher||'start').hidden=false; };
 $('ende').onclick=()=>{ $('ein').hidden=true; paused=false; state='menu'; n=0; for(const i of['oben','wurf','block','tipp']) $(i).hidden=true; $('start').hidden=false; angriff(); };
-for(const k of['shot','drib','speed','lvl']){ const e=$(k),o=e.nextElementSibling; e.value=SV[k]; o.textContent=SV[k]; e.oninput=()=>{ SV[k]=+e.value; o.textContent=e.value; save(); }; }
+for(const k of['shot','lay','drib','speed','lvl']){ const e=$(k),o=e.nextElementSibling; e.value=SV[k]; o.textContent=SV[k]; e.oninput=()=>{ SV[k]=+e.value; o.textContent=e.value; save(); }; }
 const tb=()=>{ Ton.an=SV.ton; $('tonB').textContent='Ton: '+(SV.ton?'an':'aus'); $('handB').textContent='Wurf-Knopf: '+(SV.links?'links':'rechts'); document.body.classList.toggle('links',SV.links); }; tb(); $('tonB').onclick=()=>{ SV.ton=!SV.ton; save(); tb(); }; $('handB').onclick=()=>{ SV.links=!SV.links; save(); tb(); };
 function rufe(t,sub='',f='#fff'){ const e=$('ruf'); e.textContent=t; if(sub){ const s=document.createElement('small'); s.textContent=sub; e.append(s); } e.style.color=f; e.classList.remove('los'); void e.offsetWidth; e.classList.add('los'); }
 const pop=(p,t,c,big)=>floats.push({x:p.x,y:2.6+(p.y||0),z:p.z,t,c,l:1,big});
@@ -69,18 +69,20 @@ function ereignisse(){ const h=sim.hero; for(const e of sim.ev){ switch(e.type){
  case 'steal': Ton.steal(); buzz(60); break;
  case 'rim': case 'air': if(e.type==='rim'){ Ton.rim(); shake(.05); } Ton.raunen(); hot=0; break;
  case 'bounce': Ton.bounce(clamp(e.v/7,.15,1)); break;
- case 'oreb': rufe('Offensivrebound','Weiter geht’s','#8df0ff'); Ton.jubel(.6); break;
- case 'score': { B.swish(e.dunk?1.5:1); const mein=e.by===h; if(e.dunk){ Ton.dunk(); B.dunk=.6; shake(.45); buzz([40,30,60]); st.d++; zeit(.35,.28); } else { Ton.swish(); buzz(25); } if(mein) st.t++; else st.a++; pts+=e.pts; $('pkt').textContent=pts; Ton.jubel(e.pts===3||e.dunk?1.3:.9); B.hype=1.7; B.burst(0,2.7,0,e.pts===3||e.dunk?34:20,['#ffd23f','#ff6f59','#1cbcab','#fff4dc']); rufe(e.dunk?'Dunk!':'+'+e.pts,mein?(e.clean&&!e.dunk?'Sauber versenkt':''):'Assist',e.pts===3?'#ffd23f':'#fff'); for(let i=0;i<3;i++) figs[i].cheer=1.4; break; }
+ case 'rjump': Ton.cut(); buzz(10); break;
+ case 'rebMiss': pop(h,e.why==='weit'?'Zu weit weg':'Zu früh','#ff8a7a'); break;
+ case 'oreb': rufe('Offensivrebound',e.jump?'Aus der Luft gepflückt':'Weiter geht’s','#8df0ff'); if(e.jump){ Ton.katsch(); buzz(25); B.ring(h.x,h.z,'#8df0ff'); } Ton.jubel(.6); break;
+ case 'score': { B.swish(e.dunk?1.5:1); const mein=e.by===h; if(e.dunk){ Ton.dunk(); B.dunk=.6; shake(.45); buzz([40,30,60]); st.d++; zeit(.35,.28); } else { Ton.swish(); buzz(25); } if(mein) st.t++; else st.a++; pts+=e.pts; $('pkt').textContent=pts; Ton.jubel(e.pts===3||e.dunk?1.3:.9); B.hype=1.7; B.burst(0,2.7,0,e.pts===3||e.dunk?34:20,['#ffd23f','#ff6f59','#1cbcab','#fff4dc']); rufe(e.dunk?'Dunk!':'+'+e.pts,mein?(e.dunk?{tomahawk:'Tomahawk',windmuehle:'Windmühle'}[e.dunk]||'':e.clean?'Sauber versenkt':''):'Assist',e.pts===3?'#ffd23f':'#fff'); for(let i=0;i<3;i++) figs[i].cheer=1.4; break; }
  case 'end': { const w=e.why; next=w==='score'?1.75:1.35; if(w==='rebound'||w==='miss') rufe('Vorbei',w==='rebound'?'Rebound Gegner':'','#ff8a7a'); if(w==='steal') rufe('Ball geklaut','Nicht zu lang stehen bleiben','#ff8a7a'); if(w==='intercept') rufe('Abgefangen','Der Passweg war zu','#ff8a7a'); if(w==='clock'){ rufe('Zeit um','','#ff8a7a'); Ton.hupe(); } break; }
  } } sim.ev.length=0; }
 let hot=0; const shake=v=>{ if(!ruhig) B.shake=v; };
 
 /* ---------- Bild ---------- */
 const mix=(o)=>o>.72?0x5dff9b:o>.38?0xffd23f:0xff5d5d;
-function modus(p,i){ const b=sim.ball; if(p.act==='screen') return 'screen'; if(p.shot) return 'shot'; if(b.holder===p){ if(p.fakeT>0) return 'fake'; if(p===sim.hero&&!sim.over&&sim.phase!=='x') return sim.catchT<.16&&hyp(p.vx,p.vz)<1.5?'hold':'drib'; return 'hold'; } return ''; }
+function modus(p,i){ const b=sim.ball; if(p.act==='screen') return 'screen'; if(p.shot) return 'shot'; if(p.reb) return 'reb'; if(b.holder===p){ if(p.fakeT>0) return 'fake'; if(p===sim.hero&&!sim.over&&sim.phase!=='x') return sim.catchT<.16&&hyp(p.vx,p.vz)<1.5?'hold':'drib'; return 'hold'; } return ''; }
 function zeichne(dt){
  const h=sim.hero,b=sim.ball,near=sim.B.reduce((a,q)=>dist(q,h)<dist(a,h)?q:a);
- let bw=null; sim.all.forEach((p,i)=>{ const c={mode:modus(p,i),over:!!sim.over||state==='menu'&&false,side:p===h?sim.side:1,oside:0,near:p===near&&sim.mine&&dist(p,h)<1.7,cross:sim.cutT<.22,look:{x:b.x,y:b.y,z:b.z},t:sim.t,reach:b.st==='pass'&&b.to===p&&b.t/b.T>.35,onBounce:sp=>{ if(state==='play') Ton.bounce(.35+sp*.05); }}; if(p.team==='b'){ const rx=-Math.cos(p.a),rz=Math.sin(p.a); c.oside=Math.sign((h.x-p.x)*rx+(h.z-p.z)*rz+.001)||1; } if(b.holder!==p) figs[i].db=.0; figs[i].update(dt,p,c); if(figs[i].bw&&b.holder===p) bw=figs[i].bw; });
+ let bw=null; sim.all.forEach((p,i)=>{ const c={mode:modus(p,i),over:!!sim.over||state==='menu'&&false,side:p===h?sim.side:1,got:b.holder===p,oside:0,near:p===near&&sim.mine&&dist(p,h)<1.7,cross:sim.cutT<.22,look:{x:b.x,y:b.y,z:b.z},t:sim.t,reach:b.st==='pass'&&b.to===p&&b.t/b.T>.35,onBounce:sp=>{ if(state==='play') Ton.bounce(.35+sp*.05); }}; if(p.team==='b'){ const rx=-Math.cos(p.a),rz=Math.sin(p.a); c.oside=Math.sign((h.x-p.x)*rx+(h.z-p.z)*rz+.001)||1; } if(b.holder!==p) figs[i].db=.0; figs[i].update(dt,p,c); if(figs[i].bw&&b.holder===p) bw=figs[i].bw; });
  // Ball: Hand oder Flug, Übergang ohne Sprung
  const bp=B.ball.position, cur=bw?bw:V(b.x,b.y,b.z), key=bw?'h'+sim.all.indexOf(b.holder):'f'; if(key!==lastBall){ if(lastBall!==null) ballOff=bp.clone().sub(cur); lastBall=key; } if(ballOff){ ballOff.multiplyScalar(Math.exp(-dt*20)); cur.add(ballOff); } const mv=V().subVectors(cur,bp); bp.copy(cur); B.ball.rotateOnWorldAxis(V(1,0,0),(b.st==='shot'?-7*dt:mv.z*3)); B.ball.rotateOnWorldAxis(V(0,0,1),-mv.x*3);
  // Ringe
@@ -92,14 +94,14 @@ function overlay(dt){
  // Mitspieler: Tippflächen, Pfeile am Rand
  for(const i of[1,2]){ const m=sim.A[i],q=B.proj(m.x,1.1,m.z),x=clamp(q.x,30,W-30),y=q.y; marks[i]={x,y}; if((q.x<2||q.x>W-2)&&!sim.over){ const o=sim.openness(m); g.fillStyle='#'+mix(o).toString(16).padStart(6,'0'); g.strokeStyle='#1f1c4d'; g.lineWidth=4; g.beginPath(); g.arc(x,y,17,0,TAU); g.stroke(); g.fill(); const s=Math.sign(q.x-x); g.beginPath(); g.moveTo(x+s*28,y); g.lineTo(x+s*17,y-9); g.lineTo(x+s*17,y+9); g.fill(); g.fillStyle='#1f1c4d'; g.font='800 15px Kanit,sans-serif'; g.textAlign='center'; g.textBaseline='middle'; g.fillText(KOPF[0][i].num,x,y+1); } }
  // Shot-Meter
- const s=h.shot; if(s&&!s.done){ meter={w:sim.win(sim.contest(h)),mp:s.mp,pt:s.pt,t:0}; } else if(meter&&meter.fr){ if(!meter.w&&s){ meter=Object.assign(old||{w:{p:.05,g:.1},mp:.8,pt:.8},{fr:1,t:0}); } meter.t+=dt; if(meter.t>.55) meter=null; } else if(meter) meter=null; if(meter&&meter.w) old=meter;
+ const s=h.shot; if(s&&!s.done&&!s.pend){ meter={w:sim.win(sim.contest(h)),mp:s.mp,pt:s.pt,t:0}; } else if(meter&&meter.fr){ if(!meter.w&&s){ meter=Object.assign(old||{w:{p:.05,g:.1},mp:.8,pt:.8},{fr:1,t:0}); } meter.t+=dt; if(meter.t>.55) meter=null; } else if(meter) meter=null; if(meter&&meter.w) old=meter;
  if(meter&&meter.w&&(meter.fr||meter.mp>.02)){ const p=B.proj(h.x,1.3+h.y*.6,h.z),L=136,w=20,M=1.1,re=p.x>W-92; const x=re?p.x-62:p.x+42,y0=p.y+L*.52,Y=v=>y0-L*clamp(v/M,0,1); const al=meter.fr?1-clamp((meter.t-.35)/.2,0,1):1; g.globalAlpha=al; g.fillStyle='#1f1c4d'; rr(x-4,y0-L-4,w+8,L+8,11); g.fill(); g.save(); rr(x,y0-L,w,L,8); g.clip(); g.fillStyle='#4c4890'; g.fillRect(x,y0-L,w,L); const z=meter.w; g.fillStyle='#c9a63a'; g.fillRect(x,Y(meter.pt+z.g),w,Y(meter.pt-z.g)-Y(meter.pt+z.g)); g.fillStyle='#45ee8c'; g.fillRect(x,Y(meter.pt+z.p),w,Y(meter.pt-z.p)-Y(meter.pt+z.p)); g.fillStyle='rgba(255,255,255,.92)'; g.fillRect(x+6,Y(meter.mp),w-12,y0-Y(meter.mp)); g.restore(); g.fillStyle='#fff'; rr(x-6,Y(meter.mp)-2.5,w+12,5,2.5); g.fill(); g.globalAlpha=1; }
  // Schwebetexte
  g.textAlign='center'; g.textBaseline='middle'; g.lineJoin='round'; floats=floats.filter(f=>(f.l-=dt*1.15)>0); for(const f of floats){ const p=B.proj(f.x,f.y,f.z),q=1-f.l,sc=q<.12?.5+q/.12*.6:Math.max(1,1.1-(q-.12)); g.save(); g.translate(clamp(p.x,70,W-70),p.y-18-q*26); g.scale(sc,sc); g.globalAlpha=Math.min(1,f.l*3); g.font='italic 800 '+(f.big?25:19)+'px Kanit,sans-serif'; g.lineWidth=7; g.strokeStyle='#1f1c4d'; g.strokeText(f.t,0,0); g.fillStyle=f.c; g.fillText(f.t,0,0); g.restore(); }
  // Joystick
  const a=inp.id!==null,q=a?{x:inp.ox,y:inp.oy}:heim(); let kx=q.x,ky=q.y; if(a){ kx=inp.x; ky=inp.y; } g.globalAlpha=a?.95:.6; g.fillStyle='rgba(31,28,77,.28)'; g.strokeStyle='rgba(255,255,255,.8)'; g.lineWidth=3; g.beginPath(); g.arc(q.x,q.y,JR,0,TAU); g.fill(); g.stroke(); g.fillStyle='#fff'; g.strokeStyle='#1f1c4d'; g.lineWidth=4; g.beginPath(); g.arc(kx,ky,27,0,TAU); g.fill(); g.stroke(); g.globalAlpha=1;
  // Anzeigen
- const u=Math.ceil(sim.clock); if(u!==jt){ jt=u; $('uhr').textContent=u; if(u<=3&&u>0&&sim.phase==='live') Ton.warn(); } $('uhrBox').className=u<=4?'':'ruhe'; const bl=$('block'); bl.classList.toggle('ruf',!!sim.scr); bl.classList.toggle('aus',!sim.mine||(!sim.scr&&sim.scrCd>0)||sim.phase!=='live'); const wt=sim.mine||sim.over||b.st==='shot'||h.shot?'Wurf':'Her!'; if(wb.textContent!==wt) wb.textContent=wt; if(sim.phase!=='ready') $('tipp').hidden=true;
+ const u=Math.ceil(sim.clock); if(u!==jt){ jt=u; $('uhr').textContent=u; if(u<=3&&u>0&&sim.phase==='live') Ton.warn(); } $('uhrBox').className=u<=4?'':'ruhe'; const bl=$('block'); bl.classList.toggle('ruf',!!sim.scr); bl.classList.toggle('aus',!sim.mine||(!sim.scr&&sim.scrCd>0)||sim.phase!=='live'); const frei=!sim.over&&!h.shot&&(b.st==='shot'||b.st==='loose'), wt=sim.mine||sim.over||h.shot?'Wurf':frei?'Rebound':'Her!'; if(wb.textContent!==wt) wb.textContent=wt; wb.classList.toggle('reb',frei); wb.classList.toggle('jetzt',frei&&b.st==='loose'); if(sim.phase!=='ready') $('tipp').hidden=true;
 }
 let old=null; function rr(x,y,w,h,r){ g.beginPath(); g.roundRect(x,y,w,h,r); }
 

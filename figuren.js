@@ -42,6 +42,12 @@ class Figur{
   if(k==='band'||k==='afro'){ const b=add(GEO.hb??=new THREE.CylinderGeometry(.248,.248,.062,20,1,true),[0,.085,0],null,band); b.material=band.clone(); b.material.side=THREE.DoubleSide; }
   if(k==='zopf') for(let i=0;i<4;i++) add(sph(+(.07-i*.008).toFixed(3)),[0,.06-i*.1,-.27-i*.015]);
  }
+ /* Weg des Balls beim Dunk (rechts, hoch, vor), e läuft von Absprung 0 bis Ring 1 */
+ dunkBall(o,art,e,sd){ const S=(a,b)=>{ const u=clamp((e-a)/(b-a),0,1); return u*u*(3-2*u); };
+  if(art==='windmuehle'){ const f=lerp(-.35,-5.1,S(.02,.97)),r=lerp(.36,.64,S(0,.3)); return o.set(sd*lerp(.1,.24,S(0,.3)),1.3+r*Math.sin(f),r*Math.cos(f)); }
+  const u=S(.12,.68),v=S(.76,1); if(art==='tomahawk') return o.set(sd*lerp(.05,.17,u),lerp(lerp(1,1.74,u),1.92,v),lerp(lerp(.34,-.4,u),.3,v));
+  if(art==='zwei') return o.set(0,lerp(1,1.88,u),lerp(lerp(.34,-.12,u),.3,v));
+  return o.set(sd*lerp(.08,.2,u),lerp(1,1.92,u),lerp(lerp(.34,.02,u),.3,v)); }
  /* s: Zustand aus der Simulation */
  update(dt,p,c){
   const T=this.t+=dt, J=this.J, a=p.a, F=this.F.set(Math.sin(a),0,Math.cos(a)), R=this.R.set(-Math.cos(a),0,Math.sin(a)); // R: rechts der Figur
@@ -51,12 +57,13 @@ class Figur{
   const guard=p.team==='b'&&!c.over, air=p.y>.02, s=p.shot, m=c.mode;
   // Beine
   const amp=clamp(sp*.088,0,.42); this.amp+=(amp-this.amp)*(1-Math.exp(-dt*14)); if(sp>.15) this.ph+=dt*sp*Math.PI/(2*Math.max(.13,amp)); else { const e=Math.round(this.ph/Math.PI)*Math.PI; this.ph+=(e-this.ph)*(1-Math.exp(-dt*8)); }
-  let cr=guard?.13:.03; if(m==='screen') cr=.1; if(m==='drib') cr=.09+(sp<1?.03:0); if(s&&!s.done&&!s.lay) cr=.03+.17*Math.sin(clamp(s.mp/.36,0,1)*Math.PI); if(p.land>0) cr=.24; if(m==='fake') cr=.02; if(p.poke) cr=.2;
+  let cr=guard?.13:.03; if(m==='screen') cr=.1; if(m==='drib') cr=.09+(sp<1?.03:0); if(s&&!s.done&&!s.lay) cr=.03+.17*Math.sin(clamp(s.mp/.36,0,1)*Math.PI); if(p.land>0) cr=.24; if(m==='fake'||m==='reb') cr=.02; if(p.poke) cr=.2;
   this.crouch+=(cr-this.crouch)*(1-Math.exp(-dt*(s||p.land>0?22:12)));
   const fallT=p.fall>0?clamp((1.35-p.fall)/.32,0,1)*clamp(p.fall/.3,0,1):0; this.fall+=(fallT-this.fall)*(1-Math.exp(-dt*16)); const slip=p.stun>0&&p.fall<=0?.22:0;
   const bob=Math.abs(Math.sin(this.ph))*Math.min(.05,sp*.012)+(sp<.3?Math.sin(T*2.6+p.seed)*.008:0)+(this.cheer>0&&!air?Math.abs(Math.sin(T*9+p.seed))*.16:0); if(this.cheer>0) this.cheer-=dt;
   const up=p.y/FS+bob, hipU=.8-this.crouch+up; J.hip.set(-this.lean.x*.1,hipU,-this.lean.z*.12-(guard?.05:0));
-  const bend=(guard?.13:0)+(m==='drib'?.1:0)+(m==='screen'?-.02:0); J.chest.set(this.lean.x*.72+slip*.5,hipU+.43-this.fall*.05,this.lean.z*.6+bend); J.head.set(J.chest.x*1.25,J.chest.y+.36,J.chest.z*1.2+.03);
+  let bo=0; if(s&&s.dunk){ const e=clamp(s.mp/s.pt,0,1); bo=s.done?.1:(s.dunk==='tomahawk'?-.2:s.dunk==='zwei'?-.12:-.05)*Math.sin(clamp((e-.2)/.8,0,1)*Math.PI); } this.bow=(this.bow||0)+(bo-(this.bow||0))*(1-Math.exp(-dt*20));
+  const bend=(guard?.13:0)+(m==='drib'?.1:0)+(m==='screen'?-.02:0)+this.bow; J.chest.set(this.lean.x*.72+slip*.5,hipU+.43-this.fall*.05,this.lean.z*.6+bend); J.head.set(J.chest.x*1.25,J.chest.y+.36,J.chest.z*1.2+.03);
   this.wide+=(((guard?.17:m==='screen'?.17:.08)+(sp>3?-.05:0))-this.wide)*(1-Math.exp(-dt*9));
   const dirf=sp>.05?vf/sp:1,dirr=sp>.05?vr/sp:0;
   // Kipp-Transformation beim Sturz, danach lokale -> Szene
@@ -72,7 +79,8 @@ class Figur{
   const kp=V();
   for(let i=0;i<2;i++){ const sd=i?1:-1, ph=this.ph+(i?0:Math.PI), off=-Math.cos(ph)*this.amp, lift=Math.max(0,Math.sin(ph))*Math.min(.3,sp*.062);
    let fx=sd*(.09+this.wide)+dirr*off, fz=dirf*off-(guard?.02:0)+.0, fu=.07+lift+Math.max(0,up-bob)+(this.cheer>0?bob*.8:0);
-   if(air){ const k=clamp(p.y/.3,0,1); fz=lerp(fz,-.14-(i?.05:0),k*.8); fu=lerp(fu,hipU-.68,k); if(s&&s.lay){ if(i===(c.side>0?0:1)){ fz=.3*k; fu=hipU-.42; } else { fz=-.22*k; fu=hipU-.74; } } }
+   if(air){ const k=clamp(p.y/.3,0,1); fz=lerp(fz,-.14-(i?.05:0),k*.8); fu=lerp(fu,hipU-.68,k); if(s&&s.dunk){ if(s.done){ fz=(i?.2:.1)*k; fu=hipU-.64; } else if(s.dunk==='zwei'||s.dunk==='tomahawk'){ fx+=sd*.05*k; fz=-(i?.3:.24)*k; fu=hipU-.5; } else if(i===(c.side>0?0:1)){ fz=.3*k; fu=hipU-.4; } else { fz=-.28*k; fu=hipU-.7; } }
+    else if(s&&s.lay){ if(i===(c.side>0?0:1)){ fz=.3*k; fu=hipU-.42; } else { fz=-.22*k; fu=hipU-.74; } } }
    if(this.fall>.3){ fx=sd*.24; fz=.12; fu=hipU-.72+(i?.16:0); }
    const sl=slip?Math.sin(T*22+i*2)*.12:0; const hipL=V(J.hip.x+sd*.1,J.hip.y-.02,J.hip.z), foot=V(fx+sl,fu,fz), knee=ik(hipL,foot,.38,.38,V(sd*.28,0,1),J.k).clone();
    const a1=w(V(),hipL),k1=w(V(),knee),f1=w(V(),foot); span(this.th[i],a1,k1.clone().lerp(a1,.1)); span(this.sh[i],k1,f1); const so=f1.clone().lerp(k1,.32); span(this.so[i],so,f1);
@@ -92,7 +100,11 @@ class Figur{
   if(m==='drib'){ has=1; this.side+=((c.side>0?1:-1)-this.side)*(1-Math.exp(-dt*(c.cross?17:12))); const cross=1-Math.abs(this.side), hz=c.cross?3.4:lerp(1.75,2.5,clamp(sp/4,0,1)), o=this.db; this.db=(this.db+dt*hz)%1; if((o<.5&&this.db>=.5)) c.onBounce&&c.onBounce(sp);
     const u=Math.abs(2*this.db-1),top=lerp(.86,.6,cross)-this.crouch*.4; const y=.12/FS+(top-.1)*(1-(1-u)*(1-u)); bp.set(this.side*.41,y,.27+sp*.028+cross*.12); const hy=Math.max(y+.1,top-.12); g[D].set(bp.x*.98,hy,bp.z-.03); k[D]=30; g[O].set((O?1:-1)*.36,1.02,.3-sw*.05); k[O]=14; }
   else if(m==='hold'||m==='fake'||m==='catch'){ has=1; const f=m==='fake'?Math.sin(clamp(1-p.fakeT/.3,0,1)*Math.PI):0; bp.set(.02,1.02+by+f*.62,.36-f*.08); g[0].set(-.12,bp.y,bp.z-.02); g[1].set(.13,bp.y-.02,bp.z-.04); k=[26,26]; }
-  if(s){ if(!s.done){ has=1; const q=s.mp; if(s.lay){ const e=clamp(q/s.pt,0,1.1),r=clamp((q-.3)/.45,0,1); bp.set(lerp(.1,.2,r)*(D?1:-1),lerp(1.0,1.98,r*r*(3-2*r))+by,lerp(.34,.32,e)); g[D].set(bp.x,bp.y-.06,bp.z-.05); g[O].set((O?1:-1)*lerp(.12,.34,r),lerp(1.0,1.35,r)+by,.3); }
+  if(m==='reb'){ const y=lerp(1.05,1.86,clamp(p.y/.42,0,1))+by; for(let i=0;i<2;i++){ g[i].set((i?1:-1)*(c.got?.11:.15),y,.24); k[i]=c.got?34:26; } if(c.got){ has=1; bp.set(0,y+.05,.28); } }
+  if(s&&s.dunk){ const sd=D?1:-1; if(!s.done){ has=1; this.dunkBall(bp,s.dunk,clamp(s.mp/s.pt,0,1),sd); bp.y+=by;
+     if(s.dunk==='zwei'){ g[0].set(-.12,bp.y-.05,bp.z-.03); g[1].set(.12,bp.y-.05,bp.z-.03); } else { const sy=1.28+by,l=Math.max(.1,hyp(bp.y-sy,bp.z)); g[D].set(bp.x,bp.y-(bp.y-sy)/l*.08,bp.z-bp.z/l*.08); g[O].set(-sd*.44,1.22+by,.16); } k=[38,38]; }
+    else { const q=c.t-s.rel,an=q<(s.hang||0)+.03,ry=RIMY/FS+.03; g[D].set(sd*(an?.09:.3),an?ry:1.3+by,an?.36:.28); if(s.dunk==='zwei') g[O].set(-sd*(an?.13:.3),an?ry:1.3+by,an?.34:.28); else g[O].set(-sd*.46,1.25+by,.1); k=an?[44,44]:[12,12]; } }
+  else if(s){ if(!s.done){ has=1; const q=s.mp; if(s.lay){ const e=clamp(q/s.pt,0,1.1),r=clamp((q-.3)/.45,0,1); bp.set(lerp(.1,.2,r)*(D?1:-1),lerp(1.0,1.98,r*r*(3-2*r))+by,lerp(.34,.32,e)); g[D].set(bp.x,bp.y-.06,bp.z-.05); g[O].set((O?1:-1)*lerp(.12,.34,r),lerp(1.0,1.35,r)+by,.3); }
       else { const d1=clamp(q/.34,0,1),d2=clamp((q-.34)/.46,0,1),e=d2*d2*(3-2*d2); bp.set(.05,lerp(lerp(1.05,.86,Math.sin(d1*Math.PI)*.9),1.94,e)+by,lerp(.36,.2,e)); g[1].set(.09,bp.y-.07,bp.z-.07); g[0].set(-.09,bp.y-.01,bp.z-.01); } k=[34,34]; }
     else { const q=c.t-s.rel; if(s.lay){ g[D].set((D?1:-1)*.16,1.95+by,.42); g[O].set((O?1:-1)*.34,1.2+by,.2); } else { g[1].set(.1,(q<.38?1.95:1.3)+by,.46); g[0].set(-.2,(q<.2?1.7:1.2)+by,.25); } k=[20,16]; } }
   if(p.passT>0){ g[0].set(-.12,1.2,.62); g[1].set(.12,1.2,.62); k=[30,30]; }

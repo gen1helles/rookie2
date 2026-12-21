@@ -16,8 +16,8 @@ Lies zuerst ENTWICKLUNG.md. Mehr ist zum Einstieg nicht nötig.
   - Sonnet, mittel: Menüs, Texte, Statistik, Farben, kleine Fehler, Werte nach klarer Vorgabe ändern.
   - Hängt Sonnet nach zwei Versuchen am selben Fehler: Wechsel zu Opus empfehlen.
 - Nur die betroffene Datei lesen: erst `grep -n`, dann gezielter Bereich. Nach einem Edit nicht zur Kontrolle neu lesen.
-- Balancing ohne Bild prüfen: `node dev/bots.js 300 | cut -c1-140` (ca. 15–30 s). Screenshots nur bei Optik-Änderungen.
-- Testseite: `three` 0.160.0 per `npm pack` laden und entpacken, Pfad zu `build/three.min.js` in `THREE_JS`.
+- Balancing ohne Bild prüfen: `node dev/bots.js 300 | cut -c1-140` (ca. 15–30 s), einzeln: `node dev/bots.js Anzahl Gegner Korbleger` (0..1), Stufen parallel starten. Screenshots nur bei Optik-Änderungen.
+- Testseite: `three` 0.160.0 per `npm pack` laden und entpacken, Pfad zu `build/three.min.js` in `THREE_JS`. In der Cloud zusätzlich `pip install playwright pillow` und `CHROMIUM=/opt/pw-browsers/chromium`; `PORT` ändern, um Tests parallel zu starten.
 
 ## Dateien (kein Build-Schritt, Ladereihenfolge wie in index.html)
 | Datei | Inhalt |

@@ -7,13 +7,13 @@ H=functools.partial(http.server.SimpleHTTPRequestHandler,directory=ROOT); H.log_
 class Q(http.server.SimpleHTTPRequestHandler):
     def __init__(s,*a,**k): super().__init__(*a,directory=ROOT,**k)
     def log_message(s,*a): pass
-srv=http.server.ThreadingHTTPServer(('127.0.0.1',8123),Q); threading.Thread(target=srv.serve_forever,daemon=True).start()
+srv=http.server.ThreadingHTTPServer(('127.0.0.1',int(os.environ.get('PORT','8123'))),Q); threading.Thread(target=srv.serve_forever,daemon=True).start()
 def open_page(p,w=390,h=800,dpr=1.5):
-    b=p.chromium.launch(args=['--use-gl=angle','--use-angle=swiftshader','--enable-unsafe-swiftshader','--ignore-gpu-blocklist'])
+    b=p.chromium.launch(executable_path=os.environ.get('CHROMIUM'),args=['--use-gl=angle','--use-angle=swiftshader','--enable-unsafe-swiftshader','--ignore-gpu-blocklist'])
     c=b.new_context(viewport={'width':w,'height':h},device_scale_factor=dpr,has_touch=True)
     pg=c.new_page(); errs=[]
     pg.on('pageerror',lambda e:errs.append(str(e))); pg.on('console',lambda m:errs.append(m.text) if m.type=='error' else None)
     pg.route('**/three.min.js',lambda r:r.fulfill(path=THREE,content_type='text/javascript'))
     pg.add_init_script('window.__test=true')
-    pg.goto('http://127.0.0.1:8123/index.html'); pg.wait_for_function('window.__G',timeout=60000)
+    pg.goto('http://127.0.0.1:%d/index.html'%srv.server_port); pg.wait_for_function('window.__G',timeout=60000)
     return b,pg,errs
