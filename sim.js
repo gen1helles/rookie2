@@ -17,11 +17,15 @@ const REB={v:3,r:.7,zug:1.1,zugV:2.6,gv:[2.8,3.2],gh:[.6,1],mv:3,mh:.9};
 const HELP={voll:.42,kurz:.25,rot:[.3,.4]};
 /* Foulchance der Gegner: poke = Griff nach dem Ball geht daneben, lay/wurf = Kontakt beim Wurf (schwach, stark) */
 const FOUL={poke:.35,lay:[.2,.12],wurf:[.07,.04],nah:1.05};
+/* Teamstil des Gegners, hier neutral. Die Teams stehen in TEAMS (gegner.js) und überschreiben nur, was sie anders machen.
+   Offense: tempo Lauftempo, ruhe Pause vor dem ersten Zug, zug Gewichte der Spielzüge (Werte aus GEG.zug), mut Wurf trotz Bedrängung (Zuschlag auf die Schwelle), drei/zwei/lay Quoten (Zuschlag), kontakt = so viel Bedrängung am Ring steckt er weg, kraft schiebt den Verteidiger, cuts Lust auf Crossover.
+   Defense: fuss Beine, voll/kurz/ring/rot Hilfe beim Drive (volle Hilfe, kurz antäuschen, späte Hilfe am Ring, dritter Mann rotiert mit), poke Gier nach dem Ball, hand Pässe abfangen, block, biss fällt auf Pump Fakes rein, foul. Beides: reb. */
+const TM0={tempo:1,ruhe:1,zug:{},mut:0,drei:0,zwei:0,lay:0,kontakt:0,kraft:0,cuts:1,fuss:1,voll:HELP.voll,kurz:HELP.kurz,ring:0,rot:0,poke:1,hand:0,block:0,biss:0,foul:1,reb:0};
 const FTX=[[2.95,.6],[-2.95,.6],[2.95,1.7],[-2.95,1.7],[4.4,5.6]];
 const SPOTS=[[5.85,1],[-5.85,1],[5.2,3.7],[-5.2,3.7],[3.6,6.1],[-3.6,6.1]];
 
 class Sim{
- constructor(o={}){ this.st={shot:.5,lay:.5,drib:.5,speed:.5,...o.st}; this.lvl=o.lvl??.45; this.def=!!o.def; this.mlvl=o.mlvl??.45; this.zufall=o.mlvl==null; this.ev=[]; this.ft=o.ft?{n:o.ft,von:o.ft,t:0}:null; this.reset(); }
+ constructor(o={}){ this.st={shot:.5,lay:.5,drib:.5,speed:.5,...o.st}; this.lvl=o.lvl??.45; this.def=!!o.def; this.mlvl=o.mlvl??.45; this.zufall=o.mlvl==null; this.tm={...TM0,...o.tm}; this.ev=[]; this.ft=o.ft?{n:o.ft,von:o.ft,t:0}:null; this.reset(); }
  emit(type,d={}){ this.ev.push({type,...d}); }
  mk(team,i,x,z){ return {team,i,x,z,vx:0,vz:0,y:0,vy:0,air:false,a:team==='a'?Math.PI:0,mode:'idle',stun:0,fall:0,land:0,shot:null,seed:Math.random()*9,act:'spot',actT:0,hands:0,touch:0,poke:null,pokeCd:1.2,see:0,reb:null}; }
  reset(){
@@ -35,6 +39,9 @@ class Sim{
   this.inp={x:0,z:0,m:0}; this.hist=[]; this.lv={x:0,z:0}; this.side=1; this.cutCd=0; this.cutT=9; this.cuts=0; this.fakes=0; this.burst=0; this.still=0; this.stopT=0;
   this.helpT=0; this.helper=null; this.helpArt=null; this.rot=null; this.passer=null; this.catchT=9; this.scr=null; this.scrCd=0; this.cutAt=rand(3,6.5); this.stuck=0; this.miss=null; this.ank=0; this.hesN=0; this.hes=0; this.call=0; this.land=null; this.sf=null; if(this.def) this.defReset(); if(this.ft) this.ftReset();
  }
+ /* Stil des Teams, das gerade verteidigt (das eigene ist neutral), und Reboundstärke der Gegner */
+ get dtm(){ return this.def?TM0:this.tm; }
+ get rebL(){ return clamp(this.lvl+this.tm.reb,0,1); }
  /* ---------- Eingaben ---------- */
  get led(){ return this.ball.holder===this.H; }
  get onBall(){ return this.D.find(d=>d.man===this.H)||this.D[0]; }
@@ -108,7 +115,7 @@ class Sim{
   const h=this.hero,s=h.shot,c=this.contest(h),w=this.win(c),r=mp-s.pt,ar=Math.abs(r),d=rimD(h),three=!this.ft&&isThree(h), val=s.lay?this.st.lay:this.st.shot;
   let gr,p; if(ar<=w.p){ gr='perfekt'; p=1; } else if(ar<=w.g){ gr='gut'; const q=(ar-w.p)/(w.g-w.p); p=lerp(s.lay?.86:.7,s.lay?.5:.28,q)+(val-.5)*.25-c*.42-(s.lay?0:Math.max(0,d-4)*.05); } else { gr=r<0?'früh':'spät'; p=s.lay?.12:.03; }
   if(s.auto) { gr='gut'; p=.62+(val-.5)*.2-c*.45; }
-  let blk=null; if(c>.72&&(gr!=='perfekt'||(s.lay&&c>.95&&Math.random()<.4))) for(const b of this.B) if(b.air&&dist(b,h)<1.15&&Math.random()<.25+.45*this.lvl) blk=b;
+  let blk=null; if(c>.72&&(gr!=='perfekt'||(s.lay&&c>.95&&Math.random()<.4))) for(const b of this.B) if(b.air&&dist(b,h)<1.15&&Math.random()<.25+.45*this.lvl+this.tm.block) blk=b;
   const made=!blk&&Math.random()<p, dunk=!!s.dunk&&made; if(!blk) this.kontakt(h,s.lay,three);
   this.last={gr,r,c,three,d,lay:s.lay,made,dunk,art:s.dunk||null}; this.emit('shot',this.last);
   if(blk){ s.done=true; s.rel=this.t; this.swat(h,s,blk); return; }
@@ -116,7 +123,7 @@ class Sim{
   if(s.dunk&&s.mp<s.pt) s.pend=los; else los(); // beim Dunk erst am Ring ankommen
  }
  /* Foul beim Wurf: Verteidiger springt in den Werfer. Trifft er: And-One, sonst so viele Freiwürfe wie der Wurf wert war. */
- kontakt(p,lay,three){ if(this.sf||this.ft) return; const l=this.def?this.mlvl:this.lvl; for(const d of this.D){ if(d===this.hero||!d.air||dist(d,p)>FOUL.nah) continue; if(Math.random()<lerp(...(lay?FOUL.lay:FOUL.wurf),l)){ this.shootFoul(d,three); return; } } }
+ kontakt(p,lay,three){ if(this.sf||this.ft) return; const l=this.def?this.mlvl:this.lvl; for(const d of this.D){ if(d===this.hero||!d.air||dist(d,p)>FOUL.nah) continue; if(Math.random()<lerp(...(lay?FOUL.lay:FOUL.wurf),l)*this.dtm.foul){ this.shootFoul(d,three); return; } } }
  shootFoul(by,three){ this.sf={by,n:three?3:2}; this.emit('foul',{art:'shooting',by}); }
  reachFoul(by){ this.emit('foul',{art:'reach',by}); this.end('foul',{art:'reach',by,ft:0}); }
  /* Freiwürfe: eigener Ablauf, new Sim({ft:Anzahl,def:Gegner wirft}) */
@@ -192,7 +199,7 @@ class Sim{
  /* ---------- Mitspieler ---------- */
  mates(dt){
   const h=this.H,b=this.ball;
-  for(const m of [this.O[1],this.O[2]]){ const big=m.i===2,max=big?4.5:4.9; m.actT+=dt; let tx=m.spot[0],tz=m.spot[1],face=Math.atan2(b.x-m.x,b.z-m.z),fast=1;
+  for(const m of [this.O[1],this.O[2]]){ const big=m.i===2,max=(big?4.5:4.9)*(this.def?this.tm.tempo:1); m.actT+=dt; let tx=m.spot[0],tz=m.spot[1],face=Math.atan2(b.x-m.x,b.z-m.z),fast=1;
    if(m.shot){ this.mateShot(m,dt); continue; }
    if(b.st==='loose'&&!this.over){ const l=this.land||b; this.steer(m,l.x,l.z,max*(b.t<.3?.25:.85),13,dt); this.turn(m,face,dt); continue; }
    if(b.holder===m){ this.mateBall(m,dt); this.turn(m,Math.atan2(-m.x,-m.z),dt,9); this.steer(m,m.x,m.z,1,20,dt); continue; }
@@ -221,23 +228,23 @@ class Sim{
   else { const q=Math.max(0,this.t-s.rel-(s.hang||0)); m.y=Math.max(0,s.y0-q*q*5); m.vx*=.95; m.vz*=.95; if(q>.42&&m.y<=0) m.shot=null; } }
  /* ---------- Verteidigung ---------- */
  defense(dt){
-  const h=this.H,b=this.ball,L=this.def?this.mlvl:this.lvl,max=4.25+1.5*L,acc=lerp(12.5,20,L);
+  const h=this.H,b=this.ball,L=this.def?this.mlvl:this.lvl,S0=this.dtm,max=(4.25+1.5*L)*S0.fuss,acc=lerp(12.5,20,L);
   if(b.st==='loose'&&!this.over){ const l=this.land||b; for(const d of this.D){ if(d===this.hero) continue; this.steer(d,l.x,l.z,max*(b.t<.14?.4:.97),14,dt); this.turn(d,Math.atan2(b.x-d.x,b.z-d.z),dt); d.hands=0; } return; }
   const D0=this.onBall, rd=rimD(h);
   // Hilfe, wenn der Mann geschlagen ist
   const toRim=-(h.x*h.vx+h.z*h.vz)/(rd||1), beat=this.led&&!this.over&&rd<6.4&&(D0.stun>0||rimD(D0)>rd-.15||dist(D0,h)>1.9)&&(toRim>1||rd<3.2);
   this.helpT=beat?this.helpT+dt:Math.max(0,this.helpT-dt*1.6);
   // Nicht jeder Drive wird gleich verteidigt: volle Hilfe, nur antäuschen (kurz) oder beim Mann bleiben
-  if(this.helpT>lerp(.34,.08,L)&&!this.helpArt){ const r=Math.random(); this.helpArt=r<HELP.voll?'voll':r<HELP.voll+HELP.kurz?'kurz':'bleibt'; if(this.helpArt!=='bleibt') this.setHelper(D0,h,rand(0,1.3)); this.kurzT=rand(.3,.5); }
+  if(this.helpT>lerp(.34,.08,L)&&!this.helpArt){ const r=Math.random(); this.helpArt=r<S0.voll?'voll':r<S0.voll+S0.kurz?'kurz':'bleibt'; if(this.helpArt!=='bleibt') this.setHelper(D0,h,rand(0,1.3)); this.kurzT=rand(.3,.5); }
   if(this.helpArt==='kurz'&&this.helper&&(this.kurzT-=dt)<=0){ this.helper=null; this.helpArt='bleibt'; }
-  if(this.helpArt==='bleibt'&&beat&&rd<2.5&&!this.spaet){ this.spaet=1; if(Math.random()<lerp(.35,.75,L)) this.setHelper(D0,h,0); }
+  if(this.helpArt==='bleibt'&&beat&&rd<2.5&&!this.spaet){ this.spaet=1; if(Math.random()<lerp(.35,.75,L)+S0.ring) this.setHelper(D0,h,0); }
   if(this.helpT<=0){ this.helper=null; this.helpArt=null; this.rot=null; this.spaet=0; }
   // Hinter dem Block hängen geblieben -> tauschen
   const S=this.O[2]; if(this.led&&(S.act==='screen'||S.act==='roll')&&D0.touch>0&&dist(D0,h)>1.7) this.stuck+=dt; else this.stuck=Math.max(0,this.stuck-dt);
   if(this.stuck>lerp(.5,.16,L)){ const o=this.D.find(d=>d.man===S); if(o&&o!==D0){ o.man=h; D0.man=S; this.stuck=0; this.helper=null; this.emit('switch'); } }
   for(const d of this.D){ if(d===this.hero) continue; const m=d.man; let tx,tz,mx=max,ac=acc,face=Math.atan2(m.x-d.x,m.z-d.z); d.hands=0;
    if(this.over){ this.steer(d,d.x,d.z,1,10,dt); this.turn(d,Math.atan2(b.x-d.x,b.z-d.z),dt,5); continue; }
-   if(d.see>0){ d.see-=dt; if(d.see<=0&&dist(d,h)<2.1&&d.stun<=0){ if(Math.random()<.95-.8*L-.2*Math.max(0,this.fakes-1)){ this.jump(d); d.bit=this.t; } } }
+   if(d.see>0){ d.see-=dt; if(d.see<=0&&dist(d,h)<2.1&&d.stun<=0){ if(Math.random()<.95+S0.biss-.8*L-.2*Math.max(0,this.fakes-1)){ this.jump(d); d.bit=this.t; } } }
    const hs=h.shot; if(hs&&!hs.mate&&!hs.done&&!d.air&&d.stun<=0&&dist(d,h)<(hs.lay?1.75:1.6)){ d.hands=1; if(hs.mp>(hs.lay?.38:.52)&&d.land<=0) this.jump(d,3.1); }
    const ms=this.O.find(p=>p.shot&&p.shot.mate&&!p.shot.done&&!p.shot.fk); if(ms&&dist(d,ms)<1.7&&!d.air&&ms.shot.mp>.3){ d.hands=1; this.jump(d,3); }
    if(d===this.helper){ const k=clamp(rd*.52,1.05,2.6); tx=h.x/rd*k; tz=h.z/rd*k; mx*=1.05; face=Math.atan2(h.x-d.x,h.z-d.z); d.hands=dist(d,h)<1.8?1:0; }
@@ -256,13 +263,13 @@ class Sim{
  }
  /* Helfer: wer am nächsten zum Weg steht (mit Streuung). Der dritte Verteidiger übernimmt manchmal dessen Mann. */
  setHelper(D0,h,streu){ const q={x:h.x*.45,z:h.z*.45},w=new Map(this.D.map(d=>[d,dist(d,q)+Math.random()*streu])); this.helper=this.D.filter(d=>d!==D0&&d!==this.hero&&d.stun<=0).sort((u,v)=>w.get(u)-w.get(v))[0]||null;
-  const L=this.def?this.mlvl:this.lvl; this.rot=this.helper&&Math.random()<HELP.rot[0]+L*HELP.rot[1]?this.D.find(d=>d!==D0&&d!==this.helper&&d!==this.hero)||null:null; if(this.helper) this.emit('help',{d:this.helper}); }
+  const L=this.def?this.mlvl:this.lvl; this.rot=this.helper&&Math.random()<HELP.rot[0]+L*HELP.rot[1]+this.dtm.rot?this.D.find(d=>d!==D0&&d!==this.helper&&d!==this.hero)||null:null; if(this.helper) this.emit('help',{d:this.helper}); }
  poke(d,dt){
   const h=this.H,g=dist(d,h); d.pokeCd-=dt;
-  if(d.poke){ d.poke.t+=dt; if(d.poke.t>=.42&&!d.poke.hit){ d.poke.hit=1; if(g<1.38&&this.cutT>.3&&!h.shot&&this.led){ if(Math.random()<(this.def?.55:.8-.35*this.st.drib+.2*this.lvl)){ this.ball.holder=d; this.ball.st='held'; this.emit('steal',{d}); this.end('steal'); } else if(Math.random()<FOUL.poke) this.reachFoul(d); else this.emit('pokeMiss',{d}); }
+  if(d.poke){ d.poke.t+=dt; if(d.poke.t>=.42&&!d.poke.hit){ d.poke.hit=1; if(g<1.38&&this.cutT>.3&&!h.shot&&this.led){ if(Math.random()<(this.def?.55:.8-.35*this.st.drib+.2*this.lvl)){ this.ball.holder=d; this.ball.st='held'; this.emit('steal',{d}); this.end('steal'); } else if(Math.random()<FOUL.poke*this.dtm.foul) this.reachFoul(d); else this.emit('pokeMiss',{d}); }
      else { d.stun=.55; const l=g||1; d.vx=(h.x-d.x)/l*3; d.vz=(h.z-d.z)/l*3; this.emit('pokeMiss',{d,out:1}); } }
    if(d.poke.t>.6) d.poke=null; return; }
-  if(!h.shot&&g<1.3&&this.still>(this.scr?9:.75)&&d.pokeCd<=0&&d.stun<=0&&!d.air&&this.phase==='live'){ d.poke={t:0}; d.pokeCd=lerp(2.6,1.5,this.lvl); this.emit('poke',{d}); }
+  if(!h.shot&&g<1.3&&this.still>(this.scr?9:.75/this.dtm.poke)&&d.pokeCd<=0&&d.stun<=0&&!d.air&&this.phase==='live'){ d.poke={t:0}; d.pokeCd=lerp(2.6,1.5,this.lvl)/this.dtm.poke; this.emit('poke',{d}); }
  }
  collide(dt){
   const P=this.all,R=.43; for(let i=0;i<6;i++)for(let j=i+1;j<6;j++){ const a=P[i],c=P[j]; if(a.fall>0||c.fall>0||(a.air&&a.y>.5)||(c.air&&c.y>.5)) continue; let dx=c.x-a.x,dz=c.z-a.z,l=hyp(dx,dz)||.001; const m=(a.act==='screen'||c.act==='screen')?.96:R*2; if(l>=m) continue;
@@ -276,7 +283,7 @@ class Sim{
   if(b.st==='drib'||b.st==='held'){ const p=b.holder; if(p){ b.x=p.x; b.z=p.z; b.y=1+p.y; } return; }
   b.t+=dt;
   if(b.st==='pass'){ const u=clamp(b.t/b.T,0,1); const m=b.to; b.p1.x=lerp(b.p1.x,m.x,u*u*.5); b.p1.z=lerp(b.p1.z,m.z,u*u*.5); b.x=lerp(b.p0.x,b.p1.x,u); b.z=lerp(b.p0.z,b.p1.z,u); b.y=lerp(b.p0.y,b.p1.y,u)+Math.sin(u*Math.PI)*b.T*.55;
-   if(!this.over) for(const d of this.D){ if(d===this.hero&&d.poke&&u<.96&&hyp(d.x-b.x,d.z-b.z)<.95){ b.st='held'; b.holder=d; this.emit('steal',{d,pass:1}); this.end('intercept'); return; } if(b.tried.has(d)||d.stun>0||d.fall>0) continue; if(hyp(d.x-b.x,d.z-b.z)<.5&&u<.93){ b.tried.add(d); const near=u*b.T*12.5<1.5,L=this.def?this.mlvl:this.lvl; if(Math.random()<(near?.1+.2*L:.4+.35*L)){ b.st='held'; b.holder=d; this.emit('steal',{d,pass:1}); this.end('intercept'); return; } } }
+   if(!this.over) for(const d of this.D){ if(d===this.hero&&d.poke&&u<.96&&hyp(d.x-b.x,d.z-b.z)<.95){ b.st='held'; b.holder=d; this.emit('steal',{d,pass:1}); this.end('intercept'); return; } if(b.tried.has(d)||d.stun>0||d.fall>0) continue; if(hyp(d.x-b.x,d.z-b.z)<.5&&u<.93){ b.tried.add(d); const near=u*b.T*12.5<1.5,L=this.def?this.mlvl:this.lvl; if(Math.random()<(near?.1+.2*L:.4+.35*L)+this.dtm.hand){ b.st='held'; b.holder=d; this.emit('steal',{d,pass:1}); this.end('intercept'); return; } } }
    if(u>=1){ if(this.over){ b.st='held'; b.holder=m; return; } b.st=m===this.H?'drib':'held'; b.holder=m; m.hold=0; if(m===this.H){ this.catchT=0; this.still=0; if(this.def) this.leadCatch(); } this.emit('catch',{m}); if(m.act!=='spot'&&m!==this.H) this.endScr(m); }
    return; }
   if(b.st==='shot'){ const u=b.t; if(u<b.T){ const k=u/b.T; b.x=lerp(b.p0.x,b.p1.x,k); b.z=lerp(b.p0.z,b.p1.z,k); b.y=b.p0.y+b.vy0*u-4.9*u*u; return; }
@@ -289,10 +296,10 @@ class Sim{
   if(b.y<.13){ b.y=.13; if(b.vy<-.8){ this.emit('bounce',{v:-b.vy}); b.vy*=-.62; b.vx*=.8; b.vz*=.8; } else b.vy=0; }
   if(b.z<-1.15&&b.y>2.6&&Math.abs(b.x)<1){ b.z=-1.15; b.vz=Math.abs(b.vz)*.6; }
   b.x=clamp(b.x,-7.5,7.5); b.z=clamp(b.z,-3,11);
-  if(b.st==='loose'&&!this.over&&!this.ft&&b.t>.22){ let w=null,bd=9; for(const p of this.all){ const q=hyp(p.x-b.x,p.z-b.z); if(p.reb) p.reb.near=Math.min(p.reb.near,q); if(p.fall>0||p.stun>0||(p===this.hero&&(p.shot||p.land>0))||(p.reb&&p.vy<-1.7)) continue; const top=2.45+p.y*(p.reb?1:p.team==='b'?lerp(...REB.gh,this.lvl):REB.mh), re=b.y<top?(p.reb?REB.r:.62):0; if(q<re&&q<bd){ bd=q; w=p; } if(q<1&&b.y>2.3&&b.vy<0&&b.y+b.vy*.25<2.95&&!p.air&&p!==this.hero) this.jump(p,p.team==='b'?lerp(...REB.gv,this.lvl):REB.mv); }
+  if(b.st==='loose'&&!this.over&&!this.ft&&b.t>.22){ let w=null,bd=9; for(const p of this.all){ const q=hyp(p.x-b.x,p.z-b.z); if(p.reb) p.reb.near=Math.min(p.reb.near,q); if(p.fall>0||p.stun>0||(p===this.hero&&(p.shot||p.land>0))||(p.reb&&p.vy<-1.7)) continue; const top=2.45+p.y*(p.reb?1:p.team==='b'?lerp(...REB.gh,this.rebL):REB.mh), re=b.y<top?(p.reb?REB.r:.62):0; if(q<re&&q<bd){ bd=q; w=p; } if(q<1&&b.y>2.3&&b.vy<0&&b.y+b.vy*.25<2.95&&!p.air&&p!==this.hero) this.jump(p,p.team==='b'?lerp(...REB.gv,this.rebL):REB.mv); }
    if(w){ this.land=null; if(this.D.includes(w)){ b.st='held'; b.holder=w; this.emit('catch',{m:w}); this.end('rebound',{by:w,jump:!!w.reb}); } else { b.st=w===this.H?'drib':'held'; b.holder=w; w.hold=0; if(w===this.H){ this.catchT=0; if(this.def) this.leadCatch(); } this.clock=Math.max(this.clock,7); this.fakes=0; for(const p of this.O) if(p.act!=='spot') this.endScr(p); this.emit('oreb',{m:w,jump:!!w.reb}); } }
    else if(b.t>4) this.end('rebound'); }
  }
  predict(){ const b=this.ball; let x=b.x,y=b.y,z=b.z,vx=b.vx,vy=b.vy,vz=b.vz; for(let i=0;i<200;i++){ vy-=9.8*.01; x+=vx*.01; y+=vy*.01; z+=vz*.01; if(vy<0&&y<2.2) break; } this.land={x,z}; }
 }
-if(typeof module!=='undefined') module.exports={Sim,HELP,FOUL,REB,DT,rimD,dist,hyp,clamp,rand,isThree,lerp,pick,R3,HANG};
+if(typeof module!=='undefined') module.exports={Sim,TM0,HELP,FOUL,REB,DT,rimD,dist,hyp,clamp,rand,isThree,lerp,pick,R3,HANG};

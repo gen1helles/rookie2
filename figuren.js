@@ -30,10 +30,13 @@ class Figur{
   this.th=[0,1].map(()=>limb(.112,.24,sho,g)); this.sh=[0,1].map(()=>limb(.07,.3,skin,g)); this.so=[0,1].map(()=>limb(.078,.08,band,g));
   this.ft=[0,1].map(()=>part(GEO.ft??=new THREE.CapsuleGeometry(.082,.15,4,10).rotateX(Math.PI/2),shoe,GEO.fto??=new THREE.CapsuleGeometry(.106,.15,4,10).rotateX(Math.PI/2),g,[1,.8,1]));
   this.ua=[0,1].map(i=>limb(.062,.2,o.sleeve&&i===0?toon(o.sleeve):skin,g)); this.fa=[0,1].map(i=>limb(.054,.2,o.sleeve&&i===0?toon(o.sleeve):skin,g)); this.ha=[0,1].map(()=>ball3(.078,skin,g));
+  this.mat={jer,sho,band}; this.nums=this.torso.children.filter(m=>m.geometry===GEO.num);
   // Zustand
   this.ph=Math.random()*6; this.amp=0; this.lean=V(); this.pv={x:0,z:0}; this.crouch=0; this.fall=0; this.hand=[V(-.3,.8,.1),V(.3,.8,.1)]; this.db=0; this.side=1; this.hw=[V(),V()]; this.t=Math.random()*9; this.wide=0; this.sq=0; this.cheer=0;
   this.J={hip:V(),chest:V(),head:V(),k:V(),e:V(),f:V(),h:V(),s:V()}; this.ballP=V(); this.R=V();this.F=V();
  }
+ /* Trikotfarben wechseln (Gegnerteam) */
+ trikot(jersey,shorts,numCol){ this.mat.jer.color.set(jersey); this.mat.sho.color.set(shorts); this.mat.band.color.set(shorts); for(const m of this.nums){ m.material.map.dispose(); m.material.map=numTex(this.o.num,numCol); } }
  hairs(k,hair,band){ const h=this.head,add=(geo,p,s,m=hair)=>{ const q=part(geo,m,null,h,s); q.position.set(...p); return q; };
   const dome=GEO.dome??=new THREE.SphereGeometry(.25,18,10,0,TAU,0,1.45);
   if(k==='glatze') return; 

@@ -2,22 +2,28 @@
 Basketball fürs Handy (Hochformat, Android). Vorbilder: New Star Soccer (Karriere), NBA 2K (Shot-Meter), Sprössling (Joystick).
 Artifact „Rookie 2: Freiplatz“: https://claude.ai/artifact/C5nJLnTnkmKnosQZP1rNZN (öffentlich geteilt: keine privaten Notizen darin ablegen)
 
-## Stand: Prototyp 0.3 (22.12.2026)
-Ganze Partien im 3 gegen 3: Offense und Defense im Wechsel, Spielzeit 3 bis 5 Minuten (Regler „Minuten“, Start 4). Dazu „Practice Offense“ und „Practice Defense“ mit je 10 Angriffen. Lukas steuert immer nur den eigenen Spieler.
-Steuerung: Joystick (mitlaufend, 6 px Totzone, voll ab 20 px). Offense: Shoot halten/loslassen, antippen = Pump Fake, Mitspieler antippen oder vom Shoot-Knopf wischen = Pass, Screen-Knopf. Defense: derselbe große Knopf ist je nach Lage Steal, Block oder Rebound.
+## Stand: Prototyp 0.4 (22.12.2026)
+Ganze Partien im 3 gegen 3: Offense und Defense im Wechsel, Spielzeit 3 bis 5 Minuten (Regler „Minuten“, Start 4). Dazu „Offense üben“ und „Defense üben“ mit je 10 Angriffen. Lukas steuert immer nur den eigenen Spieler.
+Steuerung: Joystick (mitlaufend, 6 px Totzone, voll ab 20 px). Offense: Wurf halten/loslassen, antippen = Pump Fake, Mitspieler antippen oder vom Wurf-Knopf wischen = Pass, Screen-Knopf. Defense: derselbe große Knopf ist je nach Lage Steal, Block oder Rebound.
 
-Neu in 0.3 (Laufgefühl und Grafikstil unverändert):
-- Gegner greift an (`gegner.js`), Lukas verteidigt selbst.
-- Fouls, And-One und Free Throws mit Shot-Meter.
-- Partie mit Spieluhr, Seitenwechsel, Overtime, Statistik am Ende.
-- Kleiner Schatten am Landepunkt eines Abprallers, erscheint erst spät.
-- Help-Defense der Gegner mit Varianz, damit nicht immer derselbe Mitspieler frei ist.
-- Englische Basketballbegriffe, weniger Pop-ups (kein Text mehr für Screen, Hesitation, geschlagenen Gegner, Rebound Gegner).
+Neu in 0.4 (Laufgefühl und Grafikstil unverändert, Teams unterscheiden sich nur in den Trikotfarben):
+- Sechs Gegnerteams mit eigenem Stil, Auswahl im Startmenü: Red Hooks (ausgeglichen, spielt wie der Gegner in 0.3), Rainmakers, Bulldozers, Pickpockets, Fast Lane, Brick Wall.
+- Vier Stufen: Rookie 10, Profi 30, All-Star 60, Legende 90 (**vorläufig**, Lukas hat sie noch nicht getestet). Der Regler „Gegner“ in den Einstellungen bleibt für Zwischenwerte.
+- Statistik über mehrere Spiele: Bilanz, Serie, Schnitt, Quoten, Bestwerte, Bilanz je Gegner, letzte 10 Spiele. Nur beendete ganze Partien zählen.
+- Neuer Spielzug der Gegner: Step-Back-Dreier (nur Rainmakers).
+- Texte wieder deutsch, siehe Sprachregel.
+
+## Sprachregel (Lukas, 22.12.2026)
+**Die Oberfläche ist deutsch. Englisch sind nur gängige, coole Basketballbegriffe, wo sie passen:** Offense, Defense, Steal, Block, Rebound, Assist, Dunk, Layup, Crossover, Ankle Breaker, Pump Fake, Screen, And-One, Tip-Off, Check Ball, Reach-In Foul, Shot Clock. Nicht: „You : Opp“, „Win/Loss“, „Practice“, „Stats“, „open“, „Early/Late“.
+
+## Feedback Lukas zu 0.3 (22.12.2026)
+- „Es muss nicht ALLES in englisch sein“: umgesetzt, siehe Sprachregel.
+- Defense fühlt sich bis jetzt ganz gut an. Die drei Fragen zu 0.3 will er nach mehr Testen beantworten.
 
 ## Feedback Lukas zu 0.2 (21.12.2026, abends)
 - Rebounds: etwas zu wenige, Landepunkt schwer abzuschätzen. Kleiner Hinweis erwünscht, aber **auf keinen Fall zu leicht**.
 - Dunks kommen bei freiem Zug und hohem Wert sehr oft, die Anzeige läuft schnell: so lassen.
-- **Entschieden:** gängige englische Basketballbegriffe, eher weniger Pop-ups.
+- **Entschieden:** gängige englische Basketballbegriffe (zu 0.3 eingegrenzt, siehe Sprachregel), eher weniger Pop-ups.
 - Beim Drive kam immer ein zweiter Verteidiger, dadurch war immer ein Mitspieler frei: mehr Varianz (umgesetzt).
 - **Entschieden: Er steuert nur seinen eigenen Spieler.** Mitspieler verteidigen mal gut, mal schlecht, das gehört dazu.
 - **Entschieden: Fehlversuche bei Steal und Block spürbar, aber nicht hart bestrafen. Steal spammen darf keine Strategie sein**, deshalb Reach-In-Fouls.
@@ -47,13 +53,17 @@ Neu in 0.3 (Laufgefühl und Grafikstil unverändert):
 - Ringe in der Defense: Weiß = Lukas, farbig = sein Mann (Grün zu, Rot frei).
 - Partie: Läuft die Uhr ab, wird der Angriff zu Ende gespielt. Unentschieden = Overtime, wer nach einem Angriff vorn liegt, gewinnt.
 - Alle Stellwerte des Gegners im Angriff stehen in `GEG` (gegner.js), Gewichte der Spielzüge in `GEG.zug`.
+- Teams: `TEAMS` in gegner.js. `tm` enthält nur Abweichungen vom neutralen Stil `TM0` (sim.js, dort sind alle Werte erklärt). `this.tm` gilt für den Gegner, `this.dtm` für das Team, das gerade verteidigt (das eigene ist immer neutral). Neues Team = ein Eintrag in `TEAMS`.
+- Teamstile gemessen auf Stärke 30: Rainmakers werfen gut 55 % ihrer Würfe als Dreier (Red Hooks etwa 32 %), Bulldozers nur rund 22 %. Pickpockets greifen schon nach 0,5 s Stehen zu (sonst 0,75 s), Brick Wall erst nach 1,25 s. Gegen Fast Lane holt man am leichtesten eigene Rebounds, gegen Brick Wall punktet man am schwersten.
+- Stufen im Bot-Test (Red Hooks), Punkte je Angriff eigene / Gegner: Rookie 1,3 / 0,7, Profi 1,2 / 0,7, All-Star 1,0 / 0,85, Legende 0,85 / 1,05. Rookie und Profi liegen eng beieinander.
+- Statistik: `bilanz()` in spiel.js schreibt nach jeder Partie `SV.ges` (Summen, Bestwerte), `SV.gegen` (Siege/Niederlagen je Team) und `SV.spiele` (letzte 10).
 - Richtwerte Defense, zugelassene Punkte je Angriff (Gegner 30 / 60 / 90): nur stehen 1,1 / 1,25 / 1,3, sauber mitlaufen 0,7 / 1,0 / 1,3, gezielte Steals 0,8 / 0,9 / 1,0, Steal spammen 1,0 / 0,9 / 1,1, Blocks gut getimt 0,5 / 0,6 / 0,85.
 - Richtwerte Offense, Punkte je Angriff (Gegner 30 / 60 / 90): durchziehen 0,9 / 0,75 / 0,7, durchziehen mit Rebound-Knopf 1,3 / 1,1 / 0,85, kluges Spiel 1,3 / 0,9 / 0,6. Bots mit „+“ nutzen den Rebound-Knopf. Gut getimt holt man direkt unter dem Korb etwa jeden zweiten eigenen Fehlwurf.
 
 ## Fahrplan (Vorschlag)
 1. ~~0.2 Angriff rund machen~~ fertig (Rebound-Knopf, vier Dunks, Korblegerwert).
 2. ~~0.3 Gegner greift an, ganze Partie~~ fertig (Defense, Fouls, Free Throws, Spieluhr).
-3. **0.4 Partie fertig:** Gegnerteams mit eigenem Stil (über `GEG.zug` und Quoten je Team), Schwierigkeitsstufen, Statistik über mehrere Spiele.
+3. ~~0.4 Partie fertig~~ fertig (Gegnerteams, Stufen, Statistik). Danach erst Feedback von Lukas sammeln und die Partie nachstellen (0.5), bevor die Karriere beginnt.
 4. **1.0 Karriere:** Werte, Training, Verträge, Geld, Vereine. Pro Spiel einige selbst gespielte Szenen je nach Minuten, Rest wird hochgerechnet (`sim.js` läuft ohne Grafik).
 
 Langfristige Ideen von Lukas: eigener Rebound-Wert als Stat; Mitspieler mit eigenen Werten (auch Defense) traden und verpflichten, eigenes Team aufstellen.
@@ -61,7 +71,11 @@ Langfristige Ideen von Lukas: eigener Rebound-Wert als Stat; Mitspieler mit eige
 ## Offen
 - Läuft es auf dem Handy dauerhaft flüssig, auch nach 15 Minuten?
 - Die Bots reagieren gleichmäßiger als ein Mensch. Ob sich der Gegner auf 30 zu leicht oder zu schwer anfühlt, kann nur Lukas sagen.
-- Fragen an Lukas zu 0.3:
+- Fragen an Lukas zu 0.4:
+  1. Welche Stufe ergibt für dich ein enges Spiel, und ist der Abstand zwischen den Stufen richtig?
+  2. Merkst du beim Spielen, gegen welches Team du spielst? Welches nervt, welches macht am meisten Spaß?
+  3. Fehlt dir in der Statistik etwas, oder ist es zu viel?
+- Fragen an Lukas zu 0.3 (noch offen):
   1. Kommst du in der Defense hinterher, und welcher Gegner-Wert ergibt ein enges Spiel?
   2. Sind Steal, Block und Fouls so streng, wie du es wolltest?
   3. Welche Spielzeit fühlt sich besser an, 3 oder 5 Minuten?
