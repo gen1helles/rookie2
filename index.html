@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <title>Rookie 2: Freiplatz</title>
-<meta name="claude:search" content="Prototyp eines Basketballspiels fürs Handy im Hochformat: ein Angriff im 3 gegen 3 auf einem bunten Freiplatz am Abend, von schräg oben gesehen. Man steuert den Guard mit dem Daumen-Joystick, spielt Crossover, Wurftäuschung, Block und Pass und wirft mit einem Shot-Meter. Ähnlich wie New Star Soccer und NBA Street, mit 3D-Figuren im Chibi-Stil.">
+<meta name="claude:search" content="Prototyp eines Basketballspiels fürs Handy im Hochformat: 3 gegen 3 auf einem bunten Freiplatz am Abend, von schräg oben gesehen, mit ganzen Partien aus Offense und Defense. Man steuert den Guard mit dem Daumen-Joystick, spielt Crossover, Pump Fake, Screen und Pass, wirft mit einem Shot-Meter und verteidigt mit Steal, Block und Rebound. Ähnlich wie New Star Soccer und NBA Street, mit 3D-Figuren im Chibi-Stil.">
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Kanit:ital,wght@0,500;0,700;1,800&display=swap" rel="stylesheet">
@@ -25,7 +25,7 @@ button:focus-visible,input:focus-visible{outline:3px solid #fff;outline-offset:3
 .akt.an{transform:translateY(4px) scale(.96);box-shadow:0 2px 0 #0004,inset 0 0 0 5px #fff}
 #wurf{width:112px;height:112px;right:18px;bottom:34px;background:var(--rot);color:#fff;font-size:25px}
 #block{width:72px;height:72px;right:134px;bottom:18px;background:var(--tuerkis);color:#0d2b3c;font-size:16px}
-#block.aus{opacity:.38}#block.ruf{background:var(--gelb)}
+#block.aus,#wurf.aus{opacity:.38}#block.ruf{background:var(--gelb)}
 #wurf.reb{font-size:21px}#wurf.jetzt{background:var(--gelb);color:#2a1650}
 .links #wurf{right:auto;left:18px}.links #block{right:auto;left:134px}
 #tipp{position:fixed;z-index:3;left:14px;right:14px;bottom:166px;text-align:center;pointer-events:none;font-weight:700;font-size:17px;line-height:1.25;color:#2a1650;text-wrap:balance}
@@ -41,6 +41,7 @@ h1,h2{font:italic 800 44px/1 Kanit,sans-serif;margin:0 auto 8px;color:var(--gelb
 .gross{display:block;width:100%;min-height:58px;border-radius:16px;background:var(--gelb);color:#2a1650;font:italic 800 24px/1 Kanit,sans-serif;box-shadow:0 5px 0 #c98f14;margin-top:12px}.gross:active{transform:translateY(3px);box-shadow:0 2px 0 #c98f14}
 .leise{display:block;width:100%;min-height:48px;background:#34318099;border-radius:14px;margin-top:12px;font-weight:700}
 .reg{display:grid;grid-template-columns:104px 1fr 34px;align-items:center;gap:10px;min-height:44px}.reg b{text-align:right}input[type=range]{width:100%;height:32px;accent-color:var(--gelb);touch-action:pan-x}
+.zwei{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-bottom:16px}
 .zahl{display:grid;grid-template-columns:repeat(3,1fr);gap:14px 8px;margin:14px auto 4px;text-align:center}.zahl b{display:block;font:italic 800 30px/1 Kanit,sans-serif;color:#fff}.zahl span{font-size:14px;color:#d9d3f5}
 .v{font-size:13px;color:#a9a3d8;text-align:center;margin:14px auto 0}
 @media(max-height:640px){#wurf{width:92px;height:92px;bottom:20px}#block{right:116px}.links #block{left:116px}#tipp{bottom:172px}#tipp span{font-size:15px}}
@@ -52,49 +53,52 @@ h1,h2{font:italic 800 44px/1 Kanit,sans-serif;margin:0 auto 8px;color:var(--gelb
 <canvas id="buehne"></canvas>
 <canvas id="hud"></canvas>
 <div class="top" id="oben" hidden>
- <div class="tafel"><div><b id="pkt">0</b><span>Punkte</span></div><div><b id="ang">1/10</b><span>Angriff</span></div><div id="uhrBox" class="ruhe"><b id="uhr">12</b><span>Sek.</span></div></div>
+ <div class="tafel"><div><b id="pkt">0</b><span id="pktL">PTS</span></div><div><b id="ang">4:00</b><span id="angL">Offense</span></div><div id="uhrBox" class="ruhe"><b id="uhr">12</b><span>Sek.</span></div></div>
  <button id="menuB" aria-label="Pause und Einstellungen"><svg width="22" height="22" viewBox="0 0 22 22"><path d="M5 3h4v16H5zM13 3h4v16h-4z" fill="currentColor"/></svg></button>
 </div>
 <div id="ruf" aria-live="polite"></div>
 <div id="tipp" hidden><span></span></div>
-<button class="akt" id="wurf" hidden>Wurf</button>
-<button class="akt" id="block" hidden>Block</button>
+<button class="akt" id="wurf" hidden>Shoot</button>
+<button class="akt" id="block" hidden>Screen</button>
 <div id="schleier"></div>
 <section class="blatt" id="start">
  <h1>Freiplatz</h1>
- <p>10 Angriffe, 3 gegen 3. Die Uhr läuft erst, wenn du losläufst.</p>
+ <p>3 gegen 3, ein Korb. Offense und Defense im Wechsel, du steuerst immer nur dich selbst.</p>
+ <button class="gross" id="los" disabled>Lädt …</button>
+ <div class="zwei"><button class="leise" id="ubO">Practice Offense</button><button class="leise" id="ubD">Practice Defense</button></div>
  <dl class="steu">
   <dt>Daumen ziehen</dt><dd>laufen und dribbeln</dd>
-  <dt>Richtung reißen</dt><dd>Crossover, Gegner kann hinfallen</dd>
-  <dt>Wurf halten</dt><dd>im Grünen loslassen, nah am Korb Korbleger</dd>
-  <dt>Wurf antippen</dt><dd>Wurftäuschung</dd>
-  <dt>Rebound</dt><dd>so heißt der Wurf-Knopf bei freiem Ball: hinlaufen und abspringen</dd>
-  <dt>Mitspieler antippen</dt><dd>Pass (oder vom Wurf-Knopf in seine Richtung wischen)</dd>
-  <dt>Block</dt><dd>ein Mitspieler stellt sich deinem Gegner in den Weg</dd>
+  <dt>Richtung reißen</dt><dd>Crossover, mit Glück ein Ankle Breaker</dd>
+  <dt>Shoot halten</dt><dd>im Grünen loslassen, nah am Korb Layup oder Dunk</dd>
+  <dt>Shoot antippen</dt><dd>Pump Fake</dd>
+  <dt>Mitspieler antippen</dt><dd>Pass (oder vom Shoot-Knopf in seine Richtung wischen)</dd>
+  <dt>Screen</dt><dd>ein Mitspieler stellt sich deinem Gegner in den Weg</dd>
+  <dt>In der Defense</dt><dd>derselbe Knopf ist je nach Lage Steal, Block oder Rebound</dd>
  </dl>
- <button class="gross" id="los" disabled>Lädt …</button>
  <button class="leise" id="zuEin">Werte und Einstellungen</button>
- <p class="v" id="best">Prototyp 0.2</p>
+ <p class="v" id="best">Prototyp 0.3</p>
 </section>
 <section class="blatt" id="ein" hidden>
  <h2>Einstellungen</h2>
  <p>Probier ruhig Extreme aus: So fühlt sich später ein Karrierestart oder ein Star an.</p>
- <label class="reg">Wurf<input type="range" min="5" max="99" id="shot"><b></b></label>
- <label class="reg">Korbleger<input type="range" min="5" max="99" id="lay"><b></b></label>
- <label class="reg">Dribbling<input type="range" min="5" max="99" id="drib"><b></b></label>
- <label class="reg">Tempo<input type="range" min="5" max="99" id="speed"><b></b></label>
+ <label class="reg">Shooting<input type="range" min="5" max="99" id="shot"><b></b></label>
+ <label class="reg">Layup<input type="range" min="5" max="99" id="lay"><b></b></label>
+ <label class="reg">Handles<input type="range" min="5" max="99" id="drib"><b></b></label>
+ <label class="reg">Speed<input type="range" min="5" max="99" id="speed"><b></b></label>
  <label class="reg">Gegner<input type="range" min="0" max="99" id="lvl"><b></b></label>
+ <label class="reg">Minuten<input type="range" min="3" max="5" step="1" id="dauer"><b></b></label>
  <button class="leise" id="tonB">Ton: an</button>
- <button class="leise" id="handB">Wurf-Knopf: rechts</button>
+ <button class="leise" id="handB">Shoot-Knopf: rechts</button>
  <button class="gross" id="einZu">Fertig</button>
- <button class="leise" id="ende" hidden>Serie abbrechen</button>
+ <button class="leise" id="ende" hidden>Spiel abbrechen</button>
 </section>
 <section class="blatt" id="fazit" hidden>
  <h2 id="fTitel"></h2><p id="fText"></p><div class="zahl" id="fZahl"></div>
- <button class="gross" id="noch">Nochmal</button><button class="leise" id="fEin">Werte und Einstellungen</button>
+ <button class="gross" id="noch">Rematch</button><button class="leise" id="fMenu">Menü</button><button class="leise" id="fEin">Werte und Einstellungen</button>
 </section>
 <script src="https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.min.js"></script>
 <script src="sim.js"></script>
+<script src="gegner.js"></script>
 <script src="figuren.js"></script>
 <script src="buehne.js"></script>
 <script src="ton.js"></script>

@@ -48,6 +48,8 @@ class Buehne{
   // Ringe unter Figuren
   this.rings=[0,1,2].map(i=>{ const m=new THREE.Mesh(new THREE.RingGeometry(i?.52:.56,i?.64:.72,40),new THREE.MeshBasicMaterial({color:0xffffff,transparent:true,opacity:.9,depthWrite:false})); m.rotation.x=-Math.PI/2; m.position.y=.025+i*.002; S.add(m); return m; });
   this.wave=new THREE.Mesh(new THREE.RingGeometry(.8,1,48),new THREE.MeshBasicMaterial({color:0xffffff,transparent:true,opacity:0,depthWrite:false})); this.wave.rotation.x=-Math.PI/2; this.wave.position.y=.03; S.add(this.wave); this.wt=1;
+  // Schatten am Landepunkt eines Abprallers
+  this.mark=new THREE.Mesh(new THREE.CircleGeometry(.42,28),new THREE.MeshBasicMaterial({color:0x14103c,transparent:true,opacity:0,depthWrite:false})); this.mark.rotation.x=-Math.PI/2; this.mark.position.y=.022; S.add(this.mark);
   // Partikel
   this.pn=70; this.pm=new THREE.InstancedMesh(new THREE.BoxGeometry(.11,.11,.03),new THREE.MeshBasicMaterial(),this.pn); this.pm.frustumCulled=false; this.ps=Array.from({length:this.pn},()=>({l:0,p:V(),v:V(),r:0})); this.pi=0; const c0=new THREE.Color(0xffffff); for(let i=0;i<this.pn;i++) this.pm.setColorAt(i,c0); S.add(this.pm);
   this.cx=0; this.cz=0; this.zoom=1; this.shake=0; this.tz=1; this._m=new THREE.Matrix4(); this._q=new THREE.Quaternion(); this._e=new THREE.Euler();
