@@ -20,13 +20,13 @@ const FOUL={poke:.35,lay:[.2,.12],wurf:[.07,.04],nah:1.05};
    Defense: fuss Beine, voll/kurz/ring/rot Hilfe beim Drive (volle Hilfe, kurz antäuschen, späte Hilfe am Ring, dritter Mann rotiert mit), poke Gier nach dem Ball, hand Pässe abfangen, block, biss fällt auf Pump Fakes rein, foul. Beides: reb. */
 const TM0={tempo:1,ruhe:1,zug:{},mut:0,drei:0,zwei:0,lay:0,kontakt:0,kraft:0,cuts:1,fuss:1,voll:HELP.voll,kurz:HELP.kurz,ring:0,rot:0,poke:1,hand:0,block:0,biss:0,foul:1,reb:0};
 const FTX=[[2.95,.6],[-2.95,.6],[2.95,1.7],[-2.95,1.7],[4.4,5.6]], FTX5=[[2.95,.6],[-2.95,.6],[2.95,1.7],[-2.95,1.7],[4.4,6.6],[-4.4,6.6],[2.95,2.8],[-2.95,2.8],[5.8,4.4]];
-/* Spielorte: hw/z0/z1 Spielfeld, r3 Dreierlinie (r3x in den Ecken bis z=r3z), uhr Shot Clock, start Abstand beim Check Ball, spots freie Plätze ohne Ball,
+/* Spielorte: hw/z0/z1 wie weit die Spieler laufen, aus die Linien [Seite, Grundlinie, vorne], r3 Dreierlinie (r3x in den Ecken bis z=r3z), uhr Shot Clock, start Abstand beim Check Ball, spots freie Plätze ohne Ball,
    form Aufstellungen je Spielerzahl für O[1], O[2] (Center, stellt den Screen), O[3], O[4]. Die Halle hat echte FIBA-Maße. */
 const ORTE={
- frei:{hw:6.7,z0:-1.3,z1:9.4,r3:6.1,r3x:5.75,r3z:2.04,uhr:12,start:8.1,
+ frei:{hw:6.7,z0:-1.3,z1:9.4,aus:[6.95,-1.5,9.7],r3:6.1,r3x:5.75,r3z:2.04,uhr:12,start:8.1,
   spots:[[5.85,1],[-5.85,1],[5.2,3.7],[-5.2,3.7],[3.6,6.1],[-3.6,6.1]],
   form:{3:[[[5.2,3.7],[-3.9,3.4]],[[-5.2,3.7],[3.3,1.1]],[[5.7,1.2],[-3.6,4.4]],[[4.4,5.2],[-3.9,1.4]],[[-5.7,1.2],[3.7,3.9]]]}},
- halle:{hw:7.4,z0:-1.4,z1:10.6,r3:6.75,r3x:6.6,r3z:1.415,uhr:14,start:8.5,
+ halle:{hw:7.4,z0:-1.4,z1:12.2,aus:[7.5,-1.575,12.43],r3:6.75,r3x:6.6,r3z:1.415,uhr:14,start:8.5,
   spots:[[6.95,.6],[-6.95,.6],[6,4.1],[-6,4.1],[4,6.4],[-4,6.4]],
   form:{4:[[[6,4.1],[-3.4,1.3],[-6,4.1]],[[6.95,.6],[-3.6,4.4],[-6.95,.8]],[[5,5.4],[3.2,1.2],[-6,3.6]]],
         5:[[[6,4.1],[-3.4,1.3],[-6,4.1],[6.95,.6]],[[6.95,.6],[-3.6,4.6],[-6.95,.8],[5.4,4.9]],[[5,5.4],[3.2,1.3],[-6,4.1],[-6.95,.6]]]}}
@@ -101,7 +101,7 @@ class Sim{
  }
  throwTo(p,m){
   const d=dist(p,m), T=clamp(d/12.5,.16,.8), b=this.ball; const lead=.95;
-  b.st='pass'; b.holder=null; b.from=p; b.to=m; b.t=0; b.T=T; b.p0={x:p.x,y:1.45+p.y,z:p.z}; b.p1={x:clamp(m.x+m.vx*T*lead,.3-this.C.hw,this.C.hw-.3),y:1.4,z:clamp(m.z+m.vz*T*lead,-1,this.C.z1-.4)}; b.tried=new Set(); this.passer=p; p.passT=.3; this.emit('pass');
+  b.st='pass'; b.holder=null; b.from=p; b.to=m; b.t=0; b.T=T; b.p0={x:p.x,y:1.45+p.y,z:p.z}; b.p1={x:clamp(m.x+m.vx*T*lead,.3-this.C.hw,this.C.hw-.3),y:1.4,z:clamp(m.z+m.vz*T*lead,-1,Math.min(this.C.z1,10.6)-.4)}; b.tried=new Set(); this.passer=p; p.passT=.3; this.emit('pass');
  }
  /* ---------- Bewertung ---------- */
  contest(p){
@@ -310,12 +310,13 @@ class Sim{
    if(this.sf) this.end('foul',{art:'shooting',by:this.sf.by,ft:this.sf.n}); if(this.clock<=0&&!this.ft) this.end('miss'); this.predict(); return; }
   b.vy-=9.8*dt; b.x+=b.vx*dt; b.y+=b.vy*dt; b.z+=b.vz*dt;
   if(b.st==='net'){ if(b.y<2.55) b.st='dead'; }
-  if(b.y<.13){ b.y=.13; if(b.vy<-.8){ this.emit('bounce',{v:-b.vy}); b.vy*=-.62; b.vx*=.8; b.vz*=.8; } else b.vy=0; }
+  if(b.y<.13){ b.y=.13; if(b.st==='loose') this.land=null; // aufgekommen: ab jetzt laufen alle dem Ball selbst nach
+   if(b.vy<-.8){ this.emit('bounce',{v:-b.vy}); b.vy*=-.62; b.vx*=.8; b.vz*=.8; } else b.vy=0; }
   if(b.z<-1.15&&b.y>2.6&&Math.abs(b.x)<1){ b.z=-1.15; b.vz=Math.abs(b.vz)*.6; }
   b.x=clamp(b.x,-this.C.hw-.8,this.C.hw+.8); b.z=clamp(b.z,-3,this.C.z1+1.6);
   if(b.st==='loose'&&!this.over&&!this.ft&&b.t>.22){ let w=null,bd=9; for(const p of this.all){ const q=hyp(p.x-b.x,p.z-b.z); if(p.reb) p.reb.near=Math.min(p.reb.near,q); if(p.fall>0||p.stun>0||(p===this.hero&&(p.shot||p.land>0))||(p.reb&&p.vy<-1.7)) continue; const top=2.45+p.y*(p.reb?1:p.team==='b'?lerp(...REB.gh,this.rebL):REB.mh), re=b.y<top?(p.reb?REB.r:.62):0; if(q<re&&q<bd){ bd=q; w=p; } if(q<1&&b.y>2.3&&b.vy<0&&b.y+b.vy*.25<2.95&&!p.air&&p!==this.hero) this.jump(p,p.team==='b'?lerp(...REB.gv,this.rebL):REB.mv); }
    if(w){ this.land=null; if(this.D.includes(w)){ b.st='held'; b.holder=w; this.emit('catch',{m:w}); this.end('rebound',{by:w,jump:!!w.reb}); } else { b.st=w===this.H?'drib':'held'; b.holder=w; w.hold=0; if(w===this.H){ this.catchT=0; if(this.def) this.leadCatch(); } this.clock=Math.max(this.clock,7); this.fakes=0; for(const p of this.O) if(p.act!=='spot') this.endScr(p); this.emit('oreb',{m:w,jump:!!w.reb}); } }
-   else if(b.t>4) this.end('rebound'); }
+   else { const [ax,a0,a1]=this.C.aus,r=b.y<.3?.1:.7; if(Math.abs(b.x)>ax+r||b.z<a0-r||b.z>a1+r) this.end('rebound',{aus:1}); else if(b.t>3) this.end('rebound'); } }
  }
  predict(){ const b=this.ball; let x=b.x,y=b.y,z=b.z,vx=b.vx,vy=b.vy,vz=b.vz; for(let i=0;i<200;i++){ vy-=9.8*.01; x+=vx*.01; y+=vy*.01; z+=vz*.01; if(vy<0&&y<2.2) break; } this.land={x,z}; }
 }

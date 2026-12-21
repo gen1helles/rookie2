@@ -1,7 +1,7 @@
 'use strict';
 /* Spielablauf, Eingabe, Anzeige */
 {
-const $=i=>document.getElementById(i), VER='Prototyp 0.5', KEY='rookie2_v1', RUNDEN=10, BONUS=4; // ab dem 4. Teamfoul gibt es auch beim Reach-In Freiwürfe
+const $=i=>document.getElementById(i), VER='Prototyp 0.5.1', KEY='rookie2_v1', RUNDEN=10, BONUS=4; // ab dem 4. Teamfoul gibt es auch beim Reach-In Freiwürfe
 let SV={shot:55,lay:55,drib:55,speed:55,lvl:30,ton:true,links:false,best:0,tipps:0,tippsD:0,dauer:4,team:'hooks',ort:'frei',spiele:[],ges:null,gegen:{}};
 try{ const a=JSON.parse(localStorage.getItem(KEY)||'{}'); if(a.shot!=null&&a.lay==null) a.lay=a.shot; Object.assign(SV,a); }catch(e){}
 const save=()=>{ try{ localStorage.setItem(KEY,JSON.stringify(SV)); }catch(e){} };
@@ -118,7 +118,7 @@ function ereignisse(){ const h=sim.hero; for(const e of sim.ev){ switch(e.type){
    if(D){ if(!sim.ft) rufe(e.dunk?'Dunk':'+'+e.pts,andOne?'And-One':'','#ff8a7a'); for(const f of FB) f.cheer=sim.ft?0:1.2; Ton.raunen(); break; }
    if(sim.ft){ Ton.jubel(.5); break; }
    Ton.jubel(e.pts===3||e.dunk?1.3:.9); B.hype=1.7; B.burst(0,2.7,0,e.pts===3||e.dunk?34:20,['#ffd23f','#ff6f59','#1cbcab','#fff4dc']); rufe(e.dunk?({tomahawk:'Tomahawk!',windmuehle:'Windmill!'}[e.dunk]||'Dunk!'):'+'+e.pts,andOne?'And-One':ich?'':'Assist',e.pts===3?'#ffd23f':'#fff'); for(const f of FA) f.cheer=1.4; break; }
- case 'end': { const w=e.why,D=sim.def; next=w==='score'?1.75:w==='ft'?.7:1.35;
+ case 'end': { const w=e.why,D=sim.def; next=w==='score'?1.75:w==='ft'?.7:e.aus?.7:1.35; if(e.aus) pop({x:sim.ball.x,y:-2,z:sim.ball.z},'Aus','#fff4dc',1);
    if(w==='foul'&&e.ft&&!D&&sim.last&&!sim.last.mate){ st.w--; if(sim.last.three) st.w3--; }
    if(D){ if(w==='steal'||w==='intercept'){ if(sim.ball.holder===h){ st.s++; rufe('Steal!','','#5dff9b'); B.ring(h.x,h.z,'#5dff9b'); B.hype=1.6; Ton.jubel(1.1); figs[0].cheer=1.1; } else { pop(sim.ball.holder,'Steal','#5dff9b',1); Ton.jubel(.7); } }
      if(w==='rebound'){ if(e.by===h){ st.r++; pop(h,'Rebound','#5dff9b',1); B.ring(h.x,h.z,'#5dff9b'); buzz(25); } Ton.jubel(.6); } if(w==='clock'||w==='miss'){ rufe('Shot Clock!','','#5dff9b'); Ton.hupe(); } }

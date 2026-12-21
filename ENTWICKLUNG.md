@@ -2,7 +2,7 @@
 Basketball fürs Handy (Hochformat, Android). Vorbilder: New Star Soccer (Karriere), NBA 2K (Shot-Meter), Sprössling (Joystick).
 Artifact „Rookie 2: Freiplatz“: https://claude.ai/artifact/C5nJLnTnkmKnosQZP1rNZN (öffentlich geteilt: keine privaten Notizen darin ablegen)
 
-## Stand: Prototyp 0.5, Hallentest (22.12.2026)
+## Stand: Prototyp 0.5.1, Hallentest (22.12.2026)
 Ganze Partien: Offense und Defense im Wechsel, Spielzeit 3 bis 5 Minuten (Regler „Minuten“, Start 4). Dazu „Offense üben“ und „Defense üben“ mit je 10 Angriffen. Lukas steuert immer nur den eigenen Spieler. Sechs Gegnerteams, vier Stufen (Rookie 10, Profi 30, All-Star 60, Legende 90, **vorläufig**), Statistik über mehrere Spiele.
 Steuerung: Joystick (mitlaufend, 6 px Totzone, voll ab 20 px). Offense: Wurf halten/loslassen, antippen = Pump Fake, Mitspieler antippen oder vom Wurf-Knopf wischen = Pass, Screen-Knopf. Defense: derselbe große Knopf ist je nach Lage Steal, Block oder Rebound.
 
@@ -13,6 +13,9 @@ Neu in 0.5: **Test, ob das Spiel in der Halle mit mehr Spielern übersichtlich i
 
 ## Sprachregel (Lukas, 22.12.2026)
 **Die Oberfläche ist deutsch. Englisch sind nur gängige, coole Basketballbegriffe, wo sie passen:** Offense, Defense, Steal, Block, Rebound, Assist, Dunk, Layup, Crossover, Ankle Breaker, Pump Fake, Screen, And-One, Tip-Off, Check Ball, Reach-In Foul, Shot Clock. Nicht: „You : Opp“, „Win/Loss“, „Practice“, „Stats“, „open“, „Early/Late“.
+
+## Feedback Lukas zu 0.5 (22.12.2026, ausführliches folgt)
+- „Wenn der Ball ins Aus geht, sollte es schneller weitergehen, gerade stehen alle eine ganze Zeit doof rum“: umgesetzt in 0.5.1. Vorher lief der Angriff nach einem Ball im Aus bis zu 4 Sekunden weiter, dazu 1,35 s Pause.
 
 ## Feedback Lukas zu 0.3 (22.12.2026)
 - „Es muss nicht ALLES in englisch sein“: umgesetzt, siehe Sprachregel.
@@ -38,6 +41,7 @@ Neu in 0.5: **Test, ob das Spiel in der Halle mit mehr Spielern übersichtlich i
 
 ## Wie es heute funktioniert (für die nächsten Pakete)
 - Rebound: Ball prallt frei ab (`predict` schätzt den Landepunkt). Ohne Sprung hat ihn, wer unter 0,62 m dran ist, sobald er unter 2,45 m fällt. Mit Sprung (`rebound`) steigt die Griffhöhe mit, dazu 0,7 m Griffweite und leichter Zug zum Ball. Im Fallen und kurz nach der Landung greift man nicht, zu früh springen kostet also. Rückmeldung nur „Zu früh“ oder „Zu weit weg“. Alle Stellwerte stehen in `REB` (sim.js), auch die der Gegner und Mitspieler.
+- Aus (seit 0.5.1): Überquert ein freier Ball die Linie (`aus` in `ORTE`), endet der Angriff sofort mit dem Hinweis „Aus“, 0,7 s später geht es weiter. Wie bisher ist damit der Angriff vorbei, egal wer zuletzt dran war. Sobald der Ball aufgekommen ist, laufen alle ihm selbst nach statt zum Landepunkt.
 - Wurf-Knopf in der Luft mit Ball gedrückt halten: Wurf startet direkt bei der Landung.
 - Dunk: wird beim Drücken entschieden (`dunkArt`): im Lauf zum Korb, Weg frei (`lane` ≥ 0,6), Contest höchstens 0,35 + 0,5 × Korblegerwert. Arten ab Wert 45 / 55 / 65 / 78 (`DUNKS`), bessere kommen öfter dran. Trefferchance wie beim Korbleger, der Dunk ist nur Optik. Losgelassen wird vorher gewertet, ausgeführt erst am Ring (`s.pend`); ein Fehlversuch prallt am Ring ab.
 - Crossover: wirkt nur, wenn der Verteidiger gerade in die alte Laufrichtung unterwegs ist (`cross`, Wert `com`). Das wird bewusst nicht angezeigt.
