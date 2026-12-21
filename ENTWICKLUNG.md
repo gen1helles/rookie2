@@ -2,16 +2,14 @@
 Basketball fürs Handy (Hochformat, Android). Vorbilder: New Star Soccer (Karriere), NBA 2K (Shot-Meter), Sprössling (Joystick).
 Artifact „Rookie 2: Freiplatz“: https://claude.ai/artifact/C5nJLnTnkmKnosQZP1rNZN (öffentlich geteilt: keine privaten Notizen darin ablegen)
 
-## Stand: Prototyp 0.4 (22.12.2026)
-Ganze Partien im 3 gegen 3: Offense und Defense im Wechsel, Spielzeit 3 bis 5 Minuten (Regler „Minuten“, Start 4). Dazu „Offense üben“ und „Defense üben“ mit je 10 Angriffen. Lukas steuert immer nur den eigenen Spieler.
+## Stand: Prototyp 0.5, Hallentest (22.12.2026)
+Ganze Partien: Offense und Defense im Wechsel, Spielzeit 3 bis 5 Minuten (Regler „Minuten“, Start 4). Dazu „Offense üben“ und „Defense üben“ mit je 10 Angriffen. Lukas steuert immer nur den eigenen Spieler. Sechs Gegnerteams, vier Stufen (Rookie 10, Profi 30, All-Star 60, Legende 90, **vorläufig**), Statistik über mehrere Spiele.
 Steuerung: Joystick (mitlaufend, 6 px Totzone, voll ab 20 px). Offense: Wurf halten/loslassen, antippen = Pump Fake, Mitspieler antippen oder vom Wurf-Knopf wischen = Pass, Screen-Knopf. Defense: derselbe große Knopf ist je nach Lage Steal, Block oder Rebound.
 
-Neu in 0.4 (Laufgefühl und Grafikstil unverändert, Teams unterscheiden sich nur in den Trikotfarben):
-- Sechs Gegnerteams mit eigenem Stil, Auswahl im Startmenü: Red Hooks (ausgeglichen, spielt wie der Gegner in 0.3), Rainmakers, Bulldozers, Pickpockets, Fast Lane, Brick Wall.
-- Vier Stufen: Rookie 10, Profi 30, All-Star 60, Legende 90 (**vorläufig**, Lukas hat sie noch nicht getestet). Der Regler „Gegner“ in den Einstellungen bleibt für Zwischenwerte.
-- Statistik über mehrere Spiele: Bilanz, Serie, Schnitt, Quoten, Bestwerte, Bilanz je Gegner, letzte 10 Spiele. Nur beendete ganze Partien zählen.
-- Neuer Spielzug der Gegner: Step-Back-Dreier (nur Rainmakers).
-- Texte wieder deutsch, siehe Sprachregel.
+Neu in 0.5: **Test, ob das Spiel in der Halle mit mehr Spielern übersichtlich ist, flüssig läuft und Spaß macht.** Lukas will beide Varianten ausprobieren und sich dann für das endgültige Spiel entscheiden.
+- Auswahl oben im Startmenü: Freiplatz 3 gegen 3, Halle 4 gegen 4, Halle 5 gegen 5. Gleiche Teams, Stufen und Übungen überall.
+- Halle: ein Korb, Halbfeld mit echten FIBA-Maßen (15 m breit, Dreier 6,75 m), Shot Clock 14 statt 12 Sekunden. Kamera etwas weiter weg, damit fast immer alle Spieler im Bild sind.
+- Freiplatz unverändert: 500 Szenen mit gleichem Zufall liefen in 0.4 und 0.5 gleich ab (eine wich um Millimeter ab, Rundung).
 
 ## Sprachregel (Lukas, 22.12.2026)
 **Die Oberfläche ist deutsch. Englisch sind nur gängige, coole Basketballbegriffe, wo sie passen:** Offense, Defense, Steal, Block, Rebound, Assist, Dunk, Layup, Crossover, Ankle Breaker, Pump Fake, Screen, And-One, Tip-Off, Check Ball, Reach-In Foul, Shot Clock. Nicht: „You : Opp“, „Win/Loss“, „Practice“, „Stats“, „open“, „Early/Late“.
@@ -60,16 +58,36 @@ Neu in 0.4 (Laufgefühl und Grafikstil unverändert, Teams unterscheiden sich nu
 - Richtwerte Defense, zugelassene Punkte je Angriff (Gegner 30 / 60 / 90): nur stehen 1,1 / 1,25 / 1,3, sauber mitlaufen 0,7 / 1,0 / 1,3, gezielte Steals 0,8 / 0,9 / 1,0, Steal spammen 1,0 / 0,9 / 1,1, Blocks gut getimt 0,5 / 0,6 / 0,85.
 - Richtwerte Offense, Punkte je Angriff (Gegner 30 / 60 / 90): durchziehen 0,9 / 0,75 / 0,7, durchziehen mit Rebound-Knopf 1,3 / 1,1 / 0,85, kluges Spiel 1,3 / 0,9 / 0,6. Bots mit „+“ nutzen den Rebound-Knopf. Gut getimt holt man direkt unter dem Korb etwa jeden zweiten eigenen Fehlwurf.
 
-## Fahrplan (Vorschlag)
+### Halle und Spielerzahl (seit 0.5)
+- `new Sim({ort:'halle',n:5})`, ohne Angabe Freiplatz mit 3. Maße, freie Plätze und Aufstellungen je Ort stehen in `ORTE` (sim.js), `this.C` ist der aktuelle Ort, `this.n` die Spieler je Team. O[1], O[3], O[4] stehen außen, O[2] ist immer der Center und stellt den Screen. Auswahl im Menü: `FELDER` (spiel.js). Licht und Kamera je Ort: `ANSICHT` (buehne.js).
+- Alles, was nur ab 4 gegen 4 gilt, hängt an `n>3` (`viele`). Der Freiplatz bleibt davon unberührt.
+- Verteidiger ohne Ball stehen auf der Ballseite eng und sinken auf der Gegenseite ab (`ABST`). Beim Drive helfen sie öfter als im 3 gegen 3 (`MEHR`), dadurch wird außen jemand frei: Zug zum Korb und Pass nach außen ist der wichtigste Spielzug.
+- Ringfarbe ab 4 gegen 4 rechnet die Flugzeit des Passes mit (`openness`, `NAH`). Grün ist selten, stimmt dafür: Rund drei Viertel dieser Pässe führen sofort zu einem freien Wurf.
+- Mitspieler werfen zugestellt nicht mehr, sondern passen zurück oder weiter. Zum Rebound gehen nur die nächsten (`holt`), sonst gibt es ein Knäuel.
+- Bot-Test Profi / All-Star, Punkte je Angriff: kluges Spiel 1,15 / 1,0 bis 1,2, nur durchziehen und passen 1,0 / 1,0. Zugelassen bei sauberem Mitlaufen 0,6 bis 0,8 / 0,8, Legende 0,9 bis 1,0. Liegt nah am Freiplatz. Die Bots erreichen in der Halle kaum Dunks, weil der Weg selten frei ist.
+- Aufwand je Bild: 5 gegen 5 braucht rund 530 Zeichenaufrufe, der Freiplatz rund 450. Die Zuschauer der Halle sind je Körperteil ein gemeinsames Mesh. Auf dem Handy noch nicht gemessen.
+
+## Fahrplan
 1. ~~0.2 Angriff rund machen~~ fertig (Rebound-Knopf, vier Dunks, Korblegerwert).
 2. ~~0.3 Gegner greift an, ganze Partie~~ fertig (Defense, Fouls, Free Throws, Spieluhr).
-3. ~~0.4 Partie fertig~~ fertig (Gegnerteams, Stufen, Statistik). Danach erst Feedback von Lukas sammeln und die Partie nachstellen (0.5), bevor die Karriere beginnt.
-4. **1.0 Karriere:** Werte, Training, Verträge, Geld, Vereine. Pro Spiel einige selbst gespielte Szenen je nach Minuten, Rest wird hochgerechnet (`sim.js` läuft ohne Grafik).
+3. ~~0.4 Partie fertig~~ fertig (Gegnerteams, Stufen, Statistik).
+4. ~~0.5 Hallentest~~ gebaut, Lukas testet. **Danach entscheidet er: 4 gegen 4 oder 5 gegen 5** (oder doch Freiplatz) als Grundlage für das endgültige Spiel.
+5. 0.6: Feedback zu 0.3, 0.4 und 0.5 umsetzen, gewählte Variante nachstellen.
+6. **1.0 Karriere** (Entscheidungen von Lukas, 22.12.2026):
+   - Einzelspieler-Karriere bis in die NBA, dort bis Titel und Hall of Fame. Reiner 3-gegen-3-Streetball werde schnell langweilig.
+   - Rund 20 Spiele pro Saison. Gespielt werden Ausschnitte mit mehreren Angriffen, Offense und Defense, immer nur auf einen Korb. Eigene Leistung, Entscheidungen und Timing bestimmen die Statistik und teilweise den Ausgang. Es darf schiefgehen.
+   - Hochspielen, besser werden, mehr Respekt.
+   - Team- und Starnamen leicht ironisch abgewandelt wie in PES 5/6. Statt Logos nur Farben, die ans Team erinnern. Kleines Projekt für ihn und ein, zwei Freunde.
+   - Er soll nicht immer Ballführer sein, eigene Position vermutlich Guard (noch nicht zu Ende besprochen).
 
 Langfristige Ideen von Lukas: eigener Rebound-Wert als Stat; Mitspieler mit eigenen Werten (auch Defense) traden und verpflichten, eigenes Team aufstellen.
 
 ## Offen
-- Läuft es auf dem Handy dauerhaft flüssig, auch nach 15 Minuten?
+- Läuft es auf dem Handy dauerhaft flüssig, auch nach 15 Minuten? Besonders die Halle mit 5 gegen 5.
+- Fragen an Lukas zu 0.5:
+  1. 4 gegen 4 oder 5 gegen 5: Bei welcher Variante behältst du den Überblick, und findest du deinen Spieler sofort?
+  2. Läuft die Halle auf deinem Handy so flüssig wie der Freiplatz?
+  3. Macht der Zug zum Korb mit Pass nach außen Spaß, oder ist es dir unter dem Korb zu eng?
 - Die Bots reagieren gleichmäßiger als ein Mensch. Ob sich der Gegner auf 30 zu leicht oder zu schwer anfühlt, kann nur Lukas sagen.
 - Fragen an Lukas zu 0.4:
   1. Welche Stufe ergibt für dich ein enges Spiel, und ist der Abstand zwischen den Stufen richtig?
