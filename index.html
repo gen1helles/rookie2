@@ -1,0 +1,103 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<title>Rookie 2: Freiplatz</title>
+<meta name="claude:search" content="Prototyp eines Basketballspiels fürs Handy im Hochformat: ein Angriff im 3 gegen 3 auf einem bunten Freiplatz am Abend, von schräg oben gesehen. Man steuert den Guard mit dem Daumen-Joystick, spielt Crossover, Wurftäuschung, Block und Pass und wirft mit einem Shot-Meter. Ähnlich wie New Star Soccer und NBA Street, mit 3D-Figuren im Chibi-Stil.">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Kanit:ital,wght@0,500;0,700;1,800&display=swap" rel="stylesheet">
+<style>
+:root{--nacht:#1f1c4d;--gelb:#ffd23f;--rot:#ff5a4a;--creme:#fff4dc;--tuerkis:#1cbcab;color-scheme:dark}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent;user-select:none;-webkit-user-select:none}
+html,body{margin:0;height:100%;overflow:hidden;background:#e8a765;color:var(--creme);font:500 16px/1.4 Kanit,"Trebuchet MS",sans-serif;overscroll-behavior:none;touch-action:none}
+canvas{position:fixed;inset:0;width:100%;height:100%;display:block;touch-action:none}
+#hud{z-index:2}
+[hidden]{display:none!important}
+button{font:inherit;color:inherit;border:0;cursor:pointer;touch-action:none}
+button:focus-visible,input:focus-visible{outline:3px solid #fff;outline-offset:3px}
+.top{position:fixed;z-index:3;left:12px;right:12px;top:10px;display:flex;align-items:center;gap:10px;pointer-events:none}
+.tafel{display:flex;align-items:stretch;background:var(--nacht);border-radius:14px;overflow:hidden;font-weight:700;box-shadow:0 4px 0 #0003}
+.tafel>div{padding:5px 13px;text-align:center;min-width:58px}.tafel b{display:block;font:italic 800 27px/1 Kanit,sans-serif}.tafel span{font-size:13px;line-height:1.1}
+#uhrBox{background:var(--rot);transition:background .2s}#uhrBox.ruhe{background:#3d41a0}
+#menuB{margin-left:auto;pointer-events:auto;width:48px;height:48px;border-radius:14px;background:var(--nacht);display:grid;place-items:center;box-shadow:0 4px 0 #0003}
+.akt{position:fixed;z-index:3;border-radius:50%;font:italic 800 20px/1 Kanit,sans-serif;box-shadow:0 6px 0 #0004,inset 0 0 0 5px #ffffff40;transition:transform .08s,opacity .2s}
+.akt.an{transform:translateY(4px) scale(.96);box-shadow:0 2px 0 #0004,inset 0 0 0 5px #fff}
+#wurf{width:112px;height:112px;right:18px;bottom:34px;background:var(--rot);color:#fff;font-size:25px}
+#block{width:72px;height:72px;right:134px;bottom:18px;background:var(--tuerkis);color:#0d2b3c;font-size:16px}
+#block.aus{opacity:.38}#block.ruf{background:var(--gelb)}
+#wurf.reb{font-size:21px}#wurf.jetzt{background:var(--gelb);color:#2a1650}
+.links #wurf{right:auto;left:18px}.links #block{right:auto;left:134px}
+#tipp{position:fixed;z-index:3;left:14px;right:14px;bottom:166px;text-align:center;pointer-events:none;font-weight:700;font-size:17px;line-height:1.25;color:#2a1650;text-wrap:balance}
+#tipp span{display:inline-block;background:var(--creme);border-radius:12px;padding:7px 14px;max-width:360px}
+#ruf{position:fixed;z-index:3;left:0;right:0;top:15%;text-align:center;pointer-events:none;font:italic 800 46px/1 Kanit,sans-serif;color:#fff;-webkit-text-stroke:9px var(--nacht);paint-order:stroke fill;opacity:0}
+#ruf small{display:block;font:700 18px/1.3 Kanit,sans-serif;-webkit-text-stroke:5px var(--nacht);paint-order:stroke fill;margin-top:4px}
+#ruf.los{animation:ruf 1.5s both}@keyframes ruf{0%{opacity:0;transform:scale(.4) rotate(-5deg)}13%{opacity:1;transform:scale(1.12) rotate(-3deg)}22%,80%{opacity:1;transform:scale(1) rotate(-3deg)}100%{opacity:0;transform:scale(1) translateY(-18px) rotate(-3deg)}}
+#schleier{position:fixed;inset:0;z-index:4;background:var(--nacht);opacity:0;pointer-events:none;transition:opacity .16s}
+.blatt{position:fixed;inset:auto 0 0 0;z-index:5;background:var(--nacht);border-radius:26px 26px 0 0;padding:22px 20px 24px;max-height:86%;overflow-y:auto;touch-action:pan-y}
+.blatt>*{max-width:460px;margin-inline:auto}
+h1,h2{font:italic 800 44px/1 Kanit,sans-serif;margin:0 auto 8px;color:var(--gelb)}h2{font-size:34px}p{margin:0 auto 14px}
+.steu{display:grid;grid-template-columns:auto 1fr;gap:5px 14px;margin:0 auto 16px;font-size:15.5px;line-height:1.3}.steu dt{font-weight:700;color:#fff}.steu dd{margin:0;color:#d9d3f5}
+.gross{display:block;width:100%;min-height:58px;border-radius:16px;background:var(--gelb);color:#2a1650;font:italic 800 24px/1 Kanit,sans-serif;box-shadow:0 5px 0 #c98f14;margin-top:12px}.gross:active{transform:translateY(3px);box-shadow:0 2px 0 #c98f14}
+.leise{display:block;width:100%;min-height:48px;background:#34318099;border-radius:14px;margin-top:12px;font-weight:700}
+.reg{display:grid;grid-template-columns:104px 1fr 34px;align-items:center;gap:10px;min-height:44px}.reg b{text-align:right}input[type=range]{width:100%;height:32px;accent-color:var(--gelb);touch-action:pan-x}
+.zahl{display:grid;grid-template-columns:repeat(3,1fr);gap:14px 8px;margin:14px auto 4px;text-align:center}.zahl b{display:block;font:italic 800 30px/1 Kanit,sans-serif;color:#fff}.zahl span{font-size:14px;color:#d9d3f5}
+.v{font-size:13px;color:#a9a3d8;text-align:center;margin:14px auto 0}
+@media(max-height:640px){#wurf{width:92px;height:92px;bottom:20px}#block{right:116px}.links #block{left:116px}#tipp{bottom:172px}#tipp span{font-size:15px}}
+@media(orientation:landscape){#tipp{bottom:14px;left:180px;right:220px}}
+@media(prefers-reduced-motion:reduce){#ruf.los{animation-name:ruf2}@keyframes ruf2{0%,100%{opacity:0}10%,85%{opacity:1}}}
+</style>
+</head>
+<body>
+<canvas id="buehne"></canvas>
+<canvas id="hud"></canvas>
+<div class="top" id="oben" hidden>
+ <div class="tafel"><div><b id="pkt">0</b><span>Punkte</span></div><div><b id="ang">1/10</b><span>Angriff</span></div><div id="uhrBox" class="ruhe"><b id="uhr">12</b><span>Sek.</span></div></div>
+ <button id="menuB" aria-label="Pause und Einstellungen"><svg width="22" height="22" viewBox="0 0 22 22"><path d="M5 3h4v16H5zM13 3h4v16h-4z" fill="currentColor"/></svg></button>
+</div>
+<div id="ruf" aria-live="polite"></div>
+<div id="tipp" hidden><span></span></div>
+<button class="akt" id="wurf" hidden>Wurf</button>
+<button class="akt" id="block" hidden>Block</button>
+<div id="schleier"></div>
+<section class="blatt" id="start">
+ <h1>Freiplatz</h1>
+ <p>10 Angriffe, 3 gegen 3. Die Uhr läuft erst, wenn du losläufst.</p>
+ <dl class="steu">
+  <dt>Daumen ziehen</dt><dd>laufen und dribbeln</dd>
+  <dt>Richtung reißen</dt><dd>Crossover, Gegner kann hinfallen</dd>
+  <dt>Wurf halten</dt><dd>im Grünen loslassen, nah am Korb Korbleger</dd>
+  <dt>Wurf antippen</dt><dd>Wurftäuschung</dd>
+  <dt>Rebound</dt><dd>so heißt der Wurf-Knopf bei freiem Ball: hinlaufen und abspringen</dd>
+  <dt>Mitspieler antippen</dt><dd>Pass (oder vom Wurf-Knopf in seine Richtung wischen)</dd>
+  <dt>Block</dt><dd>ein Mitspieler stellt sich deinem Gegner in den Weg</dd>
+ </dl>
+ <button class="gross" id="los" disabled>Lädt …</button>
+ <button class="leise" id="zuEin">Werte und Einstellungen</button>
+ <p class="v" id="best">Prototyp 0.2</p>
+</section>
+<section class="blatt" id="ein" hidden>
+ <h2>Einstellungen</h2>
+ <p>Probier ruhig Extreme aus: So fühlt sich später ein Karrierestart oder ein Star an.</p>
+ <label class="reg">Wurf<input type="range" min="5" max="99" id="shot"><b></b></label>
+ <label class="reg">Korbleger<input type="range" min="5" max="99" id="lay"><b></b></label>
+ <label class="reg">Dribbling<input type="range" min="5" max="99" id="drib"><b></b></label>
+ <label class="reg">Tempo<input type="range" min="5" max="99" id="speed"><b></b></label>
+ <label class="reg">Gegner<input type="range" min="0" max="99" id="lvl"><b></b></label>
+ <button class="leise" id="tonB">Ton: an</button>
+ <button class="leise" id="handB">Wurf-Knopf: rechts</button>
+ <button class="gross" id="einZu">Fertig</button>
+ <button class="leise" id="ende" hidden>Serie abbrechen</button>
+</section>
+<section class="blatt" id="fazit" hidden>
+ <h2 id="fTitel"></h2><p id="fText"></p><div class="zahl" id="fZahl"></div>
+ <button class="gross" id="noch">Nochmal</button><button class="leise" id="fEin">Werte und Einstellungen</button>
+</section>
+<script src="https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.min.js"></script>
+<script src="sim.js"></script>
+<script src="figuren.js"></script>
+<script src="buehne.js"></script>
+<script src="ton.js"></script>
+<script src="spiel.js"></script>
+</body>
+</html>

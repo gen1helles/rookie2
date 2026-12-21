@@ -1,0 +1,29 @@
+// Testspieler für die Simulation (nur Entwicklung)
+const {Sim,DT,rimD,dist,hyp,clamp,rand}=require('../sim.js');
+const g=()=>{let u=0;for(let i=0;i<6;i++)u+=Math.random();return (u-3)/.707};
+const go=(s,x,z)=>{const h=s.hero,dx=x-h.x,dz=z-h.z,l=hyp(dx,dz);s.inp=l<.1?{x:0,z:0,m:0}:{x:dx/l,z:dz/l,m:1}};
+function mk(name,jit){ const m={T:0}, spring=name.endsWith('+'); if(spring) name=name.slice(0,-1); // „+“ = nutzt den Rebound-Knopf
+ const shootNow=s=>{ if(!m.hold&&s.mine&&!s.hero.shot&&!s.hero.reb){ s.inp={x:0,z:0,m:0}; s.press(); if(s.hero.shot){m.hold=1; m.at=s.hero.shot.pt+g()*jit/s.hero.shot.fill;} } };
+ const rel=s=>{ if(m.hold&&(!s.hero.shot||s.hero.shot.done)) m.hold=0; if(m.hold&&s.hero.shot.mp>=Math.max(.32,m.at)){ s.release(); m.hold=0; } };
+ const P={
+  sofort(s){ if(rimD(s.hero)>6.6) go(s,s.hero.x*.9,6.2); else shootNow(s); },
+  gerade(s){ if(rimD(s.hero)>2.6) go(s,0,.6); else shootNow(s); },
+  cross(s){ const h=s.hero; if(m.dir==null){m.dir=h.x>0?-1:1;m.sw=.55} m.T+=DT; if(m.T<m.sw) s.inp={x:m.dir*.8,z:-.6,m:1}; else { if(!m.f){m.f=1;m.sg=-m.dir} const d=rimD(h); if(s.contest(h)<.12&&d<7.2&&m.T>m.sw+.3&&d>3.2) return shootNow(s); if(d<2.7) return shootNow(s); if(m.T<m.sw+.35) s.inp={x:m.sg*.85,z:-.5,m:1}; else go(s,m.sg*.5,.6); } },
+  klug(s){ const h=s.hero,d=rimD(h),c=s.contest(h); m.T+=DT; if(!s.mine){ go(s,h.x*.9,Math.min(h.z,5.6)); return; }
+    for(const i of[1,2]){ const a=s.A[i]; if(s.openness(a)>.8&&(rimD(a)<2.4||(m.T>1.5&&c>.3))&&s.t>(m.pt||0)){ m.pt=s.t+.6; s.pass(i); return; } }
+    if(c<.15&&d<6.9&&m.T>.8) return shootNow(s); if(d<2.6) return shootNow(s);
+    if(!m.sc&&m.T>.25){ m.sc=1; s.screen(); }
+    const S=s.A[2]; if(S.act==='toScreen'&&m.T<2.2){ s.inp={x:0,z:0,m:0}; return; } if(S.act==='screen'){ const sx=S.x+Math.sign(S.x-s.B[0].x||1)*.9; go(s,sx,S.z-.6); return; }
+    m.c=(m.c||0)-DT; if(m.c<=0){ m.c=rand(.4,.8); m.d=-(m.d||1);} s.inp={x:.75*m.d-h.x*.08,z:-.6,m:1}; const l=hyp(s.inp.x,s.inp.z); s.inp.x/=l; s.inp.z/=l; },
+  dish(s){ const h=s.hero,d=rimD(h); m.T+=DT; if(!s.mine){ go(s,0,5); return; } if(s.helper&&!m.p){ m.w=(m.w||0)+DT; if(m.w>.2){ m.p=1; s.pass(s.helper.man.i); return; } } if(d<2.4) return shootNow(s); if(!m.dir) m.dir=h.x>0?-1:1; if(m.T<.5) s.inp={x:m.dir*.8,z:-.6,m:1}; else go(s,-m.dir*.6,.6); },
+  roll(s){ const h=s.hero,d=rimD(h),S=s.A[2]; m.T+=DT; if(!s.mine){ go(s,0,5.5); return; } if(!m.sc){ if(rimD(h)>7) go(s,h.x,6.6); else { m.sc=1; s.press; s.screen(); } return; } if(S.act==='toScreen'){ s.inp={x:0,z:0,m:0}; return; } if(S.act==='screen'){ m.sg=S.sg; go(s,S.x+(S.x-s.B[0].x)*1.3,S.z-.5); return; } if(S.act==='roll'&&S.actT>.35&&s.openness(S)>.6&&!m.p){ m.p=1; s.pass(2); return; } if(s.contest(h)<.15&&d<6.9&&d>3||d<2.4) return shootNow(s); go(s,h.x*.5,.8); },
+  fake(s){ const h=s.hero,d=rimD(h); m.T+=DT; if(d>6.4&&!m.f){ go(s,h.x,6.0); return; } if(!m.f){ m.f=1; s.press(); m.r=m.T+.14; return; } if(m.r&&m.T>m.r){ s.release(); m.r=0; m.g=m.T; } if(m.r) return; if(d<2.7||(s.contest(h)<.1&&m.T>m.g+.35)) return shootNow(s); go(s,(h.x>0?-1:1)*1.1,.8); }
+ };
+ // Rebound: zum Landepunkt laufen, abspringen, wenn der Ball in gut 0,3 s greifbar ist (mit Streuung)
+ const reb=s=>{ const h=s.hero,b=s.ball,l=s.land||b; go(s,l.x,l.z); if(m.rt==null) m.rt=.32+g()*.09; const y=b.y+b.vy*m.rt-4.9*m.rt*m.rt; if(b.vy-9.8*m.rt<0&&y<2.95&&hyp(l.x-h.x,l.z-h.z)<1.2){ m.rt=null; s.press(); s.release(); } };
+ return s=>{ rel(s); if(m.hold||s.over) return; if(spring&&s.ball.st==='loose'&&!s.hero.shot) reb(s); else P[name](s); };
+}
+module.exports={mk};
+if(require.main===module){ const N=+process.argv[2]||1500, stufen=process.argv[3]?[+process.argv[3]]:[.3,.6], lay=+(process.argv[4]||.5); // node dev/bots.js Anzahl [Gegner 0..1] [Korbleger 0..1]
+ for(const lvl of stufen) for(const n of['sofort','gerade','gerade+','cross','fake','klug','klug+','dish','roll']){ const r={p:0,w:{},a:0,t:0,an:0,o:0,oj:0,du:0,df:0,gr:{}}; for(let i=0;i<N;i++){ const s=new Sim({lvl,st:{lay}}),b=mk(n,.035); s.phase='live'; let k=0; while(k++<120*25&&!s.over){ b(s); s.step(); for(const e of s.ev){ if(e.type==='cross'&&e.res==='ankle')r.an++; if(e.type==='oreb'){r.o++;if(e.jump)r.oj++;} if(e.type==='shot'&&e.art)e.made?r.du++:r.df++; if(e.type==='mshot'){r.ms=(r.ms||0)+1;r.mc=(r.mc||0)+e.c;r.mm=(r.mm||0)+e.made} if(e.type==='shot')r.gr[e.gr]=(r.gr[e.gr]||0)+1;} s.ev.length=0; if(!isFinite(s.hero.x)) throw 'NaN'; } if(!s.over) r.w.haengt=(r.w.haengt||0)+1; else { r.w[s.over.why]=(r.w[s.over.why]||0)+1; r.p+=s.over.pts||0; r.a+=s.over.ast?1:0; } r.t+=s.t; }
+  console.log(lvl,n.padEnd(7),'Pkt/Angr',(r.p/N).toFixed(2),'t',(r.t/N).toFixed(1),'ast',r.a,'mate',(r.ms||0)+'/'+(r.mm||0)+' c'+(r.mc/r.ms).toFixed(2),'ankle',r.an,'oreb',r.o+'/'+r.oj,'dunk',r.du+'/'+(r.du+r.df),JSON.stringify(r.w),JSON.stringify(r.gr)); } }
