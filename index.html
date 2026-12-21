@@ -41,8 +41,13 @@ h1,h2{font:italic 800 44px/1 Kanit,sans-serif;margin:0 auto 8px;color:var(--gelb
 .gross{display:block;width:100%;min-height:58px;border-radius:16px;background:var(--gelb);color:#2a1650;font:italic 800 24px/1 Kanit,sans-serif;box-shadow:0 5px 0 #c98f14;margin-top:12px}.gross:active{transform:translateY(3px);box-shadow:0 2px 0 #c98f14}
 .leise{display:block;width:100%;min-height:48px;background:#34318099;border-radius:14px;margin-top:12px;font-weight:700}
 .reg{display:grid;grid-template-columns:104px 1fr 34px;align-items:center;gap:10px;min-height:44px}.reg b{text-align:right}input[type=range]{width:100%;height:32px;accent-color:var(--gelb);touch-action:pan-x}
-.zwei{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-bottom:16px}
+.zwei{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:12px}.zwei .leise{margin-top:0}
 .zahl{display:grid;grid-template-columns:repeat(3,1fr);gap:14px 8px;margin:14px auto 4px;text-align:center}.zahl b{display:block;font:italic 800 30px/1 Kanit,sans-serif;color:#fff}.zahl span{font-size:14px;color:#d9d3f5}
+.wahl{display:grid;grid-template-columns:48px 1fr 48px;gap:8px;margin-bottom:12px}.wahl button{background:#343180;border-radius:14px;font:italic 800 26px/1 Kanit,sans-serif}
+#tKarte{background:#2b2866;border-radius:14px;border-left:12px solid var(--rot);padding:9px 12px 10px;min-height:104px}#tKarte b{display:flex;justify-content:space-between;align-items:baseline;gap:8px;font:italic 800 25px/1.1 Kanit,sans-serif;color:#fff}#tKarte b i{font:700 15px/1 Kanit,sans-serif;color:#d9d3f5;white-space:nowrap}#tKarte span{display:block;font-size:15.5px;line-height:1.3;color:#d9d3f5;margin-top:4px}
+.stufen{display:grid;grid-template-columns:repeat(4,1fr);gap:8px}.stufen button{min-height:48px;border-radius:14px;background:#343180;font-weight:700;padding:0 2px}.stufen button[aria-pressed=true]{background:var(--creme);color:#2a1650}
+summary{min-height:48px;display:flex;align-items:center;justify-content:center;font-weight:700;cursor:pointer}details .steu{margin-top:6px}
+h3{font:700 17px/1.2 Kanit,sans-serif;margin:20px auto 6px;color:#fff}.liste{display:grid;gap:0}.liste div{display:grid;grid-template-columns:14px 1fr auto;gap:10px;align-items:center;min-height:36px;border-top:1px solid #ffffff1f;font-size:15.5px}.liste i{width:14px;height:14px;border-radius:4px}.liste b{font-variant-numeric:tabular-nums}.liste small{color:#d9d3f5;font-size:14px}
 .v{font-size:13px;color:#a9a3d8;text-align:center;margin:14px auto 0}
 @media(max-height:640px){#wurf{width:92px;height:92px;bottom:20px}#block{right:116px}.links #block{left:116px}#tipp{bottom:172px}#tipp span{font-size:15px}}
 @media(orientation:landscape){#tipp{bottom:14px;left:180px;right:220px}}
@@ -53,48 +58,53 @@ h1,h2{font:italic 800 44px/1 Kanit,sans-serif;margin:0 auto 8px;color:var(--gelb
 <canvas id="buehne"></canvas>
 <canvas id="hud"></canvas>
 <div class="top" id="oben" hidden>
- <div class="tafel"><div><b id="pkt">0</b><span id="pktL">PTS</span></div><div><b id="ang">4:00</b><span id="angL">Offense</span></div><div id="uhrBox" class="ruhe"><b id="uhr">12</b><span>Sek.</span></div></div>
+ <div class="tafel"><div><b id="pkt">0</b><span id="pktL">Punkte</span></div><div><b id="ang">4:00</b><span id="angL">Offense</span></div><div id="uhrBox" class="ruhe"><b id="uhr">12</b><span>Sek.</span></div></div>
  <button id="menuB" aria-label="Pause und Einstellungen"><svg width="22" height="22" viewBox="0 0 22 22"><path d="M5 3h4v16H5zM13 3h4v16h-4z" fill="currentColor"/></svg></button>
 </div>
 <div id="ruf" aria-live="polite"></div>
 <div id="tipp" hidden><span></span></div>
-<button class="akt" id="wurf" hidden>Shoot</button>
+<button class="akt" id="wurf" hidden>Wurf</button>
 <button class="akt" id="block" hidden>Screen</button>
 <div id="schleier"></div>
 <section class="blatt" id="start">
  <h1>Freiplatz</h1>
- <p>3 gegen 3, ein Korb. Offense und Defense im Wechsel, du steuerst immer nur dich selbst.</p>
+ <div class="wahl"><button id="tL" aria-label="Voriger Gegner">‹</button><div id="tKarte" aria-live="polite"></div><button id="tR" aria-label="Nächster Gegner">›</button></div>
+ <div class="stufen" id="stufen" role="group" aria-label="Schwierigkeit"></div>
  <button class="gross" id="los" disabled>Lädt …</button>
- <div class="zwei"><button class="leise" id="ubO">Practice Offense</button><button class="leise" id="ubD">Practice Defense</button></div>
+ <div class="zwei"><button class="leise" id="ubO">Offense üben</button><button class="leise" id="ubD">Defense üben</button><button class="leise" id="zuStats">Statistik</button><button class="leise" id="zuEin">Einstellungen</button></div>
+ <details id="hilfe"><summary>Steuerung</summary>
  <dl class="steu">
   <dt>Daumen ziehen</dt><dd>laufen und dribbeln</dd>
   <dt>Richtung reißen</dt><dd>Crossover, mit Glück ein Ankle Breaker</dd>
-  <dt>Shoot halten</dt><dd>im Grünen loslassen, nah am Korb Layup oder Dunk</dd>
-  <dt>Shoot antippen</dt><dd>Pump Fake</dd>
-  <dt>Mitspieler antippen</dt><dd>Pass (oder vom Shoot-Knopf in seine Richtung wischen)</dd>
+  <dt>Wurf halten</dt><dd>im Grünen loslassen, nah am Korb Layup oder Dunk</dd>
+  <dt>Wurf antippen</dt><dd>Pump Fake</dd>
+  <dt>Mitspieler antippen</dt><dd>Pass (oder vom Wurf-Knopf in seine Richtung wischen)</dd>
   <dt>Screen</dt><dd>ein Mitspieler stellt sich deinem Gegner in den Weg</dd>
   <dt>In der Defense</dt><dd>derselbe Knopf ist je nach Lage Steal, Block oder Rebound</dd>
- </dl>
- <button class="leise" id="zuEin">Werte und Einstellungen</button>
- <p class="v" id="best">Prototyp 0.3</p>
+ </dl></details>
+ <p class="v" id="best">Prototyp 0.4</p>
 </section>
 <section class="blatt" id="ein" hidden>
  <h2>Einstellungen</h2>
  <p>Probier ruhig Extreme aus: So fühlt sich später ein Karrierestart oder ein Star an.</p>
- <label class="reg">Shooting<input type="range" min="5" max="99" id="shot"><b></b></label>
+ <label class="reg">Wurf<input type="range" min="5" max="99" id="shot"><b></b></label>
  <label class="reg">Layup<input type="range" min="5" max="99" id="lay"><b></b></label>
- <label class="reg">Handles<input type="range" min="5" max="99" id="drib"><b></b></label>
- <label class="reg">Speed<input type="range" min="5" max="99" id="speed"><b></b></label>
+ <label class="reg">Dribbling<input type="range" min="5" max="99" id="drib"><b></b></label>
+ <label class="reg">Tempo<input type="range" min="5" max="99" id="speed"><b></b></label>
  <label class="reg">Gegner<input type="range" min="0" max="99" id="lvl"><b></b></label>
  <label class="reg">Minuten<input type="range" min="3" max="5" step="1" id="dauer"><b></b></label>
  <button class="leise" id="tonB">Ton: an</button>
- <button class="leise" id="handB">Shoot-Knopf: rechts</button>
+ <button class="leise" id="handB">Wurf-Knopf: rechts</button>
  <button class="gross" id="einZu">Fertig</button>
  <button class="leise" id="ende" hidden>Spiel abbrechen</button>
 </section>
 <section class="blatt" id="fazit" hidden>
  <h2 id="fTitel"></h2><p id="fText"></p><div class="zahl" id="fZahl"></div>
- <button class="gross" id="noch">Rematch</button><button class="leise" id="fMenu">Menü</button><button class="leise" id="fEin">Werte und Einstellungen</button>
+ <button class="gross" id="noch">Revanche</button><div class="zwei"><button class="leise" id="fMenu">Menü</button><button class="leise" id="fStats">Statistik</button></div>
+</section>
+<section class="blatt" id="stats" hidden>
+ <h2>Statistik</h2><div id="sInhalt"></div>
+ <button class="gross" id="sZu">Fertig</button>
 </section>
 <script src="https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.min.js"></script>
 <script src="sim.js"></script>
