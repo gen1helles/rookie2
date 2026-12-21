@@ -16,18 +16,19 @@ Lies zuerst ENTWICKLUNG.md. Mehr ist zum Einstieg nicht nötig.
   - Sonnet, mittel: Menüs, Texte, Statistik, Farben, kleine Fehler, Werte nach klarer Vorgabe ändern.
   - Hängt Sonnet nach zwei Versuchen am selben Fehler: Wechsel zu Opus empfehlen.
 - Nur die betroffene Datei lesen: erst `grep -n`, dann gezielter Bereich. Nach einem Edit nicht zur Kontrolle neu lesen.
-- Balancing ohne Bild prüfen: `node dev/bots.js 300 | cut -c1-140` (ca. 15–30 s), einzeln: `node dev/bots.js Anzahl Gegner Korbleger` (0..1), Stufen parallel starten. Screenshots nur bei Optik-Änderungen.
-- Testseite: `three` 0.160.0 per `npm pack` laden und entpacken, Pfad zu `build/three.min.js` in `THREE_JS`. In der Cloud zusätzlich `pip install playwright pillow` und `CHROMIUM=/opt/pw-browsers/chromium`; `PORT` ändern, um Tests parallel zu starten.
+- Balancing ohne Bild prüfen: `node dev/bots.js 300 | cut -c1-140` (ca. 15–30 s), einzeln: `node dev/bots.js Anzahl Gegner Korbleger` (0..1), Defense: `node dev/bots_def.js 300 0.6`. Stufen parallel starten. Screenshots nur bei Optik-Änderungen.
+- Testseite: `three` 0.160.0 per `npm pack` laden und entpacken, Pfad zu `build/three.min.js` in `THREE_JS`. In der Cloud zusätzlich `pip install playwright pillow`; `PORT` ändern, um Tests parallel zu starten.
 
 ## Dateien (kein Build-Schritt, Ladereihenfolge wie in index.html)
 | Datei | Inhalt |
 |---|---|
 | `sim.js` | Spiellogik ohne Grafik, 120 Schritte/s: Bewegung, Crossover, Verteidiger, Mitspieler, Pass, Wurf, Rebound. Läuft auch in Node |
+| `gegner.js` | erweitert `sim.js`: Gegner im Angriff, eigene Defense, Steal/Block/Fouls, Stellwerte `GEG` |
 | `figuren.js` | 3D-Figuren, prozedurales Skelett, alle Posen in `Figur.update` |
 | `buehne.js` | Platz, Korb, Netz, Publikum, Licht, Kamera, Partikel |
 | `ton.js` | erzeugte Klänge |
 | `spiel.js` | Ablauf, Joystick, Knöpfe, Shot-Meter, Texte, Speicher (`rookie2_v1`) |
-| `dev/bots.js` | Testspieler für das Balancing |
-| `dev/seite.py`, `dev/bildfolge.py`, `dev/test_echtzeit.py` | Browser-Tests, Bildfolgen für Animationen |
+| `dev/bots.js`, `dev/bots_def.js` | Testspieler für das Balancing (Offense, Defense) |
+| `dev/seite.py`, `dev/bildfolge.py`, `dev/test_partie.py` | Browser-Tests (ganze Partie ohne Bild), Bildfolgen für Animationen |
 
 Die Logik meldet Ereignisse über `sim.ev`; `spiel.js` macht daraus Ton, Text und Effekte.
