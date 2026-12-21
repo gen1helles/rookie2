@@ -1,5 +1,5 @@
-// Testspieler für die Simulation (nur Entwicklung). Gegnerteam wählen: TEAM=rain node dev/bots.js 300
-const {Sim,DT,rimD,dist,hyp,clamp,rand}=require('../gegner.js'), {TEAMS}=require('../gegner.js'), TM=(TEAMS.find(t=>t.id===process.env.TEAM)||TEAMS[0]).tm;
+// Testspieler für die Simulation (nur Entwicklung). Gegnerteam wählen: TEAM=rain node dev/bots.js 300. Halle: N=4 oder N=5 davor
+const {Sim,DT,rimD,dist,hyp,clamp,rand}=require('../gegner.js'), {TEAMS}=require('../gegner.js'), TM=(TEAMS.find(t=>t.id===process.env.TEAM)||TEAMS[0]).tm, FELD=process.env.N>3?{ort:'halle',n:+process.env.N}:{};
 const g=()=>{let u=0;for(let i=0;i<6;i++)u+=Math.random();return (u-3)/.707};
 const go=(s,x,z)=>{const h=s.hero,dx=x-h.x,dz=z-h.z,l=hyp(dx,dz);s.inp=l<.1?{x:0,z:0,m:0}:{x:dx/l,z:dz/l,m:1}};
 function mk(name,jit){ const m={T:0}, spring=name.endsWith('+'); if(spring) name=name.slice(0,-1); // „+“ = nutzt den Rebound-Knopf
@@ -10,7 +10,7 @@ function mk(name,jit){ const m={T:0}, spring=name.endsWith('+'); if(spring) name
   gerade(s){ if(rimD(s.hero)>2.6) go(s,0,.6); else shootNow(s); },
   cross(s){ const h=s.hero; if(m.dir==null){m.dir=h.x>0?-1:1;m.sw=.55} m.T+=DT; if(m.T<m.sw) s.inp={x:m.dir*.8,z:-.6,m:1}; else { if(!m.f){m.f=1;m.sg=-m.dir} const d=rimD(h); if(s.contest(h)<.12&&d<7.2&&m.T>m.sw+.3&&d>3.2) return shootNow(s); if(d<2.7) return shootNow(s); if(m.T<m.sw+.35) s.inp={x:m.sg*.85,z:-.5,m:1}; else go(s,m.sg*.5,.6); } },
   klug(s){ const h=s.hero,d=rimD(h),c=s.contest(h); m.T+=DT; if(!s.mine){ go(s,h.x*.9,Math.min(h.z,5.6)); return; }
-    for(const i of[1,2]){ const a=s.A[i]; if(s.openness(a)>.8&&(rimD(a)<2.4||(m.T>1.5&&c>.3))&&s.t>(m.pt||0)){ m.pt=s.t+.6; s.pass(i); return; } }
+    for(let i=1;i<s.n;i++){ const a=s.A[i]; if(s.openness(a)>.8&&(rimD(a)<2.4||(m.T>1.5&&c>.3))&&s.t>(m.pt||0)){ m.pt=s.t+.6; s.pass(i); return; } }
     if(c<.15&&d<6.9&&m.T>.8) return shootNow(s); if(d<2.6) return shootNow(s);
     if(!m.sc&&m.T>.25){ m.sc=1; s.screen(); }
     const S=s.A[2]; if(S.act==='toScreen'&&m.T<2.2){ s.inp={x:0,z:0,m:0}; return; } if(S.act==='screen'){ const sx=S.x+Math.sign(S.x-s.B[0].x||1)*.9; go(s,sx,S.z-.6); return; }
@@ -26,5 +26,5 @@ function mk(name,jit){ const m={T:0}, spring=name.endsWith('+'); if(spring) name
 }
 module.exports={mk};
 if(require.main===module){ const N=+process.argv[2]||1500, stufen=process.argv[3]?[+process.argv[3]]:[.3,.6], lay=+(process.argv[4]||.5); // node dev/bots.js Anzahl [Gegner 0..1] [Korbleger 0..1] [nur diese, z. B. klug,dish]
- for(const lvl of stufen) for(const n of process.argv[5]?process.argv[5].split(','):['sofort','gerade','gerade+','cross','fake','klug','klug+','dish','roll']){ const r={p:0,w:{},a:0,t:0,an:0,o:0,oj:0,du:0,df:0,gr:{}}; for(let i=0;i<N;i++){ const s=new Sim({lvl,st:{lay},tm:TM}),b=mk(n,.035); s.phase='live'; let k=0; while(k++<120*25&&!s.over){ b(s); s.step(); for(const e of s.ev){ if(e.type==='cross'&&e.res==='ankle')r.an++; if(e.type==='oreb'){r.o++;if(e.jump)r.oj++;} if(e.type==='shot'&&e.art)e.made?r.du++:r.df++; if(e.type==='mshot'){r.ms=(r.ms||0)+1;r.mc=(r.mc||0)+e.c;r.mm=(r.mm||0)+e.made} if(e.type==='shot')r.gr[e.gr]=(r.gr[e.gr]||0)+1;} s.ev.length=0; if(!isFinite(s.hero.x)) throw 'NaN'; } if(!s.over) r.w.haengt=(r.w.haengt||0)+1; else { r.w[s.over.why]=(r.w[s.over.why]||0)+1; r.p+=(s.over.pts||0)+(s.over.ft||0)*.75; r.a+=s.over.ast?1:0; } r.t+=s.t; }
+ for(const lvl of stufen) for(const n of process.argv[5]?process.argv[5].split(','):['sofort','gerade','gerade+','cross','fake','klug','klug+','dish','roll']){ const r={p:0,w:{},a:0,t:0,an:0,o:0,oj:0,du:0,df:0,gr:{}}; for(let i=0;i<N;i++){ const s=new Sim({...FELD,lvl,st:{lay},tm:TM}),b=mk(n,.035); s.phase='live'; let k=0; while(k++<120*25&&!s.over){ b(s); s.step(); for(const e of s.ev){ if(e.type==='cross'&&e.res==='ankle')r.an++; if(e.type==='oreb'){r.o++;if(e.jump)r.oj++;} if(e.type==='shot'&&e.art)e.made?r.du++:r.df++; if(e.type==='mshot'){r.ms=(r.ms||0)+1;r.mc=(r.mc||0)+e.c;r.mm=(r.mm||0)+e.made} if(e.type==='shot')r.gr[e.gr]=(r.gr[e.gr]||0)+1;} s.ev.length=0; if(!isFinite(s.hero.x)) throw 'NaN'; } if(!s.over) r.w.haengt=(r.w.haengt||0)+1; else { r.w[s.over.why]=(r.w[s.over.why]||0)+1; r.p+=(s.over.pts||0)+(s.over.ft||0)*.75; r.a+=s.over.ast?1:0; } r.t+=s.t; }
   console.log(lvl,n.padEnd(7),'Pkt/Angr',(r.p/N).toFixed(2),'t',(r.t/N).toFixed(1),'ast',r.a,'mate',(r.ms||0)+'/'+(r.mm||0)+' c'+(r.mc/r.ms).toFixed(2),'ankle',r.an,'oreb',r.o+'/'+r.oj,'dunk',r.du+'/'+(r.du+r.df),JSON.stringify(r.w),JSON.stringify(r.gr)); } }
