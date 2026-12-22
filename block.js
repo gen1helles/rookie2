@@ -1,6 +1,6 @@
 'use strict';
 /* Rhythmus der Saison (NBA), ohne Grafik: Topspiele und Pokal je Block, Blockziel, Schonen, höchstens eine Unterbrechung zwischen zwei Spielen. Erweitert nba.js. Bildschirme: block_ui.js.
-   L.pokal = {hf, f}: Halbfinale und Finale, 1 gewonnen, 0 verloren. Pokalspiele stehen im Spielplan (plan[].top), zählen auch für die Tabelle und ersetzen ein Topspiel.
+   L.pokal = {hf, f}: Halbfinale und Finale, 1 gewonnen, 0 verloren. L.pokAn: Pokalspiel (Spiel ab 0), das schon angekündigt ist. Pokalspiele stehen im Spielplan (plan[].top), zählen auch für die Tabelle und ersetzen ein Topspiel.
    L.bz = {b, wahl:[{art, n, st, lohn:[Art, Betrag]}], an, start}: Ziele für Block b, an = gewähltes. start = Stand zu Blockbeginn. L.bzE = {ok, text, lohn}: wie der letzte Block ausging. L.schon: geschonte Spiele. L.unt: nach diesem Spiel gab es schon eine Unterbrechung. */
 (function(G){
 const node=typeof module!=='undefined', X=node?require('./karriere.js'):G.KARRIERE, A=X.nba, LW=A.LW;
@@ -26,9 +26,16 @@ function topspiele(L,b){ const von=b*LW.block,I=[...Array(LW.block)].map((_,i)=>
 /* Aus runde() in nba.js, auch wenn man selbst nicht gespielt hat */
 function pokal(K,top,sieg){ const L=K.liga,hf=top==='Pokal-Halbfinale'; if(!hf&&top!=='Pokalfinale'||!L.pokal) return; L.pokal[hf?'hf':'f']=sieg?1:0; if(!sieg) return; K.geld+=BW.pokal[hf?0:1]; if(hf) A.moment(K,'pokal','Ins Pokalfinale eingezogen'); else X.ruhm.gewinne(K,'pokal'); }
 
+/* Ist das nächste Spiel im Pokal? */
+const pokalSpiel=K=>{ const L=K.liga; return !L.po&&L.nr<LW.spiele&&/^Pokal/.test(L.plan[L.nr].top||''); };
+/* Vor einem Pokalspiel kommt einmal der goldene Bildschirm (Phase pokal) */
+const pokalOffen=K=>!!K.liga.los&&pokalSpiel(K)&&K.liga.pokAn!==K.liga.nr;
+/* Das nächste Pokalspiel, solange es noch vor einem liegt und nicht gerade ansteht: {top, sp: Nummer des Spiels}, sonst null */
+function pokalPlan(K){ const L=K.liga,P=L.pokal; if(L.po||pokalSpiel(K)) return null; const top=P&&P.hf?'Pokalfinale':'Pokal-Halbfinale',b=P&&P.hf?2:1; if(P&&(P.f!=null||P.hf===0)||!P&&L.nr>LW.block) return null; const i=L.plan.findIndex(p=>p.top===top),sp=(i<0?BW.slot[b][b-1]:i)+1; return sp>L.nr?{top,sp}:null; }
+
 /* ---------- Rhythmus ----------
    Zwischen zwei Spielen gibt es höchstens eine Unterbrechung: Szene, Interview, Verletzung, Angebot, Markenzeichen, Auszeichnung, geschontes Spiel. Was warten kann, fragt frei() und kommt sonst nach dem nächsten Spiel. Nach einem Block ist die Pause selbst die Unterbrechung. */
-const stelle=L=>L.po?'p'+L.spiele.length:L.nr, frei=K=>{ const L=K.liga; return L.unt!==stelle(L)&&(!!L.po||L.nr===0||L.nr%LW.block>0); }, stoere=K=>{ const L=K.liga; if(L.los) L.unt=stelle(L); };
+const stelle=L=>L.po?'p'+L.spiele.length:L.nr, frei=K=>{ const L=K.liga; return L.unt!==stelle(L)&&!pokalOffen(K)&&(!!L.po||L.nr===0||L.nr%LW.block>0); }, stoere=K=>{ const L=K.liga; if(L.los) L.unt=stelle(L); };
 
 /* ---------- Schonen ---------- nur Alltagsspiele */
 const darfSchonen=K=>{ const L=K.liga; return !L.po&&!!L.los&&L.nr<LW.spiele&&!L.plan[L.nr].top&&L.wahl<=0&&(L.schon||0)<BW.schon.max&&L.en<BW.schon.ab; }, schonCoach=K=>BW.schon.coach[Math.min(K.liga.schon||0,2)];
@@ -78,8 +85,9 @@ function belohne(K,[k,v]){ const L=K.liga; if(k==='geld') K.geld+=v; else if(k==
 function auswerten(K){ const L=K.liga,s=stand(K); L.bzE=s?{ok:s.ok?1:0,art:s.art,st:L.bz.wahl[L.bz.an].st,text:s.text,lohn:s.lohn}:null; if(s&&s.ok) belohne(K,s.lohn); }
 
 /* Stände vor 0.10.5: Steht ein Block erst bevor, bekommt er schon die neuen Topspiele. Ein laufender Block bleibt, wie er ist. */
-function lade(K){ const L=K.liga; if(L.vorb==null&&L.r&&!L.po&&K.phase!=='spiel'&&L.nr===L.block*LW.block&&L.nr<LW.spiele) topspiele(L,L.block); }
+function lade(K){ const L=K.liga; if(L.vorb==null&&L.r&&!L.po&&K.phase!=='spiel'&&L.nr===L.block*LW.block&&L.nr<LW.spiele) topspiele(L,L.block);
+ if(K.phase==='nba'&&pokalOffen(K)){ L.pokAn=L.nr; K.phase='pokal'; } } // Stände vor 0.11.1, die schon vor dem Pokalspiel stehen
 
-X.bl={lade,BW,ART,topspiele,pokal,frei,stoere,darfSchonen,schonCoach,schone,ziele,schritt,waehle,stand,zielText,auswerten};
+X.bl={lade,BW,ART,topspiele,pokal,pokalSpiel,pokalOffen,pokalPlan,frei,stoere,darfSchonen,schonCoach,schone,ziele,schritt,waehle,stand,zielText,auswerten};
 if(node) module.exports=X;
 })(typeof window!=='undefined'?window:globalThis);

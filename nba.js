@@ -175,7 +175,7 @@ function abpfiff(K,S,r){
  L.spiele.push([p.g,S.m,S.g,S.ot?1:0,r.note,b.pkt,b.a,b.r,b.s,p.top?1:0,L.po?L.po.runde:0]);
  K.bericht={nba:1,g:p.g,m:S.m,gg:S.g,ot:S.ot?1:0,note:r.note,box:b,min,vl:r.vl,plus:r.plus.filter(q=>q[2]-q[1]>=.05),warum,sw,rek,zur,duell:S.milo,wer:p.milo?N.RIVALE.kurz:p.star.name,en:[en0,L.en],neu,hinweis,top:p.top,geschenk:X.abschied.geschenk(K,p.g)}; if(!L.po) L.starPkt=p.milo?undefined:S.milo;
  if(L.po) poSpiel(K,r.sieg,S); else { runde(K,S.m,S.g,p.milo?S.milo:null); nachRunde(K); }
- if(L.pokal&&L.pokal.hf&&p.top==='Pokal-Halbfinale') K.bericht.neu.unshift('Im Pokalfinale!'); const bs=X.bl.stand(K); if(bs&&bs.ok&&!K.liga.bz.da&&!['en','platz','coach'].includes(bs.art)){ L.bz.da=1; K.bericht.neu.push('Blockziel geschafft'); }
+ const bs=X.bl.stand(K); if(bs&&bs.ok&&!K.liga.bz.da&&!['en','platz','coach'].includes(bs.art)){ L.bz.da=1; K.bericht.neu.push('Blockziel geschafft'); }
  const still=!L.po&&(L.verl&&L.verl.neu||L.ehrNeu&&L.ehrNeu.length); K.spiel=null; K.phase='bericht'; K.er=null; K.szenen=still?[]:STORY.szenen(K,'spiel'); if(!still&&!K.szenen.length&&X.bl.frei(K)&&!X.sh.neu(K)&&!K.angebot){ const er=X.er.plane(K); K.szenen=X.um.interview(K,'',er); if(!K.szenen.length) K.er=er; } // höchstens eine Unterbrechung bis zum nächsten Spiel
 }
 function nachRunde(K){ const L=K.liga,ende=L.nr%LW.block===0; energie(L,(ende?LW.energie.block+X.gd.jeBlock(K):LW.energie.pause)+X.an.kochEn(K)); if(ende&&L.nr<LW.spiele) X.bl.topspiele(L,L.nr/LW.block); if(ende){ X.ruhm.rennen(K); if(L.nr===LW.spiele) X.ruhm.ehren(K); } L.wahl=ende?3:1; if(L.nr>=LW.spiele&&platz(L)>8) L.wahl=0; }
@@ -184,7 +184,7 @@ function verletze(K,art,was){ const L=K.liga; if(!art){ let u=Math.random(); art
 function verletzt(K,hurt){ const v=K.liga.verl; v.neu=0; v.hurt=hurt&&v.art==='leicht'?1:0; weiter(K); }
 /* Verpasste Spiele simulieren, höchstens bis zum Ende des Blocks oder der Serie */
 function pausiere(K){ const L=K.liga,v=L.verl,A=[],W=[]; let halt=0; X.lg.merken(K);
- while(v.rest>0&&!halt){ const p=plan(K),[m,g]=simuliere(L,L.team,p.g); v.rest--; L.aus++; X.um.loese(K,W,m>g,null); energie(L,LW.energie.verpasst); A.push([p.g,m,g]); if(L.po){ poSpiel(K,m>g,null); halt=!!L.po.vorbei; } else { runde(K,m,g,p.milo?miloPkt(L):null); nachRunde(K); halt=L.nr%LW.block===0; } }
+ while(v.rest>0&&!halt){ const p=plan(K),[m,g]=simuliere(L,L.team,p.g); v.rest--; L.aus++; X.um.loese(K,W,m>g,null); energie(L,LW.energie.verpasst); A.push([p.g,m,g,p.top]); if(L.po){ poSpiel(K,m>g,null); halt=!!L.po.vorbei; } else { runde(K,m,g,p.milo?miloPkt(L):null); nachRunde(K); halt=L.nr%LW.block===0; } }
  L.pause={spiele:A,rest:v.rest,was:v.was,art:v.art,warum:W}; if(v.rest<=0){ L.verl=null; L.zur=1; } K.phase='pause'; L.pauseNr=L.nr; X.bl.stoere(K); K.szenen=L.po?STORY.szenen(K,'spiel'):[]; }
 
 /* ---------- Entscheidungen ---------- */
@@ -208,6 +208,7 @@ function weiter(K){ const L=K.liga,v=L.verl,S=K.sommer; K.echo=null; if(K.ende) 
  if(K.szenen.length){ K.phase='szene'; X.bl.stoere(K); return; }
  if(K.kasse&&!L.po&&!L.fertig){ K.phase='geld'; return; }
  if(!L.los){ K.phase='vorsaison'; return; } if(L.fertig){ K.phase=L.ehrNeu&&L.ehrNeu.length?'ehrung':L.rueck?'vitrine':'rueckblick'; return; }
+ if(L.ehrNeu&&L.ehrNeu[0]==='pokal'){ K.phase='ehrung'; X.bl.stoere(K); return; } // Pokalsieg: sofort feiern, vor allem anderen
  if(v&&v.neu){ K.phase='verletzt'; X.bl.stoere(K); return; }
  const frei=X.bl.frei(K)&&!(L.ehrNeu&&L.ehrNeu.length)&&!(v&&!v.hurt&&v.rest>0); // was warten kann, wartet
  if(frei&&X.sh.neu(K)){ K.phase='mz'; X.bl.stoere(K); return; }
@@ -223,6 +224,7 @@ function weiter(K){ const L=K.liga,v=L.verl,S=K.sommer; K.echo=null; if(K.ende) 
  if(v&&!v.hurt&&v.rest>0){ pausiere(K); return; }
  if(frei&&X.sh.bereit(K)){ K.phase='schuh'; X.bl.stoere(K); return; }
  if(X.bl.schritt(K)) return;
+ if(X.bl.pokalOffen(K)){ L.pokAn=L.nr; K.phase='pokal'; X.bl.stoere(K); return; }
  X.er.lageWahl(K); K.phase='nba'; }
 function blockFertig(K){ const L=K.liga; if(L.wahl>0) return; X.gd.zahltag(K); L.block++; L.check=L.ang=L.wirkt=null; L.wahl=0; if(L.nr<LW.spiele){ if(L.vorb!==L.block) X.bl.topspiele(L,L.block); X.um.angebot(K); } weiter(K); }
 

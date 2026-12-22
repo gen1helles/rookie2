@@ -107,7 +107,7 @@ const DEUTLICH=4;
 /* Spielverlauf: oben führt das eigene Team. Volle Punkte sind gute eigene Szenen, leere Ringe schlechte */
 function kurve(b){ const L=b.vl; if(!L||L.length<3) return ''; const W=220,H=80,E=Math.max(K.liga?48:40,L[L.length-1][0]),mx=Math.max(8,...L.map(q=>Math.abs(q[1])),Math.abs(b.m-b.gg)),X=t=>5+t/E*(W-10),Y=d=>H/2-d/mx*(H/2-7),P=[[0,0],...L,[E,b.m-b.gg]].map(q=>X(q[0]).toFixed(1)+' '+Y(q[1]).toFixed(1));
  return `<svg class="kurve" viewBox="0 0 ${W} ${H}" role="img" aria-label="Spielverlauf"><path d="M5 ${H/2}H${W-5}" stroke="#6d68b8" stroke-width="2" stroke-dasharray="3 5"/><path d="M${P.join('L')}" fill="none" stroke="#fff" stroke-width="2.6" stroke-linejoin="round" stroke-linecap="round"/>${L.filter(q=>q[2]).map(q=>`<circle cx="${X(q[0]).toFixed(1)}" cy="${Y(q[1]).toFixed(1)}" r="${q[2]>0?5:4}" ${q[2]>0?'fill="#5dff9b" stroke="#1f1c4d" stroke-width="1.5"':'fill="#1f1c4d" stroke="#ff9a8c" stroke-width="2.4"'}/>`).join('')}</svg>`; }
-function ergebnis(b,W,mehr){ Kulisse.ende(b.m>b.gg,[K.nr,K.liga&&K.liga.jahr,K.liga&&K.liga.nr,b.m,b.gg].join()); const gabe=b.geschenk, neu=[...gabe?['']:[],...b.neu||[]], chip=gabe?`<span>${gabe}</span>`:neu.length?`<span class="chip">${neu[0]}</span>`:b.hinweis?'<span>Du bist wieder fit.</span>':'', plus=[...b.plus].sort((x,y)=>y[2]-y[1]-x[2]+x[1]).slice(0,2).filter(q=>q[2]-q[1]>=.05), w=W.filter(q=>Math.abs(q[1])>=DEUTLICH), x=b.box;
+function ergebnis(b,W,mehr){ Kulisse.ende(b.m>b.gg,[K.nr,K.liga&&K.liga.jahr,K.liga&&K.liga.nr,b.m,b.gg].join()); const gabe=b.geschenk, neu=[...gabe||b.pokal?['']:[],...(b.neu||[]).filter(t=>t!=='Im Pokalfinale!')], chip=b.pokal?b.pokal:gabe?`<span>${gabe}</span>`:neu.length?`<span class="chip">${neu[0]}</span>`:b.hinweis?'<span>Du bist wieder fit.</span>':'', plus=[...b.plus].sort((x,y)=>y[2]-y[1]-x[2]+x[1]).slice(0,2).filter(q=>q[2]-q[1]>=.05), w=W.filter(q=>Math.abs(q[1])>=DEUTLICH), x=b.box;
  return `<h2>${b.m>b.gg?'Sieg':'Niederlage'} ${b.m}:${b.gg}</h2><div class="note"><b>${R.NOTE(b.note)}</b>${kurve(b)||`<div>${chip}</div>`}</div>`+(chip&&kurve(b)?`<p class="dazu">${chip}</p>`:'')+zahlen([[x.pkt,'Punkte'],[x.a,'Assists'],[x.r,'Rebounds']])
   +(plus.length||w.length?'<div class="folgen">'+plus.map(q=>`<span>${wertN(q[0])} +${punkt(q[2]-q[1])}</span>`).join('')+w.map(q=>`<span class="${q[1]<0?'minus':''}">${q[0]} ${pfeil(q[1])}</span>`).join('')+'</div>':'')+G('Weiter','kW')
   +`<details class="mehr"><summary>Details</summary>${neu.slice(1).map(t=>`<span class="chip">${t}</span> `).join('')}`+zahlen([[x.t+'/'+x.w,'Würfe'],[x.t3+'/'+x.w3,'Dreier'],[x.s+'/'+x.b,'Steals/Blocks']])+mehr+(b.plus.length>2?'<div class="folgen">'+b.plus.map(q=>`<span>${wertN(q[0])} +${punkt(q[2]-q[1])}</span>`).join('')+'</div>':'')+'</details>'; }
@@ -125,11 +125,11 @@ function spieler(){ const pr=R.prognose(K),mp=R.miloPick(K),wo=v=>v?100-(v-1)/59
 
 /* ---------- Im Spiel ---------- */
 /* Zeitraffer: Uhr und Spielstand laufen, eigene Punkte, Assists und Rebounds kommen einzeln dazu. Antippen überspringt. Danach geht es mit fertig() weiter. */
-const RAFFER=3600; let raffT=0;
+const pokalS=S=>!!S&&/^Pokal/.test(S.top||''), pokB=S=>pokalS(S)?`<i class="pokS">${NBAUI.POKAL}</i>`:'', RAFFER=3600; let raffT=0;
 /* Balken = laufendes Viertel (College: Halbzeit): voll ist er nur, wenn es zu Ende ist */
 const balken=(S,t,halt)=>{ const v=S.nba?12:20,E=S.nba?48:40; if(t>=E) return 1; const r=t%v; return halt&&t>0&&r<.01?1:r/v; };
 function zeitraffer(S,q,fertig){ const r=S.raffer,E=r.ev,ab=r.von[2],bis=Math.max(r.bis,E[E.length-1][0]),mein=E.some(e=>e[3]); let i=0,m=r.von[0],g=r.von[1]; const z=r.von.slice(3);
- zeige(`<div class="raffer" id="raf" role="button" aria-label="Überspringen"><div class="stand"><span>${R.ich(K).name}</span><b id="rS"><i>${m}</i>:<i>${g}</i></b><span>${q.name}</span></div><p class="zeit" id="rZ"></p><div class="bahn"><i id="rB"></i></div>${mein||z.some(v=>v)?zahlen(z.map((v,k)=>[v,['Punkte','Assists','Rebounds'][k]])):''}</div>`,1);
+ zeige(`<div class="raffer" id="raf" role="button" aria-label="Überspringen"><div class="stand"><span>${R.ich(K).name}</span><b id="rS"><i>${m}</i>:<i>${g}</i></b><span>${q.name}</span></div><p class="zeit">${pokB(S)}<span id="rZ"></span></p><div class="bahn"><i id="rB"></i></div>${mein||z.some(v=>v)?zahlen(z.map((v,k)=>[v,['Punkte','Assists','Rebounds'][k]])):''}</div>`,1);
  const L=K.liga; if(L&&S.ab&&!L.tier&&Math.random()<.04){ L.tier=1; sichern(); SPIEL.tier(); }
  const dauer=RAFFER*Math.max(.6,Math.min(1,(bis-ab)/14)),T0=Date.now(),B=[...kar.querySelectorAll('.zahl>div')],[mE,gE]=$('rS').children, puls=e=>{ e.classList.remove('hupf'); void e.offsetWidth; e.classList.add('hupf'); };
  const zeig=t=>{ $('rZ').textContent=R.zeitText(S,t); $('rB').style.width=100*balken(S,t,t>=bis)+'%'; for(;i<E.length&&E[i][0]<=t+1e-6;i++){ const [,sie,p,art]=E[i]; if(sie) g+=p; else m+=p; if(p) puls(sie?gE:mE); if(!art) continue; const k=art-1,d=B[k]; z[k]+=k?1:p; d.firstChild.textContent=z[k]; puls(d.firstChild); const s=document.createElement('em'); s.textContent='+'+(k?1:p); d.append(s); } mE.textContent=m; gE.textContent=g; };
@@ -142,11 +142,11 @@ function spiel(){ clearInterval(raffT); const S=K.spiel; if(S.phase==='abEnde'){
  if(S.raffer&&S.raffer.ev.length){ if(!SPIEL.pausiert) SPIEL.pauseFeld(); zeitraffer(S,q,()=>{ S.raffer=null; sichern(); spiel(); }); return; }
  if(!c.spruch&&(S.aus?!c.text:null0||S.plan&&S.ab&&!S.crunch&&!auf&&S.box.f<4)){ los(); return; }
  if(!SPIEL.pausiert) SPIEL.pauseFeld(); const chip=S.aus?c.text&&c.titel:S.box.f>3?'4 Fouls':'';
- zeige((c.spruch?zeile([K.liga?R.nba.team(K.liga.team).coach:N.COACH,c.spruch.replace(/[„“]/g,'')]):'')+(null0?'':tip(`<div class="stand"><span>${R.ich(K).name}</span><b>${S.m}:${S.g}</b><span>${q.name}</span></div>`,auf&&!S.aus&&!c.spruch?'Auftrag: '+auf.text:'','mitte')+(S.aus?'':`<p class="zeit${S.crunch?' heiss':''}">${R.uhr(S)}</p>`)+(chip?`<p class="mitte"><span class="chip rot">${chip}</span></p>`:''))+G(S.aus?'Weiter':'Aufs Feld','kW'),1);
+ zeige((c.spruch?zeile([K.liga?R.nba.team(K.liga.team).coach:N.COACH,c.spruch.replace(/[„“]/g,'')]):'')+(null0?'':tip(`<div class="stand"><span>${R.ich(K).name}</span><b>${S.m}:${S.g}</b><span>${q.name}</span></div>`,auf&&!S.aus&&!c.spruch?'Auftrag: '+auf.text:'','mitte')+(S.aus?'':`<p class="zeit${S.crunch?' heiss':''}">${pokB(S)}${R.uhr(S)}</p>`)+(chip?`<p class="mitte"><span class="chip rot">${chip}</span></p>`:''))+G(S.aus?'Weiter':'Aufs Feld','kW'),1);
  klick('kW',los); }
 const KARUI={ params(){ const o=K.spiel&&K.spiel.ob,p=R.params(K); if(K.spiel&&K.spiel.ob!==o) sichern(); return p; }, team:gegTrikot, get S(){ return K&&K.spiel; }, get K(){ return K; }, held:()=>K&&K.spieler, koepfe:()=>!K||K.phase!=='spiel'?{A:{},B:{}}:K.liga?R.nba.koepfe(K):{A:{},B:R.plan(K).g==='dook'?{0:N.RIVALE.look}:{}}, trikot:()=>K&&K.liga?R.nba.team(K.liga.team):null,
  live(s){ if(R.live(K,s)) sichern(); }, ereignis(e,s){ const S=K.spiel,n=S.nz,v=S.note; DATEN.vorher(K); const neu=R.ereignis(K,e,s); DATEN.ereignis(K,e,s); if(neu){ sichern(); SPIEL.tafel(); if(S.nz!==n) SPIEL.bewertung(R.NOTE(S.note),S.note-v); } }, weiter(){ if(K.spiel.phase==='feld') SPIEL.angriff(); else weiter(); },
- tafel(){ const S=K.spiel,s=SPIEL.sim; return {pkt:S.m+':'+S.g,name:'Du : '+geg().kurz,ang:R.uhrKurz(S,s&&s.lz,s&&s.zeit)}; },
+ tafel(){ const S=K.spiel,s=SPIEL.sim; return {pkt:S.m+':'+S.g,name:'Du : '+geg().kurz,ang:R.uhrKurz(S,s&&s.lz,s&&s.zeit),pokal:pokalS(S)}; },
  /* Brett zerspringt: höchstens einmal je Saison */
  brett(){ const L=K&&K.liga; if(!L||L.brett) return 0; L.brett=1; sichern(); return 1; },
  licht(){ const L=K&&K.liga; if(!L||L.licht||K.spiel.crunch||Math.random()>.015) return 0; L.licht=1; sichern(); return 1; },
@@ -184,7 +184,7 @@ function ende(){
 window.KARH={tip,pfeil,punkt,zahlen,tabs,tabKlick,fokusWahl,fokusKlick,wertN,werteTafel,seite,hintergrund,ergebnis,zeige,hausZu,erben,wo:k=>wo(k),heim:()=>heim(),PL,KEYS,archiv,setze,G,klick,esc,hex,kar,weiter,sichern};
 // Das Haus endet dort, wo das Blatt beginnt
 const hausMass=()=>{ $('haus').style.bottom=Math.max(0,innerHeight-kar.getBoundingClientRect().top-28)+'px'; }; new ResizeObserver(hausMass).observe(kar); addEventListener('resize',hausMass);
-$('hausK').onclick=()=>{ if(!K||!K.liga||K.kasse||K.sommer) return; Ton.init(); Ton.klick(); NBAUI.seiteZuhause(K); };
+$('hausK').onclick=()=>{ if(!K||!K.liga||K.kasse||K.sommer) return; Ton.init(); Ton.klick(); NBAUI.gesehn(K,'haus'); sichern(); NBAUI.seiteZuhause(K); };
 $('eHeim').onclick=()=>{ Ton.init(); Ton.klick(); heim(); }; $('eEin').onclick=()=>{ Ton.init(); Ton.klick(); hausZu(); SPIEL.einstellungen(); };
 $('kLos').onclick=()=>{ Ton.init(); Ton.klick(); if(fremd) waehle(platz); weiter(); };
 }
