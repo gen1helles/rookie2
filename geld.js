@@ -83,13 +83,13 @@ const hat=(K,art,id)=>K.besitz[art].includes(id), pflicht=K=>K.besitz.wohnen.fil
 /* Gehalt für die ganze Saison kommt im Voraus. Dann der Unterhalt: Reicht das Geld nicht, wird verkauft. */
 function oeffne(K,gehalt=K.vertrag.gehalt,text){ const E=[[text||'Gehalt',gehalt]],alt=K.stab; K.geld+=gehalt; let u=pflicht(K); while(u>K.geld){ const id=K.besitz.wohnen.find(i=>UNTERHALT.includes(i)),v=verkaufe(K,'wohnen',id); E.push([sache('wohnen',id)[1]+' verkauft, Unterhalt zu teuer',v]); u=pflicht(K); } if(u){ K.geld-=u; E.push(['Unterhalt',-u]); }
  K.kasse={ein:E,stab:{physio:0,trainer:0,berater:0,analyst:0},essen:0,rookie:0,kauf:null,klein:[],kand:K.liga.jahr>1&&!talentVon(K,K.liga.team,0)?neuerRookie(K):null}; for(const k in alt) if(alt[k]&&STUFE[alt[k]]<=frei(K)) K.kasse.stab[k]=alt[k]; }
-const kosten=q=>Object.values(q.stab).reduce((s,n)=>s+STUFE[n],0)+(q.essen+q.rookie)*MIO+(q.kauf?sache(...q.kauf)[2]:0)+q.klein.reduce((s,i)=>s+klein(i)[3],0), frei=K=>K.geld-kosten(K.kasse);
-/* Auswahl ändern: f bekommt eine Kopie. Reicht das Geld nicht, bleibt alles, wie es war. */
+const kosten=q=>Object.values(q.stab).reduce((s,n)=>s+STUFE[n],0)+(q.essen+q.rookie)*MIO+(q.kauf?sache(...q.kauf)[2]:0)+q.klein.reduce((s,i)=>s+klein(i)[3],0)+(q.platz||0), frei=K=>K.geld-kosten(K.kasse);
+/* q.platz: Preis der nächsten Ausbaustufe des Freiplatzes, eine je Sommer (platz.js). Auswahl ändern: f bekommt eine Kopie. Reicht das Geld nicht, bleibt alles, wie es war. */
 function waehle(K,f){ const q=JSON.parse(JSON.stringify(K.kasse)); f(q); if(kosten(q)>K.geld) return false; K.kasse=q; return true; }
 function kasseFertig(K){ const q=K.kasse,L=K.liga,B=K.besitz,F=[]; if(!q||frei(K)<0) return; K.geld-=kosten(q); K.stab=q.stab; if(!q.stab.trainer) L.fokus2=null; const plus=(k,d,n)=>{ const a=K[k]; K[k]=clamp(a+d,0,100); if(K[k]!==a) F.push(n+(K[k]>a?' +':' −')+Math.abs(K[k]-a)); };
  if(q.essen) plus('team',GW.essen,'Team'); if(q.rookie){ let t=talentVon(K,L.team,0); if(!t&&q.kand) K.talente.push(t=q.kand); if(t) t.bez=1; }
  if(q.kauf){ const [art,id]=q.kauf,s=sache(art,id); B[art].push(id); B.an[art]=id; if(!B.war.includes(id)){ B.war.push(id); if(s[3]) plus('image',s[3],'Image'); if(s[4]) plus('coach',s[4],'Coach'); if(art==='wohnen') A.moment(K,'besitz','Umzug: '+s[1]); } }
- for(const id of q.klein){ B.klein.push(id); trage(K,id); } K.kasse=null; if(F.length&&!L.los) (L.notiz=L.notiz||[]).push('Dein Geld wirkt: '+F.join(', ')+'.'); }
+ for(const id of q.klein){ B.klein.push(id); trage(K,id); } if(q.platz) X.platz.gebaut(K); K.kasse=null; if(F.length&&!L.los) (L.notiz=L.notiz||[]).push('Dein Geld wirkt: '+F.join(', ')+'.'); }
 /* Schuhe und Ärmel anziehen. Kennung 'schuh0' und 'arm0' sind die Sachen vom Anfang, 'arm1' ist ohne Ärmel. */
 function trage(K,id){ const B=K.besitz,s=klein(id); if(id==='schuh0'){ B.an.schuh=id; K.spieler.shoe=B.shoe0; } else if(id==='arm0'||id==='arm1'){ B.an.arm=id; if(id==='arm1') K.spieler.sleeve=0; else delete K.spieler.sleeve; } else if(s&&B.klein.includes(id)){ B.an[s[1]]=id; K.spieler[s[1]==='schuh'?'shoe':'sleeve']=s[4]; } }
 function nutze(K,art,id){ if(hat(K,art,id)) K.besitz.an[art]=id; }
