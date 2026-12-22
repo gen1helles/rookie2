@@ -2,7 +2,7 @@
 import os,sys,json,time,shutil,tempfile,http.server,threading
 from seite import *
 K1='rookie2_karriere'
-def zaehle(g,n): g.on('framenavigated',lambda f:n.__setitem__(0,n[0]+1))
+def zaehle(g,n): g.on('load',lambda f:n.__setitem__(0,n[0]+1))
 with sync_playwright() as p:
     b,A,errs=open_page(p,390,800,1); c=A.context; A.click('#kLos'); A.fill('#kName','Test'); A.click('#kOk')
     B=c.new_page(); B.add_init_script('window.__test=true'); B.on('pageerror',lambda e:errs.append(str(e))); B.goto(A.url); B.wait_for_function('window.__G')
@@ -17,6 +17,12 @@ with sync_playwright() as p:
     assert menue(A) and not menue(B) and nA==[0]==nB and json.loads(roh(A))['gleich']=='B'; A.click('#kLos'); warte(); assert not menue(A) and json.loads(roh(A))['gleich']=='B'; print('B übernimmt, danach wieder A: Stand bleibt')
     # Freies Spiel läuft weiter, auch wenn nebenan die Karriere speichert
     A.evaluate("()=>KAR.heim()"); A.click('#zuFrei'); A.click('#los'); B.evaluate("k=>{ const K=JSON.parse(localStorage.getItem(k)); K.gleich='C'; localStorage.setItem(k,JSON.stringify(K)); }",K1); warte(); assert not menue(A) and A.evaluate("__G.state")=='play'; print('Freies Spiel läuft weiter')
+    # B speichert, während A noch lädt
+    import time as t
+    def langsam(r): t.sleep(.5); r.continue_()
+    A.route('**/nba_ui.js',langsam); A.goto(A.url,wait_until='commit')
+    for i in range(12): B.evaluate("([k,i])=>{ const K=JSON.parse(localStorage.getItem(k)); K.gleich='L'+i; localStorage.setItem(k,JSON.stringify(K)); }",[K1,i]); B.wait_for_timeout(60)
+    A.wait_for_function('window.__G'); warte(); assert menue(A) and A.evaluate('KAR.K.gleich')=='L11'; print('Speichern beim Laden ok')
     print('Fehler',errs); assert not errs; b.close()
 
     # Wechselnde Versionen vom Server

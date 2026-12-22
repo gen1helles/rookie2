@@ -19,10 +19,11 @@ const sichern=()=>{ if(sperre||!K) return; const t=JSON.stringify(K); setze(KEYS
 function waehle(i){ platz=i; weg=fremd=false; K=PL[i].K; sperre=PL[i].sperre; hinweis=PL[i].alt?'Spielstand war beschädigt. Eine ältere Kopie ist geladen.':''; PL[i].alt=0; bearb=ahn=null; if(window.NBAUI) NBAUI.leer(); try{ localStorage.setItem(PLATZ,i); }catch(e){} }
 waehle(KEYS[+lies(PLATZ)]?+lies(PLATZ):0);
 /* Speichert ein zweites Fenster, liest dieses den Stand nur neu: nie die Seite neu laden und nie zurückschreiben, sonst werfen sich zwei Fenster gegenseitig hinaus.
-   Ist die gewählte Karriere betroffen, geht es ins Hauptmenü, damit der ältere Stand hier nichts überschreibt. Das freie Spiel läuft weiter. */
+   Ist die gewählte Karriere betroffen, geht es ins Hauptmenü, damit der ältere Stand hier nichts überschreibt. Das freie Spiel läuft weiter.
+   Speichert das andere Fenster, während diese Seite noch lädt, gibt es die Bildschirme der NBA noch nicht: Das Hauptmenü zeigt den neuen Stand dann beim Start. */
 addEventListener('storage',e=>{ const i=KEYS.indexOf(e.key); if(e.key!==null&&i<0) return; KEYS.forEach((k,j)=>{ if(e.key===null||j===i) PL[j]=laden(k); });
- if(e.key===null||i===platz){ K=PL[platz].K; sperre=PL[platz].sperre; fremd=!!K; hinweis=K?'Läuft in einem anderen Fenster.':''; bearb=ahn=null; NBAUI.leer(); if($('heim').hidden&&!SPIEL.frei()){ $('ein').hidden=$('fazit').hidden=true; heim(); return; } }
- if(!$('heim').hidden) karten(); });
+ if(e.key===null||i===platz){ K=PL[platz].K; sperre=PL[platz].sperre; fremd=!!K; hinweis=K?'Läuft in einem anderen Fenster.':''; bearb=ahn=null; if(!window.NBAUI) return; NBAUI.leer(); if($('heim').hidden&&!SPIEL.frei()){ $('ein').hidden=$('fazit').hidden=true; heim(); return; } }
+ if(window.NBAUI&&!$('heim').hidden) karten(); });
 
 /* ---------- Bausteine ---------- */
 const HAUT=[0xf0c19a,0xe0aa7d,0xc98658,0x8a5638,0x7d4c31], HAAR=[0x241a1a,0x7a3b20,0xb5532a,0xd9a441], SCHUH=[0xff5a36,0xffffff,0x1cbcab,0xffd23f], FRISUR=[['band','Stirnband'],['zopf','Zopf'],['afro','Afro'],['iro','Iro'],['dutt','Dutt'],['glatze','Glatze']];
@@ -34,7 +35,7 @@ const HART=!!window.__test&&!window.__weich||matchMedia('(prefers-reduced-motion
 const gleite=(vor,titel)=>{ if(!kar.animate||titel===kopfT()) return; const d=kar.offsetHeight-vor,ease='cubic-bezier(.2,.75,.3,1)'; if(vor&&Math.abs(d)>2) kar.animate([{transform:`translateY(${d}px)`},{transform:'none'}],{duration:260,easing:ease}); [...kar.children].slice(0,14).forEach((c,i)=>c.animate([{opacity:0,transform:'translateY(14px)'},{opacity:1,transform:'none'}],{duration:220,delay:Math.min(i,5)*22,easing:'ease-out',fill:'backwards'})); };
 const bildNeu=haus=>{ const b=$('hausB'),alt=b.firstElementChild; b.innerHTML=haus; if(HART||!alt||!alt.animate||$('haus').hidden) return; for(const x of b.parentNode.querySelectorAll('.alt')) x.remove(); const h=document.createElement('div'); h.className='alt'; h.append(alt); b.after(h); h.animate([{opacity:1},{opacity:0}],{duration:300,easing:'ease-out',fill:'forwards'}).onfinish=()=>h.remove(); };
 /* Ein neuer Bildschirm nimmt im ersten Augenblick keine Berührung an, sonst drückt ein Doppeltipp gleich den nächsten Knopf mit */
-let frisch=0; const RUHE=window.__test&&!window.__finger?0:260; document.addEventListener('click',e=>{ if(Date.now()-frisch<RUHE&&e.isTrusted&&e.target.closest&&e.target.closest('.blatt,#ecke,#haus')){ e.stopPropagation(); e.preventDefault(); } },true);
+let frisch=0; const RUHE=window.__test?window.__finger||0:260; document.addEventListener('click',e=>{ if(Date.now()-frisch<RUHE&&e.isTrusted&&e.target.closest&&e.target.closest('.blatt,#ecke,#haus')){ e.stopPropagation(); e.preventDefault(); } },true);
 const zeige=(html,klein,haus)=>{ clearTimeout(uhrId); const war=kar.hidden?'':kopfT(); const hz=$('haus'); if(haus&&hz.stand!==haus){ hz.stand=haus; bildNeu(haus); } hz.hidden=!haus; $('hausK').hidden=BILDER.ist(haus); const da=!HART&&!kar.hidden,vor=da?kar.offsetHeight:0,titel=da?kopfT():''; for(const i of['heim','start','ein','stats','fazit']) $(i).hidden=true; kar.innerHTML=html; if(war!==kopfT()) frisch=Date.now(); kar.classList.toggle('klein',!!klein); kar.hidden=false; kar.scrollTop=0; $('ecke').hidden=!K; if(da) gleite(vor,titel); };
 const stand=q=>(q.m>q.gg?'S ':'N ')+q.m+':'+q.gg+(q.ot?' OT':''), pickT=p=>p?'Pick '+p:'nicht gelistet', bilanz=(k=K)=>{ const s=R.siege(k); return s+'–'+(k.spiele.length-s); };
 const col=c=>N.COLLEGES[c]||R.nba.team(c), geg=()=>R.gegner(R.plan(K));
