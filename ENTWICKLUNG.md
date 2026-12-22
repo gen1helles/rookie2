@@ -3,12 +3,10 @@ Bis 0.6 „Rookie 2“. Repo, Webadresse und Speicherschlüssel heißen weiter r
 Basketball fürs Handy (Hochformat, Android). Vorbilder: New Star Soccer (Karriere), NBA 2K (Shot-Meter), Sprössling (Joystick).
 Artifact „Rookie 2: Freiplatz“: https://claude.ai/artifact/C5nJLnTnkmKnosQZP1rNZN (öffentlich geteilt: keine privaten Notizen darin ablegen)
 
-## Stand: Prototyp 0.7 (22.12.2026)
-Neu in 0.7:
-- **College-Karriere:** Spieler erstellen, 8 Spiele 5 gegen 5 in Ausschnitten, Note je Spiel, Coach-Vertrauen, wachsende Werte, Rivale, kurze Interviews mit Folgen, Draft Night. Kein Zurück.
-- **App:** installierbar, läuft offline, aktualisiert sich selbst. `three` und Schrift liegen in `lib/`, nichts kommt mehr von fremden Servern.
-- **Name „Rookie: Legacy“, Kurztitel „Rookie“, Icon Basketball mit Krone** (Lukas will die „2“ nicht mehr; der genaue Name ist unsere Annahme).
-- Hauptmenü mit Karriere und „Freies Spiel“. Das freie Spiel ist unverändert (1200 Szenen mit gleichem Zufall liefen in 0.6 und 0.7 gleich ab).
+## Stand: Prototyp 0.8 (22.12.2026)
+Neu in 0.8: **NBA-Karriere.** 30 Teams, 20 Spiele, Tabelle, Playoffs, Energie, Verletzungen, Rolle, Vereinsziel, Chronik, beliebig viele Saisons. Beschreibung unter „NBA“. Spielstände aus 0.7 laufen weiter. Das freie Spiel ist unverändert (800 Szenen mit gleichem Zufall in 0.7 und 0.8 gleich).
+Behoben: In der Karriere zählten Teamfouls doppelt, Freiwürfe gab es deshalb zu früh.
+Seit 0.7: College-Karriere, installierbare App, Name „Rookie: Legacy“ (kurz „Rookie“, Lukas will die „2“ nicht mehr).
 
 ### Freies Spiel
 Ganze Partien: Offense und Defense im Wechsel, Spielzeit 3 bis 5 Minuten (Regler „Minuten“, Start 4). Dazu „Offense üben“ und „Defense üben“ mit je 10 Angriffen. Lukas steuert immer nur den eigenen Spieler. Sechs Gegnerteams, vier Stufen (Rookie 10, Profi 30, All-Star 60, Legende 90, **vorläufig**), Statistik über mehrere Spiele.
@@ -26,49 +24,40 @@ Seit 22.12.2026 online über GitHub Pages: https://gen1helles.github.io/rookie2/
 ## Sprachregel (Lukas, 22.12.2026)
 **Die Oberfläche ist deutsch. Englisch sind nur gängige, coole Basketballbegriffe, wo sie passen:** Offense, Defense, Steal, Block, Rebound, Assist, Dunk, Layup, Crossover, Ankle Breaker, Pump Fake, Screen, And-One, Tip-Off, Check Ball, Reach-In Foul, Shot Clock. Nicht: „You : Opp“, „Win/Loss“, „Practice“, „Stats“, „open“, „Early/Late“.
 
-## Feedback Lukas zu 0.5 (22.12.2026)
-- **Entschieden: 5 gegen 5.** „Fühlt sich toll realistisch an“, nicht zu eng. „Ansonsten fühlt sich alles super an.“
-- Ein paar kleine Ruckler in der Halle, nicht reproduzierbar: umgesetzt in 0.6, siehe unten „Bild und Takt“.
-- Mitspielern selbst Screens stellen, sie sollen schlau reagieren: umgesetzt in 0.6.
-- Freiwurf ohne Sprung, Shooting in drei Werte teilen: umgesetzt in 0.6.
-- Name „Rookie 2: Legacy“: ab 0.7 ohne die „2“. Der Platz heißt weiter Freiplatz.
-- **Als Nächstes die Karriere:** Das Spielen allein könnte auf Dauer öde werden. Es braucht Fortschritt, eine eigene Heldengeschichte und echte Folgen guter und schlechter Entscheidungen.
-- Drive mit Pass nach außen testet er noch.
-- „Wenn der Ball ins Aus geht, sollte es schneller weitergehen, gerade stehen alle eine ganze Zeit doof rum“: umgesetzt in 0.5.1. Vorher lief der Angriff nach einem Ball im Aus bis zu 4 Sekunden weiter, dazu 1,35 s Pause.
-
-## Feedback Lukas zu 0.3 (22.12.2026)
-- „Es muss nicht ALLES in englisch sein“: umgesetzt, siehe Sprachregel.
-- Defense fühlt sich bis jetzt ganz gut an. Die drei Fragen zu 0.3 will er nach mehr Testen beantworten.
-
-## Feedback Lukas zu 0.2 (21.12.2026, abends)
-- Rebounds: etwas zu wenige, Landepunkt schwer abzuschätzen. Kleiner Hinweis erwünscht, aber **auf keinen Fall zu leicht**.
-- Dunks kommen bei freiem Zug und hohem Wert sehr oft, die Anzeige läuft schnell: so lassen.
-- **Entschieden:** gängige englische Basketballbegriffe (zu 0.3 eingegrenzt, siehe Sprachregel), eher weniger Pop-ups.
-- Beim Drive kam immer ein zweiter Verteidiger, dadurch war immer ein Mitspieler frei: mehr Varianz (umgesetzt).
-- **Entschieden: Er steuert nur seinen eigenen Spieler.** Mitspieler verteidigen mal gut, mal schlecht, das gehört dazu.
-- **Entschieden: Fehlversuche bei Steal und Block spürbar, aber nicht hart bestrafen. Steal spammen darf keine Strategie sein**, deshalb Reach-In-Fouls.
-- Partie 3 bis 5 Minuten, einstellbar.
-
-## Feedback Lukas zu 0.1 (21.12.2026)
-- Begeistert: Grafik, Gefühl, flüssig. 30 Angriffe am Stück gespielt, will mehr. **Laufgefühl und Grafik nicht verändern.**
-- Reicht ihm als eigenes 3-gegen-3-Spiel, sobald der Gegner auch punkten kann. Reihenfolge: erst das fertig, dann Karriere obendrauf.
-- Crossover: Taumeln ist erkennbar. **Entschieden: Timing nicht anzeigen und nicht erklären, das soll man selbst lernen.**
-- Rebounds: unklar geregelt, wünscht einen Rebound-Knopf, ohne die Steuerung zu überladen.
-- Dunks: eigene Animationen bei freiem Zug zum Korb und hohem Korblegerwert.
-- Mitspieler passen oft zurück: so lassen.
-- **Entschieden: Er verteidigt selbst.** Gegnerische Angriffe sollen nicht teilnahmslos erlebt werden, also keine reine Simulation und kein bloßes Zuschauen.
+## Entscheidungen aus Lukas' Feedback (0.1 bis 0.5)
+- **Laufgefühl und Grafik nicht verändern.** Halle ist 5 gegen 5, Freiplatz 3 gegen 3.
+- Er steuert nur seinen eigenen Spieler und verteidigt selbst. Mitspieler verteidigen mal gut, mal schlecht und passen oft zurück: so lassen.
+- Crossover-Timing nicht anzeigen und nicht erklären. Rebound-Hinweis klein halten, auf keinen Fall zu leicht.
+- Fehlversuche bei Steal und Block spürbar, aber nicht hart bestrafen. Steal spammen darf keine Strategie sein.
+- Wenig Pop-ups. Partie 3 bis 5 Minuten. Dunks so häufig lassen.
+- Karriere: Fortschritt, eigene Heldengeschichte, echte Folgen. Drive mit Pass nach außen testet er noch.
 
 ## Karriere (seit 0.7)
 **Achtung, Spoiler: Die Geschichte steht in `story.js`. Lukas will überrascht werden. Wendungen nie in Antworten, PR-Texten oder hier verraten.**
 - Entscheidungen von Lukas: kein Zurück, Rivalen-Story wie in NBA 2K, Inhalt überlässt er uns. Fortschritt, Heldengeschichte, echte Folgen.
 - Dateien: `karriere.js` (Regeln, auch in Node), `karriere_ui.js` (Bildschirme), `story.js` (Szenen), `namen.js` (alle Namen). `spiel.js` ruft bei `art==='karriere'` das Objekt `KAR` auf, umgekehrt steuert die Oberfläche das Feld über `SPIEL`.
-- Spielstand: `localStorage` `rookie2_karriere`, reines JSON mit Formatnummer `v`. Ändert sich das Format, `FORMAT` erhöhen und in `lade()` umwandeln. Ein neuerer Stand wird von einer alten Version nie überschrieben. Beendete Karrieren liegen in `rookie2_karriere_alt` (letzte 5). `K.nba` (Team, Pick, Rolle) ist der Startpunkt für 0.8.
+- Spielstand: `localStorage` `rookie2_karriere`, reines JSON mit Formatnummer `v`. Ändert sich das Format, `FORMAT` erhöhen und in `lade()` umwandeln. Ein neuerer Stand wird von einer alten Version nie überschrieben. Beendete Karrieren liegen in `rookie2_karriere_alt` (letzte 5). `K.nba` (Team, Pick, Rolle) ist der Startpunkt für die NBA.
 - Kein Zurück: `S.offen` steht im Spielstand, sobald ein Angriff läuft. App zu, neu geladen oder ins Menü = Angriff verloren (Offense: Ballverlust, Defense: 2 Punkte, bei einem Dreier in der Luft 3, Freiwürfe entsprechend). Solange noch keiner sich bewegt hat, kostet Schließen nichts. Pause ist jederzeit erlaubt.
 - Ablauf eines Spiels: 3 Abschnitte (ab Vertrauen 58: 4) mit je 4 Angriffen (unter 30 oder nach einem schlechten Abschnitt: 3). Dazwischen rechnet `vor()` beide Teams und die eigene Statistik hoch, abhängig von Teamstärke (`PLAN`), eigener Form im Spiel und Werten. Höchstens 6 Punkte Abstand kurz vor Schluss: Crunch Time mit 4 Angriffen. Wer zurückliegt, hat den letzten Ball. Bei Gleichstand Overtime. Fünf eigene Fouls = raus.
 - Note 1 bis 6 in halben Schritten aus den selbst gespielten Angriffen (`W`). Entscheidungen zählen: bedrängter Fehlwurf kostet mehr als ein freier, ein guter Pass zählt auch ohne Treffer.
 - Vertrauen bestimmt 14 bis 36 Minuten. Werte wachsen durch das, was man tut (`nutz`), dazu 0,5 je Spiel für den Trainingsschwerpunkt, höchstens 9 je Wert und Saison, gebremst.
 - Acht Werte: Nah am Korb, Midrange, Dreier, Ballhandling, Passing (Tempo und Risiko der Pässe), Defense (Steal, Block, Bedrängen), Rebound (Griffweite), Athletik (Lauftempo). Passing, Defense und Rebound sind neu in der Sim, .5 ist neutral. Stimmung im Team verändert die Quote und Defense der Mitspieler leicht (`wir`).
 - Alle Stellwerte in `KW`. Bot-Test (`node dev/karriere_test.js 10`): gut 6 Siege, Note 2,9, Pick 4 bis 23; mittel 4 bis 5 Siege, Note 3,5, Pick 19 bis 51; schwach 3 Siege, Note 4,3, Pick 40 bis ungedraftet. Gesamtwert steigt von 45 auf 48 bis 50. Rund 16 bis 18 gespielte Angriffe je Spiel, davon 3 bis 4 Spiele mit Crunch Time.
+
+## NBA (seit 0.8)
+Lukas' Bauaufträge vom 22.12.2026 sind umgesetzt, alle Zahlen stehen in `LW` (nba.js) und sind Startwerte. **Die Geschichte in `story_nba.js` ist genauso geheim wie `story.js`.**
+- Dateien: `nba.js` (Regeln), `nba_ui.js` (Bildschirme, je Phase eine Funktion), `story_nba.js` (Szenen und wann sie kommen), Teams und Stars in `namen.js`. Der Ablauf eines Spiels bleibt in `karriere.js`; sobald es `K.liga` gibt, fragt es `X.nba`.
+- **Saison:** 4 Blöcke mit 5 Spielen, je 2 Topspiele (Auftakt, Rivale, Weihnachten, Superstar, Tabellenkampf) mit 3 Abschnitten zu 3 bis 4 Angriffen. Alltagsspiele: 2 Abschnitte zu 3. Crunch Time bis 6 Punkte Abstand, 4 bzw. 3 Angriffe, Bankspieler erst ab Vertrauen 55. Eine Entscheidung zwischen zwei Spielen, drei nach jedem Block, dort auch Rollencheck.
+- **Ausgang:** Gespielte Angriffe zählen echt, der Rest wird simuliert. Deine Form ersetzt 10 / 25 / 40 % der Teamstärke (Bank, Starter, Star).
+- **Spielplan** `paare()`: 20 Runden, in denen alle 30 Teams spielen (14 eigene Conference, 6 andere), gespeichert wird nur die Reihenfolge. Tabelle: Siege, direkter Vergleich, Punktedifferenz.
+- **Energie:** Zonen ab 60 / ab 30 / darunter. `gr` in der Sim macht das grüne Feld kleiner, zusammen mit einer leichten Verletzung höchstens 25 %. Verpasste Spiele bringen je +10 (Annahme).
+- **Zuwachs** (`wachse`): Wie viel, bestimmt die Note gegenüber der Erwartung für Rolle und Gesamtwert, wo, bestimmt die Spielweise. Bis 22 Jahre 4 / 6 / 7, bis 26 Jahre 2 / 3 / 3, bis 30 Jahre 0 / 1 / 1 (schwach, normal, überragend). Läuft zwischen Gesamt 84 und 89,5 aus, höchstens 3 Werte über 90. Ab 85 wächst das grüne Feld kaum noch (`knick`). Training ist ein Teil davon, kein Extra obendrauf.
+- **Playoffs:** Best of 3, Finale Best of 5. Nach jedem Spiel stellt sich der Gegner auf die häufigste Aktion ein (Zug zum Korb, Midrange, Dreier, Pässe; `anp` und `ANP` in sim.js, drei Stufen): Dort steht der Verteidiger enger und reagiert schneller, anderswo lässt er mehr Platz. Testspieler: Zug zum Korb 1,15 → 0,85 Punkte je Angriff, Midrange 1,1 → 0,9, Dreier 0,8 → 0,7. Wer wechselt, punktet wie vorher oder besser.
+- **Chronik** `K.chronik`: `saisons` (alles für nachträgliche Auszeichnungen, auch Topscorer und Finalwerte), `momente`, `rekorde`, `summe`. Bleibt für immer. Neue Felder immer mit Vorgabe in `lade()` nachziehen.
+- Vertrag: 3 Jahre, danach verlängert er sich bis 0.9 von selbst um je 1 Jahr. Alter wirkt bisher nur auf den Zuwachs und die Erholung.
+- Trikots: Das eigene Team trägt seine Farben, bei zu ähnlichen Farben spielt der Gegner in Weiß oder Dunkel. Stars haben eigenes Aussehen.
+- Tests: `node dev/nba_test.js 4 mittel 2 echt` (Bots, prüft auch Spielplan und Tabelle; `schnell` als 5. Wort würfelt die Angriffe, für viele Jahre), `python3 dev/test_nba.py [Bilderordner]` (alle Bildschirme).
+- Richtwerte je Saison: guter Bot 10 bis 13 Siege beim schwachen Team, 17 beim starken, Note 3,1. Mittlerer Bot 8 bis 9 bzw. 15, Note 3,6. Rund 180 bis 220 gespielte Angriffe mit Playoffs. Mit gutem Spiel beim Topteam ist ein Titel schon im ersten Jahr möglich.
 
 ## App und Veröffentlichen (seit 0.7)
 - `version.js` ist die einzige Stelle für die Versionsnummer. `sw.js` liest sie mit: neue Nummer = alle Dateien werden neu geladen und auf einen Schlag getauscht. **Ohne neue Nummer sehen installierte Apps die Änderung nicht.**
@@ -127,7 +116,8 @@ Seit 22.12.2026 online über GitHub Pages: https://gen1helles.github.io/rookie2/
 4. ~~0.5 Hallentest~~ fertig, entschieden: 5 gegen 5.
 5. ~~0.6 Eigene Screens, Wurfwerte, Freiwurf, Ruckler, Icon~~ fertig, Lukas testet.
 6. ~~0.7 College-Karriere und App~~ fertig, Lukas testet.
-   Danach: **0.8 NBA** (Teams, Stars, 20 Spiele, Tabelle, Playoffs, Energie, Szenen ohne Ball), 0.9 neben dem Feld (Beziehungen, Image, Verträge, Geld), 0.10 Vermächtnis (Alter, Trades, Auszeichnungen, Hall of Fame).
+   ~~0.8 NBA~~ fertig, Lukas testet.
+   Danach: **0.8.1 Szenen ohne Ball** (zuerst Kameratest mit einer Szene), 0.9 neben dem Feld (Verträge, Beziehungen, Interviews, Sponsoren), 0.10 Trades, Auszeichnungen, Hall of Fame, Markenzeichen ab Wert 90, Varianten der Gegner-Defense.
 7. Vorgemerkt: Nach Defensiv-Rebound oder Steal manchmal direkt weiterspielen (Idee Lukas). Freiplatz: Ball erst hinter die Dreierlinie, dann neuer Angriff. Halle: ab und zu ein Fastbreak in Überzahl.
 8. **1.0 Karriere** (Entscheidungen von Lukas, 22.12.2026):
    - Einzelspieler-Karriere bis in die NBA, dort bis Titel und Hall of Fame. Reiner 3-gegen-3-Streetball werde schnell langweilig.
@@ -139,6 +129,10 @@ Seit 22.12.2026 online über GitHub Pages: https://gen1helles.github.io/rookie2/
 Langfristige Ideen von Lukas: eigener Rebound-Wert als Stat; Mitspieler mit eigenen Werten (auch Defense) traden und verpflichten, eigenes Team aufstellen.
 
 ## Offen
+- Fragen an Lukas zu 0.8:
+  1. Merkst du in den Playoffs, dass sich der Gegner auf dich einstellt, und hilft es, etwas anderes zu machen?
+  2. Sind Topspiel und Alltagsspiel richtig lang?
+  3. Musst du bei der Energie wirklich abwägen, oder ist immer dasselbe richtig?
 - Fragen an Lukas zu 0.7:
   1. Fühlt sich deine Note nach dem Spiel gerecht an?
   2. Ist die Saison zu leicht, zu schwer oder genau richtig eng? Wie viele Siege hast du geholt?

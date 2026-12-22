@@ -51,7 +51,7 @@ function platzBau(){ if(figs.length&&figs.length!==sim.n*2) figs.forEach(f=>{ f.
 const NAHE=[3.4,-3.05]; // Zoom und Kameraversatz, damit die Figur über dem Blatt steht
  let zeigt=null; const ich=()=>zeigt||(KA()||state==='menu'?KAR.held():null);
 function tausche(F,i,o){ const k=JSON.stringify(o); if(!F[i]||F[i].kenn===k||(!F[i].kenn&&o===F[i].std)) return; const a=F[i],n=new Figur(B.scene,o); n.kenn=k; n.std=a.std||a.o; n.g.visible=a.g.visible; B.scene.remove(a.g); a.g.traverse(m=>{ if(m.material&&m.material!==OUTM){ m.material.map&&m.material.map.dispose(); m.material.dispose(); } }); F[i]=n; }
-function aussehen(){ const h=ich(),r=KA()?KAR.rivale():null; tausche(FA,0,h?{...LOOK.a,...h,sleeve:0x2a1650,team:'a'}:FA[0].std||FA[0].o); const b=FB[0]; tausche(FB,0,r?{...LOOK.b,...r,team:'b'}:b.std||b.o); figs=[...FA.slice(0,sim.n),...FB.slice(0,sim.n)]; kleide(); }
+function aussehen(){ const h=ich(),r=KA()?KAR.koepfe():{A:{},B:{}}; for(let i=0;i<sim.n;i++){ const a=i?r.A[i]:h,b=r.B[i]; tausche(FA,i,a?{...LOOK.a,...a,...(i?{}:{sleeve:0x2a1650}),team:'a'}:FA[i].std||FA[i].o); tausche(FB,i,b?{...LOOK.b,...b,team:'b'}:FB[i].std||FB[i].o); } figs=[...FA.slice(0,sim.n),...FB.slice(0,sim.n)]; kleide(); }
 function angriff(){ if(schaerfe){ B.dpr=schaerfe; schaerfe=0; B.size(W,H); } const p=params(),D=side==='def'; sim=new Sim({...p,def:D,ft:ftN}); platzBau(); meter=null; ballOff=null; lastBall=null; next=0; slow=1; slowT=0; figs.forEach(f=>{ f.pv.x=f.pv.z=0; f.cheer=0; f.fall=0; f.lean.set(0,0,0); f.amp=0; });
  const L=D?TIPPSD:TIPPS,k=D?'tippsD':'tipps',t=!ftN&&SV[k]<L.length&&state==='play'?L[SV[k]]:''; $('tipp').hidden=!t; $('tipp').firstElementChild.textContent=t; if(D&&t) sim.wait=3.2; $('block').hidden=state!=='play'||D||!!ftN; wb.hidden=state!=='play'||(D&&!!ftN); if(state==='play'){ tafel(); if((art==='partie'||KA())&&D&&!ftN) rufe('Defense','','#8df0ff'); if(ftN) rufe(ftN>1?'Freiwürfe':'Freiwurf',ftN>1?ftN+' Würfe':'',D?'#ff8a7a':'#fff'); } }
 function serie(a){ art=a||art; zeigt=null; state='play'; paused=false; n=0; mein=geg=0; gt=SV.dauer*60; foul={off:0,def:0}; ftN=0; ot=aus=false; side=art==='def'?'def':'off'; st={w:0,t:0,w3:0,t3:0,pkt:0,a:0,p:0,k:0,d:0,s:0,b:0,r:0,f:0}; for(const i of['heim','kar','start','fazit','ein','stats']) $(i).hidden=true; $('oben').hidden=false; angriff(); }
@@ -77,7 +77,7 @@ window.SPIEL={ rufe,tafel,get pausiert(){ return KA()&&state==='sum'; },
  /* zwischen zwei Abschnitten: Halle im Hintergrund */
  pauseFeld(){ state='sum'; art='karriere'; zeigt=null; side='off'; ftN=0; hudWeg(); angriff(); },
  karriere(){ art='karriere'; state='play'; paused=false; zeigt=null; ot=aus=false; $('oben').hidden=false; SPIEL.angriff(); },
- angriff(){ const S=KAR.S; state='play'; side=S.side; ftN=S.ft; foul=S.foul; st={}; angriff(); if(S.crunch&&side==='off'&&!ftN) rufe(S.ot?'Overtime':'Offense','','#ffd23f'); } };
+ angriff(){ const S=KAR.S; state='play'; side=S.side; ftN=S.ft; foul={...S.foul}; st={}; angriff(); if(S.crunch&&side==='off'&&!ftN) rufe(S.ot?'Overtime':'Offense','','#ffd23f'); } };
 /* ---------- Gegnerwahl und Statistik ---------- */
 /* Zählt eine beendete Partie. ges = Summen über alle Spiele, max = Bestwerte, spiele = die letzten 10 */
 const SP=[['pkt','Punkte'],['a','Assists'],['r','Rebounds'],['s','Steals'],['b','Blocks'],['d','Dunks'],['k','Ankle Breaker']];
@@ -90,7 +90,7 @@ function statsBau(){ const g=SV.ges, box=(v,n)=>`<div><b>${v}</b><span>${n}</spa
   +'<h3>Bestwerte</h3><div class="zahl">'+SP.filter(k=>g.max[k[0]]).map(k=>box(g.max[k[0]],k[1])).join('')+'</div>'
   +'<h3>Bilanz je Gegner</h3><div class="liste">'+TEAMS.filter(t=>SV.gegen[t.id]).map(t=>z(hex(t.jersey),t.name,SV.gegen[t.id].join('–'))).join('')+'</div>'
   +'<h3>Letzte Spiele</h3><div class="liste">'+SV.spiele.map(q=>{ const t=TEAMS.find(x=>x.id===q.t)||TEAMS[0]; return z(hex(t.jersey),t.name,(q.m>q.g?'S ':'N ')+q.m+':'+q.g,stufe(q.l)+(q.n>3?', Halle '+q.n+'–'+q.n:'')+(q.ot?', OT':'')); }).join('')+'</div>'; }
-const kleide=()=>{ const t=team(); for(const f of FB) f.trikot(t.jersey,t.shorts,t.num); };
+const kleide=()=>{ const t=team(),m=KA()&&KAR.trikot()||{jersey:LOOK.a.jersey,shorts:LOOK.a.shorts,num:LOOK.a.numCol}, s=m.jersey+m.shorts+m.num; for(const f of FB) f.trikot(t.jersey,t.shorts,t.num); for(const f of FA) if((f.tr||'')!==s&&(f.tr||m.jersey!==LOOK.a.jersey)){ f.trikot(m.jersey,m.shorts,m.num); f.tr=s; } };
 function karte(){ const t=team(),z=SV.gegen[t.id]; $('tKarte').style.borderColor=hex(t.jersey); $('tKarte').innerHTML=`<b>${t.name}<i>${z?z.join('–'):''}</i></b><span>${t.text}</span>`; for(const b of $('stufen').children) b.setAttribute('aria-pressed',+b.value===SV.lvl); }
 const blaettern=d=>{ Ton.klick(); const i=TEAMS.indexOf(team()); SV.team=TEAMS[(i+d+TEAMS.length)%TEAMS.length].id; save(); karte(); kleide(); };
 $('tL').onclick=()=>blaettern(-1); $('tR').onclick=()=>blaettern(1);

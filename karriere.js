@@ -1,10 +1,11 @@
 'use strict';
 /* Karriere ohne Grafik: Spielstand, Hochrechnung, Note, Coach-Vertrauen, Wachstum, Draft. Läuft auch in Node (dev/karriere_test.js).
+   College steht hier, die NBA in nba.js: Sobald es K.liga gibt, übernimmt X.nba Gegner, Spielbeginn und alles nach dem Abpfiff. Der Ablauf eines Spiels ist derselbe.
    K ist der ganze Spielstand (reines JSON), S = K.spiel das laufende Spiel. Regel „kein Zurück“: Nach jedem Ereignis, das zählt, wird gespeichert (die Oberfläche ruft dafür sichern auf).
    S.offen steht im Spielstand, solange ein Angriff läuft. Wer die App dann schließt, verliert ihn (verloren). */
 (function(G){
 const node=typeof module!=='undefined', TEAMS=node?require('./gegner.js').TEAMS:G.TEAMS, N=node?require('./namen.js'):G.NAMEN, STORY=node?require('./story.js'):G.STORY;
-const FORMAT=1, SPIELE=8, clamp=(v,a,b)=>v<a?a:v>b?b:v, lerp=(a,b,t)=>a+(b-a)*t, rand=(a,b)=>a+Math.random()*(b-a), pick=a=>a[Math.floor(Math.random()*a.length)], rund=v=>Math.round(v*10)/10;
+const FORMAT=2, SPIELE=8, clamp=(v,a,b)=>v<a?a:v>b?b:v, lerp=(a,b,t)=>a+(b-a)*t, rand=(a,b)=>a+Math.random()*(b-a), pick=a=>a[Math.floor(Math.random()*a.length)];
 const norm=()=>{ let u=0; for(let i=0;i<6;i++) u+=Math.random(); return (u-3)/.707; };
 const WERTE=[['nah','Nah am Korb'],['mid','Midrange'],['drei','Dreier'],['ball','Ballhandling'],['pass','Passing'],['def','Defense'],['reb','Rebound'],['ath','Athletik']];
 const START={nah:48,mid:45,drei:44,ball:48,pass:46,def:43,reb:39,ath:50};
@@ -21,23 +22,26 @@ const W={zwei:.9,drei:1.3,fehlFrei:-.35,fehl:-.55,fehlEng:-.95,assist:.8,guterPa
  steal:1.1,block:1,reb:.6,stopp:.35,zu:.4,foul:-.45,foulWurf:-.7,meiner:-.75,andere:-.12};
 const TEXT={zwei:'Körbe',drei:'Dreier',fehlEng:'Würfe trotz Bedrängnis daneben',fehlFrei:'freie Würfe daneben',assist:'Assists',guterPass:'gute Pässe',weg:'Ballverluste',uhr:'Shot Clock abgelaufen',steal:'Steals',block:'Blocks',reb:'Rebounds',oreb:'Offensiv-Rebounds',foul:'Fouls',foulWurf:'Fouls beim Wurf',meiner:'dein Mann hat getroffen',ftDaneben:'Freiwürfe vergeben',ankle:'Ankle Breaker',zu:'schwere Würfe erzwungen',foulGezogen:'Fouls gezogen'};
 
+/* Werte des laufenden Spiels, die sich zwischen College und NBA unterscheiden. S.nba gibt es nur dort. */
+const X={nba:null}, MASS={ende:40,tempo:KW.tempo,basis:1,staerke:KW.staerke,streu:KW.streu}, mass=S=>S.nba?X.nba.MASS:MASS;
 const gesamt=w=>WERTE.reduce((s,[k])=>s+w[k],0)/WERTE.length;
-const plan=K=>PLAN[K.nr], gegner=p=>({id:p.g,...N.COLLEGES[p.g]});
+const plan=K=>K.liga?X.nba.plan(K):PLAN[K.nr], gegner=p=>p.nba?X.nba.team(p.g):{id:p.g,...N.COLLEGES[p.g]}, ich=K=>K.liga?X.nba.team(K.liga.team):{name:N.TEAM.name,kurz:N.TEAM.kurz};
 function neu(sp){ return {v:FORMAT,id:Date.now().toString(36)+Math.floor(Math.random()*1e6).toString(36),spieler:sp,werte:{...START},start:{...START},coach:45,team:50,milo:0,hype:0,nr:0,spiele:[],training:'drei',merk:{},phase:'szene',szenen:[...STORY.PROLOG],echo:null,spiel:null,bericht:null,miloP:8,neues:'',draft:null,nba:null}; }
 
 /* ---------- Szenen ---------- */
 const auf=(v,K)=>typeof v==='function'?v(K):v;
-function szene(K){ const s=STORY.SZENEN[K.szenen[0]]; return s?{wer:s.wer,text:auf(s.text,K),wahl:s.wahl?s.wahl.map(w=>w.t):null}:null; }
-function folgen(K,e){ const L=[]; for(const [k,n] of [['coach','Coach'],['team','Team'],['milo',N.RIVALE.kurz],['hype','Draft']]) if(e&&e[k]){ K[k]=k==='coach'||k==='team'?clamp(K[k]+e[k],0,100):K[k]+e[k]; L.push([n,e[k]]); } return L; }
+function szene(K){ const s=STORY.SZENEN[K.szenen[0]]; return s?{wer:s.wer,text:auf(s.text,K),wahl:s.wahl?s.wahl.map(w=>auf(w.t,K)):null}:null; }
+function folgen(K,e){ const L=[]; for(const [k,n] of [['coach','Coach'],['team','Team'],['milo',N.RIVALE.kurz],['hype','Draft'],['en','Energie']]) if(e&&e[k]){ if(k==='en') K.liga.en=clamp(K.liga.en+e.en,0,100); else K[k]=k==='coach'||k==='team'?clamp(K[k]+e[k],0,100):K[k]+e[k]; L.push([n,e[k]]); } return L; }
 /* Antwort i geben (oder ohne Wahl weiter). Danach steht in K.echo, was passiert ist. */
 function antwort(K,i){ const s=STORY.SZENEN[K.szenen[0]]; if(!s){ K.szenen.shift(); return weiter(K); } const w=s.wahl?s.wahl[i]:s; if(!w) return; const echo=s.wahl?auf(w.echo,K):null, L=folgen(K,auf(w.e,K)); Object.assign(K.merk,w.merk); K.szenen.shift(); if(echo) K.echo={wer:w.wer||s.wer,text:echo,folgen:L}; else weiter(K); }
-function weiter(K){ K.echo=null; if(K.szenen.length) K.phase='szene'; else if(K.nr<SPIELE) K.phase='saison'; else if(!K.draft){ draft(K); K.phase='draft'; } else K.phase='ende'; }
+function weiter(K){ K.echo=null; if(K.szenen.length) K.phase='szene'; else if(K.liga) X.nba.weiter(K); else if(K.nr<SPIELE) K.phase='saison'; else if(!K.draft){ draft(K); K.phase='draft'; } else K.phase='ende'; }
 
 /* ---------- Spiel ---------- */
 const minuten=K=>Math.round(lerp(KW.minuten[0],KW.minuten[1],K.coach/100));
 const box0=()=>({pkt:0,w:0,t:0,w3:0,t3:0,fw:0,ft:0,a:0,r:0,s:0,b:0,to:0,f:0,k:0,d:0});
 function rolle(K){ return K.coach<40?'Du kommst von der Bank':K.coach<KW.viel?'Du startest':'Du bist gesetzt'; }
 function start(K){
+ if(K.liga) return X.nba.start(K);
  const bank=K.coach<40, drei=K.coach<KW.viel; K.phase='spiel';
  const S=K.spiel={m:0,g:0,min:0,soll:minuten(K),zeiten:drei?(bank?[7,20,33]:[1,17,33]):[1,12,23,34],n:K.coach<KW.wenig?3:4,ab:0,k:0,side:Math.random()<.5?'off':'def',ft:0,phase:'karte',crunch:0,ot:0,offen:null,box:box0(),foul:{off:0,def:0},raus:0,
   wert:{off:0,def:0},anz:{off:0,def:0},seg:0,segN:0,zahl:{},nutz:{},ka:rand(-1,1),kb:rand(-1,1),kd:0,milo:0,karte:null,last:0};
@@ -46,24 +50,26 @@ function start(K){
 const form=(S,s)=>S.anz[s]?clamp((S.wert[s]/S.anz[s]-KW.mitte)*1.3,-1,1)*S.anz[s]/(S.anz[s]+3):0;
 /* Zeit bis Minute t hochrechnen: beide Teams, dazu die eigene Statistik für die Minuten auf dem Feld */
 function vor(K,t){
- const S=K.spiel,p=plan(K),n=Math.max(0,Math.round((t-S.min)*KW.tempo)),b=S.box,b0={...b},m0=S.m,g0=S.g,rest=Math.max(1,40-S.min),anteil=S.raus?0:clamp((S.soll-S.ab*1.2)/rest*(rest/38),.2,.95),fo=form(S,'off'),fd=form(S,'def'),w=K.werte;
- const diff=50+(K.team-50)*.08-p.r, scorer=clamp(.2+.07*fo+((w.nah+w.mid+w.drei)/3-45)*.003,.1,.36), pas=clamp(.17+.05*fo+(w.pass-45)*.004,.08,.32), dreier=clamp(.3+(w.drei-w.nah)*.012,.12,.6);
+ const S=K.spiel,p=plan(K),M=mass(S),n=Math.max(0,Math.round((t-S.min)*M.tempo)),b=S.box,b0={...b},m0=S.m,g0=S.g,rest=Math.max(1,M.ende-S.min),anteil=S.raus?0:clamp((S.soll-S.ab*1.2)/rest*(rest/(M.ende-2)),.2,.95),fo=form(S,'off'),fd=form(S,'def'),w=K.werte;
+ const diff=(p.ich||50)+(K.team-50)*.08-p.r, q=p.q||0, scorer=clamp((p.sq||.2)+.07*fo+((w.nah+w.mid+w.drei)/3-45)*(p.nba?.0018:.003),.1,.36), pas=p.nba?clamp(.14+.05*fo+(w.pass-45)*.0022,.07,.27):clamp(.17+.05*fo+(w.pass-45)*.004,.08,.32), dreier=clamp(.3+(w.drei-w.nah)*.012,.12,.6);
+ // College: Teamstärke plus Zuschlag, solange man auf dem Feld steht. NBA: Die Form ersetzt je nach Rolle einen Teil (q) der Teamstärke.
+ const offP=p.nba?((1-q)*diff+q*X.nba.LW.formwert*fo)*M.staerke:0, defP=p.nba?((1-q)*diff+q*X.nba.LW.formwert*fd)*M.staerke:0;
  for(let i=0;i<n;i++){ const da=Math.random()<anteil;
-  S.ka+=1+diff*KW.staerke+(da?KW.form[0]*fo+(gesamt(w)-45)*.004:-.02)+norm()*KW.streu; let hier=Math.random()<.3?3:2;
+  S.ka+=M.basis+(p.nba?offP:diff*KW.staerke+(da?KW.form[0]*fo+(gesamt(w)-45)*.004:-.02))+norm()*M.streu; let hier=Math.random()<.3?3:2;
   if(S.ka>=hier*.5){ // Korb für uns
    if(da&&Math.random()<scorer*(1+.4*fo)){ hier=Math.random()<dreier?3:2; b.w++; b.t++; if(hier===3){ b.w3++; b.t3++; } b.pkt+=hier; } else if(da&&Math.random()<pas) b.a++; S.ka-=hier; S.m+=hier; }
   else if(da&&Math.random()<scorer*(1-.35*fo)+.05){ if(Math.random()<.2) b.to++; else { b.w++; if(Math.random()<dreier+.08) b.w3++; } }
-  S.kb+=1-diff*KW.staerke-(da?KW.form[1]*fd+(w.def-43)*.003:0)+norm()*KW.streu; hier=Math.random()<.3?3:2;
-  if(S.kb>=hier*.5){ S.kb-=hier; S.g+=hier; if(p.g==='dook'&&Math.random()<.32) S.milo+=hier; } else if(da){ const r=Math.random(); if(r<.045+w.def*.0005) b.s++; else if(r<.055+w.def*.0006) b.b++; else if(r<.14+w.reb*.0015) b.r++; }
+  S.kb+=M.basis-(p.nba?defP:diff*KW.staerke+(da?KW.form[1]*fd+(w.def-43)*.003:0))+norm()*M.streu; hier=Math.random()<.3?3:2;
+  if(S.kb>=hier*.5){ S.kb-=hier; S.g+=hier; if(p.mq?Math.random()<p.mq:p.g==='dook'&&Math.random()<.32) S.milo+=hier; } else if(da){ const r=Math.random(); if(r<.045+w.def*.0005) b.s++; else if(r<.055+w.def*.0006) b.b++; else if(r<.14+w.reb*.0015) b.r++; }
  }
- if(S.min<20&&t>=20) S.foul={off:0,def:0}; S.min=t; // neue Halbzeit, neue Teamfouls
+ const v=S.nba?12:20; if(Math.floor(S.min/v)<Math.floor(Math.min(t,M.ende-1)/v)) S.foul={off:0,def:0}; S.min=t; // neue Halbzeit, neue Teamfouls
  const d=k=>b[k]-b0[k],T=[]; if(d('pkt')) T.push(d('pkt')+' Punkte'); if(d('a')) T.push(d('a')+(d('a')>1?' Assists':' Assist')); if(d('r')) T.push(d('r')+(d('r')>1?' Rebounds':' Rebound')); if(d('s')) T.push(d('s')+(d('s')>1?' Steals':' Steal'));
- return {lauf:(S.m-m0)+':'+(S.g-g0),dm:S.m-m0-S.g+g0,du:T.join(', ')};
+ return {m:S.m,g:S.g,lauf:(S.m-m0)+':'+(S.g-g0),dm:S.m-m0-S.g+g0,du:T.join(', ')};
 }
 const rest=S=>'0:'+String(Math.max(2,58-S.k*18)).padStart(2,'0'); // Restzeit in der Crunch Time
-const uhr=S=>{ if(S.crunch) return S.ot?'Overtime':'2. Halbzeit, '+rest(S); const h=S.min<20?1:2,r=20-(S.min%20); return h+'. Halbzeit, '+r+':00'; };
+const uhr=S=>{ if(S.crunch) return S.ot?'Overtime':(S.nba?'4. Viertel, ':'2. Halbzeit, ')+rest(S); if(S.nba) return Math.min(4,Math.floor(S.min/12)+1)+'. Viertel, '+(12-Math.floor(S.min%12))+':00'; const h=S.min<20?1:2,r=20-(S.min%20); return h+'. Halbzeit, '+r+':00'; };
 /* Was sim.js für diesen Angriff braucht */
-function params(K){ const S=K.spiel,p=plan(K),w=K.werte,z=k=>w[k]/100,c=N.COLLEGES[p.g],heiss=p.g==='dook'?clamp(-K.milo*.002,-.03,.05):0;
+function params(K){ if(K.liga) return X.nba.params(K); const S=K.spiel,p=plan(K),w=K.werte,z=k=>w[k]/100,c=N.COLLEGES[p.g],heiss=p.g==='dook'?clamp(-K.milo*.002,-.03,.05):0;
  return {ort:'halle',n:5,tm:TEAMS.find(t=>t.id===c.stil).tm,lvl:clamp(p.lvl+heiss,0,1),wir:{wurf:clamp((K.team-50)*.0016,-.06,.06),def:clamp((K.team-50)*.004,-.15,.15)},
   st:{lay:z('nah'),mid:z('mid'),drei:z('drei'),drib:z('ball'),speed:z('ath'),pas:z('pass'),def:z('def'),reb:z('reb')}}; }
 
@@ -76,8 +82,8 @@ function ereignis(K,e,s){
  switch(e.type){
   case 'cross': if(e.res==='ankle'){ b.k++; zaehl(S,'ankle'); nutz(S,'ball',1.5); } else nutz(S,'ball',e.res==='beat'?.8:.15); return false;
   case 'hesi': if(e.ok) nutz(S,'ball',.6); return false;
-  case 'shot': if(s.ft){ b.fw++; nutz(S,'mid',.2); return false; } b.w++; if(e.three) b.w3++; nutz(S,e.lay?'nah':e.three?'drei':'mid',e.made?1.3:.6); if(e.lay) nutz(S,'ath',e.dunk?1.2:.5); S.last=e.made?0:zaehl(S,S.lastK=e.c>.6?'fehlEng':e.c<.3?'fehlFrei':'fehl'); return false;
-  case 'mshot': if(s.passer===h){ nutz(S,'pass',.8); if(e.c<.33&&!e.made) zaehl(S,'guterPass'); } return false;
+  case 'shot': if(!s.ft&&S.akt) S.akt[e.lay?'nah':e.three?'drei':'mid']++; if(s.ft){ b.fw++; nutz(S,'mid',.2); return false; } b.w++; if(e.three) b.w3++; nutz(S,e.lay?'nah':e.three?'drei':'mid',e.made?1.3:.6); if(e.lay) nutz(S,'ath',e.dunk?1.2:.5); S.last=e.made?0:zaehl(S,S.lastK=e.c>.6?'fehlEng':e.c<.3?'fehlFrei':'fehl'); return false;
+  case 'mshot': if(s.passer===h){ if(S.akt) S.akt.pass++; nutz(S,'pass',.8); if(e.c<.33&&!e.made) zaehl(S,'guterPass'); } return false;
   case 'steal': return false;
   case 'block': if(D&&e.by===h){ b.b++; zaehl(S,'block'); nutz(S,'def',1.5); nutz(S,'ath',.5); } return false;
   case 'foul': if(e.by===h){ b.f++; zaehl(S,e.art==='reach'?'foul':'foulWurf'); if(b.f>=5) S.raus=1; } S.foul[S.side]++; if(!D&&(s.mine||(e.art==='shooting'&&s.last&&!s.last.mate))) zaehl(S,'foulGezogen'); return true;
@@ -85,7 +91,8 @@ function ereignis(K,e,s){
   case 'oshot': if(e.m===h.man){ if(e.c>.6) zaehl(S,'zu'); nutz(S,'def',.5); } if(e.three){ S.offen.preis=3; return true; } return false;
   case 'rim': case 'air': if(s.ft){ S.offen.ft=Math.max(0,S.offen.ft-1); if(!D) zaehl(S,'ftDaneben'); return true; } return false;
   case 'score':
-   if(D){ S.g+=e.pts; if(s.ft) S.offen.ft=Math.max(0,S.offen.ft-1); else { S.offen.preis=0; zaehl(S,e.by===h.man?'meiner':'andere'); } if(e.by===s.O[0]&&plan(K).g==='dook') S.milo+=e.pts; return true; }
+   if(D){ if(S.g+e.pts>=S.m) S.sw=0; S.g+=e.pts; if(s.ft) S.offen.ft=Math.max(0,S.offen.ft-1); else { S.offen.preis=0; zaehl(S,e.by===h.man?'meiner':'andere'); } { const p=plan(K); if(p.mq?e.by===s.O[p.mi]:e.by===s.O[0]&&p.g==='dook') S.milo+=e.pts; } return true; }
+   if(S.m<=S.g&&S.m+e.pts>S.g) S.sw=e.by===h?1:0; // wer die letzte Führung geholt hat (Siegwurf)
    S.m+=e.pts; if(s.ft){ S.offen.ft=Math.max(0,S.offen.ft-1); b.ft++; b.pkt+=e.pts; zaehl(S,'ftTreffer'); return true; }
    if(e.by===h){ b.t++; if(e.pts===3) b.t3++; if(e.dunk) b.d++; b.pkt+=e.pts; zaehl(S,e.pts===3?'drei':'zwei'); } else { b.a++; zaehl(S,'assist'); nutz(S,'pass',1.2); } return true;
   case 'end': { const w=e.why,hat=s.ball.holder===h;
@@ -105,37 +112,44 @@ function naechster(K,ft,gleich){
 /* App mitten im Angriff geschlossen (oder Spiel verlassen): Der Angriff ist verloren. Gibt den Hinweis zurück. */
 function verloren(K){ const S=K.spiel; if(!S||!S.offen) return ''; const o=S.offen; let t;
  if(S.ft){ if(S.side==='def'){ S.g+=o.ft; t=o.ft?'Du warst mitten in den Freiwürfen weg. '+(o.ft>1?o.ft+' Treffer':'Ein Treffer')+' für den Gegner.':''; } else { S.box.fw+=o.ft; t=o.ft?'Du warst mitten in den Freiwürfen weg. Sie zählen als vergeben.':''; } }
- else if(S.side==='def'){ S.g+=o.preis; zaehl(S,'meiner'); t='Du warst mitten im Angriff weg. '+o.preis+' Punkte für den Gegner.'; }
+ else if(S.side==='def'){ S.g+=o.preis; if(S.g>=S.m) S.sw=0; zaehl(S,'meiner'); t='Du warst mitten im Angriff weg. '+o.preis+' Punkte für den Gegner.'; }
  else { S.box.to++; zaehl(S,'weg'); t='Du warst mitten im Angriff weg. Der Ball ist verloren.'; }
  naechster(K,0,false); return t; }
 /* Nach dem letzten Angriff eines Abschnitts: Lücke hochrechnen, nächste Karte oder Abpfiff */
 function abschnitt(K){
- const S=K.spiel; if(S.phase!=='abEnde') return; const q=S.segN?S.seg/S.segN:0; let spruch='';
- if(S.crunch){ if(!S.raus||S.k>=S.n||S.aus) return abpfiff(K); S.min=39.4; vor(K,40); S.phase='karte'; S.aus=1; S.karte={titel:'Fünf Fouls',spruch:'Raus in der letzten Minute. Den Rest siehst du von der Bank.'}; return; }
+ const S=K.spiel,E=mass(S).ende; if(S.phase!=='abEnde') return; const q=S.segN?S.seg/S.segN:0; let spruch='';
+ if(S.crunch){ if(!S.raus||S.k>=S.n||S.aus) return abpfiff(K); S.min=E-.6; vor(K,E); S.phase='karte'; S.aus=1; S.karte={titel:'Fünf Fouls',spruch:'Raus in der letzten Minute. Den Rest siehst du von der Bank.'}; return; }
  S.min+=S.n*.3; S.ab++; S.k=0; S.seg=S.segN=0; const mehr=S.ab<S.zeiten.length&&!S.raus;
- if(S.raus){ S.karte={titel:'Fünf Fouls',spruch:'Für dich ist das Spiel vorbei. Den Rest siehst du von der Bank.'}; vor(K,40); S.phase='karte'; S.aus=1; return; }
- if(q<-.25){ if(mehr){ S.n=3; S.soll=Math.max(8,S.soll-3); } spruch='Der Coach nimmt dich früher raus. „Setz dich.“'; } else if(q>.5){ if(mehr){ S.n=4; S.soll=Math.min(38,S.soll+2); } spruch=pick(['„Weiter so. Du bleibst drin.“','Der Coach sagt nichts. Das ist gut.','Die Halle wird laut, wenn du den Ball hast.']); }
- if(mehr){ const c=vor(K,S.zeiten[S.ab]); S.phase='karte'; S.side=Math.random()<.5?'off':'def'; S.karte={titel:S.min>=20&&S.zeiten[S.ab-1]<20?'Zweite Halbzeit':'Du kommst zurück',lauf:c.lauf,du:c.du,spruch}; return; }
- const c=vor(K,39), d=S.m-S.g;
- if(Math.abs(d)<=KW.crunch){ S.crunch=1; S.phase='karte'; S.n=4; S.side=d>0?'off':'def'; S.karte={titel:'Crunch Time',lauf:c.lauf,du:c.du,spruch:d>0?'Eine Minute. Jetzt nichts mehr hergeben.':d<0?'Eine Minute. Der Ball gehört am Ende dir.':'Gleichstand, eine Minute. Der letzte Angriff gehört dir.'}; return; }
- const e=vor(K,40); S.phase='karte'; S.aus=1; S.karte={titel:d>0?'Das Ding ist durch':'Zu weit weg',lauf:c.lauf,du:c.du,spruch:spruch||(d>0?'Der Coach schont euch in den letzten Minuten.':'Die letzten Minuten laufen ohne dich aus.')};
+ if(S.raus){ S.karte={titel:'Fünf Fouls',spruch:'Für dich ist das Spiel vorbei. Den Rest siehst du von der Bank.'}; vor(K,E); S.phase='karte'; S.aus=1; return; }
+ if(q<-.25){ if(mehr){ S.n=3; S.soll=Math.max(8,S.soll-3); } spruch='Der Coach nimmt dich früher raus. „Setz dich.“'; } else if(q>.5){ if(mehr){ S.n=S.nm||4; S.soll=Math.min(E-2,S.soll+2); } spruch=pick(['„Weiter so. Du bleibst drin.“','Der Coach sagt nichts. Das ist gut.','Die Halle wird laut, wenn du den Ball hast.']); }
+ if(mehr){ const c=vor(K,S.zeiten[S.ab]); S.phase='karte'; S.side=S.nba?(S.seite=S.seite==='off'?'def':'off'):Math.random()<.5?'off':'def'; S.karte={titel:S.min>=E/2&&S.zeiten[S.ab-1]<E/2?'Zweite Halbzeit':'Du kommst zurück',lauf:c.lauf,du:c.du,spruch}; return; }
+ const c=vor(K,E-1), d=S.m-S.g;
+ if(Math.abs(d)<=KW.crunch&&S.nba&&!X.nba.darfCrunch(K)){ vor(K,E); S.phase='karte'; S.aus=1; S.karte={titel:'Crunch Time ohne dich',lauf:c.lauf,du:c.du,spruch:'Eine Minute vor Schluss '+'steht es '+c.m+':'+c.g+'. Der Coach sieht dich an und wechselt einen anderen ein. So weit traut er dir noch nicht.'}; return; }
+ if(Math.abs(d)<=KW.crunch){ S.crunch=1; S.phase='karte'; S.n=S.nc||4; S.side=(d>0)===(S.n%2===0)?'off':'def'; // Wer zurückliegt, hat den letzten Ball
+  S.karte={titel:'Crunch Time',lauf:c.lauf,du:c.du,spruch:d>0?'Eine Minute. Jetzt nichts mehr hergeben.':d<0?'Eine Minute. Der Ball gehört am Ende dir.':'Gleichstand, eine Minute. Der letzte Angriff gehört dir.'}; return; }
+ vor(K,E); S.phase='karte'; S.aus=1; S.karte={titel:d>0?'Das Ding ist durch':'Zu weit weg',lauf:c.lauf,du:c.du,spruch:spruch||(d>0?'Der Coach schont euch in den letzten Minuten.':'Die letzten Minuten laufen ohne dich aus.')};
 }
 /* Knopf auf der Karte: true = es geht aufs Feld, false = Bericht */
 function los(K){ const S=K.spiel; if(S.aus){ abpfiff(K); return false; } S.phase='feld'; S.karte=null; return true; }
 
 /* ---------- Abpfiff: Note, Vertrauen, Wachstum ---------- */
 const NOTE=n=>n.toFixed(1).replace('.',',');
+/* Wachstum am College: Werte steigen durch das, was man tut, je Saison gedeckelt. In der NBA gelten eigene Regeln (wachse in nba.js). */
+const platz=(K,k)=>clamp(1-(K.werte[k]-K.start[k])/KW.saison,0,1);
+const plusWert=(K,k,g)=>{ const a=K.werte[k]; K.werte[k]=Math.min(99,rund2(a+g)); return [k,a,K.werte[k]]; }, rund2=v=>Math.round(v*100)/100;
+function wachse(K,S,note){ if(K.liga) return X.nba.wachse(K,S,note); const plus=[], f=lerp(1.25,.45,(note-1)/5); for(const [k] of WERTE){ const g=(Math.min(KW.max,(S.nutz[k]||0)*KW.nutz)*f+(k===K.training?KW.training:0))*platz(K,k); if(g>=.05) plus.push(plusWert(K,k,g)); } return plus; }
 function abpfiff(K){
- const S=K.spiel,p=plan(K); if(S.m===S.g){ if(Math.random()<.5) S.m+=2; else S.g+=2; S.ot=1; } const sieg=S.m>S.g, n=S.anz.off+S.anz.def, mittel=n?(S.wert.off+S.wert.def)/n:0;
+ const S=K.spiel,p=plan(K); if(S.m===S.g){ if(Math.random()<.5) S.m+=2; else S.g+=2; S.ot=1; } const sieg=S.m>S.g, n=S.anz.off+S.anz.def, mittel=n?(S.wert.off+S.wert.def)/(S.nba?n+X.nba.LW.notePuffer:n):0;
  const note=Math.round(clamp(3.5-(mittel-KW.mitte)*KW.note-(sieg?.25:-.1)+(S.raus?.5:0),1,6)*2)/2, dc=Math.round(clamp((3.4-note)*4.5+(sieg?1.5:-1),-13,12));
  const z=Object.entries(S.zahl).filter(([k,v])=>v>0&&TEXT[k]).map(([k,v])=>[k,v,W[k]*v]).sort((a,b)=>b[2]-a[2]), sag=q=>q.map(([k,v])=>k==='meiner'?v+'× '+TEXT[k]:v+' '+({zwei:v===1?'Korb':'Körbe',assist:v===1?'Assist':'Assists',weg:v===1?'Ballverlust':'Ballverluste',steal:v===1?'Steal':'Steals',block:v===1?'Block':'Blocks',reb:v===1?'Rebound':'Rebounds',oreb:v===1?'Offensiv-Rebound':'Offensiv-Rebounds',foul:v===1?'Foul':'Fouls',foulWurf:v===1?'Foul beim Wurf':'Fouls beim Wurf',foulGezogen:v===1?'Foul gezogen':'Fouls gezogen',guterPass:v===1?'guter Pass':'gute Pässe',fehlEng:v===1?'Wurf trotz Bedrängnis daneben':TEXT.fehlEng,fehlFrei:v===1?'freier Wurf daneben':TEXT.fehlFrei,zu:v===1?'schwerer Wurf erzwungen':TEXT.zu,ftDaneben:v===1?'Freiwurf vergeben':TEXT.ftDaneben,uhr:'× '+TEXT.uhr}[k]||TEXT[k]));
- const plus=[], f=lerp(1.25,.45,(note-1)/5); for(const [k] of WERTE){ const d=K.werte[k]-K.start[k], platz=clamp(1-d/KW.saison,0,1), g=(Math.min(KW.max,(S.nutz[k]||0)*KW.nutz)*f+(k===K.training?KW.training:0))*platz; if(g>=.05){ const a=K.werte[k]; K.werte[k]=rund(a+g); plus.push([k,a,K.werte[k]]); } }
+ const plus=wachse(K,S,note), gut=sag(z.filter(q=>q[2]>.25).slice(0,2)), schlecht=sag(z.filter(q=>q[2]<-.25).slice(-2).reverse());
+ if(K.liga) return X.nba.abpfiff(K,S,{sieg,note,dc,plus,gut,schlecht});
  const c0=K.coach; K.coach=clamp(K.coach+dc,0,100); K.team=clamp(K.team+(S.box.a>=5?2:S.box.a<2?-2:0)+(sieg?1:-1),0,100);
  // Milo spielt parallel. Im direkten Duell zählen die Punkte, die er wirklich gemacht hat.
  const duell=p.g==='dook', mw=duell?!sieg:Math.random()<.8, mp=duell?S.milo:Math.round(rand(15,28)); K.miloP=clamp(Math.round(K.miloP+rand(-1.6,1.6)+(duell?(sieg?3:-1):mw?0:1)),2,26);
  K.neues=N.RIVALE.name+': '+mp+' Punkte, '+N.COLLEGES.dook.ort+(mw?' gewinnt':' verliert')+(duell?' gegen euch.':'.');
  K.spiele.push({g:p.g,m:S.m,gg:S.g,ot:S.ot?1:0,note,min:Math.round(S.soll),box:S.box,milo:mp}); K.nr++;
- K.bericht={g:p.g,m:S.m,gg:S.g,ot:S.ot?1:0,note,box:S.box,min:Math.round(S.soll),gut:sag(z.filter(q=>q[2]>.25).slice(0,2)),schlecht:sag(z.filter(q=>q[2]<-.25).slice(-2).reverse()),plus,coach:[c0,K.coach],duell:duell?mp:null}; K.spiel=null; K.phase='bericht'; K.szenen=[...(STORY.NACH[K.nr]||[])];
+ K.bericht={g:p.g,m:S.m,gg:S.g,ot:S.ot?1:0,note,box:S.box,min:Math.round(S.soll),gut,schlecht,plus,coach:[c0,K.coach],duell:duell?mp:null}; K.spiel=null; K.phase='bericht'; K.szenen=[...(STORY.NACH[K.nr]||[])];
 }
 /* ---------- Draft ---------- */
 const siege=K=>K.spiele.filter(s=>s.m>s.gg).length, schnitt=K=>K.spiele.length?K.spiele.reduce((s,q)=>s+q.note,0)/K.spiele.length:3.5;
@@ -152,8 +166,8 @@ function draft(K){
 }
 
 /* ---------- Speicher ---------- */
-/* Ältere Formate hier hochziehen: if(K.v<2){ … K.v=2; }. Neuere (App noch alt) nicht anfassen. */
-function lade(txt){ if(!txt) return {K:null}; let d; try{ d=JSON.parse(txt); }catch(e){ return {K:null,kaputt:1}; } if(!d||!d.v) return {K:null,kaputt:1}; if(d.v>FORMAT) return {K:null,zuNeu:1}; return {K:d}; }
-G.KARRIERE={FORMAT,SPIELE,WERTE,START,PLAN,KW,gesamt,plan,gegner,neu,szene,antwort,weiter,start,vor,uhr,rest,params,live,ereignis,verloren,abschnitt,los,minuten,rolle,siege,schnitt,prognose,lade,NOTE};
-if(node) module.exports=G.KARRIERE;
+/* Ältere Formate hier hochziehen. Neuere (App noch alt) nicht anfassen. Format 2 (0.8): K.liga und K.chronik kommen dazu, beides entsteht erst beim Schritt in die NBA (nba.js). Stände aus 0.7 laufen deshalb ohne Umbau weiter. */
+function lade(txt){ if(!txt) return {K:null}; let d; try{ d=JSON.parse(txt); }catch(e){ return {K:null,kaputt:1}; } if(!d||!d.v) return {K:null,kaputt:1}; if(d.v>FORMAT) return {K:null,zuNeu:1}; if(d.v<2) d.v=2; if(d.liga) X.nba.lade(d); return {K:d}; }
+Object.assign(X,{FORMAT,SPIELE,WERTE,START,PLAN,KW,gesamt,plan,gegner,neu,szene,antwort,weiter,start,vor,uhr,rest,params,live,ereignis,verloren,abschnitt,los,minuten,rolle,siege,schnitt,prognose,lade,NOTE,ich,folgen,plusWert,box0});
+G.KARRIERE=X; if(node){ module.exports=X; require('./nba.js'); }
 })(typeof window!=='undefined'?window:globalThis);
