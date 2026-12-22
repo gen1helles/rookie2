@@ -43,7 +43,7 @@ Object.assign(Sim.prototype,{
  griff(){
   const h=this.hero,b=this.ball,p=b.holder,l=this.lvl; if(!p||!this.O.includes(p)) return; const g=dist(p,h);
   if(g<GEG.stealWeite){ const offen=p===this.H&&this.cutT<GEG.stealFenster&&!p.shot, q=offen?L2(GEG.stealGut,l):L2(GEG.stealSonst,l)+(p===this.H?0:.08); if(Math.random()<q*(.6+.8*this.st.def)){ this.steal(h); return; } }
-  if(g<GEG.stealWeite){ if(Math.random()<GEG.reachFoul[0]+GEG.reachFoul[1]*this.griffe++){ this.reachFoul(h); return; } }
+  if(g<GEG.stealWeite&&!this.lehre){ if(Math.random()<GEG.reachFoul[0]+GEG.reachFoul[1]*this.griffe++){ this.reachFoul(h); return; } }
   h.stun=.5; const k=g||1; h.vx=(p.x-h.x)/k*2.4; h.vz=(p.z-h.z)/k*2.4; this.emit('reachMiss');
   if(p===this.H&&!p.shot&&g<2) this.zieh(true);
  },
@@ -168,5 +168,5 @@ Object.assign(Sim.prototype,{
 // Was der Knopf gerade tut: 'reb', 'block', 'steal' oder '' (zu weit weg). Getter überstehen Object.assign nicht, deshalb hier.
 Object.defineProperty(Sim.prototype,'knopf',{configurable:true,get(){ const b=this.ball,h=this.hero; if(b.st==='shot'||b.st==='loose') return 'reb'; if(this.shooter()) return 'block'; return hyp(b.x-h.x,b.z-h.z)<2.4?'steal':''; }});
 if(typeof window!=='undefined') Object.assign(window,{TEAMS,STUFEN,GEG});
-if(typeof module!=='undefined'){ module.exports={...S,GEG,TEAMS,STUFEN}; Object.assign(module.exports,require('./ohneball.js'),require('./zuege.js'),require('./fluss.js'),require('./varianten.js'),require('./fastbreak.js'),require('./moves.js'),require('./zusammen.js')); }
+if(typeof module!=='undefined'){ module.exports={...S,GEG,TEAMS,STUFEN}; Object.assign(module.exports,require('./ohneball.js'),require('./zuege.js'),require('./fluss.js'),require('./varianten.js'),require('./fastbreak.js'),require('./moves.js'),require('./zusammen.js'),require('./lehre.js')); }
 })(typeof module!=='undefined'?require('./sim.js'):{Sim,DT,rimD,dist,hyp,clamp,rand,lerp,pick,HANG,STURZ});

@@ -33,7 +33,7 @@ Object.assign(Sim.prototype,{
  mv(k){ return !this.solo&&(k==='lob'?this.st.lob??this.st.pas:this.st[MV.von[k]])>=MV.ab[k]; },
  stl(p){ return p&&STIL[p.stil]||STIL.nix; },
  /* Klappt sie? L Stärke des Verteidigers */
- mvKlappt(k,L){ const N=this.mvN||(this.mvN={}),n=N[k]||0; N[k]=n+1; return Math.random()<lerp(...MV.p,L)*MV.nochmal**n; },
+ mvKlappt(k,L){ if(this.lern) return true; const N=this.mvN||(this.mvN={}),n=N[k]||0; N[k]=n+1; return Math.random()<lerp(...MV.p,L)*MV.nochmal**n; },
  /* Bei jedem Richtungswechsel (cross): hv bisherige Laufrichtung, d nächster Verteidiger */
  mvCross(hv,hs,d,g){
   const h=this.hero,I=this.inp,r=rimD(h)||1,ox=h.x/r,oz=h.z/r,L=this.lvOf(d); if(g>2.3||d.fall>0||d.air||this.phase!=='live'||this.brk&&!this.brk.aus||this.raus) return '';
