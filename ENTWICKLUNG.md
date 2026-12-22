@@ -3,7 +3,8 @@ Bis 0.6 „Rookie 2“. Repo, Webadresse und Speicherschlüssel heißen weiter r
 Basketball fürs Handy (Hochformat, Android). Vorbilder: New Star Soccer (Karriere), NBA 2K (Shot-Meter), Sprössling (Joystick).
 Artifact „Rookie 2: Freiplatz“: https://claude.ai/artifact/C5nJLnTnkmKnosQZP1rNZN (öffentlich geteilt: keine privaten Notizen darin ablegen)
 
-## Stand: Prototyp 0.10.5 (22.12.2026)
+## Stand: Prototyp 0.10.5.1 (22.12.2026)
+0.10.5.1: „Weiter“ vor den Playoffs reagiert wieder. Nach Block 4 fehlte der Bildschirm mit den drei freien Tagen, ohne sie ging es nicht weiter. Festhängende Stände laufen weiter. Neuer Test: `python3 dev/test_klick.py gut 3` tippt sich durch ganze Saisons und findet Knöpfe ohne Wirkung.
 Neu in 0.10.5: **Geld und Einkaufen nach jedem Block, Pokal, Blockziel, Schonen.** Abschnitt „Blöcke und Pokal“. Das Bild hinter der Karte vor einem Abschnitt ist genau die Szene, mit der es losgeht. Das Quietschen der Schuhe ist weg (Lukas: „schrecklich“, übriger Klang „alles super“). Alte Stände laufen weiter, `FORMAT` bleibt 3. Es folgen 0.10.6 „Meine Leistung zählt sichtbar“ und 0.10.7 Ereignisse und besondere Lagen.
 0.10.4: Publikum, Jubel, neue Ballgeräusche, Menümusik. Abschnitt „Klang“.
 0.10.3.1: Die App lädt nicht mehr im Kreis. Zwei offene Fenster mit derselben Karriere laden sich nicht mehr neu und werfen sich nicht hinaus: Das ältere geht ins Hauptmenü („Hier weiterspielen“), der Stand wird nur gelesen (`storage` in `karriere_ui.js`). Ein Update lädt die Seite von selbst höchstens alle 10 Minuten neu (`selten` in `app.js`), weil GitHub kurz nach dem Hochladen mal die alte, mal die neue Version liefern kann. Test: `python3 dev/test_fenster.py`.
