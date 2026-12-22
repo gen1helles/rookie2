@@ -10,7 +10,7 @@ const {Sim,rimD,dist,hyp,clamp,rand,lerp,pick}=S;
 /* eng: gap Abstand mal, cross Crossover wirken stärker, stun geschlagen ist er so viel länger, hilfe Sekunden später Hilfe. sink: gap Abstand [weit draußen, am Dreier, innen], raus so schnell kommt er beim Wurf heraus, hilfe früher und voll öfter Hilfe.
    doppel, finte: ab Sekunden mit Ball, bis es losgeht; haltung so lange sieht man es kommen; tempo Lauf; nah ab hier ist die Falle zu; still so kurz darf man darin stehen; bleibt so lange doppeln sie; schaut so lange braucht er nach dem Pass, bis er umdreht (schwach, stark); um so weit läuft die Finte; weg so lange steht er im Passweg.
    lieb: Anteil der Lieblingsvariante, takt: frühestens jeder fünfte Angriff mit echtem Doppeln, stern: so viel öfter gegen einen Star (0..1) */
-const VAR={eng:{gap:.7,cross:1.5,hilfe:.14,stun:1.6},sink:{gap:[2.6,2.3,1.75],raus:.85,hilfe:-.12,voll:.3},doppel:{ab:[.4,1],haltung:.45,tempo:1.12,nah:1.25,still:.3,bleibt:2.6,schaut:[.6,.35]},finte:{ab:[.4,1],haltung:.45,tempo:1,um:.42,weg:1.5},lieb:.45,takt:5,stern:.5};
+const VAR={eng:{gap:.7,cross:1.5,hilfe:.14,stun:1.6},sink:{gap:[2.6,2.3,1.75],raus:.85,hilfe:-.12,voll:.3},doppel:{ab:[.4,1],haltung:.6,tempo:1.12,nah:1.25,still:.3,bleibt:2.6,schaut:[.6,.35]},finte:{ab:[.4,1],haltung:.6,tempo:1,um:.42,weg:1.5},lieb:.45,takt:5,stern:.5};
 const ARTEN=['eng','sink','doppel','finte'];
 /* Welche Variante kommt? lieb: Lieblingsvariante, her: Angriffe seit dem letzten echten Doppeln, stern: wie sehr Lukas ein Star ist */
 function variWahl(lieb,her,stern=0){ const kann=her>=VAR.takt-1; let v=Math.random()<VAR.lieb?lieb:pick(ARTEN); if(kann&&v!=='doppel'&&Math.random()<VAR.stern*stern*.5) v='doppel'; return v==='doppel'&&!kann?'finte':v; }

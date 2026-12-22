@@ -44,8 +44,8 @@ function auftrag(K,S,p){ const W={mann:p.mi===0||p.milo?4:0,dicht:2,pass:3,reb:1
 /* Stand des Auftrags: ok = im Moment erfüllt, text für die Karten im Spiel */
 function aufStand(S){ const a=S&&S.auf; if(!a) return null; const q=AUF[a.art],ist=q.ist(S); return {ok:q.hoch?ist<=a.n:ist>=a.n,ist,n:a.n,hoch:!!q.hoch,kurz:q.kurz(a.n),text:q.kurz(a.n)+(q.hoch?' (bisher '+ist+')':' ('+ist+' geschafft)')}; }
 
-/* ---------- Nach dem Abpfiff ---------- r = {sieg,note,dc}, B = Bericht, gibt die Zeilen zurück */
-function nachSpiel(K,S,r,p,o){ const R=[],b=S.box,L=K.liga,bank=L.rolle==='Bank',n=r.note,feind=K.milo<=UM.rivale.feind,d=Math.abs(S.m-S.g);
+/* ---------- Nach dem Abpfiff ---------- r = {sieg,note,alt,dc}, alt = Leistung auf der Skala, mit der hier gerechnet wird (NOTEN.coach in karriere.js), B = Bericht, gibt die Zeilen zurück */
+function nachSpiel(K,S,r,p,o){ const R=[],b=S.box,L=K.liga,bank=L.rolle==='Bank',n=r.alt,feind=K.milo<=UM.rivale.feind,d=Math.abs(S.m-S.g);
  // Coach: Auftrag und Leistung. Je weiter oben, desto weniger bringt ein gutes Spiel, je weiter unten, desto weniger kostet ein schlechtes.
  const a=aufStand(S); if(a) aender(K,R,'coach',UM.auftrag[a.ok?0:1],a.ok?'Auftrag erfüllt':'Auftrag verfehlt',1);
  let c=(r.dc+UM.coach[1])*UM.coach[0]; c=Math.round(c*(c>0?clamp((100-K.coach)/50,0,1.2):clamp(K.coach/50,.3,1.2))); aender(K,R,'coach',c,c>0?n>=7.5?'starkes Spiel':n>=6?'gutes Spiel':r.sieg?'Sieg':'ordentliches Spiel':n<=5?'schwaches Spiel':r.sieg?'zu viele Fehler':'Niederlage');
@@ -76,7 +76,7 @@ function fakten(K){ const L=K.liga,C=K.chronik,b=K.bericht,t=A.team(L.team),P=L.
 function anlass(K,F){ const R=[],q=(b,n,s)=>{ if(b) R.push([n,s?1:0]); }, L=K.liga, M=K.chronik.momente, rolle=a=>M.some(m=>m.art===a&&m.j===L.jahr&&m.sp===L.nr&&!L.po);
  if(L.po){ if(L.po.vorbei){ q(L.po.vorbei==='aus','raus',1); q(L.po.vorbei==='sieg'&&L.po.runde<4,'weiter'); return R; } q(F.sw,'siegwurf',1); q(F.gegMilo,F.sieg?'miloS':'miloN'); q(1,F.sieg?'poS':'poN'); return R; }
  q(K.chronik.summe.liga.sp===1,'debuet',1); q(F.sw,'siegwurf',1); q(F.gegMilo,F.sieg?'miloS':'miloN',1); q(F.rek&&F.jahr*20+F.nr>25,'rekord',1); q(rolle('star'),'star',1); q(rolle('starter'),'starter',1); q(F.zur,'zurueck',1);
- q(!F.sieg&&F.d>=14,'pleite',F.d>=20); q(F.serie>=4&&F.sieg,'serieS'); q(F.serie>=4&&!F.sieg,'serieN'); q(F.sieg&&F.top&&!F.gegMilo,'top'); q(!F.sieg&&F.note>=7.5&&F.pkt>=15,'allein'); q(F.sieg&&F.note<=4.5,'trotz'); q(F.a>=7,'pass'); q(!F.sieg&&F.d<=4,'knapp');
+ q(!F.sieg&&F.d>=14,'pleite',F.d>=20); q(F.serie>=4&&F.sieg,'serieS'); q(F.serie>=4&&!F.sieg,'serieN'); q(F.sieg&&F.top&&!F.gegMilo,'top'); q(!F.sieg&&F.note>=8.5&&F.pkt>=15,'allein'); q(F.sieg&&F.note<=5.9,'trotz'); q(F.a>=7,'pass'); q(!F.sieg&&F.d<=4,'knapp');
  for(let i=R.length-1;i>0;i--) if(!R[i][1]){ const j=R.findIndex(z=>!z[1]),t=j+Math.floor(Math.random()*(i+1-j)); [R[i],R[t]]=[R[t],R[i]]; }
  const a=R.length; if(a<2){ q(F.sp,'sponsor'); q(F.nr>=10&&F.platz<=3,'oben'); q(F.nr>=13&&F.nr<20&&F.platz>=7&&F.platz<=11,'rand'); q(F.nr>=12&&F.platz>=13,'keller'); q(F.nr>=4,'geruecht'); const Z=R.splice(a); while(Z.length) R.push(...Z.splice(Math.floor(Math.random()*Z.length),1)); }
  return R; }

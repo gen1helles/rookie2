@@ -5,7 +5,7 @@ const {tip,zeige,G,klick,hex,kar,weiter,sichern,pfeil}=KARH, R=KARRIERE, M=R.gd,
 const weg=(id,f)=>klick(id,()=>{ f(); sichern(); weiter(); });
 /* ---------- Blockziel ---------- */
 const lohnT=([k,v],K)=>k==='geld'?D(v):k==='en'?BLITZ+'+'+v:k==='wert'?R.WERTE.find(q=>q[0]===R.nba.fokusse(K)[0])[1]+' +'+String(v).replace('.',','):{coach:'Coach',team:'Team',image:'Image'}[k]+' +'+v;
-function ziel(K){ const B=K.liga.bz; zeige(`<h2>Dein Ziel</h2><p class="unter">${K.liga.nr+1}. bis ${K.liga.nr+R.nba.LW.block}. Spiel</p><div class="wahlk kurz ziele">${B.wahl.map((z,i)=>`<button id="z${i}"><span>${BL.zielText(z)}</span><em>${lohnT(z.lohn,K)}</em></button>`).join('')}</div>`,0,BILDER.bild('buero',K)); B.wahl.forEach((_,i)=>weg('z'+i,()=>BL.waehle(K,i))); }
+function ziel(K){ const B=K.liga.bz; zeige(`<h2>Dein Ziel für ${R.nba.LW.block} Spiele</h2><p class="unter">${K.liga.nr+1}. bis ${K.liga.nr+R.nba.LW.block}. Spiel</p><div class="wahlk kurz ziele">${B.wahl.map((z,i)=>`<button id="z${i}"><span>${BL.zielText(z)}</span><em>${lohnT(z.lohn,K)}</em></button>`).join('')}</div>`,0,BILDER.bild('buero',K)); B.wahl.forEach((_,i)=>weg('z'+i,()=>BL.waehle(K,i))); }
 /* Stand vor dem Spiel, eine kurze Zeile. Statt Text nur Zahlen, wo es geht. */
 function stand(K){ const s=BL.stand(K); if(!s) return ''; const t=s.ja||s.art==='platz'||s.art==='top'?s.text:s.ist+'/'+s.text.replace(/^Coach auf /,'').replace(/^Energie (\d+).*/,'$1')+(s.art==='coach'?' Coach':s.art==='en'?' Energie':''); return `<span class="zielz${s.ok?' da':''}">${s.ok?'✓ ':''}${t}</span>`; }
 /* Nach dem Block: geschafft oder nicht */

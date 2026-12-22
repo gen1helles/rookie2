@@ -5,7 +5,7 @@
    So reden sie: Milo locker und frech („Alter“). Pike knapp, nur Hauptsätze, lobt nie direkt. Lena Storm schnell und neugierig („Sag mal“). Big Ben gemütlich, denkt ans Essen. Rico große Klappe.
    Folgen: coach, team, milo (Verhältnis), hype (Draft). merk = Merker in K.merk. */
 (function(G){
-const N=G.NAMEN||require('./namen.js'), letztes=K=>K.spiele[K.spiele.length-1], gew=K=>letztes(K).m>letztes(K).gg, stark=K=>letztes(K).note>=6.9;
+const N=G.NAMEN||require('./namen.js'), letztes=K=>K.spiele[K.spiele.length-1], gew=K=>letztes(K).m>letztes(K).gg, stark=K=>letztes(K).note>=7.6;
 const MI=N.RIVALE.kurz, PI=N.COACH, LE='Lena Storm', BEN='Big Ben', RI='Rico';
 const SZENEN={
  prolog1:{wer:'Letzter Sommer',text:()=>['Du und Milo Vance. Jeden Abend auf dem Freiplatz, bis das Licht ausgeht.',[MI,'Alter, am Korb hängt seit Jahren nur eine rostige Kette.'],[MI,'Wer von uns zuerst in die NBA kommt, hängt ein echtes Netz auf. Deal?'],'Ihr schlagt ein.']},

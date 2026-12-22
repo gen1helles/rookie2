@@ -104,8 +104,11 @@ const seite=(html,zu)=>{ zeige(html+G('Zurück','kW'),0,hintergrund()); klick('k
 const hintergrund=()=>$('haus').hidden?'':$('haus').stand;
 /* Nach dem Spiel. W = Änderungen [Name, Betrag], gezeigt wird nur, was sich deutlich ändert */
 const DEUTLICH=4;
-function ergebnis(b,W,mehr){ Kulisse.ende(b.m>b.gg,[K.nr,K.liga&&K.liga.jahr,K.liga&&K.liga.nr,b.m,b.gg].join()); const gabe=b.geschenk, neu=[...gabe?['']:[],...b.neu||[]], [g,s]=[b.gut,b.schlecht].map(t=>[].concat(t||[])[0]), satz=neu.length?'':b.hinweis?'Du bist wieder fit.':b.note>=6?g||s:s||g, plus=[...b.plus].sort((x,y)=>y[2]-y[1]-x[2]+x[1]).slice(0,2).filter(q=>q[2]-q[1]>=.05), w=W.filter(q=>Math.abs(q[1])>=DEUTLICH), x=b.box;
- return `<h2>${b.m>b.gg?'Sieg':'Niederlage'} ${b.m}:${b.gg}</h2><div class="note"><b>${R.NOTE(b.note)}</b><div>${gabe?`<span>${gabe}</span>`:neu.length?`<span class="chip">${neu[0]}</span>`:satz?`<span class="${satz===s?'schlecht':'gut'}">${satz}</span>`:''}</div></div>`+zahlen([[x.pkt,'Punkte'],[x.a,'Assists'],[x.r,'Rebounds']])
+/* Spielverlauf: oben führt das eigene Team. Volle Punkte sind gute eigene Szenen, leere Ringe schlechte */
+function kurve(b){ const L=b.vl; if(!L||L.length<3) return ''; const W=220,H=80,E=Math.max(K.liga?48:40,L[L.length-1][0]),mx=Math.max(8,...L.map(q=>Math.abs(q[1])),Math.abs(b.m-b.gg)),X=t=>5+t/E*(W-10),Y=d=>H/2-d/mx*(H/2-7),P=[[0,0],...L,[E,b.m-b.gg]].map(q=>X(q[0]).toFixed(1)+' '+Y(q[1]).toFixed(1));
+ return `<svg class="kurve" viewBox="0 0 ${W} ${H}" role="img" aria-label="Spielverlauf"><path d="M5 ${H/2}H${W-5}" stroke="#6d68b8" stroke-width="2" stroke-dasharray="3 5"/><path d="M${P.join('L')}" fill="none" stroke="#fff" stroke-width="2.6" stroke-linejoin="round" stroke-linecap="round"/>${L.filter(q=>q[2]).map(q=>`<circle cx="${X(q[0]).toFixed(1)}" cy="${Y(q[1]).toFixed(1)}" r="${q[2]>0?5:4}" ${q[2]>0?'fill="#5dff9b" stroke="#1f1c4d" stroke-width="1.5"':'fill="#1f1c4d" stroke="#ff9a8c" stroke-width="2.4"'}/>`).join('')}</svg>`; }
+function ergebnis(b,W,mehr){ Kulisse.ende(b.m>b.gg,[K.nr,K.liga&&K.liga.jahr,K.liga&&K.liga.nr,b.m,b.gg].join()); const gabe=b.geschenk, neu=[...gabe?['']:[],...b.neu||[]], chip=gabe?`<span>${gabe}</span>`:neu.length?`<span class="chip">${neu[0]}</span>`:b.hinweis?'<span>Du bist wieder fit.</span>':'', plus=[...b.plus].sort((x,y)=>y[2]-y[1]-x[2]+x[1]).slice(0,2).filter(q=>q[2]-q[1]>=.05), w=W.filter(q=>Math.abs(q[1])>=DEUTLICH), x=b.box;
+ return `<h2>${b.m>b.gg?'Sieg':'Niederlage'} ${b.m}:${b.gg}</h2><div class="note"><b>${R.NOTE(b.note)}</b>${kurve(b)||`<div>${chip}</div>`}</div>`+(chip&&kurve(b)?`<p class="dazu">${chip}</p>`:'')+zahlen([[x.pkt,'Punkte'],[x.a,'Assists'],[x.r,'Rebounds']])
   +(plus.length||w.length?'<div class="folgen">'+plus.map(q=>`<span>${wertN(q[0])} +${punkt(q[2]-q[1])}</span>`).join('')+w.map(q=>`<span class="${q[1]<0?'minus':''}">${q[0]} ${pfeil(q[1])}</span>`).join('')+'</div>':'')+G('Weiter','kW')
   +`<details class="mehr"><summary>Details</summary>${neu.slice(1).map(t=>`<span class="chip">${t}</span> `).join('')}`+zahlen([[x.t+'/'+x.w,'Würfe'],[x.t3+'/'+x.w3,'Dreier'],[x.s+'/'+x.b,'Steals/Blocks']])+mehr+(b.plus.length>2?'<div class="folgen">'+b.plus.map(q=>`<span>${wertN(q[0])} +${punkt(q[2]-q[1])}</span>`).join('')+'</div>':'')+'</details>'; }
 function saison(){
@@ -121,16 +124,27 @@ function spieler(){ const pr=R.prognose(K),mp=R.miloPick(K),wo=v=>v?100-(v-1)/59
   ['spiele',bilanz(),'Spiele',()=>seite('<h2>Spiele</h2>'+(K.nr?`<div class="liste">${K.spiele.map(q=>`<div><i style="background:${hex(col(q.g).jersey)}"></i><span>${col(q.g).name} <small>${R.NOTE(q.note)}</small></span><b>${stand(q)}</b></div>`).join('')}</div>`:'<p>Noch keins.</p>'),spieler)]]); }
 
 /* ---------- Im Spiel ---------- */
+/* Zeitraffer: Uhr und Spielstand laufen, eigene Punkte, Assists und Rebounds kommen einzeln dazu. Antippen überspringt. Danach geht es mit fertig() weiter. */
+const RAFFER=3600; let raffT=0;
+function zeitraffer(S,q,fertig){ const r=S.raffer,E=r.ev,ab=r.von[2],bis=Math.max(r.bis,E[E.length-1][0]),mein=E.some(e=>e[3]); let i=0,m=r.von[0],g=r.von[1]; const z=r.von.slice(3);
+ zeige(`<div class="raffer" id="raf" role="button" aria-label="Überspringen"><div class="stand"><span>${R.ich(K).name}</span><b id="rS"><i>${m}</i>:<i>${g}</i></b><span>${q.name}</span></div><p class="zeit" id="rZ"></p><div class="bahn"><i id="rB"></i></div>${mein||z.some(v=>v)?zahlen(z.map((v,k)=>[v,['Punkte','Assists','Rebounds'][k]])):''}</div>`,1);
+ const L=K.liga; if(L&&S.ab&&!L.tier&&Math.random()<.04){ L.tier=1; sichern(); SPIEL.tier(); }
+ const T0=Date.now(),B=[...kar.querySelectorAll('.zahl>div')],[mE,gE]=$('rS').children, puls=e=>{ e.classList.remove('hupf'); void e.offsetWidth; e.classList.add('hupf'); };
+ const zeig=t=>{ $('rZ').textContent=R.zeitText(S,t); $('rB').style.width=100*Math.min(1,(t-ab)/Math.max(.1,bis-ab))+'%'; for(;i<E.length&&E[i][0]<=t+1e-6;i++){ const [,sie,p,art]=E[i]; if(sie) g+=p; else m+=p; if(p) puls(sie?gE:mE); if(!art) continue; const k=art-1,d=B[k]; z[k]+=k?1:p; d.firstChild.textContent=z[k]; puls(d.firstChild); const s=document.createElement('em'); s.textContent='+'+(k?1:p); d.append(s); } mE.textContent=m; gE.textContent=g; };
+ let zu=0; const ende=()=>{ if(zu) return; zu=1; clearInterval(raffT); fertig(); };
+ $('raf').onclick=()=>{ Ton.klick(); ende(); }; if(window.__test&&!window.__raffer){ ende(); return; }
+ zeig(ab); raffT=setInterval(()=>{ if(!$('raf')){ clearInterval(raffT); return; } const v=(Date.now()-T0)/RAFFER; if(v<1) zeig(ab+(bis-ab)*v); else if(i<E.length) zeig(bis); else if(v>1.16) ende(); },50); zeig(ab); }
 /* Zwischen zwei Abschnitten nur Spielstand und Restzeit. Ohne neue Info geht es gleich weiter. Der Auftrag steht hinter dem Spielstand. */
-function spiel(){ const S=K.spiel; if(S.phase==='abEnde'){ SPIEL.pauseFeld(); R.abschnitt(K); if(K.phase==='spiel') SPIEL.pauseFeld(); sichern(); return weiter(); } if(S.phase==='feld'){ hausZu(); kar.hidden=true; $('heim').hidden=true; SPIEL.karriere(); return; }
+function spiel(){ clearInterval(raffT); const S=K.spiel; if(S.phase==='abEnde'){ SPIEL.pauseFeld(); R.abschnitt(K); if(K.phase==='spiel') SPIEL.pauseFeld(); sichern(); return weiter(); } if(S.phase==='feld'){ hausZu(); kar.hidden=true; $('heim').hidden=true; SPIEL.karriere(); return; }
  const c=S.karte||{},q=geg(),auf=R.um.aufStand(S),los=()=>{ R.los(K); sichern(); weiter(); },null0=!S.aus&&!S.m&&!S.g;
+ if(S.raffer&&S.raffer.ev.length){ if(!SPIEL.pausiert) SPIEL.pauseFeld(); zeitraffer(S,q,()=>{ S.raffer=null; sichern(); spiel(); }); return; }
  if(!c.spruch&&(S.aus?!c.text:null0)){ los(); return; }
  if(!SPIEL.pausiert) SPIEL.pauseFeld(); const chip=S.aus?c.text&&c.titel:S.box.f>3?'4 Fouls':'';
  zeige((c.spruch?zeile([K.liga?R.nba.team(K.liga.team).coach:N.COACH,c.spruch.replace(/[„“]/g,'')]):'')+(null0?'':tip(`<div class="stand"><span>${R.ich(K).name}</span><b>${S.m}:${S.g}</b><span>${q.name}</span></div>`,auf&&!S.aus&&!c.spruch?'Auftrag: '+auf.text:'','mitte')+(S.aus?'':`<p class="zeit${S.crunch?' heiss':''}">${R.uhr(S)}</p>`)+(chip?`<p class="mitte"><span class="chip rot">${chip}</span></p>`:''))+G(S.aus?'Weiter':'Aufs Feld','kW'),1);
  klick('kW',los); }
 const KARUI={ params(){ const o=K.spiel&&K.spiel.ob,p=R.params(K); if(K.spiel&&K.spiel.ob!==o) sichern(); return p; }, team:gegTrikot, get S(){ return K&&K.spiel; }, get K(){ return K; }, held:()=>K&&K.spieler, koepfe:()=>!K||K.phase!=='spiel'?{A:{},B:{}}:K.liga?R.nba.koepfe(K):{A:{},B:R.plan(K).g==='dook'?{0:N.RIVALE.look}:{}}, trikot:()=>K&&K.liga?R.nba.team(K.liga.team):null,
- live(s){ if(R.live(K,s)) sichern(); }, ereignis(e,s){ if(R.ereignis(K,e,s)){ sichern(); SPIEL.tafel(); } }, weiter(){ if(K.spiel.phase==='feld') SPIEL.angriff(); else weiter(); },
- tafel(){ const S=K.spiel; return {pkt:S.m+':'+S.g,name:'Du : '+geg().kurz,ang:R.uhrKurz(S)}; },
+ live(s){ if(R.live(K,s)) sichern(); }, ereignis(e,s){ const S=K.spiel,n=S.nz,v=S.note; if(R.ereignis(K,e,s)){ sichern(); SPIEL.tafel(); if(S.nz!==n) SPIEL.bewertung(R.NOTE(S.note),S.note-v); } }, weiter(){ if(K.spiel.phase==='feld') SPIEL.angriff(); else weiter(); },
+ tafel(){ const S=K.spiel,s=SPIEL.sim; return {pkt:S.m+':'+S.g,name:'Du : '+geg().kurz,ang:R.uhrKurz(S,s&&s.lz,s&&s.zeit)}; },
  weg(){ hinweis=R.verloren(K); sichern(); heim(); }, verlassen(){ hinweis=R.platz.verlassen(K); sichern(); heim(); }, heim, zurueck:weiter, weiterMenue:weiter, get offen(){ return !!(K&&K.spiel&&K.spiel.offen); } };
 /* ---------- Startbild ---------- Was hinter dem Hauptmenü zu sehen ist, folgt der gewählten Karriere: Freiplatz, College, eigenes Team gegen den nächsten Gegner, Sommer, Meisterfeier, danach allein bei Nacht.
    {ort, ich, geg: Trikots, halle: Team für Bande und Fans, k: Figuren mit eigenem Aussehen, solo, feier, winter} */

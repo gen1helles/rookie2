@@ -35,7 +35,7 @@ function karte(K,T){ const g=H.gegner(K); SPIEL.platz(sicht(K,lage(K,{k:H.koepfe
 function spiel(K,T){ const l=lage(K),s=sicht(K,l); kar.hidden=true; KARH.hausZu(); $('heim').hidden=true;
  SPIEL.turnier({S:T,ziel:PW.ziel,ort:s.ort,hof:s.hof,hofO:s.hofO,params:()=>H.params(K),koepfe:()=>H.koepfe(K),team:()=>H.farben(K),live(){ if(H.live(K)) sichern(); },korb(wir,pts,dunk){ const n=H.korb(K,wir,pts,dunk); sichern(); return n; },weiter(o,side,foul,bonus){ H.weiter(K,o,side,foul,bonus); sichern(); return T.st!=='spiel'; },fertig:weiter,weg(){ KAR.verlassen(); }}); }
 function ergebnis(K,T){ const e=T.erg[T.erg.length-1],P=H.von(K),aus=!T.gew||T.nr===2,L=T.sieg&&T.nr===2; SPIEL.platz({...sicht(K,lage(K,{k:H.koepfe(K),geg:H.farben(K)})),feier:!!L});
- zeige(`<h2>${L?'Turnier gewonnen!':T.gew?'Sieg':'Ausgeschieden'}</h2><div class="stand eins"><b>${e[0]}:${e[1]}</b></div>`+(T.frisch?`<p class="mitte"><span class="chip">${esc(H.typ(K,T.frisch).name)} spielt jetzt mit dir</span></p>`:'')+(L?punkte(P.siege,PW.legende.siege):'')+G(aus?'Weiter':H.RUNDE[T.nr+1],'kW'),1,'');
+ zeige(`<h2>${L?'Turnier gewonnen!':T.gew?'Turnier: Sieg':'Turnier vorbei'}</h2><div class="stand eins"><b>${e[0]}:${e[1]}</b></div>`+(T.frisch?`<p class="mitte"><span class="chip">${esc(H.typ(K,T.frisch).name)} spielt jetzt mit dir</span></p>`:'')+(L?punkte(P.siege,PW.legende.siege):'')+G(aus?'Weiter':H.RUNDE[T.nr+1],'kW'),1,'');
  if(L) feiern('tu'+K.id+K.liga.jahr,legende(K)?'Freiplatz-Legende!':'Turniersieg!'); weg('kW',()=>{ H.naechstes(K); if(T.st==='fertig') R.weiter(K); }); }
 
 /* ---------- Übersicht im Bereich „Spieler“ ---------- */

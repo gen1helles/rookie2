@@ -7,12 +7,12 @@ const node=typeof module!=='undefined', X=node?require('./karriere.js'):G.KARRIE
 const clamp=(v,a,b)=>v<a?a:v>b?b:v, je=(s,k)=>s.sp?(s.box[k]||0)/s.sp:0;
 /* ---------- Stellwerte ---------- */
 const RW={
- wert:[1,1.5,1.2,2.5], mvp:{von:15,bis:55,stat:60,siege:40}, plaetze:10, muede:6,  // muede: Wer schon MVP oder bester Verteidiger war, muss je Titel so viel besser sein; Punkte, Assists, Rebounds, Steals je Spiel ergeben den Statistikwert; MVP: 60 % Statistik, 40 % Teamsiege
+ wert:[1,1.5,1.2,2.5], mvp:{von:15,bis:55,stat:60,siege:40,oben:[10,5]}, plaetze:10, muede:7,  // muede: Wer schon MVP oder bester Verteidiger war, muss je Titel so viel besser sein; Punkte, Assists, Rebounds, Steals je Spiel ergeben den Statistikwert; MVP: 60 % Statistik, 40 % Teamsiege
  allstar:{von:18,bis:52,n:12,knapp:16,star:[20,6],duo:75,andere:[20,20],milo:[45,3,75]}, // halb Statistik, halb Image; Image der anderen: Star (Grundwert, je Klasse), übrige Spieler, Rivale (Grundwert, je Jahr, höchstens)
  dpoy:{s:3,b:3,r:.35,def:.12,ab:60}, block:{g:.35,f:.9,c:1.75},              // bester Verteidiger; Blocks der anderen je Position
  fmvp:1.08,                                                               // Finals-MVP: so viel besser als der eigene Star und der des Gegners muss man im Finale sein
  image:{mvp:4,fmvp:3,as:2,roy:2,top:2,dpoy:2,drei:3,pokal:1},
- punkte:{titel:12,bank:5,mvp:12,fmvp:8,as:3,roy:4,top:4,dpoy:4,pokal:1,meilen:3,treue:5}, hof:50, unsterblich:100,
+ punkte:{titel:12,bank:5,mvp:12,fmvp:8,as:3,roy:4,top:4,dpoy:4,pokal:1,meilen:3,treue:5}, hof:75, unsterblich:200,
  meilen:{pkt:[3000,6000,9000,12000],a:[1000,2000,3000,4000],s:[300,600,900,1200]}, treue:5,
  alter:{ab:31,ath:3,alt:34,ath2:5,def:2,lern:1,spiel:.04,training:.1}, erfahrung:[32,1.1], // Abzug je Saison; so viel lernt man noch dazu; ab diesem Alter größeres grünes Feld in der Crunch Time
  ende:{frei:33,max:40}, legende:{lang:8,treue:5,liebling:70,titel:1,image:60},
@@ -29,14 +29,16 @@ const vonWerten=K=>{ const w=K.werte,q=(k,a,b)=>a+(b-a)*clamp((w[k]-50)/45,0,1.1
 const meine=K=>{ const a=LG.werte(K,'ich'),b=vonWerten(K); return a.map((v,i)=>(v+b[i])/2); }, statWert=(K,id)=>wertVon(id==='ich'?meine(K):LG.werte(K,id));
 const schon=(K,k)=>A.chronik(K).saisons.filter(e=>e.ehren&&e.ehren[k]).length;
 const mvpWert=(w,siege,n)=>RW.mvp.stat*clamp((w-RW.mvp.von)/(RW.mvp.bis-RW.mvp.von),0,1.15)+RW.mvp.siege*(n?siege/n:0);
+/* Alles muss zusammenpassen: Das MVP-Rennen führt nur an, wer auch in einer Rangliste weit oben steht (RW.mvp.oben: Platz bei Punkten / Assists, Rebounds, Steals), und die ersten drei des Rennens sind sicher All-Stars. */
+const oben=K=>new Set(LG.STATS.flatMap(([k])=>LG.rangliste(K,k).slice(0,RW.mvp.oben[k==='pkt'?0:1]).map(q=>q.id)));
 /* Neu berechnet nach jedem Block. Alle, die oft genug gespielt haben. */
-function rennen(K){ const L=K.liga,alt=L.mvp; L.mvp=LG.rangliste(K).map(q=>[q.id,Math.round((mvpWert(statWert(K,q.id),L.st[q.team][0],L.st[q.team][0]+L.st[q.team][1])-(q.ich?RW.muede*schon(K,'mvp'):0))*10)/10]).sort((a,b)=>b[1]-a[1]||(b[0]==='ich')-(a[0]==='ich')).slice(0,RW.plaetze); L.mvpVor=alt?alt.map(q=>q[0]):null; }
+function rennen(K){ const L=K.liga,alt=L.mvp,da=oben(K),sort=(a,b)=>b[1]-a[1]||(b[0]==='ich')-(a[0]==='ich'); const Q=LG.rangliste(K).map(q=>[q.id,Math.round((mvpWert(statWert(K,q.id),L.st[q.team][0],L.st[q.team][0]+L.st[q.team][1])-(q.ich?RW.muede*schon(K,'mvp'):0))*10)/10]).sort(sort), best=(Q.find(q=>da.has(q[0]))||[0,99])[1]; for(const q of Q) if(!da.has(q[0])) q[1]=Math.min(q[1],best-1); L.mvp=Q.sort(sort).slice(0,RW.plaetze); L.mvpVor=alt?alt.map(q=>q[0]):null; }
 const mvpPlatz=(K,L=K.liga)=>L.mvp?L.mvp.findIndex(q=>q[0]==='ich')+1:0;
 
 /* ---------- All-Star-Wahl nach Block 2 ---------- */
 const imageVon=(K,id)=>{ const I=RW.allstar; if(id==='ich') return K.image; if(id==='milo') return Math.min(I.milo[2],I.milo[0]+I.milo[1]*K.liga.jahr); const w=id[3]; if(w==='2') return I.duo; if(w) return I.andere[0]+I.andere[1]*LG.person(K,id).g; return I.star[0]+I.star[1]*A.team(id).star.s; };
 const wahlWert=(w,image)=>50*clamp((w-RW.allstar.von)/(RW.allstar.bis-RW.allstar.von),0,1.1)+image/2;
-function allstar(K){ const L=K.liga,R=LG.rangliste(K).map(q=>({id:q.id,team:q.team,w:wahlWert(statWert(K,q.id),imageVon(K,q.id))})).sort((a,b)=>b.w-a.w), wahl=c=>R.filter(q=>A.team(q.team).conf===c), meine=wahl(A.team(L.team).conf), p=meine.findIndex(q=>q.id==='ich')+1;
+function allstar(K){ const L=K.liga,vorn=(L.mvp||[]).slice(0,3).map(q=>q[0]),R=LG.rangliste(K).map(q=>({id:q.id,team:q.team,w:wahlWert(statWert(K,q.id),imageVon(K,q.id))+(vorn.includes(q.id)?200:0)})).sort((a,b)=>b.w-a.w), wahl=c=>R.filter(q=>A.team(q.team).conf===c), meine=wahl(A.team(L.team).conf), p=meine.findIndex(q=>q.id==='ich')+1;
  L.as={O:wahl('O').slice(0,RW.allstar.n).map(q=>q.id),W:wahl('W').slice(0,RW.allstar.n).map(q=>q.id),platz:p,neu:1}; if(p&&p<=RW.allstar.n){ gewinne(K,'as'); if(!L.verl) L.drei={geg:feld(K),an:0,ich:null}; } }
 
 /* ---------- Dreierwettbewerb ---------- 25 Bälle, der letzte jeder Station zählt doppelt, höchstens 30 Punkte */
