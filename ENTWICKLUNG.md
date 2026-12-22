@@ -4,7 +4,7 @@ Basketball fürs Handy (Hochformat, Android). Vorbilder: New Star Soccer (Karrie
 Artifact „Rookie 2: Freiplatz“: https://claude.ai/artifact/C5nJLnTnkmKnosQZP1rNZN (öffentlich geteilt: keine privaten Notizen darin ablegen)
 
 ## Stand: Prototyp 0.10.2 (22.12.2026)
-Neu in 0.10.2: **Der Freiplatz lässt sich im Sommer in sechs Stufen ausbauen, dazu ein Turnier 3 gegen 3, das Kind vom Freiplatz und die nächste Karriere auf demselben Platz.** Abschnitt „Freiplatz und Sommer“. Alte Stände laufen weiter, auch beendete, `FORMAT` bleibt 3. Es folgt 0.10.3 Markenzeichen, Defense, Fastbreak, Extras. Dann TEST 1.
+Neu in 0.10.2: **Der Freiplatz lässt sich im Sommer in sechs Stufen ausbauen, dazu ein Turnier 3 gegen 3, das Kind vom Freiplatz und die nächste Karriere auf demselben Platz.** Abschnitt „Freiplatz und Sommer“. Alte Stände laufen weiter, auch beendete, `FORMAT` bleibt 3. Es folgen 0.10.3 Markenzeichen, Defense, Fastbreak, Extras und 0.10.4 lebendigere Saison. Dann TEST 1.
 0.10.1: Trades (Gerücht, selbst fordern, Vetorecht, Ex-Verein), Hauptmenü zeigt den Stand der gewählten Karriere.
 0.10.0: Spielstände sichern und laden, Alter, Karriereende, Hall of Fame, Auszeichnungen, MVP-Rennen, All-Star-Wahl, Dreierwettbewerb.
 0.9.6: Absturz behoben (eigener Screen nach einem Ballwechsel ließ das Spiel auf dem Freiplatz einfrieren). Mitspieler bringen den Ball auf dem Freiplatz meist per Pass heraus, auch zu einem anderen freien Mitspieler.
@@ -242,7 +242,7 @@ Lukas' Auftrag vom 22.12.2026. Alles in `ohneball.js`, Stellwerte `OB`, Aufstell
    ~~0.9.1 Verträge, Geld, Stab, Zuhause~~, ~~0.9.2 drei Spielstände~~, ~~0.9.3 aufgeräumte Oberfläche~~, ~~0.9.4 leichterer Einstieg~~, ~~0.9.5 Weiterspielen auf dem Freiplatz~~, ~~0.9.6 mehr Pässe nach draußen~~ fertig, Lukas testet.
    ~~0.10.0 Sicherung, Karriereende, Hall of Fame, Auszeichnungen, MVP-Rennen, Dreierwettbewerb~~ fertig.
    ~~0.10.1 Trades, Startbild nach Karrierestand~~, ~~0.10.2 Freiplatz, Turnier, Kind, nächste Karriere~~ fertig.
-   Danach laut Dauerauftrag ohne Freigabe: 0.10.3 (siehe Stand), TEST 1, 0.11 Spielgefühl und Sound, 0.12 Abwechslung, TEST 2, 0.13 Look und Atmosphäre, 1.0 Feinschliff.
+   Danach laut Dauerauftrag ohne Freigabe: 0.10.3 und 0.10.4 (siehe Stand), TEST 1, 0.11 Spielgefühl und Sound, 0.12 Abwechslung, TEST 2, 0.13 Look und Atmosphäre, 1.0 Feinschliff.
 7. Vorgemerkt: Halle: nach Defensiv-Rebound oder Steal ab und zu ein Fastbreak in Überzahl (Idee Lukas). Auf dem Freiplatz seit 0.9.5 erledigt.
 8. **1.0 Karriere** (Entscheidungen von Lukas, 22.12.2026):
    - Einzelspieler-Karriere bis in die NBA, dort bis Titel und Hall of Fame. Reiner 3-gegen-3-Streetball werde schnell langweilig.
