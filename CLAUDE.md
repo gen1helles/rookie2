@@ -30,6 +30,7 @@ Lies zuerst ENTWICKLUNG.md. Mehr ist zum Einstieg nicht nötig.
 - Turnier: `node dev/turnier_test.js 40 3 70` (Partien je Runde, Ausbaustufe, Gesamtwert), Bildschirme `python3 dev/test_platz.py Ordner` (Teile `bau`, `turnier`, `szene`, `ende`).
 - Spielgefühl: `python3 dev/test_gefuehl.py Ordner [netz|jubel|sieg|brett] [frei|h5]` (Bildfolgen). Anleitung zum Installieren: `python3 dev/test_install.py Ordner`.
 - Einstieg für neue Spieler: `python3 dev/test_einstieg.py Ordner [ablauf|geraet|moves]`, Lernszenen ohne Bild `node dev/lehre_test.js`.
+- Teilen-Karte und große Momente: `python3 dev/test_momente.py Ordner [karte|draft|sieg|titel|hof|ton]` (in anderen Browser-Tests kommen die Momente nur mit `window.__auftritt=1`).
 - Ton: `python3 dev/test_ton.py Ordner` (schneidet mit und misst Pegel, 45 s).
 - Browser-Tests: In der Cloud zuerst `pip install playwright pillow`; `PORT` ändern, um Tests parallel zu starten.
 
@@ -75,12 +76,14 @@ Lies zuerst ENTWICKLUNG.md. Mehr ist zum Einstieg nicht nötig.
 | `zuhause.js` | gezeichnete Wohnungen, Autos, Regal (SVG) |
 | `karriere_ui.js` | Bildschirme der Karriere, drei Spielstände (`rookie2_karriere`, `_2`, `_3`) |
 | `einstieg.js`, `moves_ui.js` | erstes Spiel für neue Spieler samt zeigender Hand; Übungsszenen und Seite „Moves“ |
+| `karte.js`, `karte_ui.js` | Teilen-Karte: was darauf steht (ohne Grafik); Figur als Bild, gezeichnete Karte, Bildschirm zum Teilen |
+| `auftritt.js` | große Momente: Draft, erster Siegwurf, erster Titel, Hall of Fame (Klänge `MELODIE` in ton.js) |
 | `app.js`, `sw.js` | Installieren mit Anleitung für neue Spieler, Offline-Betrieb, Updates |
 | `lib/` | `three` 0.160.0, Schrift Kanit, Lizenzen |
 | `spiel.js` | Ablauf, Joystick, Knöpfe, Shot-Meter, Texte, Speicher (`rookie2_v1`) |
 | `manifest.json`, `icon/` | App-Icon, Vorlage ist `icon/icon.svg`; Vorschaubild zum Teilen, gebaut mit `dev/vorschau.py` |
 | `dev/bots.js`, `dev/bots_def.js`, `dev/bots_fluss.js`, `dev/bots_ohne.js`, `dev/bots_brk.js`, `dev/bots_team.js`, `dev/wurf_test.js` | Testspieler für das Balancing (Offense, Defense, ohne Ball, Trefferquoten) |
-| `dev/karriere_test.js`, `dev/leistung_test.js`, `dev/nba_test.js`, `dev/test_karriere.py`, `dev/test_nba.py`, `dev/test_klick.py`, `dev/test_geld.py`, `dev/test_plaetze.py`, `dev/test_platz.py`, `dev/turnier_test.js`, `dev/test_sicherung.py`, `dev/dreier_test.js`, `dev/lehre_test.js`, `dev/test_einstieg.py`, `dev/test_lagen.py`, `dev/test_ereignis.py`, `dev/test_daten.py`, `dev/test_app.py`, `dev/test_install.py`, `dev/test_gefuehl.py`, `dev/test_fenster.py`, `dev/test_unterbrechen.py`, `dev/test_affe.py`, `dev/test_pokal.py`, `dev/schnapp_test.js`, `dev/alte_staende.sh`, `dev/pruefe.js` | Tests für Karriere (Bots, Browser), Spielstände, App und Vollständigkeit |
+| `dev/karriere_test.js`, `dev/leistung_test.js`, `dev/nba_test.js`, `dev/test_karriere.py`, `dev/test_nba.py`, `dev/test_klick.py`, `dev/test_geld.py`, `dev/test_plaetze.py`, `dev/test_platz.py`, `dev/turnier_test.js`, `dev/test_sicherung.py`, `dev/dreier_test.js`, `dev/lehre_test.js`, `dev/test_einstieg.py`, `dev/test_momente.py`, `dev/test_lagen.py`, `dev/test_ereignis.py`, `dev/test_daten.py`, `dev/test_app.py`, `dev/test_install.py`, `dev/test_gefuehl.py`, `dev/test_fenster.py`, `dev/test_unterbrechen.py`, `dev/test_affe.py`, `dev/test_pokal.py`, `dev/schnapp_test.js`, `dev/alte_staende.sh`, `dev/pruefe.js` | Tests für Karriere (Bots, Browser), Spielstände, App und Vollständigkeit |
 | `dev/seite.py`, `dev/bildfolge.py`, `dev/test_partie.py` | Browser-Tests (ganze Partie ohne Bild), Bildfolgen für Animationen |
 
 Die Logik meldet Ereignisse über `sim.ev`; `spiel.js` macht daraus Ton, Text und Effekte.

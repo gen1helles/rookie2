@@ -13,7 +13,7 @@ with sync_playwright() as p:
         pg.evaluate("()=>{ const r=__G.B.r.render; __G.B.r.render=()=>{}; for(let i=0;i<50;i++) __G.schritt(1/60); __G.B.r.render=r; __G.schritt(1/60); }"); pg.screenshot(path='%s/%02d_%s.png'%(D,nr,n))
     def neu(): pg.goto(pg.url); pg.wait_for_function('window.__G',timeout=60000); pg.click('#kLos')
     def lade(w,geld=30000,**o):
-        K=json.loads(json.dumps(ST[w])); K['geld']=geld; K['besitz'].update(wohnen=['wg'] if 'wg' in str(K['besitz']['wohnen']) else K['besitz']['wohnen'][:1]); K['besitz']['an']['wohnen']=K['besitz']['wohnen'][0]; K['stab']={k:0 for k in K['stab']}; K['liga'].pop('stabZ',0); K['sparziel']=None; K.update(o)
+        K=json.loads(json.dumps(ST[w])); K['geld']=geld; K['besitz'].update(wohnen=['wg'] if 'wg' in str(K['besitz']['wohnen']) else K['besitz']['wohnen'][:1]); K['besitz']['an']['wohnen']=K['besitz']['wohnen'][0]; K['stab']={k:0 for k in K['stab']}; K['liga'].pop('stabZ',0); K['sparziel']=None; K.pop('kach',None); K.update(o)
         ev("k=>{ KAR.heim(); localStorage.clear(); localStorage.setItem('rookie2_karriere',k); }",json.dumps(K)); neu()
     auf=lambda f: (ev("f=>document.querySelector('.fach[data-f='+f+']').open",f) or pg.click('.fach[data-f=%s] summary'%f),pg.wait_for_timeout(60))
     haus=lambda: pg.click('[data-s=haus]')
