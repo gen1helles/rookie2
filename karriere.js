@@ -29,7 +29,7 @@ const FORM={gut:.25,einfluss:{Bank:.1,Starter:.24,Star:.34},wert:[26,32],wurf:[-
    sockel: So viel zählt jede Szene mindestens, der Rest folgt ihrer Wertung. traege: Je mehr, desto langsamer schlägt sie am Anfang aus. auf, ab: Weg nach oben und unten */
 /* coach: Bewertung zurück in die Leistung vor 0.10.6 (College / NBA: [bei 6,0, je Punkt], 0 = ordentliches Spiel). Zuwachs, Coach, Image und Draft rechnen damit weiter und bleiben dadurch, wie sie waren.
    um: bisherige Bewertungen umrechnen, [alt, neu] */
-const NOTEN={coach:[[-.33,.64],[-.505,.6]],um:[[1,3],[3.6,6],[6,7.6],[9.1,9.5],[10,10]],start:6,sockel:.6,traege:1.3,auf:4.25,ab:3.6};
+const NOTEN={coach:[[-.33,.64],[-.505,.6]],um:[[1,3],[3.6,6],[6,7.6],[9.1,9.5],[10,10]],start:6,sockel:.6,traege:1.3,auf:4.25,ab:3.6,stat:{ab:36,start:7.5,je:.07,max:9.9}};
 /* Schlussphase: ab diesem Abstand werden die letzten Sekunden am Stück gespielt. zwischen: So lange dauert es, bis der Ball vorn ist. overtime: Sekunden, solange es unentschieden steht. angriff: rechnet mit so vielen Sekunden je Angriff */
 const SCHLUSS={abstand:8,zeit:120,zwischen:10,mindest:12,overtime:60,angriff:15};
 const OHNE={anteil:{macher:.2,shooter:.5,slasher:.4},stufe:2,uebersehen:{Bank:.25,Starter:.1,Star:.02}};
@@ -74,7 +74,7 @@ function wertung(K,leer){ const S=K.spiel,v=S.sz,a=leer?0:v>FORM.gut?1:v<-FORM.g
 /* Zeitraffer bis Minute t: beide Teams, dazu die eigene Statistik für die Minuten auf dem Feld. Wie viel dazukommt, bestimmt die Form. S.raffer hält jeden Korb fest, damit die Oberfläche ihn zeigt:
    von [m,g,Minute,Punkte,Assists,Rebounds], ev [Minute, 0 wir / 1 sie, Punkte, Art] mit Art 1 eigener Korb, 2 eigener Assist, 3 eigener Rebound */
 function vor(K,t){
- const S=K.spiel,p=plan(K),M=mass(S),n=Math.max(0,Math.round((t-S.min)*M.tempo)),b=S.box,rest=Math.max(1,M.ende-S.min),spielt=!S.raus&&S.min>=S.zeiten[0],anteil=spielt?clamp((S.soll-S.ab*1.2)/rest*(rest/(M.ende-2)),.2,.95):0,f=S.form/2,je=z=>f<0?-f*z[0]:f*z[1],w=K.werte, q=FORM.einfluss[rolleS(K)], von=S.min, R=S.raffer={von:[S.m,S.g,S.min,b.pkt,b.a,b.r],bis:t,ev:[]};
+ const S=K.spiel,p=plan(K),M=mass(S),n=Math.max(0,Math.round((t-S.min)*M.tempo)),b=S.box,rest=Math.max(1,M.ende-S.min),spielt=!S.raus&&S.min>=S.zeiten[0],gesp=S.plan?S.plan.slice(0,S.ab).reduce((a,b)=>a+b,0)*.3:S.ab*1.2, anteil=spielt?clamp((S.soll-gesp)/rest*(rest/(M.ende-2)),.2,.95):0,f=S.form/2,je=z=>f<0?-f*z[0]:f*z[1],w=K.werte, q=FORM.einfluss[rolleS(K)], von=S.min, R=S.raffer={von:[S.m,S.g,S.min,b.pkt,b.a,b.r],bis:t,ev:[]};
  const kraft=((1-q)*((p.ich||50)-p.r)+q*FORM.wert[p.nba?1:0]*f)*M.staerke, sicher=(p.nba?0:(gesamt(w)-45)*.004);
  const wurf=clamp((p.sq||.165)*(1+(K.team-50)*.003)*(1+je(FORM.wurf))+((w.nah+w.mid+w.drei)/3-45)*(p.nba?.0013:.003),.05,.42), pas=(p.nba?clamp(.14+(w.pass-45)*.0022,.07,.27):clamp(.17+(w.pass-45)*.004,.08,.32))*(1+je(FORM.assist)), dreier=clamp(.3+(w.drei-w.nah)*.012,.12,.6), reb=(.058+w.reb*.0015)*(1+je(FORM.reb));
  const quote=(z,v)=>z[0]+(v-45)*z[1]+je(FORM.quote), q2=quote(FORM.zwei,(w.nah+w.mid)/2),q3=quote(FORM.drei,w.drei); let min=S.min,vl=S.vl.length?S.vl[S.vl.length-1][0]:-9;
@@ -167,9 +167,9 @@ function verloren(K){ const S=K.spiel; if(!S||!S.offen) return ''; const o=S.off
 function abschnitt(K){
  const S=K.spiel,E=mass(S).ende; if(S.phase!=='abEnde') return; const q=S.segN?S.seg/S.segN:0; let spruch='';
  if(S.crunch){ if(!S.raus||S.uhr<1&&S.m!==S.g) return abpfiff(K); S.min=E-S.uhr/60; S.crunch=0; vor(K,E); S.phase='karte'; S.aus=1; S.karte={titel:'Fünf Fouls',text:'Den Rest siehst du von der Bank.'}; return; }
- S.min+=S.n*.3; S.ab++; S.k=0; S.seg=S.segN=0; const mehr=S.ab<S.zeiten.length&&!S.raus;
+ S.min+=S.n*.3; S.ab++; S.k=0; S.seg=S.segN=0; const mehr=S.ab<S.zeiten.length&&!S.raus, P=S.plan; if(mehr&&P) S.n=P[S.ab];
  if(S.raus){ S.karte={titel:'Fünf Fouls',text:'Den Rest siehst du von der Bank.'}; vor(K,E); S.phase='karte'; S.aus=1; return; }
- if(q<-.25){ if(mehr){ S.n=3; S.soll=Math.max(8,S.soll-3); } spruch=sagt(K,['„Setz dich. Und schau zu.“','„Wach auf. Sofort.“']); } else if(q>.5){ if(mehr){ S.n=S.nm||4; S.soll=Math.min(E-2,S.soll+2); } if(q>.8) spruch=sagt(K,['„Du bleibst drin.“','„Genau so. Nicht aufhören.“']); }
+ if(q<-.25){ if(mehr){ if(!P) S.n=3; S.soll=Math.max(8,S.soll-(P?1.5:3)); } spruch=sagt(K,['„Setz dich. Und schau zu.“','„Wach auf. Sofort.“']); } else if(q>.5){ if(mehr){ if(!P) S.n=S.nm||4; S.soll=Math.min(E-2,S.soll+(P?1:2)); } if(q>.8) spruch=sagt(K,['„Du bleibst drin.“','„Genau so. Nicht aufhören.“']); }
  const darf=!S.nba||X.nba.darfCrunch(K), T=E-SCHLUSS.zeit/60, eng=()=>Math.abs(S.m-S.g)<=SCHLUSS.abstand;
  // Bleibt es bis zwei Minuten vor Schluss eng, ersetzt die Schlussphase den letzten Abschnitt
  if(mehr){ vor(K,S.zeiten[S.ab]); if(darf&&S.ab===S.zeiten.length-1){ const alt=JSON.stringify(S); weiterVor(K,T); if(eng()) return schluss(S,spruch); for(const k in S) delete S[k]; Object.assign(S,JSON.parse(alt)); }
@@ -195,21 +195,23 @@ const NOTE=n=>n.toFixed(1).replace('.',',');
 const platz=(K,k)=>clamp(1-(K.werte[k]-K.start[k])/KW.saison,0,1);
 const plusWert=(K,k,g)=>{ const a=K.werte[k]; K.werte[k]=Math.min(99,rund2(a+g)); return [k,a,K.werte[k]]; }, rund2=v=>Math.round(v*100)/100;
 function wachse(K,S,note){ if(K.liga) return X.nba.wachse(K,S,note); const plus=[], f=lerp(.45,1.25,(note-1)/9); for(const [k] of WERTE){ const g=(Math.min(KW.max,(S.nutz[k]||0)*KW.nutz)*f+(k===K.training?KW.training:0))*platz(K,k); if(g>=.05) plus.push(plusWert(K,k,g)); } return plus; }
+/* Eine außergewöhnliche Statistik hebt die Bewertung am Ende an, senkt sie nie. v: Gesamtwert aus Punkten, Quote, Rebounds, Assists, Steals, Blocks. Zuwachs, Coach und Draft rechnen weiter ohne diesen Zuschlag. */
+const statWert=b=>b.pkt+.4*b.t-.7*b.w-.4*(b.fw-b.ft)+.7*(b.r+b.a+b.b)+b.s-b.to, hebe=(note,b)=>{ const v=statWert(b),q=NOTEN.stat; return v<q.ab?note:Math.max(note,Math.round(Math.min(q.max,q.start+(v-q.ab)*q.je)*10)/10); };
 function abpfiff(K){
  const S=K.spiel,p=plan(K); if(S.m===S.g){ if(Math.random()<.5) S.m+=2; else S.g+=2; S.ot=1; } const sieg=S.m>S.g, note=Math.round(S.note*10)/10; // unentschieden kommt hier nur nach einem Abbruch an
  // x: 0 = ordentliches Spiel. Für den Coach zählt auch das Ergebnis, für die Bewertung nicht.
  const x=clamp(leistung(note,K.liga)+(sieg?.25:-.1)-(S.raus?.5:0),-2.5,2.5), alt=clamp(6+(K.liga?(x-X.nba.erwartet(K))*X.nba.LW.stufe:x*KW.stufe),1,10), dc=Math.round(clamp((x-.1)*4.5+(sieg?1.5:-1),-13,12)), plus=wachse(K,S,alt), vl=[[0,0],...S.vl,[mass(S).ende+(S.ot?1:0),S.m-S.g]];
- if(K.liga) return X.nba.abpfiff(K,S,{sieg,note,alt,dc,plus,vl});
+ const zeig=hebe(note,S.box); if(K.liga) return X.nba.abpfiff(K,S,{sieg,note:zeig,alt,dc,plus,vl});
  const c0=K.coach; K.coach=clamp(K.coach+dc,0,100); K.team=clamp(K.team+(S.box.a>=5?2:S.box.a<2?-2:0)+(sieg?1:-1),0,100);
  // Milo spielt parallel. Im direkten Duell zählen die Punkte, die er wirklich gemacht hat.
  const duell=p.g==='dook', mw=duell?!sieg:Math.random()<.8, mp=duell?S.milo:Math.round(rand(15,28)); K.miloP=clamp(Math.round(K.miloP+rand(-1.6,1.6)+(duell?(sieg?3:-1):mw?0:1)),2,26);
- K.spiele.push({g:p.g,m:S.m,gg:S.g,ot:S.ot?1:0,note,min:Math.round(S.soll),box:S.box,milo:mp}); K.nr++;
- K.bericht={g:p.g,m:S.m,gg:S.g,ot:S.ot?1:0,note,box:S.box,min:Math.round(S.soll),vl,plus,coach:[c0,K.coach],duell:duell?mp:null}; K.spiel=null; K.phase='bericht'; K.szenen=[...(STORY.NACH[K.nr]||[])];
+ K.spiele.push({g:p.g,m:S.m,gg:S.g,ot:S.ot?1:0,note:zeig,roh:note,min:Math.round(S.soll),box:S.box,milo:mp}); K.nr++;
+ K.bericht={g:p.g,m:S.m,gg:S.g,ot:S.ot?1:0,note:zeig,box:S.box,min:Math.round(S.soll),vl,plus,coach:[c0,K.coach],duell:duell?mp:null}; K.spiel=null; K.phase='bericht'; K.szenen=[...(STORY.NACH[K.nr]||[])];
 }
 /* ---------- Draft ---------- */
 const alteC=n=>clamp(6+(leistung(n)+.1)*KW.stufe,1,10), siege=K=>K.spiele.filter(s=>s.m>s.gg).length, schnitt=K=>K.spiele.length?K.spiele.reduce((s,q)=>s+q.note,0)/K.spiele.length:6;
 /* Voraussichtlicher Pick (1..60), 0 = steht auf keiner Liste */
-function prognose(K){ const n=K.spiele.length, note=(K.spiele.reduce((s,q)=>s+alteC(q.note),0)+5.5*3)/(n+3), duelle=K.spiele.filter(s=>s.g==='dook').reduce((s,q)=>s+(q.m>q.gg?1:-.4),0);
+function prognose(K){ const n=K.spiele.length, note=(K.spiele.reduce((s,q)=>s+alteC(q.roh??q.note),0)+5.5*3)/(n+3), duelle=K.spiele.filter(s=>s.g==='dook').reduce((s,q)=>s+(q.m>q.gg?1:-.4),0);
  const D=(note-5.5)*12.2+(gesamt(K.werte)-46)*2.6+(siege(K)-n*.4)*1.8+K.hype*.55+duelle*3, pk=Math.round(55-D); return pk>60?0:Math.max(1,pk); }
 /* Milos voraussichtlicher Pick, nie derselbe wie deiner */
 const miloPick=K=>{ const m=prognose(K),r=K.miloP; return r!==m?r:r>1&&K.nr%2?r-1:r+1; };

@@ -11,17 +11,16 @@ const Kulisse=(()=>{ let L={},lauf=0,welle=0,uhr=0,ruf=null,rufBis=0,seitRuf=9,h
  const chor=(n,v)=>{ schweig(); const h=Ton.leute(n,{v,streu:.02}); if(h&&h.g){ ruf=h; rufBis=performance.now()+7000; } };
  /* Eigene Melodie der Hallenorgel: Fünf Töne, für jede Karriere andere, die ganze Karriere über dieselben */
  const melodie=id=>{ let h=7; for(const c of String(id)) h=(h*31+c.charCodeAt(0))>>>0; const z=n=>{ h=(h*1103515245+12345)>>>0; return (h>>>8)%n; }, S=[0,2,4,7,9,12],R=[[0,.16,.32,.56,.72],[0,.24,.36,.48,.72],[0,.12,.24,.48,.84],[0,.24,.48,.6,.72]][z(4)],g=62+z(6); return R.map((b,i)=>[g+(i===4?12:S[z(5)]),b,i===4?.5:.11]); };
- const ORGEL=[[[60,0,.14],[64,.18,.14],[67,.36,.14],[72,.54,.4]],[[67,0,.12],[67,.2,.12],[69,.4,.12],[67,.6,.12],[72,.9,.45]],[[60,0,.3],[62,.36,.3],[64,.72,.3],[65,1.08,.3],[67,1.44,.6]]];
  function angriff(l){ L=l; hush=false; seitRuf++; schweig(); alt.clear(); if(!L.spiel||!L.halle||!L.wertung) return; const s=spannung(),wir=(L.def?1:-1)*fans()>0,p=KL.ruf[0]+KL.ruf[1]*s+KL.ruf[2]*(lauf*fans()>=KL.lauf?1:0);
   if(L.ft){ if(wir){ Ton.pfiffe(.45); welle=Math.max(welle,.7); } else if(L.mvp&&zufall(.6)) chor('mvp',.6); return; } // Fremde Freiwürfe stören, eigene in Ruhe lassen
   if(letzter()&&!L.def) return; if(L.brk){ welle=Math.max(welle,.8); return; }
-  if(wir){ if((seitRuf>1||s>.6)&&zufall(p)){ seitRuf=0; chor(letzte==='defense'?(letzte='rhythmus'):(letzte='defense'),.34+.26*s); } } else if(!L.buh&&seitRuf>1&&zufall(KL.orgel+.2*s)){ seitRuf=0; zufall(.6)?Ton.orgel(ORGEL[Math.floor(Math.random()*3)],.035):chor('rhythmus',.36); } }
+  if(wir){ if((seitRuf>1||s>.6)&&zufall(p)){ seitRuf=0; chor(letzte==='defense'?(letzte='rhythmus'):(letzte='defense'),.34+.26*s); } } else if(!L.buh&&seitRuf>1&&zufall(KL.orgel+.2*s)){ seitRuf=0; chor('rhythmus',.36); } }
  /* Korb. wir: Lukas' Team. w: {pts, dunk, ich, ft, top (Poster, Logo-Dreier)} */
  function korb(wir,w){ const froh=(wir?1:-1)*fans()>0,s=spannung(),ende=L.spiel&&L.letzter; schweig(); if(!w.ft) lauf=wir?Math.max(0,lauf)+w.pts:Math.min(0,lauf)-w.pts; const n=lauf*fans()>=KL.lauf?.2:0;
   if(w.ft){ froh?Ton.jubel(.35+.4*s):Ton.raunen(.3+.3*s); return; }
   if(!froh){ Ton.raunen(.3+.4*s+(w.dunk?.15:0)+(ende?.3:0)); return; }
   const v=kl(.6+(w.pts>=3?.25:0)+(w.dunk?.35:0)+(wir&&!w.ich?-.05:0)+n+.35*s+(ende&&s>.2?.8:0),0,1.7); if((w.dunk||w.top)&&L.halle) Ton.ohh(); Ton.jubel(v);
-  if(L.halle&&w.ich&&L.star&&!L.buh&&(w.pts>=3||w.dunk)&&performance.now()-eigen>25000&&zufall(.5)){ eigen=performance.now(); setTimeout(()=>Ton.orgel(melodie(L.id),.05),700); } }
+  if(L.halle&&w.ich&&w.sieg&&L.star&&!L.buh) setTimeout(()=>Ton.orgel(melodie(L.id),.05),1500); }
  /* Alles andere, was die Halle bewegt: v>0 gut für Lukas, v<0 schlecht */
  function regung(v){ v*=fans(); v>0?Ton.jubel(v*(1+.5*spannung())):Ton.raunen(-v*(1+.6*spannung())); }
  const neu=()=>{ lauf=0; welle=0; seitRuf=9; schluss=''; }, ende=(sieg,id='')=>{ if(schluss===id&&id) return; schluss=id; schweig(); lauf=0; if((sieg?1:-1)*fans()>0){ Ton.jubel(1.5); if(L.halle) Ton.applaus(.7); welle=1.6; } else Ton.raunen(.7); };
