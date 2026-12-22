@@ -32,9 +32,9 @@ const KEKS='rookie_ein', schon=()=>location.hash==='#weiter'||new RegExp('(^|; )
 let E=lies(KEY); if(!E&&(!window.__test||window.__neu)&&!hat('rookie2_v1')&&!karriere()) E={v:1,teil:schon()?'neu':'spiel',nr:0,vers:0,sieg:0,S:{st:'spiel',m:0,g:0,side:'off',ft:0,foul:{off:0,def:0}},frisch:1};
 if(location.hash==='#weiter') history.replaceState(history.state,'',location.pathname+location.search);
 const offen=()=>!!E&&E.teil!=='fertig'&&!karriere(), kenn=()=>[E.nr,E.vers,E.S.m,E.S.g,E.S.side].join();
-const GEGNER={id:'ein',name:'Rot',kurz:'Rot',jersey:0xff4657,shorts:0x4a1f4f,num:'#ffffff',tm:{}}, ST={lay:.57,mid:.6,drei:.55,drib:.6,speed:.6,pas:.55,def:.55,reb:.55,lob:.5};
+const GEGNER={id:'ein',name:'Rot',kurz:'Rot',jersey:0xff4657,shorts:0x4a1f4f,num:'#ffffff',tm:{}}, ST={lay:.7,mid:.66,drei:.6,drib:.62,speed:.64,pas:.6,def:.6,reb:.6,lob:.5};
 const tur={ein:1,ziel:ZIEL,ort:'frei',partner:N.RIVALE.kurz,get S(){ return E.S; },live(){},team:()=>GEGNER,koepfe:()=>({A:{1:N.RIVALE.look,2:N.STRASSE.ben.look},B:{}}),
- params:()=>({ort:'frei',n:3,lvl:.1,tm:{},st:{...ST},...(E.nr<LEHRE.FOLGE.length?{lehre:{art:LEHRE.FOLGE[E.nr],vers:E.vers}}:{fluss:!E.S.ft})}),
+ params:()=>({ort:'frei',n:3,lvl:0,tm:{},st:{...ST},...(E.nr<LEHRE.FOLGE.length?{lehre:{art:LEHRE.FOLGE[E.nr],vers:E.vers}}:{fluss:!E.S.ft})}),
  korb(wir,pts){ const n=pts===3?2:1; E.S[wir?'m':'g']+=n; merke(); SPIEL.merke(); return n; },
  weiter(o,side,foul,bonus){ const S=E.S,L=LEHRE.FOLGE.length,l=SPIEL.sim.lehre; if(l){ if(l.ok||E.vers>=MAX){ E.nr++; E.vers=0; } else E.vers++; S.side=E.nr===L-1?'def':'off'; S.ft=0; if(E.nr>=L){ const V=SPIEL.einst(); V.tipps=Math.max(V.tipps,3); V.tippsD=Math.max(V.tippsD,1); } }
   else { const reach=o.why==='foul'&&!o.ft; S.foul={...foul}; S.ft=o.ft?1:reach&&foul[side]>=bonus?1:0; S.side=S.ft||reach?side:side==='off'?'def':'off'; } merke(); return S.m>=ZIEL||S.g>=ZIEL; },
