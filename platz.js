@@ -1,6 +1,6 @@
 'use strict';
 /* Freiplatz und Sommer (NBA), ohne Grafik: Ausbau, Turnier 3 gegen 3, das Kind vom Freiplatz, Freiplatz-Legende und die nächste Karriere. Erweitert nba.js. Bildschirme: platz_ui.js, Szenen: story_platz.js (Spoiler), Aussehen des Platzes: hof.js.
-   K.platz: {stufe, boden:{f,m}, name (Jugendzentrum), siege, teil (Teilnahmen), typen (geschlagen), regel (die letzte), neu (Stufe noch nicht gezeigt)}. K.kind: {name, look, team ab der NBA}. K.erbe gibt es nur, wenn man als Kind vom Freiplatz begonnen hat: wer davor gespielt hat.
+   K.platz: {stufe, boden:{f,m}, name (Jugendzentrum), siege, teil (Teilnahmen), typen (geschlagen), regel (die letzte), neu (Stufe noch nicht gezeigt), topf: in die nächste Stufe eingezahlt, auf: Saison der letzten Eröffnung}. K.kind: {name, look, team ab der NBA}. K.erbe gibt es nur, wenn man als Kind vom Freiplatz begonnen hat: wer davor gespielt hat.
    L.so: Stand des Sommers (1 Szene mit dem Kind, 2 Turnier, 3 vorbei). L.tu: das Turnier dieses Sommers, wird nach jedem Korb gespeichert. */
 (function(G){
 const node=typeof module!=='undefined', X=node?require('./karriere.js'):G.KARRIERE, N=node?require('./namen.js'):G.NAMEN, TEAMS=node?require('./gegner.js').TEAMS:G.TEAMS, A=X.nba;
@@ -20,6 +20,11 @@ const stil=(id,o={})=>({...TEAMS.find(t=>t.id===id).tm,...o});
 /* ---------- Platz ---------- */
 const von=K=>K.platz||(K.platz={stufe:0,boden:null,name:'',siege:0,teil:0,typen:[],regel:'',neu:0});
 const naechste=K=>PW.stufen[von(K).stufe]||null;
+/* Einzahlen geht jederzeit und in Teilen, das Geld bleibt im Topf. Ist er voll, eröffnet die Stufe im nächsten Sommer, höchstens eine je Sommer. sommer: beim Geldverteilen im Sommer auch sofort */
+const topf=K=>von(K).topf||0, fehlt=K=>{ const n=naechste(K); return n?n[1]-topf(K):0; };
+const oeffnet=K=>{ const n=naechste(K); return !!n&&topf(K)>=n[1]&&K.liga.jahr>1&&von(K).auf!==K.liga.jahr; };
+function eroeffne(K){ if(oeffnet(K)){ von(K).topf=0; von(K).auf=K.liga.jahr; gebaut(K); } }
+function zahle(K,b,sommer){ const P=von(K); b=Math.min(b,fehlt(K)); if(!(b>0)) return 0; if(!sommer){ if(b>K.geld) return 0; K.geld-=b; } P.topf=topf(K)+b; if(sommer&&!K.liga.los) eroeffne(K); return b; }
 function gebaut(K){ const P=von(K); P.stufe++; P.neu=1; if(P.stufe===2&&!P.boden) P.boden={f:0,m:0,nr:String(K.spieler.num)}; if(P.stufe===6) P.name=K.spieler.name; A.moment(K,'platz','Freiplatz: '+PW.stufen[P.stufe-1][0]); legendeNeu(K); }
 const angesehen=K=>{ von(K).neu=0; };
 /* Netz am Korb: am Anfang eine Kette. Nach dem ersten Titel hängt das andere Stück Geschichte (story_nba.js) */
@@ -91,9 +96,9 @@ function erbe(K,sp){ const Q=X.neu(sp),P=von(K); Q.erbe=erinnerung(K); Q.platz=n
 /* Wer steht am Platz? Nach dem Karriereende man selbst, sonst der Vorgänger */
 const steht=K=>K.ende&&K.ende.stufe>1?denkmal(erinnerung(K)):K.erbe?denkmal(K.erbe):null;
 /* Alles, was man vom Platz sieht (hof.js) */
-const bild=K=>{ const P=von(K),T=K.liga&&K.liga.tu; return {stufe:P.stufe,boden:P.stufe>=2?{nr:String(K.spieler.num),...P.boden}:null,name:P.name,kette:kette(K),denkmal:steht(K),kind:K.kind&&K.liga&&!K.ende?{look:K.kind.look,alter:alter(K)}:null,gast:P.stufe>=4&&T&&T.gast||[]}; };
+const bild=K=>{ const P=von(K),T=K.liga&&K.liga.tu,n=naechste(K); return {stufe:P.stufe,bau:n&&topf(K)&&!K.ende?Math.max(1,Math.floor(4*topf(K)/n[1])):0,boden:P.stufe>=2?{nr:String(K.spieler.num),...P.boden}:null,name:P.name,kette:kette(K),denkmal:steht(K),kind:K.kind&&K.liga&&!K.ende?{look:K.kind.look,alter:alter(K)}:null,gast:P.stufe>=4&&T&&T.gast||[]}; };
 
 const lade=K=>{ von(K); if(K.liga&&K.liga.so==null) K.liga.so=K.liga.los?3:0; };
-X.platz={trainer:K=>A.team(K.liga.team).coach,PW,REGELN,RUNDE,TYPEN,regel,von,naechste,gebaut,angesehen,kette,legende,alter,kind,inNba,nah,kindNba,stark,schritt,typ,waehlbar,mitmachen,nimm,los,gegner,farben,koepfe,params,wert,live,korb,vorbei,weiter,verlassen,naechstes,kindSpieler,erbe,steht,bild,lade};
+X.platz={trainer:K=>A.team(K.liga.team).coach,PW,REGELN,RUNDE,TYPEN,regel,von,naechste,topf,fehlt,oeffnet,eroeffne,zahle,gebaut,angesehen,kette,legende,alter,kind,inNba,nah,kindNba,stark,schritt,typ,waehlbar,mitmachen,nimm,los,gegner,farben,koepfe,params,wert,live,korb,vorbei,weiter,verlassen,naechstes,kindSpieler,erbe,steht,bild,lade};
 if(node){ module.exports=X; require('./story_platz.js'); }
 })(typeof window!=='undefined'?window:globalThis);

@@ -30,8 +30,8 @@ const LISTE=[
  ['paar','',900,{},K=>!!paar(K)]];
 const eintrag=id=>LISTE.find(q=>q[0]===id);
 const faktor=K=>clamp(K.vertrag.gehalt/AW.faktor[0],AW.faktor[1],AW.faktor[2]), preis=(K,b)=>Math.sign(b)*Math.max(b?AW.rund:0,Math.round(Math.abs(b)*faktor(K)/AW.rund)*AW.rund);
-/* Ausverkauf: etwas Großes, das man noch nicht hat und sich leisten kann. Zählt als große Anschaffung. */
-function rabatt(K){ if((K.liga.gross||0)>=M.GW.gross) return null; const Q=['wohnen','auto','extra'].flatMap(art=>(art==='extra'&&K.liga.jahr<2?[]:M.GROSS[art]).filter(s=>s[2]&&!M.hat(K,art,s[0])&&!(art==='extra'&&M.nebenbei(s[0]))&&s[2]*AW.rabatt<=K.geld).map(s=>[art,s[0]])); return Q.length?pick(Q):null; }
+/* Ausverkauf: etwas Großes, das man noch nicht hat und sich leisten kann. */
+function rabatt(K){ const Q=['wohnen','auto','extra'].flatMap(art=>(art==='extra'&&K.liga.jahr<2?[]:M.GROSS[art]).filter(s=>s[2]&&!M.hat(K,art,s[0])&&!(art==='extra'&&M.nebenbei(s[0]))&&s[2]*AW.rabatt<=K.geld).map(s=>[art,s[0]])); return Q.length?pick(Q):null; }
 const uebrig=(K,st)=>N.KARTON.filter(k=>!K.besitz.karton.includes(k[0])&&(st==null?k[1]<4:k[1]===st)), paar=K=>{ const Q=uebrig(K,2); return Q.length?pick(Q)[0]:null; };
 /* Zwei neue Angebote. Mindestens eins davon ist bezahlbar, wenn es eins gibt. */
 function neu(K){ const L=K.liga,war=L.angWar=L.angWar||[],geht=LISTE.filter(q=>!q[4]||q[4](K,L)),frisch=geht.filter(q=>!war.includes(q[0])),Q=misch(frisch.length<AW.n?geht:frisch).map(q=>{ const o={id:q[0],preis:preis(K,q[2])}; if(q[0]==='rabatt'){ o.sache=rabatt(K); o.preis=Math.round(M.sache(...o.sache)[2]*AW.rabatt); } if(q[0]==='paar') o.schuh=paar(K); if(q[0]==='wurf') o.wert=A.fokusse(K)[0]; return o; });
@@ -46,8 +46,8 @@ function wirke(K,o,plus,F){ const L=K.liga; for(const [k,d] of folgen(o)) if(k==
 function zahltag(K,E){ const a=K.anteil; if(!a) return; K.anteil=null; const ok=Math.random()<AW.anteil[0],g=ok?Math.round(a.geld*AW.anteil[1]/AW.rund)*AW.rund:0; K.geld+=g; E.push([ok?'Burgerladen':'Burgerladen ist pleite',g]); }
 const kochEn=K=>K.liga.koch===K.liga.block&&K.liga.koch!=null?AW.koch:0;
 
-/* ---------- Schuhkarton ---------- nur Aussehen, nur Spielgeld, nie doppelt, höchstens einer je Pause */
-const pause=L=>L.los?L.nr:'s', kartonDa=K=>K.liga.karton!==pause(K.liga)&&uebrig(K).length>0;
+/* ---------- Schuhkarton ---------- nur Aussehen, nur Spielgeld, nie doppelt, höchstens einer je Block */
+const pause=L=>L.los&&Math.floor(L.nr/A.LW.block)*A.LW.block||'s', kartonDa=K=>K.liga.karton!==pause(K.liga)&&uebrig(K).length>0;
 function karton(K){ const B=K.besitz,L=K.liga; if(!kartonDa(K)||M.frei(K)<AW.karton.preis) return null; K.geld-=AW.karton.preis; L.karton=pause(L); let z;
  if(B.karton.length>=AW.karton.zettel&&!B.karton.includes('kz')) z=N.KARTON.find(k=>k[0]==='kz');
  else { let u=Math.random(),st=AW.karton.stufe.findIndex(p=>(u-=p)<0); if(st<0) st=0; for(const s of [st,st-1,st-2,st-3,st+1,st+2,st+3]){ const Q=uebrig(K,s); if(Q.length){ z=pick(Q); break; } } }
