@@ -9,7 +9,7 @@ const clamp=(v,a,b)=>v<a?a:v>b?b:v, pick=a=>a[Math.floor(Math.random()*a.length)
 const PW={
  stufen:[['Neue Körbe',2000],['Neuer Boden',5000],['Flutlicht',10000],['Tribüne',20000],['Rohbau',20000],['Jugendzentrum',20000]],
  ziel:7, energie:10, legende:{siege:5,stufe:4}, image:3,                      // Punkte zum Sieg; Teilnahme kostet Energie zum Saisonstart; Freiplatz-Legende; Image für den Turniersieg
- lvl:{spiel:[.2,.3,.42],boden:.08,wert:.0085,ab:55,max:.95}, plus:.12,          // Stärke der Gegner je Runde, Zuschlag ab dem neuen Boden und je Punkt eigener Gesamtwert über ab; Zuschlag für den Kopf des Teams
+ lvl:{spiel:[.04,.12,.22],boden:.06,wert:.003,ab:55,max:.95}, plus:.08,         // Stärke der Gegner je Runde, Zuschlag ab dem neuen Boden und je Punkt eigener Gesamtwert über ab; Zuschlag für den Kopf des Teams
  regen:.85, verlassen:1,                                                       // Regen: Breite des grünen Feldes; mitten im Angriff geschlossen: so viele Punkte für den Gegner
  kind:{weg:12,mit:16,nba:20,stark:[.1,.05,.4],eigen:.45}};                     // so viele Jahre jünger; ab diesem Alter Mitspieler im Turnier, in der NBA; Zuschlag als Gegner (Start, je Jahr, höchstens); Chance auf dein Team
 /* Sonderregeln. Neue hier eintragen: Kennung, Name, Kurzform fürs Spielfeld, Satz beim Antippen. Wirkung in params() und wert(), Ballbesitz in seite() */
@@ -20,7 +20,7 @@ const stil=(id,o={})=>({...TEAMS.find(t=>t.id===id).tm,...o});
 /* ---------- Platz ---------- */
 const von=K=>K.platz||(K.platz={stufe:0,boden:null,name:'',siege:0,teil:0,typen:[],regel:'',neu:0});
 const naechste=K=>PW.stufen[von(K).stufe]||null;
-function gebaut(K){ const P=von(K); P.stufe++; P.neu=1; if(P.stufe===2&&!P.boden) P.boden={f:0,m:0}; if(P.stufe===6) P.name=K.spieler.name; A.moment(K,'platz','Freiplatz: '+PW.stufen[P.stufe-1][0]); legendeNeu(K); }
+function gebaut(K){ const P=von(K); P.stufe++; P.neu=1; if(P.stufe===2&&!P.boden) P.boden={f:0,m:0,nr:String(K.spieler.num)}; if(P.stufe===6) P.name=K.spieler.name; A.moment(K,'platz','Freiplatz: '+PW.stufen[P.stufe-1][0]); legendeNeu(K); }
 const angesehen=K=>{ von(K).neu=0; };
 /* Netz am Korb: am Anfang eine Kette. Nach dem ersten Titel hängt das andere Stück Geschichte (story_nba.js) */
 const kette=K=>{ const t=K.gesehen&&K.gesehen.n_titelNetz; return K.erbe?!!t||von(K).stufe<1:!t&&von(K).stufe<1; };
@@ -58,7 +58,7 @@ const waehlbar=K=>[...KUMPEL.map(t=>t.id),...(K.erbe?['alt']:[]),...(K.kind&&alt
 function mitmachen(K,ja){ const L=K.liga,T=L.tu; if(T.st!=='frage') return; if(!ja){ T.st='fertig'; return; } T.st='wahl'; T.ja=1; L.en=clamp(L.en-PW.energie,0,100); }
 const kopf=weg=>{ let l; do l={skin:pick([0xf0c19a,0xe0aa7d,0xc98658,0x8a5638,0x7d4c31]),hair:pick(['band','zopf','afro','iro','dutt','glatze']),hairCol:pick([0x241a1a,0x7a3b20,0xb5532a]),shoe:pick([0xffffff,0x1cbcab,0xffd23f]),num:String(2+Math.floor(Math.random()*90))}; while(weg.includes(l.num)); weg.push(l.num); return l; };
 /* Runde 1 ist ein alter Bekannter, wenn es schon einen gibt. Danach kommen die, die man noch nicht geschlagen hat, von leicht nach schwer. */
-function nimm(K,ids){ const L=K.liga,T=L.tu,P=von(K); if(T.st!=='wahl'||ids.length!==2) return; T.wahl=ids; P.teil++; P.regel=T.regel; const neu=TYPEN.map(t=>t.id).filter(i=>!P.typen.includes(i)), alt=misch(P.typen.filter(i=>!ids.includes(i)&&i!=='milo')), Q=[alt.length?alt.shift():neu.shift()]; while(Q.length<3) Q.push(neu.length?neu.shift():alt.shift()||'opa');
+function nimm(K,ids){ const L=K.liga,T=L.tu,P=von(K); if(T.st!=='wahl'||ids.length!==2) return; T.wahl=P.mit=ids; P.teil++; P.regel=T.regel; const neu=TYPEN.map(t=>t.id).filter(i=>!P.typen.includes(i)), alt=misch(P.typen.filter(i=>!ids.includes(i)&&i!=='milo')), Q=[alt.length?alt.shift():neu.shift()]; while(Q.length<3) Q.push(neu.length?neu.shift():alt.shift()||'opa');
  if(P.stufe>=3&&P.teil>=3&&!P.typen.includes('milo')) Q[2]='milo'; T.geg=Q.map(id=>{ const w=[typ(K,id).look.num]; return {id,k:[kopf(w),kopf(w)]}; }); T.nr=0; T.erg=[]; T.neu=[]; T.m=T.g=0; T.st='karte'; }
 function los(K){ const T=K.liga.tu; if(T.st!=='karte') return; Object.assign(T,{st:'spiel',m:0,g:0,side:'off',ft:0,foul:{off:0,def:0},offen:0}); }
 const gegner=K=>{ const T=K.liga.tu; return typ(K,T.geg[T.nr].id); };
@@ -87,11 +87,11 @@ function naechstes(K){ const T=K.liga.tu; if(T.st!=='ergebnis') return; if(T.gew
 const kindSpieler=K=>{ const k=kind(K); return {name:k.name,num:k.look.num,skin:k.look.skin,hair:k.look.hair,hairCol:k.look.hairCol,shoe:k.look.shoe}; };
 const STATUE=['unsterblich','hof','platz'], denkmal=E=>({art:STATUE.includes(E.art)?'statue':'wand',name:E.name,look:E.look,jersey:E.jersey,shorts:E.shorts,numCol:E.numCol});
 const erinnerung=K=>{ const t=A.team(K.ende.team),s=K.spieler; return {id:K.id,name:s.name,look:{skin:s.skin,hair:s.hair,hairCol:s.hairCol,shoe:s.shoe,num:s.num},art:K.ende.art,punkte:K.ende.punkte,jersey:t.jersey,shorts:t.shorts,numCol:t.num}; };
-function erbe(K,sp){ const Q=X.neu(sp),P=von(K); Q.erbe=erinnerung(K); Q.platz=null; Object.assign(von(Q),{stufe:P.stufe,boden:P.boden,name:P.name}); return Q; }
+function erbe(K,sp){ const Q=X.neu(sp),P=von(K); Q.erbe=erinnerung(K); Q.platz=null; Object.assign(von(Q),{stufe:P.stufe,boden:P.boden&&{nr:String(K.spieler.num),...P.boden},name:P.name}); return Q; }
 /* Wer steht am Platz? Nach dem Karriereende man selbst, sonst der Vorgänger */
 const steht=K=>K.ende&&K.ende.stufe>1?denkmal(erinnerung(K)):K.erbe?denkmal(K.erbe):null;
 /* Alles, was man vom Platz sieht (hof.js) */
-const bild=K=>{ const P=von(K),T=K.liga&&K.liga.tu; return {stufe:P.stufe,boden:P.stufe>=2?P.boden:null,name:P.name,kette:kette(K),denkmal:steht(K),kind:K.kind&&K.liga&&!K.ende?{look:K.kind.look,alter:alter(K)}:null,gast:P.stufe>=4&&T&&T.gast||[]}; };
+const bild=K=>{ const P=von(K),T=K.liga&&K.liga.tu; return {stufe:P.stufe,boden:P.stufe>=2?{nr:String(K.spieler.num),...P.boden}:null,name:P.name,kette:kette(K),denkmal:steht(K),kind:K.kind&&K.liga&&!K.ende?{look:K.kind.look,alter:alter(K)}:null,gast:P.stufe>=4&&T&&T.gast||[]}; };
 
 const lade=K=>{ von(K); if(K.liga&&K.liga.so==null) K.liga.so=K.liga.los?3:0; };
 X.platz={PW,REGELN,RUNDE,TYPEN,regel,von,naechste,gebaut,angesehen,kette,legende,alter,kind,inNba,nah,kindNba,stark,schritt,typ,waehlbar,mitmachen,nimm,los,gegner,farben,koepfe,params,wert,live,korb,vorbei,weiter,verlassen,naechstes,kindSpieler,erbe,steht,bild,lade};

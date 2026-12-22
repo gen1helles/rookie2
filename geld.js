@@ -61,7 +61,7 @@ function fordere(K,o,art){ const S=K.sommer,bl=art==='bluff',z=risiko(K,o,art); 
  if(Math.random()>=z.p){ if(art==='gehalt') o.gehalt=hoeher(o,GW.mehr); else if(bl) o.gehalt=hoeher(o,GW.bluff.mehr); else if(art==='laenger') o.jahre++; else if(art==='kuerzer') o.jahre--; else if(art==='rolle'){ o.rolle=ORD[ORD.indexOf(o.rolle)+1]; o.huerde=0; } else { o.mit=1; o.gehalt=rund(o.gehalt*GW.mit[0]); }
   return S.echo={ok:1,t:o.t,text:bl?'Sie glauben dir und legen etwas drauf.':'Sie sind einverstanden.'}; }
  if(Math.random()<(bl?GW.bluff.weg:z.stufe===2?GW.weg:0)){ S.angebote=S.angebote.filter(q=>q!==o); if(!S.angebote.length) S.angebote=[mindest(K)]; return S.echo={ok:0,weg:1,t:o.t,text:(bl?'Der Bluff fliegt auf. ':'Das war zu viel. ')+'Die '+nm+' sind raus.'}; }
- o.zu=1; o.gehalt=Math.max(GW.mindest,rund(o.gehalt*(bl?GW.bluff.runter:GW.runter))); return S.echo={ok:0,t:o.t,text:(bl?'Der Bluff fliegt auf. ':'Sie lehnen ab. ')+'Jetzt bieten sie nur noch '+dollar(o.gehalt)+', und das ist ihr letztes Wort.'}; }
+ o.zu=1; o.gehalt=Math.max(GW.mindest,rund(o.gehalt*(bl?GW.bluff.runter:GW.runter))); return S.echo={ok:0,t:o.t,text:(bl?'Der Bluff fliegt auf. ':'Sie lehnen ab. ')+'Letztes Angebot: '+dollar(o.gehalt)+'.'}; }
 
 /* ---------- Sommer ----------
    Nach dem Rückblick: erst der Vertrag (Phase vertrag oder verlaengern), dann beginnt die neue Saison, und das Geld wird verteilt (Phase geld). */

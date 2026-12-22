@@ -36,9 +36,9 @@ const tourFrage=(K,zu)=>frage(K,'Abschiedstour?','Danach ist deine Karriere vorb
 
 /* ---------- Karriereende ---------- */
 function keins(K){ zeige('<h2>Kein Angebot</h2><p>Kein Team ruft mehr an.</p>'+G('Karriere beenden','kW'),0,BILDER.bild('handy',K,'leer')); weg('kW',()=>H.beende(K)); }
-function schluss(K){ hausZu(); kar.hidden=true; $('heim').hidden=true; SPIEL.wett({art:'frei',st:werte(K),ruf:['Ein letzter Wurf',''],weg:'Hauptmenü',ball(){},fertig:()=>{ H.schlussFertig(K); sichern(); weiter(); }}); }
-function legende(K){ const E=K.ende,C=A.chronik(K),zu=()=>legende(K); zeige(`<h2>${H.ENDEN[E.art]}</h2><p class="unter">${K.merk.wort?'„'+K.merk.wort+'“':esc(K.spieler.name)}</p>`+zahlen([[C.summe.liga.box.pkt.toLocaleString('de-DE'),'Punkte'],[E.titel,'Titel'],[E.j,'Saisons']])+`<div class="felder"><button data-s="v"><b>${E.punkte}</b>Vermächtnis</button><button data-s="c"><b>${C.momente.length}</b>Momente</button></div>`+G('Hauptmenü','kW'),0,BILDER.bild('legende',K));
- klick('kW',()=>KAR.heim()); for(const b of kar.querySelectorAll('[data-s]')) b.onclick=()=>{ Ton.klick(); b.dataset.s==='v'?seiteVitrine(K,zu):NBAUI.seiteChronik(K,'mom',zu); }; if(!E.gesehen){ E.gesehen=1; sichern(); feiern('ende'+K.id,H.ENDEN[E.art]+'!'); } }
+function schluss(K){ hausZu(); kar.hidden=true; $('heim').hidden=true; const P=R.platz.bild(K); SPIEL.wett({art:'frei',ort:P.stufe>=3?'flut':'nacht',hof:P,hofO:{nacht:1},st:werte(K),ruf:['Ein letzter Wurf',''],weg:'Hauptmenü',ball(){},fertig:()=>{ H.schlussFertig(K); sichern(); weiter(); }}); }
+function legende(K){ const E=K.ende,C=A.chronik(K),zu=()=>legende(K); zeige(`<h2>${H.ENDEN[E.art]}</h2><p class="unter">${K.merk.wort?'„'+K.merk.wort+'“':esc(K.spieler.name)}</p>`+zahlen([[C.summe.liga.box.pkt.toLocaleString('de-DE'),'Punkte'],[E.titel,'Titel'],[E.j,'Saisons']])+`<div class="felder"><button data-s="v"><b>${E.punkte}</b>Vermächtnis</button><button data-s="c"><b>${C.momente.length}</b>Momente</button></div>`+G('Weiter als '+esc(R.platz.kindSpieler(K).name),'kW')+G('Hauptmenü','kM','leise'),0,BILDER.bild('legende',K));
+ klick('kW',()=>KARH.erben()); klick('kM',()=>KAR.heim()); for(const b of kar.querySelectorAll('[data-s]')) b.onclick=()=>{ Ton.klick(); b.dataset.s==='v'?seiteVitrine(K,zu):NBAUI.seiteChronik(K,'mom',zu); }; if(!E.gesehen){ E.gesehen=1; sichern(); feiern('ende'+K.id,H.ENDEN[E.art]+'!'); } }
 
 Object.assign(NBAUI,{allstar,dreier,ehrung,vitrine,keins,schluss,legende,tourFrage,seiteVitrine});
 }

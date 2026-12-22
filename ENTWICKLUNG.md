@@ -3,8 +3,9 @@ Bis 0.6 „Rookie 2“. Repo, Webadresse und Speicherschlüssel heißen weiter r
 Basketball fürs Handy (Hochformat, Android). Vorbilder: New Star Soccer (Karriere), NBA 2K (Shot-Meter), Sprössling (Joystick).
 Artifact „Rookie 2: Freiplatz“: https://claude.ai/artifact/C5nJLnTnkmKnosQZP1rNZN (öffentlich geteilt: keine privaten Notizen darin ablegen)
 
-## Stand: Prototyp 0.10.1 (22.12.2026)
-Neu in 0.10.1: **Trades (Gerücht, selbst fordern, Vetorecht, Ex-Verein mit Pfiffen) und ein Hauptmenü, dessen Bild den Stand der gewählten Karriere zeigt.** Abschnitt „Trades und Startbild“. Alte Stände laufen weiter, `FORMAT` bleibt 3. Es folgen 0.10.2 Freiplatz, Turnier, Kind, nächste Karriere und 0.10.3 Markenzeichen, Defense, Fastbreak, Extras. Dann TEST 1.
+## Stand: Prototyp 0.10.2 (22.12.2026)
+Neu in 0.10.2: **Der Freiplatz lässt sich im Sommer in sechs Stufen ausbauen, dazu ein Turnier 3 gegen 3, das Kind vom Freiplatz und die nächste Karriere auf demselben Platz.** Abschnitt „Freiplatz und Sommer“. Alte Stände laufen weiter, auch beendete, `FORMAT` bleibt 3. Es folgt 0.10.3 Markenzeichen, Defense, Fastbreak, Extras. Dann TEST 1.
+0.10.1: Trades (Gerücht, selbst fordern, Vetorecht, Ex-Verein), Hauptmenü zeigt den Stand der gewählten Karriere.
 0.10.0: Spielstände sichern und laden, Alter, Karriereende, Hall of Fame, Auszeichnungen, MVP-Rennen, All-Star-Wahl, Dreierwettbewerb.
 0.9.6: Absturz behoben (eigener Screen nach einem Ballwechsel ließ das Spiel auf dem Freiplatz einfrieren). Mitspieler bringen den Ball auf dem Freiplatz meist per Pass heraus, auch zu einem anderen freien Mitspieler.
 0.9.5: **Die Partie auf dem Freiplatz läuft nach Rebounds und Steals ohne Schnitt weiter** (Abschnitt „Weiterspielen“). Halle, Karriere, Üben und Spielstände unverändert.
@@ -116,8 +117,8 @@ Regeln und Stellwerte (`RW`) in `ruhm.js`, Bildschirme in `ruhm_ui.js`. **`absch
 - **Übrige:** Topscorer, bester Verteidiger, Rookie des Jahres nach Spiel 20, Finals-MVP nach dem Titel. `L.ehren` und `saisons[].ehren`, noch nicht gezeigte in `L.ehrNeu`. Saisons vor 0.10 werden aus der Chronik geschätzt (`nachtrag`).
 - **Vermächtnis** (`vermaechtnis`): Punkte nach Lukas' Liste, Vitrine nach dem Rückblick. Meilensteine: Punkte 3000/6000/9000/12000, Assists 1000 bis 4000, Steals 300 bis 1200. Zuhause stehen die Trophäen auf eigenen Brettern (`EHRE` in zuhause.js).
 - **Alter:** ab 31 kein Zuwachs mehr, Abzüge im Sommer (`altern`), der Schwerpunkt bringt bei Würfen, Ballhandling und Passing bis +1 je Saison (`lerne`). `K.altAth` hält das Lauftempo gleich.
-- **Ende:** ab 33 nach der Vitrine oder mit angekündigter Abschiedstour (`L.tour`), mit 40 immer. `K.ende` hält Art, Punkte, Team und Redner fest. Arten der Reihe nach in `artVon`: ab 100, ab 50, 8 Jahre im Verein, hohes Image mit höchstens 1 Titel, 5 Jahre im Verein, Image, sonst Freiplatz. Danach Phase `legende`, der Stand bleibt zum Ansehen.
-- **Anschlüsse:** Redner in `REDNER` (abschied.js), neue Enden in `artVon`, Bild je Ende in `ORTE` und `DENKMAL` (bilder.js). Der Hauptknopf auf `legende` führt ins Hauptmenü, dort kann die nächste Karriere beginnen.
+- **Ende:** ab 33 nach der Vitrine oder mit angekündigter Abschiedstour (`L.tour`), mit 40 immer. `K.ende` hält Art, Punkte, Team und Redner fest. Arten der Reihe nach in `artVon`: ab 100, ab 50, 8 Jahre im Verein, hohes Image mit höchstens 1 Titel, 5 Jahre im Verein, Image, sonst „Echter Profi“. Die Freiplatz-Legende kommt gleich nach der Hall of Fame. Danach Phase `legende`, der Stand bleibt zum Ansehen.
+- **Anschlüsse:** Redner in `REDNER` (abschied.js), neue Enden in `artVon`, Bild je Ende in `ORTE` und `DENKMAL` (bilder.js). Der Hauptknopf auf `legende` beginnt die nächste Karriere (`erben` in karriere_ui.js).
 - **Gegner in den Playoffs** werden je eigenem Titel etwas stärker (`LW.gejagt`), jeder Ligaspieler hat jede Saison eine andere Form. Bester Gegner: 30 bis 33 Punkte.
 - **Bots, 13 gespielte Saisons:** 36 bis 153 Punkte, guter Spieler 1 bis 2 MVP bis 34, schwacher 36 bis 46 Punkte. Mit `schnell` gewürfelte Karrieren kommen zu hoch heraus. Ganze Karriere: `node dev/nba_test.js 4 mittel 25 spaet schnell` (`ALTER=99` davor = ohne Abschiedstour). Stände einer älteren Version weiterspielen: `START=Datei` davor.
 
@@ -127,8 +128,20 @@ Regeln und Stellwerte (`TW`) in `trade.js`, Bildschirme in `trade_ui.js`, Szenen
 - **Selbst fordern** (Meine Stats, Vertrag): zwei Wunschteams, Coach −12, Image −6, Chance 20 bis 90 %, im Schnitt 57 %. Antwort nach Spiel 15, vor der Saison sofort.
 - **Danach:** Coach 50, Team 45, der Vertrag läuft weiter, neuer Restspielplan (`planNeu`). `L.von` merkt sich Bilanz und altes Team für die Chronik. **Veto** nach 5 vollen Saisons im Verein.
 - **Ex-Verein** (`K.ex`, zwei weitere Saisons): immer Topspiel, gespielt in dessen Halle, das Publikum pfeift (`stimmung`). `Halle.verein(t)` färbt Bande und Fans.
-- **Startbild** (`KAR.titel()` in karriere_ui.js): Freiplatz ohne Karriere, sonst College, eigene Halle und Trikots gegen den nächsten Gegner, im Sommer Freiplatz im Teamtrikot, als Meister Jubel, nach dem Karriereende allein bei Nacht. `foc.frei` in `Buehne.frame` schiebt das Bild über die Menükarte.
+- **Startbild** (`KAR.titel()` in karriere_ui.js): Freiplatz ohne Karriere, sonst College, eigene Halle und Trikots gegen den nächsten Gegner, im Sommer der eigene Freiplatz, als Meister Jubel, nach dem Karriereende allein bei Nacht. `foc.frei` in `Buehne.frame` schiebt das Bild über die Menükarte.
 - **Bots:** in 8 Karrieren 7 bis 16 Gerüchte, 1 bis 3 davon enden mit einem Trade. Seltene Zustände für die Browser-Tests: `ZEIT=40` vor `STAND`, `ZUSTAND=Datei` vor test_nba.py hebt sie auf.
+
+## Freiplatz und Sommer (seit 0.10.2)
+Regeln und Stellwerte (`PW`) in `platz.js`, Bildschirme in `platz_ui.js`, Aussehen in `hof.js`. **`story_platz.js` ist ein Spoiler.** Ab dem zweiten NBA-Jahr, nach dem Geldverteilen: neue Stufe (Phase `ausbau`), Szene mit dem Kind, Turnier (Phase `turnier`). `L.so` hält fest, wie weit der Sommer ist.
+- **Ausbau:** eine Stufe je Sommer im Bereich „Freiplatz“ beim Geldverteilen (`q.platz`), Preise nach Lukas' Liste, zusammen 77 Mio. Den Boden gestaltet man aus 5 Farben und 4 Motiven. `platz.bild(K)` sagt `hof.js`, was zu sehen ist. Freies Spiel und Hauptmenü ohne Karriere behalten den alten Platz.
+- **Turnier:** Korb 1 Punkt, von draußen 2, Freiwurf 1, bis 7. Wer verliert, ist raus. Weiterspielen über `fluss:true`. Der Stand (`L.tu`) wird nach jedem Korb gespeichert, Schließen im Angriff bringt dem Gegner 1 Punkt. Teilnahme: Saisonstart mit 90 Energie.
+- **Mitspieler** mit Stärken: `mit` in sim.js (Wurf, Tempo, Rebound, Hände, Block). Zwei Kumpel, dazu geschlagene Gegner (`STRASSE` in namen.js, 8 Typen).
+- **Sonderregeln** in `REGELN`: Regen, Dunks doppelt, wer trifft, behält den Ball. Neue dort eintragen, drei weitere sind vorgesehen.
+- **Kind** (`K.kind`): 12 Jahre jünger, ab 16 im Turnier wählbar, mit 20 in der NBA, zu 45 % im eigenen Team.
+- **Nächste Karriere** (`erbe`): übernimmt Stufe, Boden und Namen, keine Werte, keine Mitspieler. `K.erbe` merkt sich den Vorgänger: Statue ab Hall of Fame oder als Freiplatz-Legende, sonst Wandbild. Ohne freien Spielstand wird gefragt, bevor die alte Karriere ersetzt wird (letzte 5 im Archiv).
+- **Freiplatz-Legende:** 5 Turniersiege und Tribüne, wird einmal gefeiert und kann das Karriereende bestimmen.
+- **Bots:** Turniersieg rund 50 % bei 20 ms Streuung, 20 bis 30 % bei 45 ms, Star mit Wert 90 rund 60 %. `node dev/turnier_test.js 40 3 70` (Partien je Runde, Stufe, Wert; `REGEL=regen` davor). Browser: `python3 dev/test_platz.py Ordner bau` (dazu `turnier`, `szene`, `ende`, gleichzeitig mit je eigenem `PORT`).
+- **Geld in Testkarrieren:** Star immer bis Stufe 6, Starter 2 bis 6. Reine Bankkarrieren kamen nicht vor (gerechnet etwa 70 Mio. in 14 Jahren, Flutlicht kostet bis dahin 17 Mio.).
 
 ## Neben dem Feld (seit 0.9, nur NBA)
 Lukas' Auftrag vom 22.12.2026. Regeln und Stellwerte (`UM`) in `umfeld.js`, 76 Fragen in `interviews.js`, Marken `SPONSOREN` in `namen.js`. **`interviews.js` ist ein Spoiler wie die Story.**
@@ -228,8 +241,8 @@ Lukas' Auftrag vom 22.12.2026. Alles in `ohneball.js`, Stellwerte `OB`, Aufstell
    ~~0.9 Beziehungen, Interviews, Sponsoren~~ fertig, Lukas testet.
    ~~0.9.1 Verträge, Geld, Stab, Zuhause~~, ~~0.9.2 drei Spielstände~~, ~~0.9.3 aufgeräumte Oberfläche~~, ~~0.9.4 leichterer Einstieg~~, ~~0.9.5 Weiterspielen auf dem Freiplatz~~, ~~0.9.6 mehr Pässe nach draußen~~ fertig, Lukas testet.
    ~~0.10.0 Sicherung, Karriereende, Hall of Fame, Auszeichnungen, MVP-Rennen, Dreierwettbewerb~~ fertig.
-   ~~0.10.1 Trades, Startbild nach Karrierestand~~ fertig.
-   Danach laut Dauerauftrag ohne Freigabe: 0.10.2 und 0.10.3 (siehe Stand), TEST 1, 0.11 Spielgefühl und Sound, 0.12 Abwechslung, TEST 2, 0.13 Look und Atmosphäre, 1.0 Feinschliff.
+   ~~0.10.1 Trades, Startbild nach Karrierestand~~, ~~0.10.2 Freiplatz, Turnier, Kind, nächste Karriere~~ fertig.
+   Danach laut Dauerauftrag ohne Freigabe: 0.10.3 (siehe Stand), TEST 1, 0.11 Spielgefühl und Sound, 0.12 Abwechslung, TEST 2, 0.13 Look und Atmosphäre, 1.0 Feinschliff.
 7. Vorgemerkt: Halle: nach Defensiv-Rebound oder Steal ab und zu ein Fastbreak in Überzahl (Idee Lukas). Auf dem Freiplatz seit 0.9.5 erledigt.
 8. **1.0 Karriere** (Entscheidungen von Lukas, 22.12.2026):
    - Einzelspieler-Karriere bis in die NBA, dort bis Titel und Hall of Fame. Reiner 3-gegen-3-Streetball werde schnell langweilig.
@@ -241,6 +254,8 @@ Lukas' Auftrag vom 22.12.2026. Alles in `ohneball.js`, Stellwerte `OB`, Aufstell
 Langfristige Ideen von Lukas: eigener Rebound-Wert als Stat; Mitspieler mit eigenen Werten (auch Defense) traden und verpflichten, eigenes Team aufstellen.
 
 ## Offen
+- Fragen zu 0.10.2: Ist das Turnier zu leicht oder zu schwer? Lohnt sich der Ausbau neben Wohnung und Auto? Machen die Sonderregeln einen Unterschied?
+- Annahmen in 0.10.2, die Lukas ändern kann: Punkte 1 und 2 wie beim Streetball; nach einer Niederlage ist das Turnier vorbei; das Kind spielt ab 16 mit; wer weder Hall of Fame, Freiplatz noch Verein geprägt hat, endet als „Echter Profi“.
 - Fragen zu 0.10.1: Kommen Gerüchte zu oft oder zu selten? Ist der Preis für eine Forderung (Coach −12, Image −6) spürbar? Wirkt das Spiel beim Ex-Verein anders?
 - Annahmen in 0.10.1, die Lukas ändern kann: keine Trades im ersten Jahr und nicht zum Team des Rivalen; Verletzte werden nicht getauscht; im Sommer tauscht der Verein nur nach Aufschub, das zählt schon zur neuen Saison; ein Veto kostet nichts.
 - Fragen zu 0.10.0:

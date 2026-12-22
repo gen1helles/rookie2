@@ -4,7 +4,7 @@
 const ANSICHT={
  frei:{grund:0xe8a765,oben:0xffe6c8,unten:0x6a5aa8,hemi:1.75,sonne:0xffdca8,sk:2.5,pos:[-9,13,5],rand:10,b:10.9,h:20.6,q:17.5,z:5.4,zq:4.3},
  nacht:{grund:0x2b2350,oben:0x6f78d8,unten:0x1c1746,hemi:.8,sonne:0xffd79a,sk:.95,pos:[4,12,3],rand:10,b:10.9,h:20.6,q:17.5,z:5.4,zq:4.3}, // Freiplatz bei Nacht, das Licht kommt von der Laterne
- flut:{grund:0x2a2558,oben:0x9aa6ff,unten:0x1c1848,hemi:.75,sonne:0xffeecb,sk:1.45,pos:[-6,14,3],rand:10,b:10.9,h:20.6,q:17.5,z:5.4,zq:4.3}, // Freiplatz bei Nacht mit Flutlicht
+ flut:{grund:0x2a2558,oben:0x9aa6ff,unten:0x14113a,hemi:.55,sonne:0xffeecb,sk:1.3,pos:[-6,14,3],rand:10,b:10.9,h:20.6,q:17.5,z:5.4,zq:4.3}, // Freiplatz bei Nacht mit Flutlicht
  regen:{grund:0x8a86a8,oben:0xc9d2ec,unten:0x4a4678,hemi:1.7,sonne:0xdfe6ff,sk:1.05,pos:[-4,15,5],rand:10,b:10.9,h:20.6,q:17.5,z:5.4,zq:4.3},
  halle:{grund:0x1a1842,oben:0xfff4e6,unten:0x6a62a8,hemi:1.8,sonne:0xfff2dc,sk:2.3,pos:[-4,16,6],rand:11,b:13.2,h:22,q:19,z:6.2,zq:4.8}};
 function bodenTex(){

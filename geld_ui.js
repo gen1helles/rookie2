@@ -28,7 +28,7 @@ function verlaengern(K){ const o=K.sommer.verl; zeige(`<h2>Verlängern?</h2><p c
 /* ---------- Geld verteilen: einmal im Sommer ---------- */
 let offen='';
 const fach=(id,name,was,h)=>`<details class="fach" data-f="${id}" ${offen===id?'open':''}><summary><b>${name}</b><span>${was}</span></summary>${h}</details>`, nur=(K,f)=>{ const q=JSON.parse(JSON.stringify(K.kasse)); f(q); return M.kosten(q)<=K.geld; };
-function geld(K,halt){ const q=K.kasse,L=K.liga,B=K.besitz,y=halt?kar.scrollTop:0,stab=Object.entries(q.stab).filter(z=>z[1]).length, kand=M.talentVon(K,L.team,0)||q.kand, erst=L.jahr===1&&!L.los;
+function geld(K,halt){ const q=K.kasse,L=K.liga,B=K.besitz,y=halt?kar.scrollTop:0,stab=Object.entries(q.stab).filter(z=>z[1]).length, kand=M.talentVon(K,L.team,0)||q.kand, erst=L.jahr===1&&!L.los, bau=!erst&&!L.los&&R.platz.naechste(K);
  const taste=(art,v,an,titel,text,preis,f)=>`<button data-a="${art}" value="${v}" aria-pressed="${!!an}" ${an||nur(K,f)?'':'disabled'}><b>${titel}<i>${preis}</i></b>${text?`<small>${text}</small>`:''}</button>`;
  const team=[q.essen?'Teamessen':'',q.rookie&&kand?kand.name:''].filter(Boolean).join(', ')||'–', kaufVon=art=>q.kauf&&q.kauf[0]===art?M.sache(...q.kauf)[1]:'–';
  const gross=art=>M.GROSS[art].filter(s=>!M.hat(K,art,s[0])).map(s=>taste('kauf',art+':'+s[0],q.kauf&&q.kauf[1]===s[0],s[1],[s[3]&&!B.war.includes(s[0])?'Image +'+s[3]+(s[4]?', Coach −'+-s[4]:''):'',s[0]==='anwesen'?'Eigener Court, 4,5 Mio. $ Unterhalt':''].filter(Boolean).join(' · '),D(s[2]),z=>{ z.kauf=[art,s[0]]; })).join('');
@@ -38,9 +38,10 @@ function geld(K,halt){ const q=K.kasse,L=K.liga,B=K.besitz,y=halt?kar.scrollTop:
   +fach('wohnen','Wohnen',kaufVon('wohnen'),'<p class="unter">Wohnung oder Auto: eins pro Sommer.</p><div class="tasten">'+gross('wohnen')+'</div>')
   +fach('auto','Auto',kaufVon('auto'),'<p class="unter">Wohnung oder Auto: eins pro Sommer.</p><div class="tasten">'+gross('auto')+'</div>')
   +fach('klein','Style',q.klein.length?q.klein.length+' neu':'–','<div class="tasten eng">'+N.KLEIN.filter(s=>!B.klein.includes(s[0])).map(s=>taste('klein',s[0],q.klein.includes(s[0]),`<u style="background:${s[4]?hex(s[4]):'transparent'}"></u>${s[2]}`,'',D(s[3]).replace(/\.000\s\$/,' Tsd.'),z=>{ z.klein.push(s[0]); })).join('')+'</div>')
+  +(bau?fach('platz','Freiplatz',q.platz?bau[0]:'–','<div class="tasten">'+taste('platz',1,q.platz,bau[0],['Neues Brett, neues Netz','Du gestaltest ihn selbst. Stärkere Gegner','Das Finale steigt bei Nacht','Publikum und NBA-Stars','Die Baustelle beginnt','Mit deinem Namen'][R.platz.von(K).stufe],D(bau[1]),z=>{ z.platz=bau[1]; })+'</div>'):'')
   +G(M.kosten(q)?'Fertig':'Alles sparen','kW'),1,haus(K,q));
  kar.scrollTop=y; for(const d of kar.querySelectorAll('.fach')) d.ontoggle=()=>{ if(d.open){ offen=d.dataset.f; for(const e of kar.querySelectorAll('.fach')) if(e!==d) e.open=false; } else if(offen===d.dataset.f) offen=''; };
- jede('[data-a]',(v,b)=>{ const a=b.dataset.a,[x,n]=v.split(':'); M.waehle(K,z=>{ if(a==='stab') z.stab[x]=+n; else if(a==='kauf') z.kauf=z.kauf&&z.kauf[1]===n?null:[x,n]; else if(a==='klein') z.klein=z.klein.includes(x)?z.klein.filter(i=>i!==x):[...z.klein,x]; else z[a]=z[a]?0:1; }); sichern(); geld(K,1); });
+ jede('[data-a]',(v,b)=>{ const a=b.dataset.a,[x,n]=v.split(':'); M.waehle(K,z=>{ if(a==='stab') z.stab[x]=+n; else if(a==='kauf') z.kauf=z.kauf&&z.kauf[1]===n?null:[x,n]; else if(a==='klein') z.klein=z.klein.includes(x)?z.klein.filter(i=>i!==x):[...z.klein,x]; else if(a==='platz') z.platz=z.platz?0:bau[1]; else z[a]=z[a]?0:1; }); sichern(); geld(K,1); });
  weg('kW',()=>{ offen=''; M.kasseFertig(K); R.weiter(K); }); }
 
 /* ---------- Zuhause: anschauen, wechseln, verkaufen ---------- r = Reiter, zu = wohin „Zurück“ führt */
