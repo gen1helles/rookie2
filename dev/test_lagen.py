@@ -1,4 +1,4 @@
-# Bilder zu Fastbreak, Defense-Varianten und Markenzeichen: python3 dev/test_lagen.py Ordner [fb|vari|mz|licht]
+# Bilder zu Fastbreak, Defense-Varianten, Markenzeichen, Aktionen und Einwurf: python3 dev/test_lagen.py Ordner [fb|vari|mz|moves|licht]
 import sys; sys.path.insert(0,__import__('os').path.dirname(__import__('os').path.abspath(__file__)))
 from seite import *
 from PIL import Image
@@ -48,6 +48,23 @@ with sync_playwright() as p:
         los(pg); pg.evaluate("()=>{ const s=__G.sim,h=s.hero; h.x=.5; h.z=8.6; s.phase='live'; let r=0,t=0; window.__ctl=s=>{ t++; window.__k=null; const h=s.hero; if(!r&&t>20){ s.press(); r=1; } if(h.shot&&!h.shot.done&&h.shot.mp>=.795) s.release(); } }"); B=[]
         for i in range(12): pg.evaluate(LAUF,14); B.append(bild(pg))
         folge(pg,'mz_logo',B); print('Logo',pg.evaluate("[__G.sim.last&&__G.sim.last.logo,__G.pts]"))
+    if TEIL=='moves': # Stepback, Spin Move, Eurostep, Floater, Alley-oop (Pass und Fang), Block ohne Ball, Einwurf
+        pg.evaluate("()=>{ window.variWahl=()=>''; for(const k of ['lay','mid','drei','drib','speed']) __G.SV[k]=82; }")
+        FREI="s.phase='live'; s.zsNeu(); s.zs.t=99; s.mvKlappt=()=>true; s.D.forEach((d,i)=>{ if(i){ d.x=s.O[i].x; d.z=s.O[i].z+.6; } });"
+        SCHUSS="if(h.shot&&!h.shot.done&&h.shot.mp>=.795) s.release();"
+        ART={
+         'step':("const h=s.hero,d=s.D[0]; h.x=1.5; h.z=7.6; h.vz=-4; d.x=1.3; d.z=6; let t=0; window.__ctl=s=>{ t+=1/60; window.__k=t<.42?{x:-.1,z:-1,m:1}:t<.6?{x:.2,z:1,m:1}:null; if(t>.86&&!h.shot&&s.mine) s.press(); "+SCHUSS+" }",4,'h'),
+         'dreh':("const h=s.hero,d=s.D[0]; h.x=1.8; h.z=6.4; h.vz=-4; let t=0; window.__ctl=s=>{ t+=1/60; if(t<.36){ d.x=h.x*.8; d.z=h.z-1; d.stun=0; } window.__k=t<.36?{x:-.2,z:-1,m:1}:{x:-1,z:-.3,m:1}; if(t>.62) window.__k={x:-h.x*.3,z:-1,m:1}; }",3,'h'),
+         'euro':("const h=s.hero,d=s.D[0]; h.x=1.4; h.z=4.6; h.vz=-5; let r=0; window.__ctl=s=>{ if(!r){ d.x=h.x*.55; d.z=1.7; d.stun=0; } window.__k={x:-h.x*.2,z:-1,m:1}; if(!r&&Math.hypot(h.x,h.z)<3){ s.press(); r=1; } "+SCHUSS+" }",4,'h'),
+         'float':("const h=s.hero,d=s.D[0]; h.x=.8; h.z=6; h.vz=-5; let r=0; window.__ctl=s=>{ if(!r){ d.x=.2; d.z=1.3; d.stun=0; } window.__k={x:-h.x*.15,z:-1,m:1}; if(!r&&Math.hypot(h.x,h.z)<4){ s.press(); r=1; } "+SCHUSS+" }",5,'h'),
+         'lob':("const h=s.hero,m=s.O[4]; h.x=-3; h.z=6.6; m.x=1.8; m.z=3.8; m.vx=-1.5; m.vz=-4; m.act='cut'; s.D[4].x=3.4; s.D[4].z=5.4; s.D[4].stun=1; for(const i of [0,1,2,3]){ s.D[i].z=6.5; s.D[i].stun=1; } window.__k=null; s.throwTo(h,m); window.__ctl=null;",5,''),
+         'lobich':("const h=s.hero,m=s.O[2]; s.st.lay=.9; h.x=2.2; h.z=3.6; h.vz=-4; h.vx=-2; s.ball.holder=m; m.x=-3; m.z=7; for(const d of s.D){ d.z=6.5; d.stun=1; } s.O[1].x=4; s.O[1].z=7; s.O[3].x=-4.6; s.O[3].z=5; s.O[4].x=-5; s.O[4].z=2; s.wir.q=1; const M=Math.random; Math.random=()=>.01; s.throwTo(m,h); Math.random=M; let n=0; window.__ctl=s=>{ window.__k={x:-h.x*.3,z:-.8,m:1}; if(s.ball.st==='pass'&&s.ball.t/s.ball.T>.6&&!n){ n=1; s.press(); } }",5,''),
+        }
+        ART['einwurf']=("s.obOpt={art:'einwurf',blind:0}; s.ein=1; s.zeit=2.2; s.reset(); s.phase='live'; let t=0; window.__ctl=s=>{ const h=s.hero,S=s.ob?s.ob.s:1; t+=1/60; window.__k=s.ohne&&t>.5?{x:S*.85,z:.5,m:1}:null; if(!s.ohne&&s.mine&&!h.shot&&s.clock<1.4) s.press(); "+SCHUSS+" }",14,'')
+        for art in sys.argv[3:] or list(ART):
+            c,n,um=ART[art]; los(pg); pg.evaluate("()=>{ const s=__G.sim; "+FREI+c+" }"); B=[]
+            for i in range(15): B.append(bild(pg,um)); pg.evaluate(LAUF,n)
+            folge(pg,'mv_'+art,B,5); print(art,pg.evaluate("[__G.pts,__G.sim.over&&__G.sim.over.why,JSON.stringify(__G.sim.last)]")); pg.evaluate("window.__ctl=null")
     if TEIL=='licht': # kurzer Stromausfall
         los(pg); pg.evaluate(LAUF,30); pg.evaluate("__G.B.finster()"); B=[]
         for n in [6,30,60,60,60,60,60,20]: pg.evaluate(LAUF,n); B.append(bild(pg))

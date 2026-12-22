@@ -19,12 +19,13 @@ Lies zuerst ENTWICKLUNG.md. Mehr ist zum Einstieg nicht nötig.
   - Hängt Sonnet nach zwei Versuchen am selben Fehler: Wechsel zu Opus empfehlen.
 - Nur die betroffene Datei lesen: erst `grep -n`, dann gezielter Bereich. Nach einem Edit nicht zur Kontrolle neu lesen.
 - Balancing ohne Bild prüfen: `node dev/bots.js 300 | cut -c1-140` (ca. 15–30 s), einzeln: `node dev/bots.js Anzahl Gegner Korbleger` (0..1), Defense: `node dev/bots_def.js 300 0.6`, ohne Ball: `node dev/bots_ohne.js 300 0.3`. Gegnerteam mit `TEAM=rain` davor (ids in `TEAMS`), Halle mit `N=5` davor (eigene Screens: Bots `pick,pop,spaet`). Ganze Partien auf dem Freiplatz mit Weiterspielen: `node dev/bots_fluss.js 40 0.3`. Stufen parallel starten. Screenshots nur bei Optik-Änderungen.
+- Zusammenspiel und Aktionen: `node dev/bots_team.js 250 .4 .5 teamspieler,moves` (Angriffe, Gegner, eigene Werte).
 - Trefferquoten je Wert: `node dev/wurf_test.js` (dahinter die Streuung des Daumens in ms, sonst 15).
 - Karriere: `node dev/karriere_test.js 10 mittel` (gut, mittel, schwach; mit `abbruch` dahinter wird mitten im Angriff geschlossen).
 - Zählt die eigene Leistung: `node dev/leistung_test.js 100 0` (Spiele je Rolle, Topspiel 0/1; `GEGNER=top` davor).
 - NBA: `node dev/nba_test.js 4 mittel 2 echt` (Anzahl, Spielstärke, Jahre, Start; `schnell` dahinter = nur Regeln, ohne gespielte Angriffe), Bildschirme `python3 dev/test_nba.py Ordner`, schneller in sieben Teilen gleichzeitig (`ablauf`, `a`, `b`, `r`, `t`, `x`, `k` dahinter, je eigener `PORT` und Ordner).
 - Übergänge der NBA: `python3 dev/test_klick.py mittel 3` tippt sich durch ganze Saisons (Angriffe gewürfelt). Vor jeder Version mit `gut` und `schwach` laufen lassen.
-- Lagen im Spiel als Bildfolge: `python3 dev/test_lagen.py Ordner [fb|vari|mz]` (Fastbreak, Varianten der Defense, Markenzeichen). Fastbreak ohne Bild: `node dev/bots_brk.js`. Ereigniskarten: `python3 dev/test_ereignis.py Ordner`. Testdaten: `python3 dev/test_daten.py Ordner 2`.
+- Lagen im Spiel als Bildfolge: `python3 dev/test_lagen.py Ordner [fb|vari|mz|moves]` (Fastbreak, Varianten der Defense, Markenzeichen, Aktionen und Einwurf). Fastbreak ohne Bild: `node dev/bots_brk.js`. Ereigniskarten: `python3 dev/test_ereignis.py Ordner`. Testdaten: `python3 dev/test_daten.py Ordner 2`.
 - Turnier: `node dev/turnier_test.js 40 3 70` (Partien je Runde, Ausbaustufe, Gesamtwert), Bildschirme `python3 dev/test_platz.py Ordner` (Teile `bau`, `turnier`, `szene`, `ende`).
 - Spielgefühl: `python3 dev/test_gefuehl.py Ordner [netz|jubel|sieg|brett] [frei|h5]` (Bildfolgen). Anleitung zum Installieren: `python3 dev/test_install.py Ordner`.
 - Ton: `python3 dev/test_ton.py Ordner` (schneidet mit und misst Pegel, 45 s).
@@ -35,6 +36,8 @@ Lies zuerst ENTWICKLUNG.md. Mehr ist zum Einstieg nicht nötig.
 |---|---|
 | `sim.js` | Spiellogik ohne Grafik, 120 Schritte/s: Bewegung, Crossover, Verteidiger, Mitspieler, Pass, Wurf, Rebound. Läuft auch in Node |
 | `gegner.js` | erweitert `sim.js`: Gegner im Angriff, eigene Defense, Steal/Block/Fouls, Stellwerte `GEG`, Teams `TEAMS`, Stufen `STUFEN` |
+| `moves.js` | erweitert `sim.js`: Aktionen (Stepback, Spin Move, Eurostep, Floater, Alley-oop) und Stil der Stars, Stellwerte `MV`, `STIL` |
+| `zusammen.js` | erweitert `sim.js`: Mitspieler laufen sich frei, stellen von selbst Screens, Stellwerte `ZS` |
 | `ohneball.js` | erweitert `sim.js`: Szenen ohne Ball, Haltung des Verteidigers, Stellwerte `OB`, Aufstellungen `SZ` |
 | `zuege.js` | erweitert `sim.js`: Spielzüge für beide Teams (nur Halle), Stellwerte `SPZ`, Züge `ZUEGE` |
 | `fluss.js` | erweitert `sim.js`: Freiplatz läuft nach Ballgewinn weiter, Ball hinter die Dreierlinie, Stellwerte `FL` |
@@ -70,7 +73,7 @@ Lies zuerst ENTWICKLUNG.md. Mehr ist zum Einstieg nicht nötig.
 | `lib/` | `three` 0.160.0, Schrift Kanit, Lizenzen |
 | `spiel.js` | Ablauf, Joystick, Knöpfe, Shot-Meter, Texte, Speicher (`rookie2_v1`) |
 | `manifest.json`, `icon/` | App-Icon, Vorlage ist `icon/icon.svg` |
-| `dev/bots.js`, `dev/bots_def.js`, `dev/bots_fluss.js`, `dev/bots_ohne.js`, `dev/bots_brk.js`, `dev/wurf_test.js` | Testspieler für das Balancing (Offense, Defense, ohne Ball, Trefferquoten) |
+| `dev/bots.js`, `dev/bots_def.js`, `dev/bots_fluss.js`, `dev/bots_ohne.js`, `dev/bots_brk.js`, `dev/bots_team.js`, `dev/wurf_test.js` | Testspieler für das Balancing (Offense, Defense, ohne Ball, Trefferquoten) |
 | `dev/karriere_test.js`, `dev/leistung_test.js`, `dev/nba_test.js`, `dev/test_karriere.py`, `dev/test_nba.py`, `dev/test_klick.py`, `dev/test_plaetze.py`, `dev/test_platz.py`, `dev/turnier_test.js`, `dev/test_sicherung.py`, `dev/dreier_test.js`, `dev/test_lagen.py`, `dev/test_ereignis.py`, `dev/test_daten.py`, `dev/test_app.py`, `dev/test_install.py`, `dev/test_gefuehl.py`, `dev/test_fenster.py`, `dev/pruefe.js` | Tests für Karriere (Bots, Browser), Spielstände, App und Vollständigkeit |
 | `dev/seite.py`, `dev/bildfolge.py`, `dev/test_partie.py` | Browser-Tests (ganze Partie ohne Bild), Bildfolgen für Animationen |
 

@@ -3,8 +3,9 @@ Bis 0.6 „Rookie 2“. Repo, Webadresse und Speicherschlüssel heißen weiter r
 Basketball fürs Handy (Hochformat, Android). Vorbilder: New Star Soccer (Karriere), NBA 2K (Shot-Meter), Sprössling (Joystick).
 Artifact „Rookie 2: Freiplatz“: https://claude.ai/artifact/C5nJLnTnkmKnosQZP1rNZN (öffentlich geteilt: keine privaten Notizen darin ablegen)
 
-## Stand: Prototyp 0.11.1 (22.12.2026), TEST 1 läuft nebenher
-Neu in 0.11.1: **Startbildschirm mit Kacheln „Mein Leben“ und ein unübersehbarer Pokal** (Lukas: zu viel war unter „Meine Stats“ versteckt, der Pokal ging an ihm vorbei). Abschnitte „Texte und Bildschirme“ und „Blöcke und Pokal“. `FORMAT` bleibt 4, laufende Saisons gehen weiter, auch zwischen Halbfinale und Finale.
+## Stand: Prototyp 0.12.0 (22.12.2026), TEST 1 läuft nebenher
+Neu in 0.12.0: **Fünf neue Aktionen, Mitspieler und Gegner mit echten Spielzügen, besondere Lagen, Stars mit eigenem Stil.** Abschnitte „Aktionen und Stile“, „Zusammenspiel“, „Lagen im Spiel“. Keine neuen Knöpfe. `FORMAT` bleibt 4, laufende Spiele gehen weiter.
+0.11.1: **Startbildschirm mit Kacheln „Mein Leben“ und ein unübersehbarer Pokal** (Lukas: zu viel war unter „Meine Stats“ versteckt, der Pokal ging an ihm vorbei). Abschnitte „Texte und Bildschirme“ und „Blöcke und Pokal“. `FORMAT` bleibt 4, laufende Saisons gehen weiter, auch zwischen Halbfinale und Finale.
 0.11.0: **Spielgefühl.** Vibration, Korb mit beweglichem Netz, Ring und Brett, Zeitlupe und Wiederholung beim Siegwurf, Jubelgesten. Abschnitt „Spielgefühl“. Dazu Lukas' erste Rückmeldung zu 0.10.7 (Szenen in jedem Viertel, Viertelbalken, Horn, Shot Clock, Bewertung bei großer Statistik) und eine Anleitung zum Installieren für neue Spieler. `FORMAT` bleibt 4, laufende Spiele gehen mit der alten Aufteilung zu Ende.
 0.10.7: **Ereignisse, eine Geschichte pro Saison und Spiele mit besonderer Lage**, Abschnitt „Lebendige Saison“. Der Fastbreak beginnt in fünf Lagen, und die Verteidiger verhalten sich verschieden. Neu in den Einstellungen: **„Testdaten kopieren“** (`daten.js`), Lukas fügt den Text im Chat ein. Alte Stände laufen weiter, `FORMAT` bleibt 4.
 0.10.6: **Die eigene Leistung zählt sichtbar.** Abschnitt „Form, Zeitraffer, Bewertung“. Dazu deutlichere Haltungen der Gegner-Defense, Überschriften, die allein verraten, worum es geht (All-Star-Wahl mit beiden Conferences), und ein MVP-Rennen, das zu Ranglisten und All-Stars passt. `FORMAT` ist jetzt 4: Bisherige Bewertungen werden einmal umgerechnet (`NOTEN.um`), laufende Spiele gehen weiter.
@@ -70,11 +71,29 @@ Seit 22.12.2026 online über GitHub Pages: https://gen1helles.github.io/rookie2/
 - Test: `node dev/bots_fluss.js 40 0.3` (Partien, Gegner; dahinter `pick` für eigene Screens), prüft auch Zuordnung, Hänger und Würfe vor der Linie. Rund 45 Angriffe je 4 Minuten, nur noch 19 bis 21 Schnitte (vorher jeder Angriff). Heraus dauert es meist 1,3 s, höchstens 3,7 s.
 
 ## Spielzüge (seit 0.8.2)
-`zuege.js`, Stellwerte `SPZ`, Züge in `ZUEGE`: `geben` (Pass und Schnitt), `werfer` (am Block vorbei nach außen), `hand` (Übergabe), `hinter` (Schnitt hinter dem Verteidiger). Nur Halle.
+`zuege.js`, Stellwerte `SPZ`, Züge in `ZUEGE`: `geben` (Pass und Schnitt), `werfer` (am Block vorbei nach außen), `hand` (Übergabe), `hinter` (Schnitt hinter dem Verteidiger), seit 0.12 `hoerner` (zwei Screens oben), `treppe` (zwei Blocks hintereinander für den Werfer), `kreuz` (Block unter dem Korb), `spanisch` (Screen für den, der den Screen gestellt hat). Nur Halle.
+- Der Star bekommt in der Hälfte der Züge die Hauptrolle (`stern`), sein Stil bestimmt mit, welcher Zug läuft. Gute Teams spielen nach einem gestoppten Zug einen zweiten (`noch`).
 - Der Gegner beginnt in 40 % bei Lukas' Mann, in 35 bis 45 % bekommt der den Ball nie. Im Schnitt 2,5 bis 3 Pässe, fast alle Angriffe enden in 11 s. Passweg zustellen bringt rund 0,3 Steals je Angriff, den eigenen Mann stehen lassen kostet 0,3 Punkte je Angriff.
 - `H` ist beim Gegner der Ballführer und wechselt mit jedem Pass (`neuerH`), nicht mehr fest O[0].
 - Das eigene Team spielt die Züge, wenn es Lukas übersieht. In 45 % der Szenen ohne Ball kommt der Ball erst mit einem Pass zum Ballführer.
-- Noch möglich: eigene Vorlieben je Team über `tm.spiel` (Gewichte der Züge).
+- Jeder der sechs Spielstile hat Vorlieben (`tm.spiel`, Gewichte der Züge).
+
+## Zusammenspiel (seit 0.12.0, nur Halle)
+`zusammen.js`, Stellwerte `ZS`. Wie gut ein Team zusammenspielt, sagt `guete` (0..1): beim Gegner `tq` (Teamstärke), beim eigenen Team `wir.q` (Teamstärke, Beziehung zum Team, eigener Star; `LW.guete` in nba.js).
+- Solange Lukas den Ball hat, passiert von selbst etwas: Der Center stellt einen Screen (`kommt`), jemand schneidet, täuscht einen Block an oder stellt einen Block ohne Ball. Drückt Lukas „Screen“, während der Center schon kommt, übernimmt er diesen. Zieht Lukas zum Korb, räumt der Center den Weg und schneidet.
+- Mitspieler verschieben sich zur besseren Passbahn (`zsFrei`), spielen Lukas nach seinem Pass wieder an, wenn er schneidet, ziehen an einem herausstürzenden Verteidiger vorbei oder spielen den Extrapass (`zsBall`).
+- Messen: `node dev/bots_team.js 250 .4 .5 teamspieler,moves` (Angriffe, Gegner, eigene Werte). Bessere Teams bringen passenden Bots rund 0,1 bis 0,2 Punkte je Angriff mehr, der Zug zum Korb bleibt gleich gut.
+
+## Aktionen und Stile (seit 0.12.0)
+`moves.js`, Stellwerte `MV`, Texte `AKTION` in schuh.js. Keine Knöpfe, jede Aktion entsteht aus dem, was man sowieso macht, ab einem Wert (`MV.ab`): Eurostep (Korbleger & Dunk 58), Stepback (Ballhandling 62), Floater (Mitteldistanz 66), Alley-oop (Pass 68), Spin Move (Ballhandling 74). Unter dem Wert passiert dasselbe wie vorher. Dunks gehen immer vor und sind unverändert.
+- Jede Wiederholung im selben Angriff klappt seltener (`nochmal`). Neue Aktionen zeigt einmal die Phase `mz`, mehrere zusammen auf einem Bildschirm (`K.mz`, auch bei alten Ständen).
+- Auf dem Freiplatz und im freien Spiel gelten dieselben Schwellen, für den Alley-oop dort das Ballhandling. In der Partie auf dem Freiplatz gibt es keinen Alley-oop.
+- **Stile der Stars** (`STIL`, je Verein `STERN` in namen.js): scharf, wucht, ball, regie, mitte, turm, post. Der Stil ändert, was ein Star versucht, kaum wie gut er ist. Auch der eigene Star spielt so (`stilA`).
+
+## Lagen im Spiel (seit 0.12.0, nur NBA, Stellwerte `EIN` und `SCHLUSS` in karriere.js)
+- **Einwurf:** Starter und Stars bekommen in etwa jedem dritten Spiel am Viertelende einen Angriff mit 2,2 s, in der Schlussphase immer, wenn bei Gleichstand oder bis 3 Punkten Rückstand höchstens 4,5 s bleiben (`S.ein`, `new Sim({ein,zeit})`, Aufstellung `SZ.einwurf`). Die Uhr läuft erst, wenn Lukas den Ball hat. Ein Fehlwurf zählt nur zu 40 %.
+- **Shot Clock läuft ab:** 9 % der Angriffe außerhalb der Schlussphase beginnen mit rund 4 s (`vorteil:'knapp'`).
+- **Aufholjagd, Führung verteidigen:** Ab 6 Punkten Abstand heißt die Schlussphase so, bis 12 Punkte beginnt sie in gut der Hälfte der Spiele überhaupt erst (vorher war das Spiel dann entschieden). Kürzere Pausen, und Schwung für die Mannschaft, die hinten liegt (`S.jagd`, `S.sg`). Bots: −7 gewinnt etwa jedes dritte Spiel, −10 jedes achte, Führungen halten zu 97 bis 100 %.
 
 ## Texte und Bildschirme (Auftrag Lukas, 22.12.2026, gilt vor allen anderen Aufträgen)
 - **Grenzen je Bildschirm:** 1 Hauptaussage, höchstens 3 Infos, 1 Hauptknopf, höchstens 20 Wörter (ohne Dialoge, Tabellen, Listen, Einheiten). Zahl, Balken oder Symbol statt Satz. Keine Erklärtexte. Neue Info nur, wenn eine andere wegfällt.
@@ -317,7 +336,7 @@ Lukas' Auftrag vom 22.12.2026. Alles in `ohneball.js`, Stellwerte `OB`, Aufstell
    ~~0.9.1 Verträge, Geld, Stab, Zuhause~~, ~~0.9.2 drei Spielstände~~, ~~0.9.3 aufgeräumte Oberfläche~~, ~~0.9.4 leichterer Einstieg~~, ~~0.9.5 Weiterspielen auf dem Freiplatz~~, ~~0.9.6 mehr Pässe nach draußen~~ fertig, Lukas testet.
    ~~0.10.0 Sicherung, Karriereende, Hall of Fame, Auszeichnungen, MVP-Rennen, Dreierwettbewerb~~ fertig.
    ~~0.10.1 Trades, Startbild nach Karrierestand~~, ~~0.10.2 Freiplatz, Turnier, Kind, nächste Karriere~~, ~~0.10.3 Markenzeichen, Defense, Fastbreak, Extras, eigener Schuh~~ fertig.
-   ~~0.10.4 Klang~~ fertig. Danach laut Dauerauftrag ohne Freigabe: ~~0.10.5 Blöcke, Pokal, Geld~~ fertig, ~~0.10.6 Meine Leistung zählt sichtbar~~ fertig, ~~0.10.7 Ereignisse, besondere Lagen, Testdaten~~ fertig, ~~0.11 Spielgefühl~~ fertig, ~~0.11.1 Startbildschirm und Pokal~~ fertig, **TEST 1 läuft nebenher**, Siegquote erst mit mehr Testdaten anpassen, 0.12 Abwechslung (dazu Lukas, 22.12.: Mitspieler und Gegner laufen mehr echte Spielzüge, laufen sich mehr frei und stellen Lukas öfter von selbst einen Screen, gute Teams besonders), TEST 2, 0.13 Look und Atmosphäre, 1.0 Feinschliff.
+   ~~0.10.4 Klang~~ fertig. Danach laut Dauerauftrag ohne Freigabe: ~~0.10.5 Blöcke, Pokal, Geld~~ fertig, ~~0.10.6 Meine Leistung zählt sichtbar~~ fertig, ~~0.10.7 Ereignisse, besondere Lagen, Testdaten~~ fertig, ~~0.11 Spielgefühl~~ fertig, ~~0.11.1 Startbildschirm und Pokal~~ fertig, ~~0.12 Abwechslung, Spielzüge, Zusammenspiel~~ fertig, **TEST 1 und 2 laufen nebenher**, Siegquote erst mit mehr Testdaten anpassen, als Nächstes 0.13 Look und Atmosphäre, 1.0 Feinschliff.
 7. ~~Fastbreak in der Halle~~ fertig (0.10.3).
 8. **1.0 Karriere** (Entscheidungen von Lukas, 22.12.2026):
    - Einzelspieler-Karriere bis in die NBA, dort bis Titel und Hall of Fame. Reiner 3-gegen-3-Streetball werde schnell langweilig.
@@ -329,6 +348,8 @@ Lukas' Auftrag vom 22.12.2026. Alles in `ohneball.js`, Stellwerte `OB`, Aufstell
 Langfristige Ideen von Lukas: eigener Rebound-Wert als Stat; Mitspieler mit eigenen Werten (auch Defense) traden und verpflichten, eigenes Team aufstellen.
 
 ## Offen
+- Fragen zu 0.12: Klappen die neuen Aktionen aus dem Laufen heraus, ohne dass du sie suchst? Lohnt sich Passen jetzt mehr? Stellen die Mitspieler zu oft oder zu selten Screens?
+- Annahmen in 0.12, die Lukas ändern kann: die Schwellen der Aktionen (58 bis 74); Führungen gehen selten verloren; ein verpasster Wurf nach dem Einwurf schadet der Bewertung wenig.
 - Fragen zu 0.11.1: Findest du auf dem Startbildschirm alles, oder ist es jetzt zu voll? Ist der Pokal klar genug? Zeigt der rote Punkt das Richtige?
 - Annahmen in 0.11.1, die Lukas ändern kann: Der Freiplatz hat eine eigene Kachel, Sponsoren teilen sich eine mit dem Vertrag; keine Überschriften über den Reihen. Auf kleinen Handys (360 × 660) muss man für die letzte Reihe scrollen.
 - Offene Frage an Lukas: Sollen eng verteidigte Dunks auch mal geblockt werden? Ohne Antwort bleibt es so.

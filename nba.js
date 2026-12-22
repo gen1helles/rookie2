@@ -14,6 +14,7 @@ const LW={
  wert:{Bank:.04,Starter:.14,Star:.28},                                    // So stark hebt dein Gesamtwert über 50 die Teamstärke
  minuten:{Bank:[10,20],Starter:[24,34],Star:[32,40]}, quote:{Bank:.08,Starter:.09,Star:.098}, // Spielzeit bei Vertrauen 0 / 100; Anteil an den Körben des Teams
  crunchAb:{Bank:55,Starter:25,Star:0},                                    // So viel Vertrauen braucht man für die Schlussphase
+ guete:[.035,.004,.03],                                                 // Zusammenspiel (0..1): je Punkt Teamstärke über 50, je Punkt Beziehung zum Team, je Punkt des eigenen Stars über 6
  lvl:.27, lvlTeam:.22, lvlStar:.01, lvlTop:.04, lvlPo:.045, poStern:.75, lvlRolle:{Bank:0,Starter:.05,Star:.12}, // Stärke der Gegner auf dem Feld (0..1); in den Playoffs zählt ihr Star mehr
  rolle:{Starter:[45,55],Star:[65,70]}, rolleTeam:.4, runter:{Starter:30,Star:42},                   // Rollencheck: Gesamtwert (Team mit Stärke 40, stärkere verlangen mehr) und Vertrauen; darunter geht es abwärts
  energie:{alltag:10,top:15,bank:.5,pause:5,block:10,erholung:15,erholungAlt:10,training:-5,team:0,poErholung:8,poRunde:10,verpasst:10},
@@ -144,16 +145,20 @@ function plan(K){ const L=K.liga,po=L.po,g=po?po.ich.g:L.plan[L.nr].g,t=team(g),
 function koepfe(K){ const L=K.liga,{g,kalt}=plan(K),s=team(g).star,m=team(L.team).star,B={},A={}; let i=POS[s.pos]; if(g===L.milo.team){ B[0]=N.RIVALE.look; if(!i) i=1; } if(!kalt) B[i]=s.look; const n=m.num===K.spieler.num?String((+m.num+1)%100):m.num; if(!X.er.fehlt(K,L.team)) A[POS[m.pos]||1]={...m.look,num:n}; const t=X.gd.talentVon(K,L.team,1),u=X.gd.talentVon(K,g,1); if(t) A[4]=t.look; if(u) B[4]=u.look; const P=X.platz; if(P.nah(K,L.team)) A[A[3]?1:3]=K.kind.look; if(P.nah(K,g)) B[B[3]?1:3]=K.kind.look; return {A,B,F:X.sh.traeger(K)}; }
 /* Stars sind einzeln stärker als ihr Team: schwerer auszuspielen und treffsicherer */
 function staerker(K,p){ const R={},i=POS[p.star.pos]; if(!p.kalt) R[p.milo&&!i?1:i]=LW.star[0]+p.star.s*LW.star[1]; if(p.milo) R[0]=LW.milo+X.um.haerte(K); if(X.gd.talentVon(K,p.g,1)) R[4]=.2; if(X.platz.nah(K,p.g)) R[R[3]!=null?1:3]=X.platz.stark(K); if(K.liga.jahr===1&&!p.top&&!K.liga.po&&R[0]==null) R[0]=LW.leicht; return R; }
+/* Wie gut spielt ein Team zusammen (zusammen.js)? Eigenes Team: auch die Beziehung und der Star zählen */
+const guete=r=>clamp(.5+(r-50)*LW.guete[0],.08,.95), gueteWir=(K,s)=>clamp(guete(K.liga.r[K.liga.team])+(K.team-50)*LW.guete[1]+(s-6)*LW.guete[2],.08,.95);
+/* Stil der Stars (STIL in moves.js), {Index:Art} */
+function stile(K,p){ const G={},A={},i=POS[p.star.pos],m=team(K.liga.team).star; if(!p.kalt) G[p.milo&&!i?1:i]=N.STERN[p.g]; if(p.milo) G[0]='ball'; if(!X.er.fehlt(K,K.liga.team)) A[POS[m.pos]||1]=N.STERN[K.liga.team]; return {stil:G,stilA:A}; }
 function params(K){ const L=K.liga,p=plan(K),w=K.werte,z=k=>w[k]/100,a=anpassung(K),v=a?a.v:0,plus=staerker(K,p),tm={...TEAMS.find(t=>t.id===team(p.g).stil).tm},s=team(L.team).star.s; let anp=null;
  if(v){ anp={nah:0,mid:0,drei:0}; if(a.art==='pass') tm.hand=(tm.hand||0)+.2*v; else anp[a.art]=v; if(a.art==='nah'){ tm.voll=(tm.voll??.42)+.22*v; tm.ring=(tm.ring||0)+.18*v; } }
  const q=X.gd.schwaeche(K); if(q){ const w=X.gd.GW.schwach; if(q.art==='fake') tm.biss=(tm.biss||0)+w.fake; else if(q.art==='drei') anp={nah:0,mid:0,drei:-w.drei}; else if(K.spiel&&K.spiel.side==='off') plus[0]=(plus[0]||0)-w.cross; } const hilf=X.gd.talentVon(K,L.team,1)?1:0;
- return {ort:'halle',n:5,tm,lvl:p.lvl,plus,anks:K.spiel?K.spiel.box.k:0,gr:X.er.gruen(K,gruen(K)*X.ruhm.erfahrung(K)),knick:1,anp,wir:{...X.um.wir(K),wurf:clamp((s-5)*.004,-.07,.08)+hilf*.03+(X.platz.nah(K,L.team)?.02:0)+p.mitW,def:clamp((L.r[L.team]-50)*.01,-.2,.2)+hilf*.05},
+ return {ort:'halle',n:5,tm,lvl:p.lvl,plus,tq:guete(L.r[p.g]),...stile(K,p),anks:K.spiel?K.spiel.box.k:0,gr:X.er.gruen(K,gruen(K)*X.ruhm.erfahrung(K)),knick:1,anp,wir:{...X.um.wir(K),q:gueteWir(K,s),wurf:clamp((s-5)*.004,-.07,.08)+hilf*.03+(X.platz.nah(K,L.team)?.02:0)+p.mitW,def:clamp((L.r[L.team]-50)*.01,-.2,.2)+hilf*.05},
   st:{lay:z('nah'),mid:z('mid'),drei:z('drei'),drib:z('ball'),speed:Math.min(.99,z('ath')+(K.altAth||0)/100),pas:z('pass'),def:z('def'),reb:z('reb')}}; }
 /* Starter und Star spielen in jedem Viertel: Angriffe je Viertel in Alltagsspielen, Topspielen mit wenig Vertrauen, Topspielen */
 const EINSATZ=[[3,2,2,2],[3,2,2,3],[3,3,3,3]];
 function start(K){ const L=K.liga,p=plan(K),bank=L.rolle==='Bank'&&X.er.lage(K)!=='start',top=!!p.top,wenig=K.coach<30; K.phase='spiel'; const seite=Math.random()<.5?'off':'def', n=top?(wenig?3:4):5;
  const S=K.spiel={nba:1,top:p.top,rolle:L.rolle,m:0,g:0,min:0,soll:minuten(K),zeiten:top?(bank?[9,22,38]:[0,20,38]):(bank?[14,38]:[0,37]),n,nm:4,ab:0,k:0,side:seite,seite,ft:0,phase:'karte',crunch:0,ot:0,offen:null,box:X.box0(),foul:{off:0,def:0},raus:0,...X.leistung0(),anz:{off:0,def:0},seg:0,segN:0,zahl:{},nutz:{},akt:{nah:0,mid:0,drei:0,pass:0},ka:rand(-1,1),kb:rand(-1,1),kd:0,milo:0,eng:0,karte:null,last:0,sw:0};
- X.er.anpfiff(K,S); if(!bank){ const z=S.zeiten[0]; S.zeiten=top?[z,13,25,38]:[z,14,26,37]; S.plan=EINSATZ[top?wenig?1:2:0]; S.n=S.plan[0]; } X.er.vorlauf(K,S,()=>X.vor(K,S.zeiten[0])); K.er=null; S.karte={titel:S.zeiten[0]?'Du wirst eingewechselt':'Tip-Off',text:p.milo?'Dein Mann: '+N.RIVALE.name+'.':p.mi===0?'Dein Mann: '+p.star.name+'.':'',spruch:p.top?X.um.auftrag(K,S,p):''}; }
+ X.er.anpfiff(K,S); if(!bank){ const z=S.zeiten[0]; S.zeiten=top?[z,13,25,38]:[z,14,26,37]; S.plan=EINSATZ[top?wenig?1:2:0]; S.n=S.plan[0]; } if(S.plan&&Math.random()<X.EIN.p){ const q=1+Math.floor(Math.random()*(S.zeiten.length-1)); S.einAb=q; S.zeiten.splice(q,0,q*12-.034); S.plan=[...S.plan.slice(0,q),1,...S.plan.slice(q)]; } X.er.vorlauf(K,S,()=>X.vor(K,S.zeiten[0])); K.er=null; S.karte={titel:S.zeiten[0]?'Du wirst eingewechselt':'Tip-Off',text:p.milo?'Dein Mann: '+N.RIVALE.name+'.':p.mi===0?'Dein Mann: '+p.star.name+'.':'',spruch:p.top?X.um.auftrag(K,S,p):''}; }
 const darfCrunch=K=>K.coach>=LW.crunchAb[K.liga.rolle];
 
 /* ---------- Nach dem Abpfiff ---------- */

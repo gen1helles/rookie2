@@ -63,7 +63,9 @@ function seiteVertrag(K,zu,kopf=''){ const V=K.vertrag,S=Object.entries(K.stab).
 function schwerpunkte(K,zu){ zeige('<h2>Trainingsschwerpunkte</h2>'+fokusWahl(A.fokusse(K))+G('Fertig','kW'),1,haus(K)); fokusKlick(k=>{ A.fokus(K,k); return A.fokusse(K); }); klick('kW',zu||weiter); }
 /* ---------- Markenzeichen und eigener Schuh ---------- Regeln in schuh.js */
 const SH=R.sh;
-function mz(K){ const k=SH.neu(K),[n,t]=SH.MARKEN[k]; zeige(`<h2>${n}</h2><p class="mitte"><span class="chip">Neues Markenzeichen</span></p><p class="mitte">${t}</p>`+G('Weiter','kW'),0,BILDER.bild('mz',K,k)); weg('kW',()=>SH.gezeigt(K)); }
+function mz(K){ const k=SH.neu(K),Q=k in SH.AKTION?SH.neue(K):null;
+ if(Q){ const A=SH.AKTION,eine=Q.length<2; zeige(`<h2>${eine?A[k][0]:'Neue Aktionen'}</h2>`+(eine?`<p class="mitte"><span class="chip">Neue Aktion</span></p><p class="mitte">${A[k][1]}</p>`:Q.map(q=>tip(`<div class="en mz"><span>★ ${A[q][0]}</span></div>`,A[q][1])).join(''))+G('Weiter','kW'),0,BILDER.bild('mz',K,A[k][3])); weg('kW',()=>SH.gezeigt(K)); return; }
+ const [n,t]=SH.MARKEN[k]; zeige(`<h2>${n}</h2><p class="mitte"><span class="chip">Neues Markenzeichen</span></p><p class="mitte">${t}</p>`+G('Weiter','kW'),0,BILDER.bild('mz',K,k)); weg('kW',()=>SH.gezeigt(K)); }
 let wahlS=null;
 function schuh(K){ const m=SH.marke(K); wahlS=wahlS||{farbe:SH.FARBEN[0],sohle:SH.SOHLEN[0]}; const q=wahlS,F=(k,L,n)=>`<div class="zeile"><span>${n}</span><div class="farben" data-w="${k}" role="group" aria-label="${n}">${L.map((c,i)=>`<button value="${c}" aria-label="${n} ${i+1}" aria-pressed="${c===q[k]}" style="background:${hex(c)}"></button>`).join('')}</div></div>`;
  zeige(`<h2>Dein eigener Schuh</h2><p class="mitte">${m} baut ihn. Du gestaltest.</p>`+F('farbe',SH.FARBEN,'Farbe')+F('sohle',SH.SOHLEN,'Sohle')+G('Verkaufsstart','kW'),0,BILDER.bild('eigenschuh',K,{...q,name:SH.vor(K)}));
