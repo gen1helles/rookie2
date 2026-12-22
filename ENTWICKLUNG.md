@@ -3,8 +3,9 @@ Bis 0.6 „Rookie 2“. Repo, Webadresse und Speicherschlüssel heißen weiter r
 Basketball fürs Handy (Hochformat, Android). Vorbilder: New Star Soccer (Karriere), NBA 2K (Shot-Meter), Sprössling (Joystick).
 Artifact „Rookie 2: Freiplatz“: https://claude.ai/artifact/C5nJLnTnkmKnosQZP1rNZN (öffentlich geteilt: keine privaten Notizen darin ablegen)
 
-## Stand: Prototyp 0.10.4 (22.12.2026)
-Neu in 0.10.4: **Hallenrauschen und Publikum im Hintergrund, Jubel nach Treffern, neue Ballgeräusche, leise Menümusik.** Abschnitt „Klang“. Sim und Spielstände unverändert. Es folgt 0.10.5 lebendigere Saison, dann TEST 1.
+## Stand: Prototyp 0.10.5 (22.12.2026)
+Neu in 0.10.5: **Geld und Einkaufen nach jedem Block, Pokal, Blockziel, Schonen.** Abschnitt „Blöcke und Pokal“. Das Bild hinter der Karte vor einem Abschnitt ist genau die Szene, mit der es losgeht. Das Quietschen der Schuhe ist weg (Lukas: „schrecklich“, übriger Klang „alles super“). Alte Stände laufen weiter, `FORMAT` bleibt 3. Es folgen 0.10.6 „Meine Leistung zählt sichtbar“ und 0.10.7 Ereignisse und besondere Lagen.
+0.10.4: Publikum, Jubel, neue Ballgeräusche, Menümusik. Abschnitt „Klang“.
 0.10.3.1: Die App lädt nicht mehr im Kreis. Zwei offene Fenster mit derselben Karriere laden sich nicht mehr neu und werfen sich nicht hinaus: Das ältere geht ins Hauptmenü („Hier weiterspielen“), der Stand wird nur gelesen (`storage` in `karriere_ui.js`). Ein Update lädt die Seite von selbst höchstens alle 10 Minuten neu (`selten` in `app.js`), weil GitHub kurz nach dem Hochladen mal die alte, mal die neue Version liefern kann. Test: `python3 dev/test_fenster.py`.
 0.10.3: **Markenzeichen ab Wert 90, vier Varianten der Gegner-Defense, Fastbreak in der Halle, Luxus-Extras und der eigene Schuh.** Abschnitt „Markenzeichen, Defense, Fastbreak“. Bildschirme passen jetzt auch mit den längsten Texten in die Breite. Alte Stände laufen weiter, `FORMAT` bleibt 3.
 0.10.2: **Der Freiplatz lässt sich im Sommer in sechs Stufen ausbauen, dazu ein Turnier 3 gegen 3, das Kind vom Freiplatz und die nächste Karriere auf demselben Platz.** Abschnitt „Freiplatz und Sommer“. Alte Stände laufen weiter, auch beendete, `FORMAT` bleibt 3.
@@ -100,7 +101,7 @@ Seit 22.12.2026 online über GitHub Pages: https://gen1helles.github.io/rookie2/
 ## NBA (seit 0.8)
 Lukas' Bauaufträge vom 22.12.2026 sind umgesetzt, alle Zahlen stehen in `LW` (nba.js) und sind Startwerte. **Die Geschichte in `story_nba.js` ist genauso geheim wie `story.js`.**
 - Dateien: `nba.js` (Regeln), `nba_ui.js` (Bildschirme, je Phase eine Funktion), `story_nba.js` (Szenen und wann sie kommen), Teams und Stars in `namen.js`. Der Ablauf eines Spiels bleibt in `karriere.js`; sobald es `K.liga` gibt, fragt es `X.nba`.
-- **Saison:** 4 Blöcke mit 5 Spielen, je 2 Topspiele (Auftakt, Rivale, Weihnachten, Superstar, Tabellenkampf) mit 3 Abschnitten zu 3 bis 4 Angriffen. Alltagsspiele: 2 Abschnitte zu 3. Crunch Time bis 6 Punkte Abstand, 4 bzw. 3 Angriffe, Bankspieler erst ab Vertrauen 55. Eine Entscheidung zwischen zwei Spielen, drei nach jedem Block, dort auch Rollencheck.
+- **Saison:** 4 Blöcke mit 5 Spielen, je 2 Topspiele (Abschnitt „Blöcke und Pokal“) mit 3 Abschnitten zu 3 bis 4 Angriffen. Alltagsspiele: 2 Abschnitte zu 3. Crunch Time bis 6 Punkte Abstand, 4 bzw. 3 Angriffe, Bankspieler erst ab Vertrauen 55. Eine Entscheidung zwischen zwei Spielen, drei nach jedem Block, dort auch Rollencheck.
 - **Ausgang:** Gespielte Angriffe zählen echt, der Rest wird simuliert. Deine Form ersetzt 10 / 25 / 40 % der Teamstärke (Bank, Starter, Star).
 - **Spielplan** `paare()`: 20 Runden, in denen alle 30 Teams spielen (14 eigene Conference, 6 andere), gespeichert wird nur die Reihenfolge. Tabelle: Siege, direkter Vergleich, Punktedifferenz.
 - **Energie:** Zonen ab 60 / ab 30 / darunter. `gr` in der Sim macht das grüne Feld kleiner, zusammen mit einer leichten Verletzung höchstens 25 %. Verpasste Spiele bringen je +10 (Annahme).
@@ -154,9 +155,21 @@ Regeln und Stellwerte (`PW`) in `platz.js`, Bildschirme in `platz_ui.js`, Ausseh
 - **Bots, Punkte je Angriff:** eng 1,2, absinken 1,0 bis 1,2, doppeln 1,2, Finte 1,15, im Mittel wie vorher. Fastbreak allein 2,0, Verfolger 1,5, 2 gegen 1 1,4.
 - Tests: `python3 dev/test_lagen.py Ordner [fb|vari|mz] [Art]` (Bildfolgen), `VAR=eng N=5 node dev/bots.js 300`, `BRK=jagd`, Werte mit `ST`. Bildschirme: Teil `x` in dev/test_nba.py, `BREITE=390` davor prüft eine andere Handybreite.
 
+## Blöcke und Pokal (seit 0.10.5, nur NBA)
+Lukas' Auftrag „Lebendigere Saison“, Teil 1. `block.js` (Topspiele, Pokal, Rhythmus, Blockziel, Schonen, Stellwerte `BW`), `angebote.js` (Angebote, Schuhkarton, Stellwerte `AW`; **enthält Überraschungen**), Bildschirme in `block_ui.js`.
+- **Topspiele** `topspiele(L,b)` liegen auf festen Plätzen (`slot`), dadurch folgen nie mehr als zwei gewöhnliche Spiele. Getauscht werden ganze Runden im Block, sobald der Block davor gespielt ist. Block 1 Auftakt, Block 2 Pokal-Halbfinale und Weihnachtsspiel, Block 3 Pokalfinale nach einem Sieg im Halbfinale, Block 4 der Kampf um die Playoffs.
+- **Pokal** `L.pokal`: Beide Spiele zählen auch für die Tabelle, der Gegner spielt dort stärker (`ernst`). 500.000 $ und 3 Mio. $, Titel `pokal` in `ruhm.js`.
+- **Rhythmus:** höchstens eine Unterbrechung zwischen zwei Spielen (`frei`, `stoere`). Neue Unterbrechungen vor dem nächsten Spiel fragen `X.bl.frei(K)` und rufen `X.bl.stoere(K)`. Direkt vor einer Blockpause kommen nur Szenen mit `immer:1`.
+- **Blockziel** (`L.bz`, Phase `ziel`): vor jedem Block eins von dreien, leicht bis schwer, Belohnung verschieden. Neue Art: ein Eintrag in `ART` und in `ziel()`. Coach-Aufträge gibt es nur noch in Topspielen und Playoffs.
+- **Schonen:** Alltagsspiele unter Energie 80, höchstens 3 je Saison, Coach −3 / −5 / −7.
+- **Einkaufen** nach Block 1 bis 3: `X.gd.laden` öffnet `K.kasse` mit `saison:1`. Gehalt, Unterhalt und Betreuer laufen in vier Teilen (`oeffne` im Sommer, `zahltag` nach dem Block). Höchstens 2 große Käufe je Jahr (`L.gross`). Zwei Angebote je Pause (`L.ang`), ein Schuhkarton je Pause (`N.KARTON`, nur Optik).
+- Anschluss für die Ereignisse (0.10.7): eigene Phase in `weiter()` neben `mz` und `angebot`, nur wenn `frei`. Gewöhnlich ist ein Spiel ohne `plan[].top`.
+- Bots (25 Jahre, gut / mittel / schwach): Ziele leicht 80 bis 90 %, mittel 50 bis 70 %, schwer 30 bis 45 %; Pokalsieg in 50 / 45 / 25 % der Saisons; MVP 3 / 2 / 0. Test der Bildschirme: `python3 dev/test_nba.py Ordner k`.
+
 ## Klang (seit 0.10.4)
 `ton.js` spielt ab, `kulisse.js` entscheidet, was Publikum, Umgebung und Musik tun (Stellwerte `KL`; **der Code enthält Überraschungen, Lukas nichts davon verraten**). 17 Dateien in `klang/` (1,7 MB), nur CC0, gemeinfrei oder selbst erzeugt, Herkunft in `klang/LIZENZEN.txt`.
 - **Publikum:** Pegel aus Spannung (knapp und spät), Lauf (ab 5 Punkten am Stück) und Welle (letztes Ereignis). Vor dem letzten Wurf, der das Spiel noch dreht, wird es still. Neue Ereignisse über `Kulisse.regung(±v)` melden statt `Ton.jubel`, dann stimmt es auch auswärts beim Ex-Verein. Am Freiplatz nur ein paar Leute, dazu Vögel, Grillen oder Regen. `hoerbar()` in spiel.js liefert die Lage in jedem Bild.
+- **Kein Quietschen auf Parkett** (Wunsch von Lukas): `schuh1` bis `schuh5` liegen noch in `fx.mp3`, werden aber nie gespielt.
 - **Ball und Schuhe:** Parkett und Asphalt klingen verschieden, Brett nur, wenn der Ball hinten am Ring landet. Einzelgeräusche liegen alle in `fx.mp3` (Raster 1,2 s, Reihenfolge `FX` in ton.js und klaenge.py gleich halten).
 - **Musik** nur in den Menüs, eigener Knopf in den Einstellungen (`SV.musik`). Laden die Dateien noch, springen die alten erzeugten Klänge ein.
 - Tests: `python3 dev/test_ton.py [Ordner]` schneidet 45 s mit und misst Pegel und Übersteuern. Neu bauen: `python3 dev/klaenge.py Quellen [Name]`. **Nur gemessen, nie gehört:** Ob es gut klingt, kann nur Lukas sagen.
@@ -165,7 +178,7 @@ Regeln und Stellwerte (`PW`) in `platz.js`, Bildschirme in `platz_ui.js`, Ausseh
 Lukas' Auftrag vom 22.12.2026. Regeln und Stellwerte (`UM`) in `umfeld.js`, 76 Fragen in `interviews.js`, Marken `SPONSOREN` in `namen.js`. **`interviews.js` ist ein Spoiler wie die Story.**
 - **Drei Werte, 0 bis 100:** `K.coach` (Rolle, Minuten, Crunch Time: Bank ab 55, Starter ab 25, Star immer), `K.team` (Pässe zu Lukas, Güte der Blöcke, wie oft man übersehen wird: `wir.spiel`, `wir.block` in sim.js, `uebersehen`), `K.image` (Sponsoren, später Verträge und All-Star). `K.team` wirkt nicht mehr auf Quote und Defense der Mitspieler, auch am College nicht.
 - **Jede Änderung nach einem Spiel hat einen Grund** (`aender`, steht in `K.bericht.warum`), nur ganze Zahlen, keine versteckten Abzüge. Weit oben bringt ein gutes Spiel weniger. Im Sommer rücken die Werte etwas zur Mitte.
-- **Coach-Auftrag** (`AUF`, `S.auf`): +3 / −2. Er steht auf der ersten Karte des Spiels, der Stand auf den nächsten. Es zählen nur selbst gespielte Aktionen: 1 Assist im Alltagsspiel, 2 im Topspiel, 1 Rebound, 1 Steal, 1 bzw. 2 Dreier. Die letzten drei Arten kommen nicht wieder dran.
+- **Coach-Auftrag** (`AUF`, `S.auf`): +3 / −2. Er steht auf der ersten Karte des Spiels, der Stand auf den nächsten. Es zählen nur selbst gespielte Aktionen: nur in Topspielen und Playoffs: 2 Assists, 1 Rebound, 1 Steal, 1 bzw. 2 Dreier. Die letzten drei Arten kommen nicht wieder dran.
 - **Interviews:** nur mit Anlass (`anlass`), höchstens 5 je Saison und 2 in den Playoffs, 2 Spiele Abstand, jede Frage 2 Saisons gesperrt. Eine Szene der Story geht vor. Alle Zahlen und Namen kommen aus `fakten()`. Jede Antwort bringt etwas und kostet woanders, höchstens 3 Punkte. `dev/nba_test.js` prüft diese Regeln und ob die Frage zum Ergebnis passt.
 - **Versprechen** (`K.vers`): Sieg oder Punktezahl im nächsten Spiel, ±8 Image.
 - **Sponsoren** (`K.spons`, höchstens 2): Angebote (`K.angebot`, Phase `angebot`) nach Spiel 5 und 10 und vor der Saison, ab Image 35, drei Klassen (ab 0 / 55 / 70). Die Bedingung gilt für den Saisonschnitt, wie ihn die Statistik zeigt. Geschafft = läuft weiter, zahlt 20 % mehr und verlangt mehr. Verfehlt = Ende nach der Saison. Gezahlt wird je Block ein Viertel auf `K.geld` (Tausend Dollar). Zwei Verträge zusammen bringen 1 bis 10 Mio. je Saison.
@@ -179,7 +192,7 @@ Lukas' Aufträge vom 22.12.2026. Regeln und Stellwerte (`GW`) in `geld.js`, Bild
 - **Ablauf im Sommer:** Rückblick, `K.sommer` (Phase `vertrag` oder `verlaengern`), `neueSaison`, `K.kasse` (Phase `geld`), Szenen, Vorsaison. Im ersten Jahr kommt das Geld nach den Ankunftsszenen.
 - **Vertrag** `K.vertrag`: Rookie 3 Jahre, 2 bis 8 Mio. nach Pick. Danach Angebote: eigenes Team (`treue`, ab Coach 25), Geld beim schwachen Team, kleinere Rolle beim Titelkandidaten (`huerde`: Aufstieg verlangt 5 Punkte mehr Gesamtwert), mit Berater ein viertes. Milos Team fragt nie an. Beim neuen Verein stehen Coach und Team auf 50 und 45. Ein Jahr vor Ende gibt es eine Verlängerung mit 10 % weniger Gehalt (`folge`, gilt nach dem laufenden Vertrag).
 - **Verhandeln:** 2 Wünsche je Sommer (nicht je Team), 1 Bluff. `risiko()` liefert Wahrscheinlichkeit, Stufe (ab 22 / 45 %) und den stärksten Grund, der zur Stufe passt. Nein = 10 % weniger Gehalt und letztes Wort, bei hohem Risiko in 40 % ist das Angebot weg. Aufgeflogener Bluff: halb weg, halb 15 % weniger. Sind alle weg: 1 Jahr Mindestgehalt beim schwächsten Team. Ab 33 fallen Angebote weg (`GW.absage`), ohne Angebot ist die Karriere vorbei.
-- **Geld:** Gehalt kommt im Sommer im Voraus, dann der Unterhalt (reicht es nicht, wird verkauft: Jet, Yacht, Haus am Meer, Anwesen). `K.kasse` ist ein Entwurf, erst „Fertig“ bucht. Betreuer gelten eine Saison (`K.stab`), der Berater wirkt beim Vertrag am Ende dieser Saison.
+- **Geld:** Gehalt kommt in vier Raten, je Block eine, dann der Unterhalt (reicht es nicht, wird verkauft: Jet, Yacht, Haus am Meer, Anwesen). `K.kasse` ist ein Entwurf, erst „Fertig“ bucht. Betreuer kosten je Block ein Viertel und laufen weiter (`K.stab`), der Berater wirkt beim Vertrag am Ende dieser Saison.
 - **Analyst:** Die Schwäche des direkten Gegenspielers in Topspielen (`schwaeche`: Dreier, Pump Fake, Crossover) gilt immer, er verrät sie nur. Mit Testspielern gemessen, alle drei wirken. Nur Topspiele der Saison, in den Playoffs hilft Stufe 2 gegen die Anpassung (25 % schwächer).
 - **Geförderter Rookie** (`K.talente`): nach 2 bis 3 bezahlten Jahren Teamstärke +4 und eigene Figur auf dem Feld. Wer den Verein wechselt, trifft ihn dort später als Gegner. Ab dem zweiten Jahr.
 - **Besitz** `K.besitz`: Image und Coach ändern sich nur beim ersten Kauf. Verkauf jederzeit zum halben Preis. Neue Sachen: ein Eintrag in `WOHNEN`, `AUTO` oder `KLEIN` (namen.js), dazu eine Zeichnung in `HAUS` oder `AUTOS`.
@@ -262,7 +275,7 @@ Lukas' Auftrag vom 22.12.2026. Alles in `ohneball.js`, Stellwerte `OB`, Aufstell
    ~~0.9.1 Verträge, Geld, Stab, Zuhause~~, ~~0.9.2 drei Spielstände~~, ~~0.9.3 aufgeräumte Oberfläche~~, ~~0.9.4 leichterer Einstieg~~, ~~0.9.5 Weiterspielen auf dem Freiplatz~~, ~~0.9.6 mehr Pässe nach draußen~~ fertig, Lukas testet.
    ~~0.10.0 Sicherung, Karriereende, Hall of Fame, Auszeichnungen, MVP-Rennen, Dreierwettbewerb~~ fertig.
    ~~0.10.1 Trades, Startbild nach Karrierestand~~, ~~0.10.2 Freiplatz, Turnier, Kind, nächste Karriere~~, ~~0.10.3 Markenzeichen, Defense, Fastbreak, Extras, eigener Schuh~~ fertig.
-   ~~0.10.4 Klang~~ fertig. Danach laut Dauerauftrag ohne Freigabe: 0.10.5 lebendigere Saison, TEST 1, 0.11 Spielgefühl (Vibration, Netz/Ring/Brett, Zeitlupe, Jubelgesten), 0.12 Abwechslung, TEST 2, 0.13 Look und Atmosphäre, 1.0 Feinschliff.
+   ~~0.10.4 Klang~~ fertig. Danach laut Dauerauftrag ohne Freigabe: ~~0.10.5 Blöcke, Pokal, Geld~~ fertig, 0.10.6 Meine Leistung zählt sichtbar, 0.10.7 Ereignisse und besondere Lagen, TEST 1, 0.11 Spielgefühl (Vibration, Netz/Ring/Brett, Zeitlupe, Jubelgesten), 0.12 Abwechslung, TEST 2, 0.13 Look und Atmosphäre, 1.0 Feinschliff.
 7. ~~Fastbreak in der Halle~~ fertig (0.10.3).
 8. **1.0 Karriere** (Entscheidungen von Lukas, 22.12.2026):
    - Einzelspieler-Karriere bis in die NBA, dort bis Titel und Hall of Fame. Reiner 3-gegen-3-Streetball werde schnell langweilig.
@@ -274,7 +287,8 @@ Lukas' Auftrag vom 22.12.2026. Alles in `ohneball.js`, Stellwerte `OB`, Aufstell
 Langfristige Ideen von Lukas: eigener Rebound-Wert als Stat; Mitspieler mit eigenen Werten (auch Defense) traden und verpflichten, eigenes Team aufstellen.
 
 ## Offen
-- Fragen zu 0.10.4: Ist das Publikum laut genug, ohne den Ball zu überdecken? Klingen Ball und Ring echter als vorher? Passt die Menümusik, oder soll sie weg?
+- Fragen zu 0.10.5: Fühlen sich die Ziele machbar an, ohne geschenkt zu sein? Ist der Pokal schwer genug? Lohnt sich das Einkaufen nach jedem Block, oder unterbricht es zu sehr?
+- Annahmen in 0.10.5, die Lukas ändern kann: Das Halbfinale steht jede Saison fest; Pokalspiele zählen für die Tabelle; auch vor Block 1 gibt es ein Ziel; ein verfehltes Ziel kostet nichts; ein Schuhkarton je Pause; die erste Rate kommt im Sommer.
 - Fragen zu 0.10.3: Erkennst du an der Haltung, was die Defense vorhat? Fühlt sich der Fastbreak schnell genug an? Kommt das erste Markenzeichen früh genug?
 - Annahmen in 0.10.3, die Lukas ändern kann: Hund, Spielzimmer und Uhren zählen nicht als großer Kauf; der Hund lässt sich nicht verkaufen; Yacht und Jet wirken jeden Sommer; der Schwerpunkt zählt auch im Spiel.
 - Fragen zu 0.10.2: Ist das Turnier zu leicht oder zu schwer? Lohnt sich der Ausbau neben Wohnung und Auto? Machen die Sonderregeln einen Unterschied?

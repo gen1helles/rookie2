@@ -58,6 +58,11 @@ const SPONSOREN=[
 /* Schuhe und Ärmel, nur Optik: Kennung, Art, Name, Preis in Tausend Dollar, Farbe */
 const KLEIN=[['s1','schuh','Pumba Blitz',100,0x3fc96a],['s2','schuh','Abidas Drei',100,0x2f62e0],['s3','schuh','Under Amour Turbo',150,0xd8263a],['s4','schuh','Air Jordanien',250,0x26242e],['s5','schuh','Nikey Wolke',250,0xff8fc7],['s6','schuh','Rollix Gold',400,0xf2b832],
  ['a1','arm','Ärmel weiß',50,0xffffff],['a2','arm','Ärmel rot',50,0xd8263a],['a3','arm','Ärmel gold',100,0xf2b832]];
+/* Schuhkarton (angebote.js): Kennung, Stufe 0 bis 3, Name, Farbe, Sohle. Stufe 4 wird nie ausgelost. Farbe null = die Schuhe vom Anfang */
+const KARTON=[['k1',0,'Pausenhof',0x5b8cff,0xffffff],['k2',0,'Rote Karte',0xd8263a,0xffffff],['k3',0,'Rasenmäher',0x3f8a5a,0xfff4dc],['k4',0,'Betonmischer',0x8f93b5,0x26242e],['k5',0,'Vanilleeis',0xfff4dc,0xc98a4e],['k6',0,'Orangensaft',0xff8a2a,0xffffff],['k7',0,'Aubergine',0x5a2a8a,0xffffff],['k8',0,'Schoko',0x7a4630,0xfff4dc],['k9',0,'Teekanne',0x1c8f86,0xfff4dc],['k10',0,'Schwarzfahrer',0x26242e,0xffffff],
+ ['k11',1,'Kaugummi',0xff8fc7,0x1cbcab],['k12',1,'Wespe',0xffd23f,0x26242e],['k13',1,'Wassermelone',0x3fc96a,0xff5a4a],['k14',1,'Nachtbus',0x24408f,0xffd23f],['k15',1,'Flamingo',0xff5a9a,0xffd23f],['k16',1,'Pistazie',0xa8d86a,0x7a3fb0],['k17',1,'Zirkus',0xff3b30,0x2f62e0],
+ ['k18',2,'Lavalampe',0x2a1650,0xff5a36],['k19',2,'Polarlicht',0x1cbcab,0xb04aff],['k20',2,'Giftfrosch',0x26242e,0x5dff3b],['k21',2,'Sonnenbrand',0xff6a5a,0xffe14a],
+ ['k22',3,'Goldesel',0xf2b832,0xfff1b8],['k23',3,'Mondstaub',0xe8e8ff,0x8a7fff],['k24',3,'Königswasser',0x7a3fc0,0xffd23f],['kz',4,'Alte Treter',null,0xc9b48a]];
 /* Kabinennachbar im ersten Jahr */
 const GUS='Gus Pfister';
 /* Andere Talente der Draft Night */
@@ -69,6 +74,6 @@ const STRASSE={sunny:S('Sunny','Kumpel',0xf0c19a,'zopf',0xb5532a,0xffffff,'7'),b
  opa:S('Opa Horst','Dreier',0xf0c19a,'band',0xe8e8ee,0xffffff,'61'),tina:S('Turbo Tina','Tempo',0xc98658,'zopf',0xd8263a,0xffd23f,'99'),schrank:S('Der Schrank','Rebounds',0x8a5638,'glatze',0x241a1a,0x26242e,'50'),krake:S('Die Krake','Steals',0xe0aa7d,'dutt',0x7a3fc0,0x1cbcab,'8'),
  dj:S('DJ Airball','Würfe',0x7d4c31,'afro',0xff8a3c,0xff5a36,'0'),doktor:S('Frau Doktor','Pässe',0xc98658,'dutt',0x241a1a,0xffffff,'42'),wand:S('Die Wand','Blocks',0x7d4c31,'iro',0x241a1a,0xd8263a,'77'),kalle:S('Känguru-Kalle','Dunks',0xf0c19a,'iro',0xd9a441,0x3fc96a,'13')};
 const KINDER=['Juno','Mika','Toni','Robin','Nuri','Sascha','Kim','Charlie'];
-G.NAMEN={STRASSE,KINDER,COLLEGES,TEAM,COACH,REPORTER,RIVALE,MITSPIELER,NBA,DUO,SPONSOREN,KLEIN,GUS,VOR,NACH};
+G.NAMEN={STRASSE,KINDER,COLLEGES,TEAM,COACH,REPORTER,RIVALE,MITSPIELER,NBA,DUO,SPONSOREN,KLEIN,KARTON,GUS,VOR,NACH};
 if(typeof module!=='undefined') module.exports=G.NAMEN;
 })(typeof window!=='undefined'?window:globalThis);

@@ -122,7 +122,7 @@ function spieler(){ const pr=R.prognose(K),mp=R.miloPick(K),wo=v=>v?100-(v-1)/59
 
 /* ---------- Im Spiel ---------- */
 /* Zwischen zwei Abschnitten nur Spielstand und Restzeit. Ohne neue Info geht es gleich weiter. Der Auftrag steht hinter dem Spielstand. */
-function spiel(){ const S=K.spiel; if(S.phase==='abEnde'){ SPIEL.pauseFeld(); R.abschnitt(K); sichern(); return weiter(); } if(S.phase==='feld'){ hausZu(); kar.hidden=true; $('heim').hidden=true; SPIEL.karriere(); return; }
+function spiel(){ const S=K.spiel; if(S.phase==='abEnde'){ SPIEL.pauseFeld(); R.abschnitt(K); if(K.phase==='spiel') SPIEL.pauseFeld(); sichern(); return weiter(); } if(S.phase==='feld'){ hausZu(); kar.hidden=true; $('heim').hidden=true; SPIEL.karriere(); return; }
  const c=S.karte||{},q=geg(),auf=R.um.aufStand(S),los=()=>{ R.los(K); sichern(); weiter(); },null0=!S.aus&&!S.m&&!S.g;
  if(!c.spruch&&(S.aus?!c.text:null0)){ los(); return; }
  if(!SPIEL.pausiert) SPIEL.pauseFeld(); const chip=S.aus?c.text&&c.titel:S.box.f>3?'4 Fouls':'';
