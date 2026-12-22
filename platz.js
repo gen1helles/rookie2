@@ -10,7 +10,7 @@ const PW={
  stufen:[['Neue Körbe',2000],['Neuer Boden',5000],['Flutlicht',10000],['Tribüne',20000],['Rohbau',20000],['Jugendzentrum',20000]],
  ziel:7, energie:10, legende:{siege:5,stufe:4}, image:3,                      // Punkte zum Sieg; Teilnahme kostet Energie zum Saisonstart; Freiplatz-Legende; Image für den Turniersieg
  lvl:{spiel:[.04,.12,.22],boden:.06,wert:.003,ab:55,max:.95}, plus:.08,         // Stärke der Gegner je Runde, Zuschlag ab dem neuen Boden und je Punkt eigener Gesamtwert über ab; Zuschlag für den Kopf des Teams
- regen:.85, verlassen:1,                                                       // Regen: Breite des grünen Feldes; mitten im Angriff geschlossen: so viele Punkte für den Gegner
+ regen:.85,                                                       // Regen: Breite des grünen Feldes
  kind:{weg:12,mit:16,nba:20,stark:[.1,.05,.4],eigen:.45}};                     // so viele Jahre jünger; ab diesem Alter Mitspieler im Turnier, in der NBA; Zuschlag als Gegner (Start, je Jahr, höchstens); Chance auf dein Team
 /* Sonderregeln. Neue hier eintragen: Kennung, Name, Kurzform fürs Spielfeld, Satz beim Antippen. Wirkung in params() und wert(), Ballbesitz in seite() */
 const REGELN=[['regen','Regen','Der Ball ist glatt: Würfe sind schwerer, Crossover wirken stärker.'],['dunk','Dunks doppelt','Ein Dunk zählt 2 Punkte statt 1.'],['bleibt','Wer trifft, behält den Ball','Nach einem Korb greift dasselbe Team noch einmal an.']], regel=id=>REGELN.find(r=>r[0]===id);
@@ -83,8 +83,6 @@ const vorbei=T=>T.m>=PW.ziel||T.g>=PW.ziel;
 function weiter(K,o,side,foul,bonus){ const T=K.liga.tu,reach=o.why==='foul'&&!o.ft; T.offen=0; T.foul={...foul}; T.ft=o.ft?(o.ft>2?2:1):reach&&foul[side]>=bonus?1:0; T.side=T.ft||reach||o.why==='score'&&T.regel==='bleibt'?side:side==='off'?'def':'off'; if(vorbei(T)) ende(K); }
 function ende(K){ const T=K.liga.tu,P=von(K),sieg=T.m>=PW.ziel; T.erg.push([T.m,T.g]); T.st='ergebnis'; T.ft=T.offen=0; T.gew=sieg?1:0; const id=T.geg[T.nr].id; if(sieg&&!P.typen.includes(id)){ P.typen.push(id); T.neu.push(id); T.frisch=id; } else T.frisch='';
  if(sieg&&T.nr===2){ T.sieg=1; P.siege++; K.image=clamp(K.image+PW.image,0,100); A.moment(K,'platz','Turniersieg auf dem Freiplatz',P.siege); legendeNeu(K); } if(id==='milo'){ T.milo=1; K.milo=clamp(K.milo+4,-50,50); } }
-/* Mitten im Angriff geschlossen: Der Angriff ist weg, und der Gegner bekommt einen Punkt */
-function verlassen(K){ const T=K.liga&&K.liga.tu; if(!T||T.st!=='spiel'||!T.offen) return ''; T.offen=T.ft=0; T.g+=PW.verlassen; T.side='off'; if(vorbei(T)) ende(K); return 'Du bist mitten im Angriff gegangen: '+PW.verlassen+' Punkt für den Gegner.'; }
 function naechstes(K){ const T=K.liga.tu; if(T.st!=='ergebnis') return; if(T.gew&&T.nr<2){ T.nr++; T.st='karte'; } else T.st='fertig'; }
 
 /* ---------- Vermächtnis: die nächste Karriere ----------
@@ -99,6 +97,6 @@ const steht=K=>K.ende&&K.ende.stufe>1?denkmal(erinnerung(K)):K.erbe?denkmal(K.er
 const bild=K=>{ const P=von(K),T=K.liga&&K.liga.tu,n=naechste(K); return {stufe:P.stufe,bau:n&&topf(K)&&!K.ende?Math.max(1,Math.floor(4*topf(K)/n[1])):0,boden:P.stufe>=2?{nr:String(K.spieler.num),...P.boden}:null,name:P.name,kette:kette(K),denkmal:steht(K),kind:K.kind&&K.liga&&!K.ende?{look:K.kind.look,alter:alter(K)}:null,gast:P.stufe>=4&&T&&T.gast||[]}; };
 
 const lade=K=>{ von(K); if(K.liga&&K.liga.so==null) K.liga.so=K.liga.los?3:0; };
-X.platz={trainer:K=>A.team(K.liga.team).coach,PW,REGELN,RUNDE,TYPEN,regel,von,naechste,topf,fehlt,oeffnet,eroeffne,zahle,gebaut,angesehen,kette,legende,alter,kind,inNba,nah,kindNba,stark,schritt,typ,waehlbar,mitmachen,nimm,los,gegner,farben,koepfe,params,wert,live,korb,vorbei,weiter,verlassen,naechstes,kindSpieler,erbe,steht,bild,lade};
+X.platz={trainer:K=>A.team(K.liga.team).coach,PW,REGELN,RUNDE,TYPEN,regel,von,naechste,topf,fehlt,oeffnet,eroeffne,zahle,gebaut,angesehen,kette,legende,alter,kind,inNba,nah,kindNba,stark,schritt,typ,waehlbar,mitmachen,nimm,los,gegner,farben,koepfe,params,wert,live,korb,vorbei,weiter,naechstes,kindSpieler,erbe,steht,bild,lade};
 if(node){ module.exports=X; require('./story_platz.js'); }
 })(typeof window!=='undefined'?window:globalThis);

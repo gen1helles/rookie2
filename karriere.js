@@ -2,7 +2,7 @@
 /* Karriere ohne Grafik: Spielstand, Hochrechnung, Note, Coach-Vertrauen, Wachstum, Draft. Läuft auch in Node (dev/karriere_test.js).
    College steht hier, die NBA in nba.js: Sobald es K.liga gibt, übernimmt X.nba Gegner, Spielbeginn und alles nach dem Abpfiff. Der Ablauf eines Spiels ist derselbe.
    K ist der ganze Spielstand (reines JSON), S = K.spiel das laufende Spiel. Regel „kein Zurück“: Nach jedem Ereignis, das zählt, wird gespeichert (die Oberfläche ruft dafür sichern auf).
-   S.offen steht im Spielstand, solange ein Angriff läuft. Wer die App dann schließt, verliert ihn (verloren). */
+   S.offen steht im Spielstand, solange ein Angriff läuft. Wer die App dann schließt, spielt später genau dort weiter (schnapp.js), wiederholen lässt sich nichts. */
 (function(G){
 const node=typeof module!=='undefined', TEAMS=node?require('./gegner.js').TEAMS:G.TEAMS, {variWahl}=node?require('./varianten.js'):G, {brkWahl}=node?require('./fastbreak.js'):G, N=node?require('./namen.js'):G.NAMEN, STORY=node?require('./story.js'):G.STORY;
 const FORMAT=4, SPIELE=8, clamp=(v,a,b)=>v<a?a:v>b?b:v, lerp=(a,b,t)=>a+(b-a)*t, rand=(a,b)=>a+Math.random()*(b-a), pick=a=>a[Math.floor(Math.random()*a.length)];
@@ -122,7 +122,7 @@ function college(K){ const S=K.spiel,p=plan(K),w=K.werte,z=k=>w[k]/100,c=N.COLLE
 
 const zaehl=(S,k,f=1)=>{ const v=W[k]*f*(S.ein&&W[k]<0?EIN.fehl:1); S.sz+=v; S.seg+=v; S.zahl[k]=(S.zahl[k]||0)+f; return v; }, nutz=(S,k,v)=>{ S.nutz[k]=(S.nutz[k]||0)+v; };
 /* Angriff läuft: Ab jetzt zählt er */
-function live(K,s){ const S=K.spiel; if(S.offen) return false; S.offen={preis:2,ft:s.ft?s.ft.n:0}; return true; }
+function live(K,s){ const S=K.spiel; if(S.offen) return false; S.offen={ft:s.ft?s.ft.n:0}; return true; }
 /* Ereignis aus der Simulation. true = jetzt speichern. */
 function ereignis(K,e,s){
  const S=K.spiel,b=S.box,h=s.hero,D=s.def; if(!S.offen) live(K,s);
@@ -136,13 +136,13 @@ function ereignis(K,e,s){
   case 'block': if(D&&e.by===h){ b.b++; S.mann=0; zaehl(S,'block'); nutz(S,'def',1.5); nutz(S,'ath',.5); } return false;
   case 'foul': if(e.by===h){ b.f++; zaehl(S,e.art==='reach'?'foul':'foulWurf'); if(b.f>=5) S.raus=1; } S.foul[S.side]++; if(!D&&(s.mine||(e.art==='shooting'&&s.last&&!s.last.mate))) zaehl(S,'foulGezogen'); return true;
   case 'oreb': if(!D&&e.m===h){ b.r++; zaehl(S,'oreb'); nutz(S,'reb',1.4); } return false;
-  case 'oshot': S.mann=e.m===h.man?1:0; if(S.mann){ if(e.c>.6) zaehl(S,'zu'); nutz(S,'def',.5); } if(e.three){ S.offen.preis=3; return true; } return false;
+  case 'oshot': S.mann=e.m===h.man?1:0; if(S.mann){ if(e.c>.6) zaehl(S,'zu'); nutz(S,'def',.5); } return false;
   case 'rim': case 'air': if(s.ft){ S.offen.ft=Math.max(0,S.offen.ft-1); if(!D) zaehl(S,'ftDaneben'); return true; } return false;
   case 'score':
-   if(D){ if(S.g+e.pts>=S.m) S.sw=0; S.g+=e.pts; if(s.ft) S.offen.ft=Math.max(0,S.offen.ft-1); else { S.offen.preis=0; zaehl(S,e.by===h.man?'meiner':'andere'); } { const p=plan(K); if(p.mq?e.by===s.O[p.mi]:e.by===s.O[0]&&p.g==='dook') S.milo+=e.pts; } return true; }
+   if(D){ if(S.g+e.pts>=S.m) S.sw=0; S.g+=e.pts; if(s.ft) S.offen.ft=Math.max(0,S.offen.ft-1); else { S.offen.tor=1; zaehl(S,e.by===h.man?'meiner':'andere'); } { const p=plan(K); if(p.mq?e.by===s.O[p.mi]:e.by===s.O[0]&&p.g==='dook') S.milo+=e.pts; } return true; }
    if(S.m<=S.g&&S.m+e.pts>S.g) S.sw=e.by===h?1:0; // wer die letzte Führung geholt hat (Siegwurf)
    if(!s.ft&&e.by===h&&s.last&&s.last.logo) S.logo=1;
-   S.m+=e.pts; if(s.ft){ S.offen.ft=Math.max(0,S.offen.ft-1); b.ft++; b.pkt+=e.pts; zaehl(S,'ftTreffer'); return true; }
+   S.m+=e.pts; if(s.ft){ S.offen.ft=Math.max(0,S.offen.ft-1); b.ft++; b.pkt+=e.pts; zaehl(S,'ftTreffer'); return true; } S.offen.tor=1;
    if(e.by===h){ b.t++; if(e.pts===3) b.t3++; if(e.dunk) b.d++; b.pkt+=e.pts; zaehl(S,e.pts===3?'drei':'zwei'); } else if(s.kontaktH!==false){ b.a++; zaehl(S,'assist'); nutz(S,'pass',1.2); } return true;
   case 'end': { const w=e.why,hat=s.ball.holder===h, aus=w==='clock'&&S.crunch&&s.zeit!=null&&s.zeit<=.05; if(S.crunch&&!s.ft) S.uhr=s.zeit!=null?s.zeit:Math.max(0,S.uhr-(s.lz||11));
    if(D){ if((w==='steal'||w==='intercept')&&hat){ b.s++; zaehl(S,'steal'); nutz(S,'def',1.6); } else if(w==='rebound'&&e.by===h){ b.r++; zaehl(S,'reb'); nutz(S,'reb',1.6); } else if(w!=='score'&&w!=='foul'&&w!=='ft'&&S.mann) zaehl(S,'stopp'); // Ein Fehlwurf zählt für dich, wenn es dein Mann war. Was die anderen verteidigen, ist wie ihre Gegentreffer nicht deine Szene.
@@ -165,12 +165,8 @@ function naechster(K,ft,gleich){
 const mindest=S=>S.top?VOR.top:VOR.mindest;
 /* Schlussphase: Reicht die Zeit dem Team, das zurückliegt, nicht mehr? dran = wer den Ball bekommt */
 function vorbei(S,dran){ const d=S.m-S.g,r=Math.max(1,Math.round(S.uhr/SCHLUSS.angriff)),hinten=d<0?'off':'def'; return Math.abs(d)>3*Math.max(1,dran===hinten?Math.ceil(r/2):Math.floor(r/2)); }
-/* App mitten im Angriff geschlossen (oder Spiel verlassen): Der Angriff ist verloren. Gibt den Hinweis zurück. */
-function verloren(K){ const S=K.spiel; if(!S||!S.offen) return ''; const o=S.offen; let t; if(S.crunch&&!S.ft) S.uhr=Math.max(0,S.uhr-12);
- if(S.ft){ if(S.side==='def'){ S.g+=o.ft; t=o.ft?'Du warst mitten in den Freiwürfen weg. '+(o.ft>1?o.ft+' Treffer':'Ein Treffer')+' für den Gegner.':''; } else { S.box.fw+=o.ft; t=o.ft?'Du warst mitten in den Freiwürfen weg. Sie zählen als vergeben.':''; } }
- else if(S.side==='def'){ S.g+=o.preis; if(S.g>=S.m) S.sw=0; zaehl(S,'meiner'); t='Du warst mitten im Angriff weg. '+o.preis+' Punkte für den Gegner.'; }
- else { S.box.to++; zaehl(S,'weg'); t='Du warst mitten im Angriff weg. Der Ball ist verloren.'; }
- naechster(K,0,false); return t; }
+/* Eine laufende Szene ohne Schnappschuss (Absturz, Update): Sie beginnt neu. Was schon gezählt hat, bleibt, nach einem Korb geht es mit dem nächsten Angriff weiter. */
+function ansetzen(K){ const S=K.spiel,o=S&&S.offen; if(!o) return; if(o.tor||S.ft&&!o.ft) naechster(K,0,false); else { if(S.ft) S.ft=o.ft; S.offen=null; } }
 /* Nach dem letzten Angriff eines Abschnitts: Lücke hochrechnen, nächste Karte oder Abpfiff */
 function abschnitt(K){
  const S=K.spiel,E=mass(S).ende; if(S.phase!=='abEnde') return; const q=S.segN?S.seg/S.segN:0; let spruch='';
@@ -246,6 +242,6 @@ function bewertungNeu(K){ alleNoten(K,alteNote); if(K.bericht){ K.bericht.gut=[]
 function lade(txt){ if(!txt) return {K:null}; let d; try{ d=JSON.parse(txt); }catch(e){ return {K:null,kaputt:1}; } if(!d||!d.v) return {K:null,kaputt:1}; if(d.v>FORMAT) return {K:null,zuNeu:1}; if(d.v<3){ bewertungNeu(d); d.v=3; } if(d.v<4){ alleNoten(d,neueNote); d.v=4; } if(d.liga) X.nba.lade(d); spielNeu(d); return {K:d}; }
 /* Stände von vor 0.10.6: Ein laufendes Spiel bekommt Form, Bewertung und Verlauf, die Crunch Time die Uhr der Schlussphase */
 function spielNeu(K){ const S=K.spiel; delete K.wuerfe; if(!S||S.form!=null) return; Object.assign(S,leistung0()); if(S.crunch) S.uhr=S.ot?SCHLUSS.overtime:Math.max(20,58-S.k*18); }
-Object.assign(X,{FORMAT,SPIELE,WERTE,START,PLAN,KW,gesamt,plan,gegner,miloPick,uhrKurz,neu,szene,antwort,weiter,start,vor,uhr,params,OHNE,EIN,ohneAnteil,live,ereignis,verloren,abschnitt,los,minuten,rolle,rolleS,zeitText,FORM,SCHLUSS,leistung0,siege,schnitt,prognose,lade,NOTE,ich,folgen,plusWert,box0});
+Object.assign(X,{FORMAT,SPIELE,WERTE,START,PLAN,KW,gesamt,plan,gegner,miloPick,uhrKurz,neu,szene,antwort,weiter,start,vor,uhr,params,OHNE,EIN,ohneAnteil,live,ereignis,ansetzen,abschnitt,los,minuten,rolle,rolleS,zeitText,FORM,SCHLUSS,leistung0,siege,schnitt,prognose,lade,NOTE,ich,folgen,plusWert,box0});
 G.KARRIERE=X; if(node){ module.exports=X; require('./nba.js'); require('./liga.js'); require('./umfeld.js'); require('./geld.js'); require('./ruhm.js'); require('./trade.js'); require('./platz.js'); require('./schuh.js'); require('./angebote.js'); require('./block.js'); require('./ereignisse.js'); require('./atmo.js'); }
 })(typeof window!=='undefined'?window:globalThis);

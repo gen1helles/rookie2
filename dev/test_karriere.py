@@ -1,4 +1,4 @@
-# Spielt eine ganze Karriere im Browser, ohne Bild bis auf Einzelbilder: Knöpfe, Szenen, Spiele, Draft. Dazu Abbruch mitten im Angriff mit Neuladen.
+# Spielt eine ganze Karriere im Browser, ohne Bild bis auf Einzelbilder: Knöpfe, Szenen, Spiele, Draft. Dazu Neuladen mitten im Angriff: Es geht genau dort weiter.
 # Aufruf: test_karriere.py [Ordner für Bilder]. Achtung: Die Bilder zeigen die Story.
 import os,sys; sys.path.insert(0,os.path.dirname(os.path.abspath(__file__)))
 from seite import *
@@ -30,7 +30,8 @@ if __name__=='__main__':
             if abbr<4 and k['nr']==abbr//2 and k['ab']==1: # mitten im Angriff neu laden
                 pg.evaluate(SPIELEN,40); v=lies(pg)
                 if v['offen']:
-                    pg.goto(pg.url); pg.wait_for_function('window.__G'); n=lies(pg); print('Abbruch',v['side'],(v['m'],v['g'],v['k']),'->',(n['m'],n['g'],n['k']),'offen',n['offen'],'|',pg.inner_text('.hinweis')); assert n['offen'] is None and (n['k']!=v['k'] or n['sp']!='feld'); abbr+=1; pg.click('#kLos'); continue
+                    a=pg.evaluate(SZENE)
+                    pg.goto(pg.url); pg.wait_for_function('window.__G'); n=lies(pg); assert n==v and not pg.query_selector('.hinweis'),(v,n); pg.click('#kLos'); assert laeuft(pg) and pg.evaluate(SZENE)==a,(a,pg.evaluate(SZENE)); print('Unterbrochen',v['side'],(v['m'],v['g'],v['k']),'geht weiter'); abbr+=1; continue
             try: pg.evaluate(SPIELEN,60000)
             except Exception as x: print('Stand',lies(pg),'Fehler',errs); raise SystemExit(str(x)[:200])
             pg.wait_for_timeout(200); continue

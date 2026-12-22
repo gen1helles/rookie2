@@ -171,11 +171,12 @@ input[type=text]{width:100%;min-height:48px;border:0;border-radius:14px;backgrou
  <div class="wahl"><button id="tL" aria-label="Voriger Gegner">‹</button><div id="tKarte" aria-live="polite"></div><button id="tR" aria-label="Nächster Gegner">›</button></div>
  <div class="stufen" id="stufen" role="group" aria-label="Schwierigkeit"></div>
  <button class="gross" id="los" disabled>Lädt …</button>
+ <button class="leise" id="neuS" hidden>Neues Spiel</button>
  <div id="ueben" hidden><div class="stufen drei"><button id="ubO">Offense</button><button id="ubD">Defense</button><button id="ubB">Ohne Ball</button></div><button class="leise" id="ubZu">Zurück</button></div>
  <div class="zwei" id="startZ"><button class="leise" id="zuUb">Üben</button><button class="leise" id="zuStats">Statistik</button><button class="leise" id="zuEin">Einstellungen</button><button class="leise" id="zuHeim">Hauptmenü</button></div>
 </section>
 <section class="blatt" id="ein" hidden>
- <h2>Einstellungen</h2>
+ <h2 id="einT">Einstellungen</h2>
  <div id="regler">
  <label class="reg">Korbleger &amp; Dunk<input type="range" min="5" max="99" id="lay"><b></b></label>
  <label class="reg">Midrange<input type="range" min="5" max="99" id="mid"><b></b></label>
@@ -221,6 +222,7 @@ input[type=text]{width:100%;min-height:48px;border:0;border-radius:14px;backgrou
 <script src="version.js"></script>
 <script src="lib/three.min.js"></script>
 <script src="sim.js"></script>
+<script src="schnapp.js"></script>
 <script src="gegner.js"></script>
 <script src="moves.js"></script>
 <script src="zusammen.js"></script>
@@ -273,5 +275,6 @@ input[type=text]{width:100%;min-height:48px;border:0;border-radius:14px;backgrou
 <script src="sicherung.js"></script>
 <script src="spiel.js"></script>
 <script src="app.js"></script>
+<script src="zurueck.js"></script>
 </body>
 </html>
