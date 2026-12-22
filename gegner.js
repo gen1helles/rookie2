@@ -38,7 +38,7 @@ Object.assign(Sim.prototype,{
   else if(k==='block'){ const w=this.shooter(),dx=w.x-h.x,dz=w.z-h.z,l=hyp(dx,dz)||1,v=clamp((l-.8)/.3,0,2.6); h.air=true; h.vy=3.2; h.y=.001; h.vx=dx/l*v; h.vz=dz/l*v; this.emit('bjump'); }
   else if(k==='steal'&&this.sperre<=0){ h.poke={t:.36}; this.sperre=.9; this.emit('reach'); }
  },
- steal(d){ const b=this.ball; b.holder=d; b.st='held'; this.H.shot=null; this.emit('steal',{d}); this.end('steal'); },
+ steal(d){ const b=this.ball; b.holder=d; b.st='held'; this.H.shot=null; this.emit('steal',{d}); this.verloren('steal'); },
  /* Griff nach dem Ball: sicher ist er nur, wenn der Ball beim Handwechsel vor dem Körper ist. Daneben = kurz aus der Position. */
  griff(){
   const h=this.hero,b=this.ball,p=b.holder,l=this.lvl; if(!p||!this.O.includes(p)) return; const g=dist(p,h);
@@ -79,6 +79,7 @@ Object.assign(Sim.prototype,{
   if(this.over||b.st==='shot'){ this.steer(h,h.x,h.z,1,12,dt); this.turn(h,zuB,dt); return; }
   if(b.st==='pass'&&b.to===h){ this.steer(h,b.p1.x,b.p1.z,max*1.1,24,dt,7); this.turn(h,zuB,dt,12); return; }
   if(this.sz&&this.szLauf(h,dt)) return;
+  if(this.raus&&b.holder===h){ a.weg=null; this.rausLead(dt); return; }
   if(b.holder!==h){ // ohne Ball: freien Platz an der Dreierlinie suchen
    if(!a.weg||a.t>1.6){ a.t=0; const s=Math.sign(h.x||1); a.weg=pick(this.n>3?[[s*1.4,7.4],[-s*1.4,7.4]]:[[s*4.6,4.9],[-s*2.4,6.5],[s*1.2,6.8]]); } this.steer(h,a.weg[0],a.weg[1],max*.85,15,dt); this.turn(h,sp>1.8?Math.atan2(h.vx,h.vz):zuB,dt,9); return; }
   a.weg=null; if(h.touch>0) max*=.74; if(this.burst>0) max*=1.17; if(h.fakeT>0) max*=.4;
@@ -162,5 +163,5 @@ Object.assign(Sim.prototype,{
 // Was der Knopf gerade tut: 'reb', 'block', 'steal' oder '' (zu weit weg). Getter überstehen Object.assign nicht, deshalb hier.
 Object.defineProperty(Sim.prototype,'knopf',{configurable:true,get(){ const b=this.ball,h=this.hero; if(b.st==='shot'||b.st==='loose') return 'reb'; if(this.shooter()) return 'block'; return hyp(b.x-h.x,b.z-h.z)<2.4?'steal':''; }});
 if(typeof window!=='undefined') Object.assign(window,{TEAMS,STUFEN,GEG});
-if(typeof module!=='undefined'){ module.exports={...S,GEG,TEAMS,STUFEN}; Object.assign(module.exports,require('./ohneball.js'),require('./zuege.js')); }
+if(typeof module!=='undefined'){ module.exports={...S,GEG,TEAMS,STUFEN}; Object.assign(module.exports,require('./ohneball.js'),require('./zuege.js'),require('./fluss.js')); }
 })(typeof module!=='undefined'?require('./sim.js'):{Sim,DT,rimD,dist,hyp,clamp,rand,lerp,pick,HANG,STURZ});

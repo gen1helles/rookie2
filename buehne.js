@@ -53,6 +53,9 @@ class Buehne{
   this.rings=[0,1,2,3,4].map(i=>{ const m=new THREE.Mesh(new THREE.RingGeometry(i?.52:.56,i?.64:.72,40),new THREE.MeshBasicMaterial({color:0xffffff,transparent:true,opacity:.9,depthWrite:false})); m.rotation.x=-Math.PI/2; m.position.y=.025+i*.002; S.add(m); return m; });
   // Platz für den eigenen Screen
   this.platz=new THREE.Mesh(new THREE.RingGeometry(.4,.56,40),new THREE.MeshBasicMaterial({color:0x8df0ff,transparent:true,opacity:0,depthWrite:false})); this.platz.rotation.x=-Math.PI/2; this.platz.position.y=.036; S.add(this.platz);
+  // Dreierlinie des Freiplatzes, leuchtet, solange der Ball nach einem Ballgewinn noch hinter die Linie muss
+  { const C=ORTE.frei,w=Math.asin(C.r3z/C.r3),P=[[-C.r3x,-1.5,1,0]],b=.1; for(let i=0;i<=60;i++){ const a=Math.PI-w-(Math.PI-2*w)*i/60; P.push([Math.cos(a)*C.r3,Math.sin(a)*C.r3,-Math.cos(a),-Math.sin(a)]); } P.push([C.r3x,-1.5,-1,0]); const v=[],x=[]; P.forEach((p,i)=>{ v.push(p[0]-p[2]*b,0,p[1]-p[3]*b,p[0]+p[2]*b,0,p[1]+p[3]*b); if(i) x.push(i*2-2,i*2,i*2-1,i*2-1,i*2,i*2+1); });
+   const G=new THREE.BufferGeometry(); G.setAttribute('position',new THREE.Float32BufferAttribute(v,3)); G.setIndex(x); this.linie=new THREE.Mesh(G,new THREE.MeshBasicMaterial({color:0xffd23f,transparent:true,opacity:0,depthWrite:false,side:THREE.DoubleSide})); this.linie.position.y=.021; this.linie.visible=false; S.add(this.linie); }
   this.wave=new THREE.Mesh(new THREE.RingGeometry(.8,1,48),new THREE.MeshBasicMaterial({color:0xffffff,transparent:true,opacity:0,depthWrite:false})); this.wave.rotation.x=-Math.PI/2; this.wave.position.y=.03; S.add(this.wave); this.wt=1;
   // Schatten am Landepunkt eines Abprallers
   this.mark=new THREE.Mesh(new THREE.CircleGeometry(.42,28),new THREE.MeshBasicMaterial({color:0x14103c,transparent:true,opacity:0,depthWrite:false})); this.mark.rotation.x=-Math.PI/2; this.mark.position.y=.022; S.add(this.mark);
