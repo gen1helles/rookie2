@@ -22,6 +22,8 @@ const FOUL={poke:.35,lay:[.2,.12],wurf:[.07,.04],nah:1.05};
    Defense: fuss Beine, voll/kurz/ring/rot Hilfe beim Drive (volle Hilfe, kurz antäuschen, späte Hilfe am Ring, dritter Mann rotiert mit), poke Gier nach dem Ball, hand Pässe abfangen, block, biss fällt auf Pump Fakes rein, foul. Beides: reb. */
 const TM0={tempo:1,ruhe:1,zug:{},mut:0,drei:0,zwei:0,lay:0,kontakt:0,kraft:0,cuts:1,fuss:1,voll:HELP.voll,kurz:HELP.kurz,ring:0,rot:0,poke:1,hand:0,block:0,biss:0,foul:1,reb:0};
 /* Eigener Screen: seit Abstand zum Verteidiger, tief so weit Richtung Korb, haengt Tempo seines Verteidigers am Screen, stoppt so oft tritt Lukas' eigener Verteidiger dem Ballführer entgegen (dann ist Lukas frei), sonst bleibt er bei Lukas; drunter so oft läuft der Verteidiger des Ballführers hinter dem Screen durch (lässt den Wurf frei) statt hinterher (lässt den Weg zum Korb frei); fang ab hier steht man automatisch, warten so lange hält der Mitspieler den Ball, steht Mindestdauer, eng so nah muss sein Verteidiger dran sein, blick alle x Sekunden entscheidet er neu, ich Vorliebe für den Pass zurück zu Lukas */
+/* Blöcke der Mitspieler je nach Stimmung (wir.block): Chance, dass Lukas' Verteidiger kurz hängen bleibt, wie lange; so weit daneben stehen sie bei schlechter Stimmung */
+const BLOCK_GUT=[.6,.45,.45];
 const PICK={drunter:.4,seit:.85,tief:.18,haengt:.45,stoppt:.5,fang:.55,warten:4,steht:.3,eng:1.9,blick:.09,tempo:[4.95,4.6],ich:.15};
 /* Wurf des Spielers. Halbe Breite des grünen Feldes im Meter, je [bei Wert 50, bei Wert 90]. Grün trifft immer, deshalb steckt die Schwierigkeit in der Breite.
    Ziele bei Wert 50, frei / bedrängt: Dreier 35 / 10 %, Midrange 45 / 20 %, nah am Korb 65 / 35 % (gemessen mit einem Testspieler, der im Schnitt 15 ms streut: dev/wurf_test.js).
@@ -44,11 +46,11 @@ const ORTE={
 };
 
 /* Neben den Wurfwerten: pas Passtempo und Risiko abgefangener Pässe, def Steal, Block und Bedrängen, reb Griffweite im Sprung. .5 = neutral, so läuft das freie Spiel.
-   wir (nur Karriere): wurf Zuschlag auf die Quote der Mitspieler, def Zuschlag auf ihre Stärke in der Defense.
+   wir (nur Karriere): wurf Zuschlag auf die Quote der Mitspieler, def Zuschlag auf ihre Stärke in der Defense, spiel wie gern sie Lukas den Ball geben, block wie gut ihre Blöcke stehen (beide -1..1, 0 = wie im freien Spiel).
    plus (nur Karriere): Zuschlag auf die Stärke einzelner Gegner {Index:Zuschlag}, für Stars. anks: So viele Ankle Breaker gab es in diesem Spiel schon.
    gr (nur Karriere): Breite der Zonen im Meter, 1 = ausgeruht. knick (nur Karriere): Ab 85 wächst das grüne Feld kaum noch. anp (nur Playoffs): So stark stellt sich der Gegner auf nah, mid und drei ein (0..1), sein Mann steht dann anders. */
 class Sim{
- constructor(o={}){ this.st={lay:.5,mid:.5,drei:.5,drib:.5,speed:.5,pas:.5,def:.5,reb:.5,...o.st}; this.wir={wurf:0,def:0,...o.wir}; this.gr=o.gr??1; this.plus=o.plus||null; this.anks=o.anks||0; this.knick=!!o.knick; this.anp=o.anp||null; this.lvl=o.lvl??.45; this.def=!!o.def; this.C=ORTE[o.ort||'frei']; this.n=o.n||3; this.mlvl=o.mlvl??.45; this.zufall=o.mlvl==null; this.tm={...TM0,...o.tm}; this.ev=[]; this.ft=o.ft?{n:o.ft,von:o.ft,t:0}:null; this.obOpt=o.ohne&&!this.def&&!this.ft&&this.n>3?o.ohne:null; this.reset(); }
+ constructor(o={}){ this.st={lay:.5,mid:.5,drei:.5,drib:.5,speed:.5,pas:.5,def:.5,reb:.5,...o.st}; this.wir={wurf:0,def:0,spiel:0,block:0,...o.wir}; this.gr=o.gr??1; this.plus=o.plus||null; this.anks=o.anks||0; this.knick=!!o.knick; this.anp=o.anp||null; this.lvl=o.lvl??.45; this.def=!!o.def; this.C=ORTE[o.ort||'frei']; this.n=o.n||3; this.mlvl=o.mlvl??.45; this.zufall=o.mlvl==null; this.tm={...TM0,...o.tm}; this.ev=[]; this.ft=o.ft?{n:o.ft,von:o.ft,t:0}:null; this.obOpt=o.ohne&&!this.def&&!this.ft&&this.n>3?o.ohne:null; this.reset(); }
  emit(type,d={}){ this.ev.push({type,...d}); }
  mk(team,i,x,z){ return {team,i,x,z,vx:0,vz:0,y:0,vy:0,air:false,a:team==='a'?Math.PI:0,mode:'idle',stun:0,fall:0,land:0,shot:null,seed:Math.random()*9,act:'spot',actT:0,hands:0,touch:0,poke:null,pokeCd:1.2,see:0,reb:null,dr:null}; }
  reset(){
@@ -110,7 +112,7 @@ class Sim{
  /* Screen-Knopf: mit Ball einen rufen, ohne Ball selbst einen stellen */
  screen(){
   if(this.pickMann) return this.pick(); if(this.over||this.phase!=='live'||!this.led||this.scr||this.scrCd>0) return false;
-  const m=this.O[2].shot?null:this.O[2]; if(!m) return false; m.act='toScreen'; m.actT=0; this.scr=m;
+  const m=this.O[2].shot?null:this.O[2]; if(!m) return false; m.act='toScreen'; m.actT=0; this.scr=m; this.klebt=0;
   const d=this.onBall,h=this.H,rd=rimD(h)||1,ux=-h.x/rd,uz=-h.z/rd; m.sg=Math.sign((m.x-d.x)*-uz+(m.z-d.z)*ux)||1; this.emit('call'); return true;
  }
  /* ---------- Eigener Screen für den Mitspieler am Ball ---------- */
@@ -272,7 +274,7 @@ class Sim{
    if(b.holder===m){ this.mateBall(m,dt); this.turn(m,Math.atan2(-m.x,-m.z),dt,9); this.steer(m,m.x,m.z,1,20,dt); continue; }
    if(b.st==='pass'&&b.to===m){ this.steer(m,b.p1.x,b.p1.z,max*1.1,24,dt,7); this.turn(m,face,dt,12); continue; }
    if(this.over){ this.steer(m,m.x,m.z,1,12,dt); this.turn(m,face,dt); continue; }
-   if(m.act==='toScreen'){ const d=this.onBall,rd=rimD(h)||1,ux=-h.x/rd,uz=-h.z/rd; tx=d.x-uz*m.sg*.8-ux*.12; tz=d.z+ux*m.sg*.8-uz*.12; if(hyp(tx-m.x,tz-m.z)<.3){ m.act='screen'; m.actT=0; m.vx=m.vz=0; this.emit('screen',{m}); } else if(m.actT>2.6||!this.led) this.endScr(m); fast=1.4; }
+   if(m.act==='toScreen'){ const d=this.onBall,rd=rimD(h)||1,ux=-h.x/rd,uz=-h.z/rd; const ab=.8+(this.def?0:Math.max(0,-this.wir.block))*BLOCK_GUT[2]; tx=d.x-uz*m.sg*ab-ux*.12; tz=d.z+ux*m.sg*ab-uz*.12; if(hyp(tx-m.x,tz-m.z)<.3){ m.act='screen'; m.actT=0; m.vx=m.vz=0; this.emit('screen',{m}); } else if(m.actT>2.6||!this.led) this.endScr(m); fast=1.4; }
    if(m.act==='screen'){ m.vx=m.vz=0; if(this.ohne){ this.turn(m,Math.atan2(this.onBall.x-m.x,this.onBall.z-m.z),dt,5); continue; } this.turn(m,Math.atan2(this.onBall.x-m.x,this.onBall.z-m.z),dt,12); if(m.actT>1.7||(m.actT>.3&&(rimD(h)<rimD(m)-.1||dist(h,m)>3))){ m.act='roll'; m.actT=0; } continue; }
    if(m.act==='roll'){ tx=clamp(m.x*.35,-1.3,1.3); tz=1.15; fast=1.12; if(m.actT>2.4||hyp(tx-m.x,tz-m.z)<.4&&m.actT>.9){ this.endScr(m); m.spot=[Math.sign(m.x||1)*2.5,.9]; } }
    if(m.act==='cut'){ tx=Math.sign(m.x)*.7; tz=1.1; fast=1.15; if(m.actT>1.7||hyp(tx-m.x,tz-m.z)<.35){ m.act='spot'; const s=Math.sign(m.x||1); m.spot=viele?this.platz(m):[-s*5.2,3.7]; } }
@@ -289,9 +291,9 @@ class Sim{
   m.hold=(m.hold||0)+dt; if(this.over) return; const c=this.contest(m),d=rimD(m),h=this.H; if(m.hold<.06) return; if(this.def){ this.mateDecide(m,c,d); return; }
   if(this.pk&&this.pk.m===m){ // wartet auf den Screen, sobald er steht, geht es los
    const k=this.pk; if(this.call>0||this.clock<1.8||(d<2.3&&c<.4)) this.pickEnde(); else { if(k.set&&k.st>.1){ m.dr={t:0,denk:0,art:Math.random()<PICK.stoppt+(this.tm.voll-HELP.voll)*.6-this.lvl*.2?'stoppt':'bleibt',drunter:Math.random()<PICK.drunter,sg:k.sg,x:k.x,z:k.z,um:0}; m.side=k.sg; } return; } }
-  const bl=this.blind; if(!bl&&(this.call>0||m.hold>.55)&&this.lane(m,h)>.5&&(this.call>0||this.contest(h)<.35)&&!(d<2.4&&c<.6)){ this.call=0; this.throwTo(m,h); return; }
+  const bl=this.blind,w0=this.wir.spiel; if(!bl&&(this.call>0||m.hold>.55-w0*.2)&&this.lane(m,h)>.5&&(this.call>0||this.contest(h)<.35+w0*.15)&&!(d<2.4&&c<.6)){ this.call=0; this.throwTo(m,h); return; }
   if(this.n>3&&m.hold>.5&&c>.33&&d>2.3&&this.clock>1.6){ // zugestellt: zurück oder weiter zum nächsten freien Mann, kein erzwungener Wurf
-   const w=!bl&&this.lane(m,h)>.6&&this.contest(h)<.7?h:this.freier(.6,m); if(w){ this.throwTo(m,w); return; } if(m.hold<4) return; }
+   const w=!bl&&this.lane(m,h)>.6&&this.contest(h)<.7+w0*.2?h:this.freier(.6,m); if(w){ this.throwTo(m,w); return; } if(m.hold<4) return; }
   if((d<2.3&&c<.75)||c<.33||this.clock<.7||m.hold>2.6) this.mateWurf(m,d,c);
  }
  mateWurf(m,d,c,pick){ m.dr=null; m.shot={pick,t:0,T:d<2.3?.34:.4,lay:d<2.3,mate:1,mp:0,pt:.8,sx:m.x,sz:m.z}; if(m.shot.lay){ const s=m.shot,r=c<.45?.55:.7; if(c<.45){ s.dunk=m.i===2?'zwei':'eins'; s.T=.44; } s.tx=m.x/d*r; s.tz=Math.max(.12,m.z/d)*r; } }
@@ -308,7 +310,7 @@ class Sim{
   // Erwartete Punkte je Möglichkeit. frei = Platz auf dem Weg zum Korb, offen = wie frei der Empfänger ist
   const c=this.contest(m),frei=this.lane(m,{x:0,z:.4}),r3=this.isThree(m), wo=(q,o)=>o<.35?0:o*(rimD(q)<(q===h?4.6:2.6)?1.75:this.isThree(q)&&rimD(q)<this.C.r3+.9?1.4:.95);
   if(d<2.3&&c<.62||this.clock<.8){ this.mateWurf(m,d,c,1); return; }
-  const zieh=1.75-1.35*clamp((1.35-frei)/1,0,1)*(d>3.5?.75:1)-(g.t>2?.6:0), wurf=d>this.C.r3+.6||m.touch>0?0:(r3?1.45:1.15)*(1-c*1.2)-.12, roll=rimD(h)<4.6&&this.helper&&this.helper.man===h&&this.lane(m,h)>.45?.95-this.contest(h)*.7:0, h1=!bl&&g.t>.3?wo(h,Math.max(roll,this.openness(h)))+PICK.ich:0, w=d<3.6||g.t>1.5?this.freier(g.t>1.5?.38:.6,m):null, w1=w?wo(w,this.openness(w)):0;
+  const zieh=1.75-1.35*clamp((1.35-frei)/1,0,1)*(d>3.5?.75:1)-(g.t>2?.6:0), wurf=d>this.C.r3+.6||m.touch>0?0:(r3?1.45:1.15)*(1-c*1.2)-.12, roll=rimD(h)<4.6&&this.helper&&this.helper.man===h&&this.lane(m,h)>.45?.95-this.contest(h)*.7:0, h1=!bl&&g.t>.3?wo(h,Math.max(roll,this.openness(h)))+PICK.ich+this.wir.spiel*.2:0, w=d<3.6||g.t>1.5?this.freier(g.t>1.5?.38:.6,m):null, w1=w?wo(w,this.openness(w)):0;
   const best=Math.max(zieh,wurf,h1,w1); if(best===h1) this.throwTo(m,h); else if(best===w1) this.throwTo(m,w); else if(best===wurf&&c<.28||d<2.1) this.mateWurf(m,d,c,1); else if(best===wurf||g.t>2.6){ m.dr=null; m.hold=.5; } // kommt nicht durch: hält den Ball und spielt zurück
  }
  mateShot(m,dt){ if(this.def){ this.oppShot(m,dt); return; } const s=m.shot; s.t+=dt; this.turn(m,Math.atan2(-m.x,-m.z),dt,14);
@@ -367,7 +369,7 @@ class Sim{
   if(!h.shot&&g<1.3&&this.still>(this.scr?9:.75/this.dtm.poke)&&d.pokeCd<=0&&d.stun<=0&&!d.air&&this.phase==='live'){ d.poke={t:0}; d.pokeCd=lerp(2.6,1.5,this.lvl)/this.dtm.poke; this.emit('poke',{d}); }
  }
  collide(dt){
-  const P=this.all,R=.43; for(let i=0;i<P.length;i++)for(let j=i+1;j<P.length;j++){ const a=P[i],c=P[j]; if(a.fall>0||c.fall>0||(a.air&&a.y>.5)||(c.air&&c.y>.5)) continue; let dx=c.x-a.x,dz=c.z-a.z,l=hyp(dx,dz)||.001; const m=(a.act==='screen'||c.act==='screen')?.96:R*2; if(l>=m) continue;
+  const P=this.all,R=.43,bk=this.def||this.ft||this.zug?0:this.wir.block,ob=bk?this.onBall:null; for(let i=0;i<P.length;i++)for(let j=i+1;j<P.length;j++){ const a=P[i],c=P[j]; if(a.fall>0||c.fall>0||(a.air&&a.y>.5)||(c.air&&c.y>.5)) continue; let dx=c.x-a.x,dz=c.z-a.z,l=hyp(dx,dz)||.001; const m=(a.act==='screen'||c.act==='screen')?.96:R*2; if(l>=m) continue; if(bk>0&&m>.9&&(a===ob||c===ob)&&!this.klebt&&!(ob.stun>0)){ this.klebt=1; if(Math.random()<bk*BLOCK_GUT[0]) ob.stun=BLOCK_GUT[1]; }
    dx/=l; dz/=l; const o=m-l; let wa=.5,wc=.5; if(a.act==='screen'||(a.shot&&a.shot.lay)){wa=0;wc=1;} else if(c.act==='screen'){wa=1;wc=0;} else if(a===this.H&&c.stun>0){wa=.15;wc=.85;} else if(this.def) [wa,wc]=this.koerper(a,c,dx,dz);
    a.x-=dx*o*wa; a.z-=dz*o*wa; c.x+=dx*o*wc; c.z+=dz*o*wc; const rv=(c.vx-a.vx)*dx+(c.vz-a.vz)*dz; if(rv<0){ a.vx+=dx*rv*wa*.8; a.vz+=dz*rv*wa*.8; c.vx-=dx*rv*wc*.8; c.vz-=dz*rv*wc*.8; }
    if(a.team!==c.team){ a.touch=.12; c.touch=.12; } }

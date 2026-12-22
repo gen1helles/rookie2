@@ -31,7 +31,7 @@ Object.assign(Sim.prototype,{
   const o=this.obOpt,art=SZ[o.art]?o.art:pick(Object.keys(SZ)),z=SZ[art],s=o.seite||(Math.random()<.5?1:-1),q=a=>[a[0]*s+rand(-.2,.2),a[1]+rand(-.15,.15)],O=this.O,m=O[1];
   los(O[0],q(z.ich)); los(m,q(z.ball)); los(O[2],q(z.block)); los(O[3],q(z.rest[0])); los(O[4],q(z.rest[1])); for(const p of O) p.spot=[p.x,p.z]; O[2].act='screen';
   const W={...(art==='fluegel'?OB.neiFluegel:OB.nei)},a=this.anp,L=this.lvl; W.ball*=1.2-.5*L+this.tm.hand+(this.tm.poke-1)*.4; W['']*=.8+.4*L; if(a){ W.eng+=a.drei*.35; W.ball*=1-.6*a.nah; W['']+=a.nah*.2; }
-  const nei=o.nei??wahl(W,''); this.ob={m,art,s,haft:z.haft||1,t:0,aus:0,nei,blind:o.blind?1:0,ta:rand(...OB.allein),ruf:0,rk:0,rub:0,min:9,weg:0,bis:0,tb:rand(...OB.blick),x:m.x,z:m.z,wache:[z.wache[0]*s,z.wache[1]],px:O[0].x,pz:O[0].z}; this.fang=0; this.kontaktH=false; const gibt=!o.blind&&Math.random()<OB.auftakt?O[3]:m; this.ob.gibt=gibt!==m;
+  const nei=o.nei??wahl(W,''); this.ob={m,art,s,haft:(z.haft||1)*(1+this.wir.block*.25),t:0,aus:0,nei,blind:o.blind?1:0,ta:rand(...OB.allein),ruf:0,rk:0,rub:0,min:9,weg:0,bis:0,tb:rand(...OB.blick),x:m.x,z:m.z,wache:[z.wache[0]*s,z.wache[1]],px:O[0].x,pz:O[0].z}; this.fang=0; this.kontaktH=false; const gibt=!o.blind&&Math.random()<OB.auftakt?O[3]:m; this.ob.gibt=gibt!==m;
   this.ball={st:'held',holder:gibt,x:gibt.x,y:1,z:gibt.z}; m.side=-s; for(const d of this.D){ const p=d.man,r=rimD(p)||1; if(p===O[2]){ d.x=this.ob.wache[0]; d.z=this.ob.wache[1]; } else if(d.man===this.hero){ const t=this.obPlatz(p.x,p.z); d.x=t[0]; d.z=t[1]; } else { const g=p===m?1.35:1.3; d.x=p.x-p.x/r*g; d.z=p.z-p.z/r*g; } }
   for(const p of this.all) p.a=this.obBlick(p); this.onBall.hal=nei; },
  /* Läuft die Szene noch (Lukas hatte den Ball noch nicht)? */

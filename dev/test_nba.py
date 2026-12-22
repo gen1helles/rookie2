@@ -3,7 +3,7 @@
 import os,sys,json,subprocess; sys.path.insert(0,os.path.dirname(os.path.abspath(__file__)))
 from seite import *
 from test_karriere import SPIELEN
-D=sys.argv[1] if len(sys.argv)>1 else None; W='nba:mitte,block,verletzt:leicht,verletzt:schwer,pause,po,po:anp,serie,serie:titel,rueckblick,rueckblick:meister'
+D=sys.argv[1] if len(sys.argv)>1 else None; W='angebot,szene:interview,nba:vers,nba:sponsoren,nba:mitte,block,verletzt:leicht,verletzt:schwer,pause,po,po:anp,serie,serie:titel,rueckblick,rueckblick:meister'
 ST=json.loads(subprocess.run(['node',os.path.join(ROOT,'dev/nba_test.js'),'1','gut','2','spaet','schnell'],env={**os.environ,'STAND':W},capture_output=True,text=True,check=True).stdout)
 ALT={'v':1,'id':'x','spieler':{'name':'Test','num':'5','skin':0xc98658,'hair':'afro','hairCol':0x241a1a,'shoe':0xff5a36},'werte':dict(nah=52,mid=48,drei=50,ball=51,**{'pass':50},**{'def':47},reb=42,ath=52),'start':{},'coach':60,'team':55,'milo':12,'hype':3,'nr':8,'spiele':[{'g':'dook','m':60,'gg':50,'ot':0,'note':3,'min':25,'box':dict(pkt=14,w=10,t=6,w3=3,t3=2,fw=0,ft=0,a=4,r=3,s=1,b=0,to=2,f=1,k=0,d=0),'milo':20}]*8,'training':'drei','merk':{'pike':'privat'},'phase':'ende','szenen':[],'echo':None,'spiel':None,'bericht':None,'miloP':8,'neues':'','draft':{'mein':9,'milo':8,'liste':[],'gesehen':0},'nba':{'team':'Sacramento Kinglets','farbe':0x6b3fb0,'rang':9,'pick':9,'rolle':'Starter','milo':'San Antonio Spurts'}}
 with sync_playwright() as p:
@@ -33,9 +33,15 @@ with sync_playwright() as p:
         else: pg.click('#kW')
         pg.wait_for_timeout(30)
     print('nach zwei Spielen',ph(),pg.evaluate("[KAR.K.liga.spiele,KAR.K.liga.en,KAR.K.coach]"))
-    for k in ['kT','kS','kC']: pg.evaluate(AUF); pg.click('#'+k); bild(k,True); pg.set_viewport_size({'width':412,'height':860}); pg.click('#kW')
+    for k in ['kT','kS','kC','kU']: pg.evaluate(AUF); pg.click('#'+k); bild(k,True); pg.set_viewport_size({'width':412,'height':860}); pg.click('#kW')
     for w,K in ST.items():
         lade(K); assert ph()[0]==w.split(':')[0],(w,ph()); bild(w); pg.evaluate(AUF); bild(w+'_mehr',True); t=pg.inner_text('#kar'); assert 'undefined' not in t and 'NaN' not in t,(w,t)
+        if w=='nba:sponsoren': pg.click('#kU'); bild('beziehungen',True); pg.set_viewport_size({'width':412,'height':860}); pg.click('#kW'); pg.evaluate(AUF)
+        if w=='szene:interview':
+            while not pg.query_selector('#kar [data-i]'): pg.click('#kW')
+            pg.wait_for_timeout(50); bild('interview_frage'); pg.click('#kar [data-i="0"]')
+            while not pg.query_selector('.folgen'): pg.click('#kW')
+            bild('interview_folgen')
         k=pg.query_selector('#kW,#vP'); 
         if k: k.click(); assert not errs,errs
     print('Bildschirme',nr,'Fehler',errs); b.close()

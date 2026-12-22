@@ -3,9 +3,9 @@ Bis 0.6 „Rookie 2“. Repo, Webadresse und Speicherschlüssel heißen weiter r
 Basketball fürs Handy (Hochformat, Android). Vorbilder: New Star Soccer (Karriere), NBA 2K (Shot-Meter), Sprössling (Joystick).
 Artifact „Rookie 2: Freiplatz“: https://claude.ai/artifact/C5nJLnTnkmKnosQZP1rNZN (öffentlich geteilt: keine privaten Notizen darin ablegen)
 
-## Stand: Prototyp 0.8.2 (22.12.2026)
-Neu in 0.8.2, aus Lukas' Test einer ganzen College-Saison: **Werfen schwerer, Gegner mit Spielzügen, weniger Text, Bewertung 1,0 bis 10,0, Dialoge neu.** Beschreibung unter „Werfen“, „Spielzüge“ und „Texte und Bildschirme“. Alte Spielstände werden umgerechnet (`FORMAT` 3). Behoben: Interviews passen zum Ergebnis, zwei Spieler nie auf demselben Pick.
-0.8.1: Szenen ohne Ball. 0.8: NBA. 0.7: College, installierbare App, Name „Rookie: Legacy“ (kurz „Rookie“, Lukas will die „2“ nicht mehr).
+## Stand: Prototyp 0.9.0 (22.12.2026)
+Neu in 0.9.0: **Beziehungen (Coach, Team, Image), Coach-Auftrag, Interviews in der NBA, Versprechen, Sponsoren, Leiste für den Rivalen.** Beschreibung unter „Neben dem Feld“. Stände aus 0.7 und 0.8 laufen weiter (neue Werte mit Vorgabe, `FORMAT` bleibt 3).
+0.8.2: Werfen schwerer, Spielzüge der Gegner, weniger Text, Bewertung 1 bis 10. 0.8.1: Szenen ohne Ball. 0.8: NBA. 0.7: College, installierbare App, Name „Rookie: Legacy“ (kurz „Rookie“, Lukas will die „2“ nicht mehr).
 
 ### Freies Spiel
 Ganze Partien: Offense und Defense im Wechsel, Spielzeit 3 bis 5 Minuten (Regler „Minuten“, Start 4). Dazu „Offense üben“ und „Defense üben“ mit je 10 Angriffen. Lukas steuert immer nur den eigenen Spieler. Sechs Gegnerteams, vier Stufen (Rookie 10, Profi 30, All-Star 60, Legende 90, **vorläufig**), Statistik über mehrere Spiele.
@@ -61,7 +61,7 @@ Seit 22.12.2026 online über GitHub Pages: https://gen1helles.github.io/rookie2/
 - Ablauf eines Spiels: 3 Abschnitte (ab Vertrauen 58: 4) mit je 4 Angriffen (unter 30 oder nach einem schlechten Abschnitt: 3). Dazwischen rechnet `vor()` beide Teams und die eigene Statistik hoch, abhängig von Teamstärke (`PLAN`), eigener Form im Spiel und Werten. Höchstens 6 Punkte Abstand kurz vor Schluss: Crunch Time mit 4 Angriffen. Wer zurückliegt, hat den letzten Ball. Bei Gleichstand Overtime. Fünf eigene Fouls = raus.
 - Bewertung 1,0 bis 10,0 (6,0 = Erwartung erfüllt, Saison unter 5,0 schwach, ab 7,5 überragend) aus den selbst gespielten Angriffen (`W`). Entscheidungen zählen: bedrängter Fehlwurf kostet mehr als ein freier, ein guter Pass zählt auch ohne Treffer.
 - Vertrauen bestimmt 14 bis 36 Minuten. Werte wachsen durch das, was man tut (`nutz`), dazu 0,5 je Spiel für den Fokus, höchstens 9 je Wert und Saison, gebremst.
-- Acht Werte: Nah am Korb, Midrange, Dreier, Ballhandling, Passing (Tempo und Risiko der Pässe), Defense (Steal, Block, Bedrängen), Rebound (Griffweite), Athletik (Lauftempo). Passing, Defense und Rebound sind neu in der Sim, .5 ist neutral. Stimmung im Team verändert die Quote und Defense der Mitspieler leicht (`wir`).
+- Acht Werte: Nah am Korb, Midrange, Dreier, Ballhandling, Passing (Tempo und Risiko der Pässe), Defense (Steal, Block, Bedrängen), Rebound (Griffweite), Athletik (Lauftempo). Passing, Defense und Rebound sind neu in der Sim, .5 ist neutral.
 - Alle Stellwerte in `KW`. Bot-Test (`node dev/karriere_test.js 10`): gut 5 Siege, Bewertung 7,1, Pick 12 bis 36; mittel 4 Siege, 5,9, Pick 24 bis 45; schwach 2 Siege, 4,6, Pick 41 bis ungedraftet. Gesamtwert steigt von 45 auf 48 bis 50. Rund 16 bis 18 gespielte Angriffe je Spiel, davon 3 bis 4 Spiele mit Crunch Time.
 
 ## NBA (seit 0.8)
@@ -79,6 +79,18 @@ Lukas' Bauaufträge vom 22.12.2026 sind umgesetzt, alle Zahlen stehen in `LW` (n
 - Tests: `node dev/nba_test.js 4 mittel 2 echt` (Bots, prüft auch Spielplan und Tabelle; `schnell` als 5. Wort würfelt die Angriffe, für viele Jahre), `python3 dev/test_nba.py [Bilderordner]` (alle Bildschirme).
 - Richtwerte je Saison: guter Bot 10 bis 13 Siege beim schwachen Team, 15 beim starken, Bewertung 6,7 bis 7,5. Mittlerer Bot 7 bzw. 13 bis 15, Bewertung 5,4 bis 6,1. Rund 180 bis 220 gespielte Angriffe mit Playoffs. Mit gutem Spiel beim Topteam ist ein Titel schon im ersten Jahr möglich.
 
+## Neben dem Feld (seit 0.9, nur NBA)
+Lukas' Auftrag vom 22.12.2026. Regeln und Stellwerte (`UM`) in `umfeld.js`, 76 Fragen in `interviews.js`, Marken `SPONSOREN` in `namen.js`. **`interviews.js` ist ein Spoiler wie die Story.**
+- **Drei Werte, 0 bis 100:** `K.coach` (Rolle, Minuten, Crunch Time: Bank ab 55, Starter ab 25, Star immer), `K.team` (Pässe zu Lukas, Güte der Blöcke, wie oft man übersehen wird: `wir.spiel`, `wir.block` in sim.js, `uebersehen`), `K.image` (Sponsoren, später Verträge und All-Star). `K.team` wirkt nicht mehr auf Quote und Defense der Mitspieler, auch am College nicht.
+- **Jede Änderung nach einem Spiel hat einen Grund** (`aender`, steht in `K.bericht.warum`), nur ganze Zahlen, keine versteckten Abzüge. Weit oben bringt ein gutes Spiel weniger. Im Sommer rücken die Werte etwas zur Mitte.
+- **Coach-Auftrag** (`AUF`, `S.auf`): +3 / −2. Er steht auf der ersten Karte des Spiels, der Stand auf den nächsten. Was die Statistik zeigt (Assists, Rebounds, Steals), zählt übers ganze Spiel, der Rest nur in den eigenen Angriffen. Ein Alltagsspiel hat nur rund 3 eigene Angriffe je Seite, die Ziele sind darauf abgestimmt.
+- **Interviews:** nur mit Anlass (`anlass`), höchstens 5 je Saison und 2 in den Playoffs, 2 Spiele Abstand, jede Frage 2 Saisons gesperrt. Eine Szene der Story geht vor. Alle Zahlen und Namen kommen aus `fakten()`. Jede Antwort bringt etwas und kostet woanders, höchstens 3 Punkte. `dev/nba_test.js` prüft diese Regeln und ob die Frage zum Ergebnis passt.
+- **Versprechen** (`K.vers`): Sieg oder Punktezahl im nächsten Spiel, ±8 Image.
+- **Sponsoren** (`K.spons`, höchstens 2): Angebote (`K.angebot`, Phase `angebot`) nach Spiel 5 und 10 und vor der Saison, ab Image 35, drei Klassen (ab 0 / 55 / 70). Die Bedingung gilt für den Saisonschnitt, wie ihn die Statistik zeigt. Geschafft = läuft weiter, zahlt 20 % mehr und verlangt mehr. Verfehlt = Ende nach der Saison. Gezahlt wird je Block ein Viertel auf `K.geld` (Tausend Dollar). **Damit kann man noch nichts kaufen, das kommt in 0.9.1.**
+- **Rivale:** `K.milo` von −50 (Feindschaft, er spielt stärker, Duelle bringen mehr Image) bis 50 (Respekt). Knappes Duell +2, klares −2.
+- Für später gespeichert: `saisons[].bez` und `saisons[].spons`. **0.10:** Trade-Risiko am Coach-Wert, All-Star-Wahl am Image, Signature Shoe ab Image 80 und einer All-Star-Wahl, der Rivale als Mitspieler oder Redner.
+- Bot-Richtwerte nach dem ersten Jahr, Coach / Team / Image: gut 67 / 74 / 58, mittel 60 / 66 / 51, schwach 29 / 53 / 30. Aufträge erfüllen die Bots zu gut der Hälfte, ohne sie zu kennen.
+
 ## Szenen ohne Ball (seit 0.8.1)
 Lukas' Auftrag vom 22.12.2026. Alles in `ohneball.js`, Stellwerte `OB`, Aufstellungen `SZ`. `new Sim({ohne:{art,blind}})`, nur Halle. `sim.ohne` = Lukas hatte den Ball noch nicht, `sim.blind` = er wird übersehen, `sim.kontaktH` = er hatte ihn.
 - Ablauf: Ein Mitspieler führt den Ball, der Wurf-Knopf heißt „Ball fordern“. Vier Szenen: `raus` (von unten nach außen), `linie` (an der Grundlinie entlang), `oben` (vom Flügel zur Mitte), `fluegel` (ohne Block). Ohne Ruf kommt der Ball nach 3,6 bis 4,5 s, dann ist es ein normales Eins gegen Eins. Die Zeit läuft erst, wenn man sich bewegt.
@@ -88,7 +100,7 @@ Lukas' Auftrag vom 22.12.2026. Alles in `ohneball.js`, Stellwerte `OB`, Aufstell
 - Karriere (`OHNE`, `ohneBall` in karriere.js): Anteil Playmaker 20 %, Shooter 50 %, Slasher 40 %. Der Typ folgt fließend aus den Werten (Zuwachs seit dem Start), am Anfang sind es 37 %. Übersehen: Bank 25 %, Starter 10 %, Star 2 %, nie in der Crunch Time. Nach einem Angriff ohne Ballkontakt beginnt der nächste mit Ball (`S.nie`). Übersehene Angriffe zählen nicht für die Note, ein abgefangener Ruf schon (`gefordert`).
 - Kamera: Mitte zwischen Lukas und Ballführer, Zoom 1,24.
 - Test: `node dev/bots_ohne.js 400 .3 liest,raus,cut,sofort,wartet [Szene]`. Punkte je Angriff seit 0.8.2 bei Stärke 30: liest die Haltung 1,0, läuft immer raus 0,8, immer zum Korb 1,05, fordert im Stand 0,75, wartet 0,8.
-- Nicht enthalten, von Lukas gestrichen oder später: selbst Blöcke stellen in diesen Szenen, Helfen in der Defense (frühestens 0.10). Ab 0.9 soll die Beziehung mitbestimmen, ob man übersehen wird.
+- Nicht enthalten, von Lukas gestrichen oder später: selbst Blöcke stellen in diesen Szenen, Helfen in der Defense (frühestens 0.10). Seit 0.9 bestimmt der Teamwert mit, ob man übersehen wird.
 
 ## App und Veröffentlichen (seit 0.7)
 - `version.js` ist die einzige Stelle für die Versionsnummer. `sw.js` liest sie mit: neue Nummer = alle Dateien werden neu geladen und auf einen Schlag getauscht. **Ohne neue Nummer sehen installierte Apps die Änderung nicht.**
@@ -150,7 +162,8 @@ Lukas' Auftrag vom 22.12.2026. Alles in `ohneball.js`, Stellwerte `OB`, Aufstell
 6. ~~0.7 College-Karriere und App~~ fertig, Lukas testet.
    ~~0.8 NBA~~ fertig, Lukas testet.
    ~~0.8.1 Szenen ohne Ball~~, ~~0.8.2 College-Feedback~~ fertig, Lukas testet.
-   Danach: 0.9 neben dem Feld (Verträge, Beziehungen, Interviews, Sponsoren), 0.10 Trades, Auszeichnungen, Hall of Fame, Markenzeichen ab Wert 90, Varianten der Gegner-Defense.
+   ~~0.9 Beziehungen, Interviews, Sponsoren~~ fertig, Lukas testet.
+   Danach: 0.9.1 Verträge, Geld, Stab, Zuhause; 0.10 Trades, Auszeichnungen, Hall of Fame, Markenzeichen ab Wert 90, Varianten der Gegner-Defense.
 7. Vorgemerkt: Nach Defensiv-Rebound oder Steal manchmal direkt weiterspielen (Idee Lukas). Freiplatz: Ball erst hinter die Dreierlinie, dann neuer Angriff. Halle: ab und zu ein Fastbreak in Überzahl.
 8. **1.0 Karriere** (Entscheidungen von Lukas, 22.12.2026):
    - Einzelspieler-Karriere bis in die NBA, dort bis Titel und Hall of Fame. Reiner 3-gegen-3-Streetball werde schnell langweilig.
@@ -162,7 +175,11 @@ Lukas' Auftrag vom 22.12.2026. Alles in `ohneball.js`, Stellwerte `OB`, Aufstell
 Langfristige Ideen von Lukas: eigener Rebound-Wert als Stat; Mitspieler mit eigenen Werten (auch Defense) traden und verpflichten, eigenes Team aufstellen.
 
 ## Offen
-- Fragen an Lukas zu 0.8.2:
+- Fragen an Lukas zu 0.9:
+  1. Verändert der Coach-Auftrag, wie du spielst, oder ignorierst du ihn?
+  2. Fallen dir die Antworten im Interview schwer, und sind es genug oder zu viele?
+  3. Merkst du auf dem Feld, ob das Team dich mag?
+- Fragen zu 0.8.2:
   1. Triffst du jetzt ungefähr jeden dritten freien Dreier, oder ist das grüne Feld zu klein geworden?
   2. Erkennst du die Spielzüge des Gegners, und lohnt es sich, Pässe zuzustellen?
   3. Klingen die Dialoge jetzt natürlich, und fehlt dir auf einem Bildschirm etwas?
