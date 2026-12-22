@@ -145,7 +145,7 @@ Object.assign(Sim.prototype,{
   const u=clamp(s.t/s.T,0,1); s.mp=u*s.pt;
   if(s.fk){ m.vx*=.92; m.vz*=.92; if(u>=.56){ m.shot=null; m.fakeT=.15; this.emit('oppFake'); this.zieh(this.onBall.air||this.onBall.land>0); } return; }
   if(s.lay){ m.vx=(lerp(s.sx,s.tx,u)-m.x)*20; m.vz=(lerp(s.sz,s.tz,u)-m.z)*20; m.y=(s.dunk?1:.6)*Math.sin(clamp((u-.3)/.7,0,1)*Math.PI/2); }
-  else { m.vx*=.94; m.vz*=.94; m.y=.46*Math.sin(clamp((u-.36)/.64,0,1)*Math.PI/2); }
+  else { m.vx*=.94; m.vz*=.94; m.y=this.ft?0:.46*Math.sin(clamp((u-.36)/.64,0,1)*Math.PI/2); }
   s.y0=m.y; if(s.t<s.T) return;
   const d=hyp(s.sx,s.sz),c=this.contest(m),three=!s.lay&&!this.ft&&this.isThree(m),rd=rimD(m)||1; let by=null;
   for(const q of this.D){ if(!q.air||q.reb||q.y<GEG.blockHoehe||(q===this.hero&&q.vy<GEG.blockSpaet)) continue; // zu früh gesprungen: schon auf dem Weg nach unten

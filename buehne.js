@@ -51,6 +51,8 @@ class Buehne{
   this.trail=Array.from({length:12},()=>{ const m=new THREE.Mesh(sph(.12),new THREE.MeshBasicMaterial({color:0xffe27a,transparent:true,opacity:0,depthWrite:false})); S.add(m); return m; }); this.tp=[]; this.hot=0;
   // Ringe unter Figuren
   this.rings=[0,1,2,3,4].map(i=>{ const m=new THREE.Mesh(new THREE.RingGeometry(i?.52:.56,i?.64:.72,40),new THREE.MeshBasicMaterial({color:0xffffff,transparent:true,opacity:.9,depthWrite:false})); m.rotation.x=-Math.PI/2; m.position.y=.025+i*.002; S.add(m); return m; });
+  // Platz für den eigenen Screen
+  this.platz=new THREE.Mesh(new THREE.RingGeometry(.4,.56,40),new THREE.MeshBasicMaterial({color:0x8df0ff,transparent:true,opacity:0,depthWrite:false})); this.platz.rotation.x=-Math.PI/2; this.platz.position.y=.036; S.add(this.platz);
   this.wave=new THREE.Mesh(new THREE.RingGeometry(.8,1,48),new THREE.MeshBasicMaterial({color:0xffffff,transparent:true,opacity:0,depthWrite:false})); this.wave.rotation.x=-Math.PI/2; this.wave.position.y=.03; S.add(this.wave); this.wt=1;
   // Schatten am Landepunkt eines Abprallers
   this.mark=new THREE.Mesh(new THREE.CircleGeometry(.42,28),new THREE.MeshBasicMaterial({color:0x14103c,transparent:true,opacity:0,depthWrite:false})); this.mark.rotation.x=-Math.PI/2; this.mark.position.y=.022; S.add(this.mark);

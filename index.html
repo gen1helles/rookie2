@@ -2,8 +2,12 @@
 <html lang="de">
 <head>
 <meta charset="utf-8">
-<title>Rookie 2</title>
-<meta name="claude:search" content="Prototyp eines Basketballspiels fürs Handy im Hochformat: 3 gegen 3 auf einem bunten Freiplatz am Abend oder als Test 4 gegen 4 und 5 gegen 5 in der Halle, von schräg oben gesehen, mit ganzen Partien gegen sechs Teams mit eigenem Stil, vier Schwierigkeitsstufen und Statistik. Man steuert den Guard mit dem Daumen-Joystick, spielt Crossover, Pump Fake, Screen und Pass, wirft mit einem Shot-Meter und verteidigt mit Steal, Block und Rebound. Ähnlich wie New Star Soccer und NBA Street, mit 3D-Figuren im Chibi-Stil.">
+<title>Rookie 2: Legacy</title>
+<link rel="manifest" href="manifest.json">
+<link rel="icon" type="image/png" sizes="192x192" href="icon/icon-192.png">
+<link rel="apple-touch-icon" href="icon/icon-192.png">
+<meta name="theme-color" content="#2a1650">
+<meta name="claude:search" content="Prototyp eines Basketballspiels fürs Handy im Hochformat: 3 gegen 3 auf einem bunten Freiplatz am Abend oder 5 gegen 5 in der Halle, von schräg oben gesehen, mit ganzen Partien gegen sechs Teams mit eigenem Stil, vier Schwierigkeitsstufen und Statistik. Man steuert den Guard mit dem Daumen-Joystick, spielt Crossover, Pump Fake, Screen und Pass, stellt selbst Screens, wirft mit einem Shot-Meter und verteidigt mit Steal, Block und Rebound. Ähnlich wie New Star Soccer und NBA Street, mit 3D-Figuren im Chibi-Stil.">
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Kanit:ital,wght@0,500;0,700;1,800&display=swap" rel="stylesheet">
@@ -36,7 +40,7 @@ button:focus-visible,input:focus-visible{outline:3px solid #fff;outline-offset:3
 #schleier{position:fixed;inset:0;z-index:4;background:var(--nacht);opacity:0;pointer-events:none;transition:opacity .16s}
 .blatt{position:fixed;inset:auto 0 0 0;z-index:5;background:var(--nacht);border-radius:26px 26px 0 0;padding:22px 20px 24px;max-height:86%;overflow-y:auto;touch-action:pan-y}
 .blatt>*{max-width:460px;margin-inline:auto}
-h1,h2{font:italic 800 44px/1 Kanit,sans-serif;margin:0 auto 8px;color:var(--gelb)}h2{font-size:34px}p{margin:0 auto 14px}
+h1,h2{font:italic 800 44px/1 Kanit,sans-serif;margin:0 auto 8px;color:var(--gelb)}h2{font-size:34px}#titel{font-size:min(44px,11vw);white-space:nowrap}p{margin:0 auto 14px}
 .steu{display:grid;grid-template-columns:auto 1fr;gap:5px 14px;margin:0 auto 16px;font-size:15.5px;line-height:1.3}.steu dt{font-weight:700;color:#fff}.steu dd{margin:0;color:#d9d3f5}
 .gross{display:block;width:100%;min-height:58px;border-radius:16px;background:var(--gelb);color:#2a1650;font:italic 800 24px/1 Kanit,sans-serif;box-shadow:0 5px 0 #c98f14;margin-top:12px}.gross:active{transform:translateY(3px);box-shadow:0 2px 0 #c98f14}
 .leise{display:block;width:100%;min-height:48px;background:#34318099;border-radius:14px;margin-top:12px;font-weight:700}
@@ -46,7 +50,7 @@ h1,h2{font:italic 800 44px/1 Kanit,sans-serif;margin:0 auto 8px;color:var(--gelb
 .wahl{display:grid;grid-template-columns:48px 1fr 48px;gap:8px;margin-bottom:12px}.wahl button{background:#343180;border-radius:14px;font:italic 800 26px/1 Kanit,sans-serif}
 #tKarte{background:#2b2866;border-radius:14px;border-left:12px solid var(--rot);padding:9px 12px 10px;min-height:104px}#tKarte b{display:flex;justify-content:space-between;align-items:baseline;gap:8px;font:italic 800 25px/1.1 Kanit,sans-serif;color:#fff}#tKarte b i{font:700 15px/1 Kanit,sans-serif;color:#d9d3f5;white-space:nowrap}#tKarte span{display:block;font-size:15.5px;line-height:1.3;color:#d9d3f5;margin-top:4px}
 .stufen{display:grid;grid-template-columns:repeat(4,1fr);gap:8px}.stufen button{min-height:48px;border-radius:14px;background:#343180;font-weight:700;padding:0 2px}.stufen button[aria-pressed=true]{background:var(--creme);color:#2a1650}
-.orte{grid-template-columns:repeat(3,1fr);margin-bottom:12px}.orte button{line-height:1.15;min-height:54px}.orte small{display:block;font-weight:500;font-size:14px}
+.orte{grid-template-columns:repeat(2,1fr);margin-bottom:12px}.orte button{line-height:1.15;min-height:54px}.orte small{display:block;font-weight:500;font-size:14px}
 summary{min-height:48px;display:flex;align-items:center;justify-content:center;font-weight:700;cursor:pointer}details .steu{margin-top:6px}
 h3{font:700 17px/1.2 Kanit,sans-serif;margin:20px auto 6px;color:#fff}.liste{display:grid;gap:0}.liste div{display:grid;grid-template-columns:14px 1fr auto;gap:10px;align-items:center;min-height:36px;border-top:1px solid #ffffff1f;font-size:15.5px}.liste i{width:14px;height:14px;border-radius:4px}.liste b{font-variant-numeric:tabular-nums}.liste small{color:#d9d3f5;font-size:14px}
 .v{font-size:13px;color:#a9a3d8;text-align:center;margin:14px auto 0}
@@ -68,7 +72,7 @@ h3{font:700 17px/1.2 Kanit,sans-serif;margin:20px auto 6px;color:#fff}.liste{dis
 <button class="akt" id="block" hidden>Screen</button>
 <div id="schleier"></div>
 <section class="blatt" id="start">
- <h1 id="titel">Freiplatz</h1>
+ <h1 id="titel">Rookie 2: Legacy</h1>
  <div class="stufen orte" id="orte" role="group" aria-label="Spielort"></div>
  <div class="wahl"><button id="tL" aria-label="Voriger Gegner">‹</button><div id="tKarte" aria-live="polite"></div><button id="tR" aria-label="Nächster Gegner">›</button></div>
  <div class="stufen" id="stufen" role="group" aria-label="Schwierigkeit"></div>
@@ -81,16 +85,18 @@ h3{font:700 17px/1.2 Kanit,sans-serif;margin:20px auto 6px;color:#fff}.liste{dis
   <dt>Wurf halten</dt><dd>im Grünen loslassen, nah am Korb Layup oder Dunk</dd>
   <dt>Wurf antippen</dt><dd>Pump Fake</dd>
   <dt>Mitspieler antippen</dt><dd>Pass (oder vom Wurf-Knopf in seine Richtung wischen)</dd>
-  <dt>Screen</dt><dd>ein Mitspieler stellt sich deinem Gegner in den Weg</dd>
+  <dt>Screen mit Ball</dt><dd>ein Mitspieler stellt sich deinem Gegner in den Weg</dd>
+  <dt>Screen ohne Ball</dt><dd>du stellst ihn selbst: Lauf auf den blauen Ring neben dem Gegner deines Mitspielers. Er zieht vorbei, du rollst zum Korb oder gehst nach außen</dd>
   <dt>In der Defense</dt><dd>derselbe Knopf ist je nach Lage Steal, Block oder Rebound</dd>
  </dl></details>
- <p class="v" id="best">Prototyp 0.5.1</p>
+ <p class="v" id="best">Prototyp 0.6</p>
 </section>
 <section class="blatt" id="ein" hidden>
  <h2>Einstellungen</h2>
- <p>Probier ruhig Extreme aus: So fühlt sich später ein Karrierestart oder ein Star an.</p>
- <label class="reg">Wurf<input type="range" min="5" max="99" id="shot"><b></b></label>
- <label class="reg">Layup<input type="range" min="5" max="99" id="lay"><b></b></label>
+ <p>Probier ruhig Extreme aus, zum Beispiel einen Shooter mit viel Dreier. Midrange zählt auch für Freiwürfe.</p>
+ <label class="reg">Nah am Korb<input type="range" min="5" max="99" id="lay"><b></b></label>
+ <label class="reg">Midrange<input type="range" min="5" max="99" id="mid"><b></b></label>
+ <label class="reg">Dreier<input type="range" min="5" max="99" id="drei"><b></b></label>
  <label class="reg">Dribbling<input type="range" min="5" max="99" id="drib"><b></b></label>
  <label class="reg">Tempo<input type="range" min="5" max="99" id="speed"><b></b></label>
  <label class="reg">Gegner<input type="range" min="0" max="99" id="lvl"><b></b></label>

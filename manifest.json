@@ -1,0 +1,18 @@
+{
+  "name": "Rookie 2: Legacy",
+  "short_name": "Rookie 2",
+  "description": "Basketball fürs Handy: 3 gegen 3 auf dem Freiplatz, 5 gegen 5 in der Halle.",
+  "lang": "de",
+  "start_url": "./",
+  "scope": "./",
+  "display": "fullscreen",
+  "orientation": "portrait",
+  "background_color": "#2a1650",
+  "theme_color": "#2a1650",
+  "icons": [
+    { "src": "icon/icon-192.png", "sizes": "192x192", "type": "image/png", "purpose": "any" },
+    { "src": "icon/icon-512.png", "sizes": "512x512", "type": "image/png", "purpose": "any" },
+    { "src": "icon/maskable-192.png", "sizes": "192x192", "type": "image/png", "purpose": "maskable" },
+    { "src": "icon/maskable-512.png", "sizes": "512x512", "type": "image/png", "purpose": "maskable" }
+  ]
+}
