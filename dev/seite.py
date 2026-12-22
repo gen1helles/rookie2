@@ -15,3 +15,5 @@ def open_page(p,w=390,h=800,dpr=1.5,sw='block',init=''):
     pg.add_init_script('window.__test=true;'+init)
     pg.goto('http://127.0.0.1:%d/index.html'%srv.server_port); pg.wait_for_function('window.__G',timeout=60000)
     return b,pg,errs
+# Klappt auf den Karriere-Bildschirmen „Mehr“ auf
+AUF="document.querySelectorAll('#kar details').forEach(d=>{d.open=true})"

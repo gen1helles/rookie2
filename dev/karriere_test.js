@@ -1,7 +1,7 @@
 // Spielt ganze College-Saisons ohne Bild: node dev/karriere_test.js Anzahl [gut|mittel|schwach]. Mit abbruch als 3. Wort wird bei jedem 5. Angriff mittendrin „die App geschlossen“ und neu geladen.
 const {Sim,DT,dist,hyp}=require('../gegner.js'),KR=require('../karriere.js'),{mk}=require('./bots.js'),D=require('./bots_def.js'),{ohne}=require('./bots_ohne.js');
 const N=+process.argv[2]||10,A=process.argv[3]?[process.argv[3]]:['gut','mittel','schwach'],AB=process.argv[4]==='abbruch';
-const ART={gut:{ohne:['liest'],off:['klug+','klug+','pick','dish'],def:['klug'],j:.03,druck:0},mittel:{ohne:['liest','raus','cut','sofort'],off:['klug','dish','roll','gerade+'],def:['folgt','klaut','klug'],j:.05,druck:.1},schwach:{ohne:['sofort','cut','wartet'],off:['gerade','sofort','cross'],def:['ball','wild','steht'],j:.08,druck:.3}};
+const ART={gut:{ohne:['liest'],off:['klug+','klug+','pick','dish'],def:['klug'],j:.015,druck:0},mittel:{ohne:['liest','raus','cut','sofort'],off:['klug','dish','roll','gerade+'],def:['folgt','klaut','klug'],j:.025,druck:.1},schwach:{ohne:['sofort','cut','wartet'],off:['gerade','sofort','cross'],def:['ball','wild','steht'],j:.045,druck:.3}};
 const pick=a=>a[Math.floor(Math.random()*a.length)], g=()=>{let u=0;for(let i=0;i<6;i++)u+=Math.random();return (u-3)/.707};
 function angriff(K,art){ const S=K.spiel,s=new Sim({...KR.params(K),def:S.side==='def',ft:S.ft}),a=ART[art],b=s.ft?null:s.ob?ohne(pick(a.ohne),a.j,pick(a.off)):s.def?D.mk(pick(a.def)):mk(pick(a.off),a.j); let ziel=0,k=0; const zu=AB&&Math.random()<.2?Math.floor(Math.random()*500):-1;
  if(!s.ft) s.phase='live'; KR.live(K,s);

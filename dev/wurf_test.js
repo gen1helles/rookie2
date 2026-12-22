@@ -1,0 +1,5 @@
+// Trefferquoten nach Wert, Bedrängung und Genauigkeit des Daumens: node dev/wurf_test.js [Streuung in ms, Standard 15]. Ziele stehen bei FELD in sim.js.
+const {Sim}=require('../gegner.js'),SD=(+process.argv[2]||15)/1000,g=()=>{let u=0;for(let i=0;i<6;i++)u+=Math.random();return (u-3)/.707};
+function quote(art,wert,c,wie='',N=20000){ let t=0,gr=0; const s=new Sim({ort:'halle',n:5,lvl:.3,st:{lay:wert,mid:wert,drei:wert}}),h=s.hero; s.contest=()=>c; s.kontakt=s.launch=s.swat=()=>{}; for(const b of s.B) b.x=99;
+ for(let i=0;i<N;i++){ h.x=0; h.z={nah:1.3,mid:4.5,drei:6.95}[art]; h.shot={t:0,mp:0,lay:art==='nah',fill:art==='nah'?.76:.8,pt:.8,mv:0,cs:wie==='pass',dr:wie==='dribbel'}; s.shoot(.8+g()*SD/h.shot.fill); t+=s.last.made; gr+=s.last.gr==='perfekt'; } return Math.round(t/N*100)+' ('+Math.round(gr/N*100)+' grün)'; }
+for(const a of ['drei','mid','nah']){ console.log(a.padEnd(5),[.44,.5,.7,.9,.99].map(w=>Math.round(w*100)+': frei '+quote(a,w,0)+', bedrängt '+quote(a,w,.75)).join(' | ')); if(a!=='nah') console.log('      Wert 50 nach Pass '+quote(a,.5,0,'pass')+', nach Dribbling '+quote(a,.5,0,'dribbel')); }

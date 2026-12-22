@@ -23,6 +23,14 @@ const FOUL={poke:.35,lay:[.2,.12],wurf:[.07,.04],nah:1.05};
 const TM0={tempo:1,ruhe:1,zug:{},mut:0,drei:0,zwei:0,lay:0,kontakt:0,kraft:0,cuts:1,fuss:1,voll:HELP.voll,kurz:HELP.kurz,ring:0,rot:0,poke:1,hand:0,block:0,biss:0,foul:1,reb:0};
 /* Eigener Screen: seit Abstand zum Verteidiger, tief so weit Richtung Korb, haengt Tempo seines Verteidigers am Screen, stoppt so oft tritt Lukas' eigener Verteidiger dem Ballführer entgegen (dann ist Lukas frei), sonst bleibt er bei Lukas; drunter so oft läuft der Verteidiger des Ballführers hinter dem Screen durch (lässt den Wurf frei) statt hinterher (lässt den Weg zum Korb frei); fang ab hier steht man automatisch, warten so lange hält der Mitspieler den Ball, steht Mindestdauer, eng so nah muss sein Verteidiger dran sein, blick alle x Sekunden entscheidet er neu, ich Vorliebe für den Pass zurück zu Lukas */
 const PICK={drunter:.4,seit:.85,tief:.18,haengt:.45,stoppt:.5,fang:.55,warten:4,steht:.3,eng:1.9,blick:.09,tempo:[4.95,4.6],ich:.15};
+/* Wurf des Spielers. Halbe Breite des grünen Feldes im Meter, je [bei Wert 50, bei Wert 90]. Grün trifft immer, deshalb steckt die Schwierigkeit in der Breite.
+   Ziele bei Wert 50, frei / bedrängt: Dreier 35 / 10 %, Midrange 45 / 20 %, nah am Korb 65 / 35 % (gemessen mit einem Testspieler, der im Schnitt 15 ms streut: dev/wurf_test.js).
+   eng so viel schließt sich das Feld bei voller Bedrängung, gelb = Breite und Quote daneben, pass / dribbel Feld direkt nach einem Pass oder nach einem Crossover, lauf aus dem Lauf, dunkFrei = beim Absprung höchstens so bedrängt und so viel Platz auf dem Weg: Dann ist der Dunk sicher, t Sekunden vom Drücken bis zur Mitte des Feldes */
+const FELD={nah:[.0118,.021],mid:[.0077,.0165],drei:[.006,.013],eng:{nah:.36,mid:.5,drei:.68},gelb:{nah:[1.5,.024,.5,.3],mid:[1.5,.02,.36,.12],drei:[1.5,.018,.3,.06]},pass:1.25,dribbel:.7,lauf:.35,dunkFrei:[.45,.8],fill:{lay:.76,dunk:.8,wurf:.8}};
+/* So oft wird ein bedrängter Wurf geblockt, wenn ein Verteidiger nah dran in der Luft ist (schwach, stark). Gemessen über alle bedrängten Würfe: nah 12 %, Midrange 5 %, Dreier 2 % */
+const BLOCK={nah:[.12,.2],mid:[.05,.09],drei:[.02,.04],weite:1.25};
+/* Ankle Breaker: Schwelle und Streuung. lern: Jeder weitere im selben Spiel klappt seltener, weil sich der Verteidiger darauf einstellt */
+const ANKLE={ab:1,streu:.9,lern:.62,beat:.92};
 const FTX=[[2.95,.6],[-2.95,.6],[2.95,1.7],[-2.95,1.7],[4.4,5.6]], FTX5=[[2.95,.6],[-2.95,.6],[2.95,1.7],[-2.95,1.7],[4.4,6.6],[-4.4,6.6],[2.95,2.8],[-2.95,2.8],[5.8,4.4]];
 /* Spielorte: hw/z0/z1 wie weit die Spieler laufen, aus die Linien [Seite, Grundlinie, vorne], r3 Dreierlinie (r3x in den Ecken bis z=r3z), uhr Shot Clock, start Abstand beim Check Ball, spots freie Plätze ohne Ball,
    form Aufstellungen je Spielerzahl für O[1], O[2] (Center, stellt den Screen), O[3], O[4]. Die Halle hat echte FIBA-Maße. */
@@ -37,9 +45,10 @@ const ORTE={
 
 /* Neben den Wurfwerten: pas Passtempo und Risiko abgefangener Pässe, def Steal, Block und Bedrängen, reb Griffweite im Sprung. .5 = neutral, so läuft das freie Spiel.
    wir (nur Karriere): wurf Zuschlag auf die Quote der Mitspieler, def Zuschlag auf ihre Stärke in der Defense.
+   plus (nur Karriere): Zuschlag auf die Stärke einzelner Gegner {Index:Zuschlag}, für Stars. anks: So viele Ankle Breaker gab es in diesem Spiel schon.
    gr (nur Karriere): Breite der Zonen im Meter, 1 = ausgeruht. knick (nur Karriere): Ab 85 wächst das grüne Feld kaum noch. anp (nur Playoffs): So stark stellt sich der Gegner auf nah, mid und drei ein (0..1), sein Mann steht dann anders. */
 class Sim{
- constructor(o={}){ this.st={lay:.5,mid:.5,drei:.5,drib:.5,speed:.5,pas:.5,def:.5,reb:.5,...o.st}; this.wir={wurf:0,def:0,...o.wir}; this.gr=o.gr??1; this.knick=!!o.knick; this.anp=o.anp||null; this.lvl=o.lvl??.45; this.def=!!o.def; this.C=ORTE[o.ort||'frei']; this.n=o.n||3; this.mlvl=o.mlvl??.45; this.zufall=o.mlvl==null; this.tm={...TM0,...o.tm}; this.ev=[]; this.ft=o.ft?{n:o.ft,von:o.ft,t:0}:null; this.obOpt=o.ohne&&!this.def&&!this.ft&&this.n>3?o.ohne:null; this.reset(); }
+ constructor(o={}){ this.st={lay:.5,mid:.5,drei:.5,drib:.5,speed:.5,pas:.5,def:.5,reb:.5,...o.st}; this.wir={wurf:0,def:0,...o.wir}; this.gr=o.gr??1; this.plus=o.plus||null; this.anks=o.anks||0; this.knick=!!o.knick; this.anp=o.anp||null; this.lvl=o.lvl??.45; this.def=!!o.def; this.C=ORTE[o.ort||'frei']; this.n=o.n||3; this.mlvl=o.mlvl??.45; this.zufall=o.mlvl==null; this.tm={...TM0,...o.tm}; this.ev=[]; this.ft=o.ft?{n:o.ft,von:o.ft,t:0}:null; this.obOpt=o.ohne&&!this.def&&!this.ft&&this.n>3?o.ohne:null; this.reset(); }
  emit(type,d={}){ this.ev.push({type,...d}); }
  mk(team,i,x,z){ return {team,i,x,z,vx:0,vz:0,y:0,vy:0,air:false,a:team==='a'?Math.PI:0,mode:'idle',stun:0,fall:0,land:0,shot:null,seed:Math.random()*9,act:'spot',actT:0,hands:0,touch:0,poke:null,pokeCd:1.2,see:0,reb:null,dr:null}; }
  reset(){
@@ -48,29 +57,32 @@ class Sim{
   const o=this.def?'b':'a',v=this.def?'a':'b';
   this.O=[this.mk(o,0,rand(-1,1),this.C.start),...f.map((q,i)=>this.mk(o,i+1,q[0]*m,q[1]))]; this.H=this.O[0];
   this.D=this.O.map((p,i)=>{ const d=rimD(p)||1,g=i?1.5:1.9; const q=this.mk(v,i,p.x-p.x/d*g,p.z-p.z/d*g); q.man=p; q.a=0; return q; }); for(const p of this.O) p.a=Math.PI;
-  this.A=this.def?this.D:this.O; this.B=this.def?this.O:this.D; for(const p of this.O) p.spot=[p.x,p.z];
+  this.A=this.def?this.D:this.O; this.B=this.def?this.O:this.D; for(const p of this.O) p.spot=[p.x,p.z]; if(this.plus) for(const i in this.plus) if(this.B[i]) this.B[i].plus=this.plus[i];
   this.all=[...this.A,...this.B]; this.hero=this.A[0]; this.ball={st:'drib',holder:this.H,x:this.H.x,y:1,z:this.H.z};
   this.inp={x:0,z:0,m:0}; this.hist=[]; this.lv={x:0,z:0}; this.side=1; this.cutCd=0; this.cutT=9; this.cuts=0; this.fakes=0; this.burst=0; this.still=0; this.stopT=0;
-  this.helpT=0; this.helper=null; this.helpArt=null; this.rot=null; this.passer=null; this.catchT=9; this.scr=null; this.scrCd=0; this.cutAt=rand(3,6.5); this.stuck=0; this.miss=null; this.ank=0; this.hesN=0; this.hes=0; this.call=0; this.land=null; this.sf=null; this.jagd=null; this.pk=null; this.ob=null; this.kontaktH=!this.def; if(this.def) this.defReset(); if(this.ft) this.ftReset(); if(this.obOpt) this.obReset();
+  this.helpT=0; this.helper=null; this.helpArt=null; this.rot=null; this.passer=null; this.catchT=9; this.scr=null; this.scrCd=0; this.cutAt=rand(3,6.5); this.stuck=0; this.miss=null; this.ank=0; this.hesN=0; this.hes=0; this.call=0; this.land=null; this.sf=null; this.jagd=null; this.pk=null; this.ob=null; this.kontaktH=!this.def; this.sz=null; if(this.def) this.defReset(); if(this.ft) this.ftReset(); if(this.obOpt) this.obReset();
  }
  /* Stil des Teams, das gerade verteidigt (das eigene ist neutral), und Reboundstärke der Gegner */
  get dtm(){ return this.def?TM0:this.tm; }
+ /* Stärke eines einzelnen Gegners */
+ lvOf(p){ return clamp(this.lvl+(p&&p.plus||0),0,1); }
  get rebL(){ return clamp(this.lvl+this.tm.reb,0,1); }
  /* ---------- Eingaben ---------- */
  isThree(p){ const C=this.C; return p.z>C.r3z?hyp(p.x,p.z)>C.r3:Math.abs(p.x)>C.r3x; }
  get led(){ return this.ball.holder===this.H; }
  get onBall(){ return this.D.find(d=>d.man===this.H)||this.D[0]; }
  get mine(){ return this.ball.holder===this.hero; }
- press(){
+ /* vor = Sekunden, die seit dem letzten Schritt der Logik vergangen sind (spiel.js). So zählt der echte Zeitpunkt des Daumens und nicht der des nächsten Bildes. */
+ press(vor=0){
   const h=this.hero; if(this.over) return; if(this.phase==='ready') this.phase='live'; if(this.def){ this.pressDef(); return; }
   if(this.ft&&!this.mine) return;
   if(!this.mine){ const st=this.ball.st; if(this.ob&&st==='pass'&&this.ball.to===h){ this.fang=1; return; } if(this.ohne){ this.fang=1; this.obRuf(); return; } if(st==='shot'||st==='loose') this.rebound(); else this.call=.6; return; }
   if(h.reb){ h.reb.buf=1; return; }
   if(h.shot||h.air) return;
   const d=rimD(h), sp=hyp(h.vx,h.vz), to=sp>.5?-(h.x*h.vx+h.z*h.vz)/(d*sp):0, lay=!this.ft&&(d<1.7||(d<3.1&&to>.3&&sp>1.5));
-  h.shot={t:0,mp:0,lay,fill:lay?.56:.8,pt:.8,mv:clamp(sp/5,0,1),sx:h.x,sz:h.z,cs:this.catchT<.9};
+  h.shot={t:-vor,mp:0,lay,fill:lay?FELD.fill.lay:FELD.fill.wurf,pt:.8,mv:clamp(sp/5,0,1),sx:h.x,sz:h.z,cs:this.catchT<.9,dr:this.cutT<.9&&this.catchT>this.cutT};
   if(lay){ let ux=h.x/d,uz=h.z/d; if(uz<.15){ uz=.15; const l=hyp(ux,uz); ux/=l; uz/=l; } h.shot.tx=ux*.72; h.shot.tz=uz*.72;
-   if(d>1.2&&sp>2.6&&to>.55){ const a=this.dunkArt(); if(a){ h.shot.dunk=a; h.shot.fill=.64; h.shot.tx=ux*.55; h.shot.tz=uz*.55; } } }
+   if(d>1.2&&sp>2.6&&to>.55){ const a=this.dunkArt(); if(a){ h.shot.dunk=a; h.shot.frei=this.contest(h)<FELD.dunkFrei[0]&&this.lane(h,{x:0,z:.3})>FELD.dunkFrei[1]; h.shot.fill=FELD.fill.dunk; h.shot.tx=ux*.55; h.shot.tz=uz*.55; } } }
   for(const b of this.B) b.see=dist(b,h)<2.6?lerp(.3,.13,this.lvl)*.7+.04:0;
   this.emit('windup',{lay});
  }
@@ -89,11 +101,11 @@ class Sim{
   const r=h.reb,b=this.ball; h.reb=null; this.lv.x=this.lv.z=0; if(this.mine){ if(r.buf) this.press(); return; }
   h.land=.2; if(!this.over&&(b.st==='loose'||b.st==='shot')) this.emit('rebMiss',{why:b.st==='loose'&&r.near>.85?'weit':'früh'});
  }
- release(){
+ release(vor=0){
   const h=this.hero,s=h.shot; this.call=0; this.fang=0; if(h.reb) h.reb.buf=0; if(!s||s.done||s.pend) return;
   if(!s.lay&&s.mp<.3){ h.shot=null; if(this.ft) return; h.fakeT=.3; this.fakes++; this.fakeAt=this.t; this.emit('fake'); return; }
   if(s.lay&&s.mp<.3){ s.auto=true; return; }
-  this.shoot(s.mp);
+  this.shoot(s.mp+vor/s.fill);
  }
  /* Screen-Knopf: mit Ball einen rufen, ohne Ball selbst einen stellen */
  screen(){
@@ -150,18 +162,21 @@ class Sim{
  anpHier(r){ const a=this.anp; return !a?0:r>this.C.r3-.2?a.drei:r>2.9?a.mid:a.nah; }
  feld(v){ return this.knick&&v>.85?.85+(v-.85)*.2:v; }
  win(c){
-  const h=this.hero,s=h.shot,d=rimD(h); if(s&&s.lay){ const p=(.07+.05*this.feld(this.st.lay))*(1-.7*c)*this.gr; return {p,g:p*2.3+.03}; }
-  let p=(.02+.044*this.feld(this.wert(h)))*clamp(1.2-(d-3)*.1,.35,1.2)*(1-.64*c); if(s){ p*=1-.28*s.mv; if(s.cs) p*=1.18; if(this.ft) p*=1.3; } p*=this.gr; return {p,g:p*2.5+.022};
+  const h=this.hero,s=h.shot,d=rimD(h),lay=s&&s.lay, art=lay?'nah':!this.ft&&this.isThree(h)?'drei':'mid', v=this.feld(this.wert(h,lay)), G=FELD.gelb[art];
+  if(lay&&s.frei) return {p:1.2,g:1.2,q:[1,1]}; // freier Dunk: alles grün
+  let p=Math.max(.35*FELD[art][0],lerp(FELD[art][0],FELD[art][1],(v-.5)/.4))*(1-FELD.eng[art]*Math.min(1,c/.78)); if(!lay) p*=art==='drei'?clamp(1-(d-7)*.12,.4,1.05):clamp(1-(d-4.5)*.07,.8,1.15);
+  if(s&&!lay){ p*=1-FELD.lauf*s.mv; if(s.cs) p*=FELD.pass; else if(s.dr) p*=FELD.dribbel; if(this.ft) p*=2; } p*=this.gr;
+  return {p,g:p*G[0]+G[1]*(1-.35*c),q:[G[2],G[3]]}; // q: Quote am inneren und äußeren Rand des gelben Feldes
  }
  /* ---------- Wurf ---------- */
  shoot(mp){
   if(this.over){ this.hero.shot=null; return; }
   const h=this.hero,s=h.shot,c=this.contest(h),w=this.win(c),r=mp-s.pt,ar=Math.abs(r),d=rimD(h),three=!this.ft&&this.isThree(h), val=this.wert(h,s.lay);
-  let gr,p; if(ar<=w.p){ gr='perfekt'; p=1; } else if(ar<=w.g){ gr='gut'; const q=(ar-w.p)/(w.g-w.p); p=lerp(s.lay?.86:.7,s.lay?.5:.28,q)+(val-.5)*.25-c*.42-(s.lay?0:Math.max(0,d-4)*.05); } else { gr=r<0?'früh':'spät'; p=s.lay?.12:.03; }
-  if(s.auto) { gr='gut'; p=.62+(val-.5)*.2-c*.45; }
-  let blk=null; if(c>.72&&(gr!=='perfekt'||(s.lay&&c>.95&&Math.random()<.4))) for(const b of this.B) if(b.air&&dist(b,h)<1.15&&Math.random()<.25+.45*this.lvl+this.tm.block+ANP.block*this.anpHier(d)) blk=b;
+  let gr,p; if(ar<=w.p){ gr='perfekt'; p=1; } else if(ar<=w.g){ gr='gut'; const q=(ar-w.p)/(w.g-w.p); p=lerp(...w.q,q)+(val-.5)*.3-Math.min(c,.8)*(s.lay?.35:.36); } else { gr=r<0?'früh':'spät'; p=(s.lay?.12:.03)*(1-c); }
+  if(s.auto&&w.p<1){ gr='gut'; p=.5+(val-.5)*.5-c*.45; }
+  let blk=null; if(c>.6&&gr!=='perfekt'&&!this.ft){ const b=this.B.filter(b=>b.air&&dist(b,h)<BLOCK.weite).sort((x,y)=>dist(x,h)-dist(y,h))[0]; if(b&&Math.random()<lerp(...BLOCK[s.lay?'nah':three?'drei':'mid'],this.lvOf(b))*(1+2*this.tm.block+ANP.block*this.anpHier(d))) blk=b; }
   const made=!blk&&Math.random()<p, dunk=!!s.dunk&&made; if(!blk) this.kontakt(h,s.lay,three);
-  this.last={gr,r,c,three,d,lay:s.lay,made,dunk,art:s.dunk||null}; this.emit('shot',this.last);
+  this.last={gr,r,w,c,three,d,lay:s.lay,made,dunk,art:s.dunk||null}; this.emit('shot',this.last);
   if(blk){ s.done=true; s.rel=this.t; this.swat(h,s,blk); return; }
   const los=()=>{ s.done=true; s.rel=this.t; s.hang=s.dunk?(made?HANG[s.dunk]:.04):0; this.launch(h,made,this.ft?1:three?3:2,r,s.lay,s.dunk); };
   if(s.dunk&&s.mp<s.pt) s.pend=los; else los(); // beim Dunk erst am Ring ankommen
@@ -205,7 +220,7 @@ class Sim{
   this.hist.push({x:h.x,z:h.z,vx:h.vx,vz:h.vz}); if(this.hist.length>90) this.hist.shift();
   this.cutCd-=dt; this.cutT+=dt; this.burst-=dt; this.catchT+=dt; this.scrCd-=dt; if(this.call>0) this.call-=dt;
   for(const p of this.all){ if(p.stun>0)p.stun-=dt; if(p.fall>0)p.fall-=dt; if(p.land>0)p.land-=dt; if(p.passT>0)p.passT-=dt; if(p.fakeT>0)p.fakeT-=dt; p.touch=Math.max(0,p.touch-dt); }
-  if(this.pk) this.pickStep(dt); if(this.def){ this.heroDef(dt); this.lead(dt); } else this.heroStep(dt); this.mates(dt); this.defense(dt);
+  if(this.sz) this.szTick(dt); if(this.pk) this.pickStep(dt); if(this.def){ this.heroDef(dt); this.lead(dt); } else this.heroStep(dt); this.mates(dt); this.defense(dt);
   for(const p of this.all){
    if(p.air){ p.vy-=10*dt; p.y+=p.vy*dt; if(p.y<=0){ p.y=0; p.air=false; p.vy=0; if(this.D.includes(p))p.land=.16; if(p.reb) this.rebLand(p); } }
    p.x+=p.vx*dt; p.z+=p.vz*dt; p.x=clamp(p.x,-this.C.hw,this.C.hw); p.z=clamp(p.z,this.C.z0,this.C.z1); }
@@ -236,11 +251,11 @@ class Sim{
  cross(hv,hs){
   const h=this.hero,d=this.B.reduce((a,q)=>dist(q,h)<dist(a,h)?q:a); this.cutCd=.5; this.cutT=0; this.side*=-1; this.burst=.36; const g=dist(d,h); let res='cut';
   if(g<2.5&&d.stun<=0&&!d.air&&this.phase==='live'){ const com=(d.vx*hv.x+d.vz*hv.z)/hs, nov=[1,.8,.62,.5][Math.min(3,this.cuts)];
-   const q=clamp(com/3.6,0,1.15)*(.62+.85*this.st.drib)*(1.22-.55*this.lvl)*nov*(1-ANP.cross*this.anpHier(rimD(h)));
-   if(com>.9){ this.cuts++; if(q*(this.ank?.45:1)>.84+Math.random()*.62){ d.stun=1.5; d.fall=1.35; d.vx*=.5; d.vz*=.5; res='ankle'; this.ank=1; } else if(q>.24+Math.random()*.26){ d.stun=.4; res='beat'; } } }
+   const q=clamp(com/3.6,0,1.15)*(.62+.85*this.st.drib)*(1.22-.55*this.lvOf(d))*nov*(1-ANP.cross*this.anpHier(rimD(h)));
+   if(com>.9){ this.cuts++; if(q*(this.ank?.45:1)*ANKLE.lern**this.anks>ANKLE.ab+Math.random()*ANKLE.streu){ d.stun=1.5; d.fall=1.35; d.vx*=.5; d.vz*=.5; res='ankle'; this.ank=1; } else if(q*ANKLE.beat**this.anks>.24+Math.random()*.26+(d.plus||0)){ d.stun=.4; res='beat'; } } }
   this.emit('cross',{res,d});
  }
- hesi(){ const h=this.hero,d=this.onBall; this.hes=0; this.burst=.4; if(dist(d,h)<2.3&&d.stun<=0&&Math.random()<(.45+.45*this.st.drib)*(1.1-.7*this.lvl)*(this.hesN?.5:1)){ d.stun=.32; this.emit('hesi',{ok:1,d}); } else this.emit('hesi',{}); this.hesN=1; }
+ hesi(){ const h=this.hero,d=this.onBall; this.hes=0; this.burst=.4; if(dist(d,h)<2.3&&d.stun<=0&&Math.random()<(.45+.45*this.st.drib)*(1.1-.7*this.lvOf(d))*(this.hesN?.5:1)){ d.stun=.32; this.emit('hesi',{ok:1,d}); } else this.emit('hesi',{}); this.hesN=1; }
  /* ---------- Mitspieler ---------- */
  /* Freier Platz an der Dreierlinie: weit weg vom Ballführer, nicht dort, wo schon ein anderer steht */
  platz(m){ const h=this.zug||this.H; let bs=m.spot,bv=-99; for(const s of this.C.spots){ const q={x:s[0],z:s[1]}; let v=Math.min(dist(q,h),5)+Math.min(dist(q,this.O[2]),4)*.6-dist(q,m)*.5; for(const p of this.O) if(p!==m&&p!==h&&p.i!==2&&hyp(p.spot[0]-s[0],p.spot[1]-s[1])<2.4) v-=9; if(v>bv){ bv=v; bs=s; } } return bs; }
@@ -248,9 +263,10 @@ class Sim{
  holt(p){ if(this.n<4) return true; if(!this.jagd){ const l=this.land||this.ball; this.jagd=new Set(); for(const [T,k] of [[this.O,2],[this.D,3]]) T.filter(q=>q!==this.hero).sort((a,c)=>dist(a,l)-dist(c,l)).slice(0,k).forEach(q=>this.jagd.add(q)); } return this.jagd.has(p); }
  mates(dt){
   const h=this.zug||this.H,b=this.ball;
-  const viele=this.n>3; for(const m of this.O.slice(1)){ const big=m.i===2,max=(big?4.5:4.9)*(this.def?this.tm.tempo:1); m.actT+=dt; let tx=m.spot[0],tz=m.spot[1],face=Math.atan2(b.x-m.x,b.z-m.z),fast=1;
+  const viele=this.n>3; for(const m of this.O){ if(m===this.H) continue; const big=m.i===2,max=(big?4.5:4.9)*(this.def?this.tm.tempo:1); m.actT+=dt; let tx=m.spot[0],tz=m.spot[1],face=Math.atan2(b.x-m.x,b.z-m.z),fast=1;
    if(m.shot){ this.mateShot(m,dt); continue; }
    if(b.st==='loose'&&!this.over){ const l=this.holt(m)?this.land||b:{x:m.spot[0],z:m.spot[1]}; this.steer(m,l.x,l.z,max*(b.t<.3?.25:.85),13,dt); this.turn(m,face,dt); continue; }
+   if(this.sz&&this.szLauf(m,dt)) continue;
    if(this.ohne&&b.holder===m){ this.obBall(m,dt); continue; }
    if(b.holder===m&&m.dr&&!this.over){ this.mateZug(m,dt); continue; }
    if(b.holder===m){ this.mateBall(m,dt); this.turn(m,Math.atan2(-m.x,-m.z),dt,9); this.steer(m,m.x,m.z,1,20,dt); continue; }
@@ -297,7 +313,7 @@ class Sim{
  }
  mateShot(m,dt){ if(this.def){ this.oppShot(m,dt); return; } const s=m.shot; s.t+=dt; this.turn(m,Math.atan2(-m.x,-m.z),dt,14);
   if(!s.done){ s.mp=s.t/s.T*s.pt; const u=clamp(s.t/s.T,0,1); if(s.lay){ m.vx=(lerp(s.sx,s.tx,u)-m.x)*20; m.vz=(lerp(s.sz,s.tz,u)-m.z)*20; } else { m.vx*=.94; m.vz*=.94; } m.y=(s.dunk?1:s.lay?.6:.42)*Math.sin(clamp((u-.3)/.7,0,1)*Math.PI/2); s.y0=m.y;
-   if(s.t>=s.T){ const d=hyp(s.sx,s.sz),c=this.contest(m),three=this.isThree(m),p=(s.lay?.95:d>this.C.r3?.5:.58)-c*(s.lay?.45:.4)+this.wir.wurf,made=Math.random()<p; s.done=1; s.rel=this.t; this.last={mate:1,pick:s.pick,c,three,d,made,lay:s.lay}; this.last.dunk=!!s.dunk&&made; s.hang=s.dunk?(made?HANG[s.dunk]:.04):0; this.emit('mshot',this.last); this.kontakt(m,s.lay,three); this.launch(m,made,three?3:2,made?0:pick([-.1,.1,0]),s.lay,s.dunk); } }
+   if(s.t>=s.T){ const d=hyp(s.sx,s.sz),c=this.contest(m),three=this.isThree(m),p=s.dunk&&c<.35?1:(s.lay?.84:three?.38:.47)-c*(s.lay?.45:.36)+this.wir.wurf,made=Math.random()<p; s.done=1; s.rel=this.t; this.last={mate:1,pick:s.pick,c,three,d,made,lay:s.lay}; this.last.dunk=!!s.dunk&&made; s.hang=s.dunk?(made?HANG[s.dunk]:.04):0; this.emit('mshot',this.last); this.kontakt(m,s.lay,three); this.launch(m,made,three?3:2,made?0:pick([-.1,.1,0]),s.lay,s.dunk); } }
   else { const q=Math.max(0,this.t-s.rel-(s.hang||0)); m.y=Math.max(0,s.y0-q*q*5); m.vx*=.95; m.vz*=.95; if(q>.42&&m.y<=0) m.shot=null; } }
  /* ---------- Verteidigung ---------- */
  defense(dt){
@@ -324,8 +340,9 @@ class Sim{
    const ms=this.O.find(p=>p.shot&&p.shot.mate&&!p.shot.done&&!p.shot.fk); if(ms&&dist(d,ms)<1.7&&!d.air&&ms.shot.mp>.3){ d.hands=1; this.jump(d,3); }
    if(d===this.helper){ const k=d===ps?Math.max(.8,rd-1.05):clamp(rd*.52,1.05,2.6); tx=h.x/rd*k; tz=h.z/rd*k; if(d===ps){ tx+=h.vx*.3; tz+=h.vz*.3; mx*=1.08; } if(d===ps&&rimD(m)>4.6){ tx=lerp(tx,m.x*.86,.3); tz=lerp(tz,m.z*.86,.3); } mx*=1.05; face=Math.atan2(h.x-d.x,h.z-d.z); d.hands=dist(d,h)<1.8?1:0; }
    else if(m===h&&this.ohne){ const z=this.obVer(d,max,dt); tx=z.tx; tz=z.tz; mx=z.mx; face=z.face; if(d.stun<=0) ac*=1.15; }
+   else if(m===h&&this.def&&viele&&(this.catchT<.9&&this.catchT<this.t-1||h.shot&&h.shot.kurz)){ const r=rd||1,k=this.catchT<lerp(.26,.08,L)?1.9:h.shot&&!h.shot.lay?1.4:.95; tx=h.x*(1-k/r); tz=h.z*(1-k/r); mx*=h.shot?.6:RAUS; } // Ball kam gerade per Pass: Er muss erst herauslaufen
    else if(m===h){
-    const r0=rimD(h); if(Z&&d.touch>0&&dist(d,this.hero)<1.12) mx*=PICK.haengt; else if(!Z) mx*=1+ANP.beine*this.anpHier(r0); const av=Z?0:this.anpHier(r0),dl=lerp(.27,.12,L)*(1-ANP.liest*av),s=Z?{x:h.x-h.vx*dl,z:h.z-h.vz*dl,vx:h.vx,vz:h.vz}:this.seen(dl); let px=s.x+s.vx*dl*.5,pz=s.z+s.vz*dl*.5; const r=hyp(px,pz)||1;
+    const r0=rimD(h); if(d.plus) mx+=1.5*d.plus*S0.fuss; if(Z&&d.touch>0&&dist(d,this.hero)<1.12) mx*=PICK.haengt; else if(!Z) mx*=1+ANP.beine*this.anpHier(r0); const av=Z?0:this.anpHier(r0),dl=lerp(.27,.12,clamp(L+(d.plus||0),0,1))*(1-ANP.liest*av),s=Z?{x:h.x-h.vx*dl,z:h.z-h.vz*dl,vx:h.vx,vz:h.vz}:this.seen(dl); let px=s.x+s.vx*dl*.5,pz=s.z+s.vz*dl*.5; const r=hyp(px,pz)||1;
     if(led){ let gap=r>this.C.r3+1.2?1.75:r>this.C.r3?1.3:r<2.5?.85:1.1; if(!Z&&this.still>.45&&r<7) gap*=.86; if(this.anp&&!Z&&!hs) gap+=r>this.C.r3?this.anp.nah*ANP.weg+this.anp.mid*ANP.weg*.7-this.anp.drei*ANP.dran:r>2.5?this.anp.nah*ANP.weg*.5-this.anp.mid*ANP.eng*.7:0; if(hs) gap=.72; tx=px*(1-gap/r); tz=pz*(1-gap/r);
       if(rimD(d)>rd-.1){ tx=h.x*(1-1.5/Math.max(rd,1.6)); tz=h.z*(1-1.5/Math.max(rd,1.6)); mx*=1.04; }
       if(Z&&!Z.dr.drunter&&Z.dr.t<1.3&&d.stun<=0){ tx=h.x-h.vx*.2; tz=h.z-h.vz*.2; }
@@ -344,7 +361,7 @@ class Sim{
   const L=this.def?this.mlvl:this.lvl; this.rot=this.helper&&Math.random()<HELP.rot[0]+L*HELP.rot[1]+this.dtm.rot+(this.n>3?MEHR.rot:0)?this.D.filter(d=>d!==D0&&d!==this.helper&&d!==this.hero).sort((u,v)=>dist(u,this.helper.man)-dist(v,this.helper.man))[0]||null:null; if(this.helper) this.emit('help',{d:this.helper}); }
  poke(d,dt){
   const h=this.H,g=dist(d,h); d.pokeCd-=dt;
-  if(d.poke){ d.poke.t+=dt; if(d.poke.t>=.42&&!d.poke.hit){ d.poke.hit=1; if(g<1.38&&this.cutT>.3&&!h.shot&&this.led){ if(Math.random()<(this.def?.55:.8-.35*this.st.drib+.2*this.lvl)){ this.ball.holder=d; this.ball.st='held'; this.emit('steal',{d}); this.end('steal'); } else if(Math.random()<FOUL.poke*this.dtm.foul) this.reachFoul(d); else this.emit('pokeMiss',{d}); }
+  if(d.poke){ d.poke.t+=dt; if(d.poke.t>=.42&&!d.poke.hit){ d.poke.hit=1; if(g<1.38&&this.cutT>.3&&!h.shot&&this.led){ if(Math.random()<(this.def?.55:.8-.35*this.st.drib+.2*this.lvOf(d))){ this.ball.holder=d; this.ball.st='held'; this.emit('steal',{d}); this.end('steal'); } else if(Math.random()<FOUL.poke*this.dtm.foul) this.reachFoul(d); else this.emit('pokeMiss',{d}); }
      else { d.stun=.55; const l=g||1; d.vx=(h.x-d.x)/l*3; d.vz=(h.z-d.z)/l*3; this.emit('pokeMiss',{d,out:1}); } }
    if(d.poke.t>.6) d.poke=null; return; }
   if(!h.shot&&g<1.3&&this.still>(this.scr?9:.75/this.dtm.poke)&&d.pokeCd<=0&&d.stun<=0&&!d.air&&this.phase==='live'){ d.poke={t:0}; d.pokeCd=lerp(2.6,1.5,this.lvl)/this.dtm.poke; this.emit('poke',{d}); }
@@ -362,7 +379,7 @@ class Sim{
   b.t+=dt;
   if(b.st==='pass'){ const u=clamp(b.t/b.T,0,1); const m=b.to; b.p1.x=lerp(b.p1.x,m.x,u*u*.5); b.p1.z=lerp(b.p1.z,m.z,u*u*.5); b.x=lerp(b.p0.x,b.p1.x,u); b.z=lerp(b.p0.z,b.p1.z,u); b.y=lerp(b.p0.y,b.p1.y,u)+Math.sin(u*Math.PI)*b.T*b.bogen;
    if(!this.over&&!b.sicher) for(const d of this.D){ if(d===this.hero&&d.poke&&u<.96&&hyp(d.x-b.x,d.z-b.z)<.95){ b.st='held'; b.holder=d; this.emit('steal',{d,pass:1}); this.end('intercept'); return; } if(b.nur&&d!==b.nur||b.tried.has(d)||d.stun>0||d.fall>0) continue; if(hyp(d.x-b.x,d.z-b.z)<.5&&u<.93){ b.tried.add(d); const near=u*b.T*12.5<1.5,L=this.def?this.mlvl:this.lvl; if(Math.random()<((near?.1+.2*L:.4+.35*L)+this.dtm.hand)*(b.from===this.hero?1.35-.7*this.st.pas:1)){ b.st='held'; b.holder=d; this.emit('steal',{d,pass:1}); this.end('intercept'); return; } } }
-   if(u>=1){ if(this.over){ b.st='held'; b.holder=m; return; } b.st=m===this.H?'drib':'held'; b.holder=m; m.hold=0; if(m===this.H){ this.catchT=0; this.still=0; if(this.def) this.leadCatch(); } this.emit('catch',{m}); if(m.act!=='spot'&&m!==this.H) this.endScr(m); if(m===this.hero) this.kontaktH=true; if(this.ob) this.obFang(m); }
+   if(u>=1){ if(this.over){ b.st='held'; b.holder=m; return; } if(this.def&&this.n>3) this.neuerH(m); b.st=m===this.H?'drib':'held'; b.holder=m; m.hold=0; if(m===this.H){ this.catchT=0; this.still=0; if(this.def) this.leadCatch(); } this.emit('catch',{m}); if(m.act!=='spot'&&m!==this.H) this.endScr(m); if(m===this.hero) this.kontaktH=true; if(this.ob) this.obFang(m); }
    return; }
   if(b.st==='shot'){ const u=b.t; if(u<b.T){ const k=u/b.T; b.x=lerp(b.p0.x,b.p1.x,k); b.z=lerp(b.p0.z,b.p1.z,k); b.y=b.p0.y+b.vy0*u-4.9*u*u; return; }
    b.x=b.p1.x; b.y=b.p1.y; b.z=b.p1.z;
@@ -376,9 +393,9 @@ class Sim{
   if(b.z<-1.15&&b.y>2.6&&Math.abs(b.x)<1){ b.z=-1.15; b.vz=Math.abs(b.vz)*.6; }
   b.x=clamp(b.x,-this.C.hw-.8,this.C.hw+.8); b.z=clamp(b.z,-3,this.C.z1+1.6);
   if(b.st==='loose'&&!this.over&&!this.ft&&b.t>.22){ let w=null,bd=9; for(const p of this.all){ const q=hyp(p.x-b.x,p.z-b.z); if(p.reb) p.reb.near=Math.min(p.reb.near,q); if(p.fall>0||p.stun>0||(p===this.hero&&(p.shot||p.land>0))||(p.reb&&p.vy<-1.7)) continue; const top=2.45+p.y*(p.reb?1:p.team==='b'?lerp(...REB.gh,this.rebL):REB.mh), re=b.y<top?(p.reb?REB.r*(p===this.hero?.7+.6*this.st.reb:1):.62):0; if(q<re&&q<bd){ bd=q; w=p; } if(q<1&&b.y>2.3&&b.vy<0&&b.y+b.vy*.25<2.95&&!p.air&&p!==this.hero) this.jump(p,p.team==='b'?lerp(...REB.gv,this.rebL):REB.mv); }
-   if(w){ this.land=null; if(this.D.includes(w)){ b.st='held'; b.holder=w; this.emit('catch',{m:w}); this.end('rebound',{by:w,jump:!!w.reb}); } else { b.st=w===this.H?'drib':'held'; b.holder=w; w.hold=0; if(w===this.H){ this.catchT=0; if(this.def) this.leadCatch(); } this.clock=Math.max(this.clock,7); this.fakes=0; if(w===this.hero) this.kontaktH=true; for(const p of this.O) if(p.act!=='spot') this.endScr(p); this.emit('oreb',{m:w,jump:!!w.reb}); } }
+   if(w){ this.land=null; if(this.D.includes(w)){ b.st='held'; b.holder=w; this.emit('catch',{m:w}); this.end('rebound',{by:w,jump:!!w.reb}); } else { if(this.def&&this.n>3) this.neuerH(w); b.st=w===this.H?'drib':'held'; b.holder=w; w.hold=0; if(w===this.H){ this.catchT=0; if(this.def) this.leadCatch(); } this.clock=Math.max(this.clock,7); this.fakes=0; if(w===this.hero) this.kontaktH=true; for(const p of this.O) if(p.act!=='spot') this.endScr(p); this.emit('oreb',{m:w,jump:!!w.reb}); } }
    else { const [ax,a0,a1]=this.C.aus,r=b.y<.3?.1:.7; if(Math.abs(b.x)>ax+r||b.z<a0-r||b.z>a1+r) this.end('rebound',{aus:1}); else if(b.t>3) this.end('rebound'); } }
  }
  predict(){ const b=this.ball; let x=b.x,y=b.y,z=b.z,vx=b.vx,vy=b.vy,vz=b.vz; for(let i=0;i<200;i++){ vy-=9.8*.01; x+=vx*.01; y+=vy*.01; z+=vz*.01; if(vy<0&&y<2.2) break; } this.land={x,z}; }
 }
-if(typeof module!=='undefined') module.exports={Sim,TM0,HELP,FOUL,REB,DT,rimD,dist,hyp,clamp,rand,lerp,pick,HANG,ORTE,PICK};
+if(typeof module!=='undefined') module.exports={Sim,FELD,BLOCK,ANKLE,TM0,HELP,FOUL,REB,DT,rimD,dist,hyp,clamp,rand,lerp,pick,HANG,ORTE,PICK};
