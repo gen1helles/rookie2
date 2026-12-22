@@ -60,15 +60,15 @@ class Figur{
   const vf=(p.vx*F.x+p.vz*F.z)/FS, vr=(p.vx*R.x+p.vz*R.z)/FS, sp=hyp(vf,vr);
   const ax=clamp((p.vx-this.pv.x)/Math.max(dt,.004),-26,26),az=clamp((p.vz-this.pv.z)/Math.max(dt,.004),-26,26); this.pv.x=p.vx; this.pv.z=p.vz;
   const lk=1-Math.exp(-dt*9); this.lean.x+=((ax*R.x+az*R.z)*.011+vr*.022-this.lean.x)*lk; this.lean.z+=((ax*F.x+az*F.z)*.011+vf*.034-this.lean.z)*lk; this.lean.x=clamp(this.lean.x,-.34,.34); this.lean.z=clamp(this.lean.z,-.2,.4);
-  const guard=c.guard, air=p.y>.02, s=p.shot, m=c.mode;
+  const hal=p.hal||'', guard=c.guard&&hal!=='ball', air=p.y>.02, s=p.shot, m=c.mode; // hal: Haltung in den Szenen ohne Ball
   // Beine
   const amp=clamp(sp*.088,0,.42); this.amp+=(amp-this.amp)*(1-Math.exp(-dt*14)); if(sp>.15) this.ph+=dt*sp*Math.PI/(2*Math.max(.13,amp)); else { const e=Math.round(this.ph/Math.PI)*Math.PI; this.ph+=(e-this.ph)*(1-Math.exp(-dt*8)); }
-  let cr=guard?.13:.03; if(m==='screen') cr=.1; if(m==='drib') cr=.09+(sp<1?.03:0); if(s&&!s.done&&!s.lay) cr=.03+.17*Math.sin(clamp(s.mp/.36,0,1)*Math.PI); if(p.land>0) cr=.24; if(m==='fake'||m==='reb') cr=.02; if(p.poke) cr=.2;
+  let cr=guard?.13:.03; if(m==='screen') cr=.1; if(m==='drib') cr=.09+(sp<1?.03:0); if(s&&!s.done&&!s.lay) cr=.03+.17*Math.sin(clamp(s.mp/.36,0,1)*Math.PI); if(p.land>0) cr=.24; if(m==='fake'||m==='reb') cr=.02; if(p.poke) cr=.2; if(hal==='eng') cr=.21; if(hal==='ball') cr=.01;
   this.crouch+=(cr-this.crouch)*(1-Math.exp(-dt*(s||p.land>0?22:12)));
-  const fallT=p.fall>0?clamp((1.35-p.fall)/.32,0,1)*clamp(p.fall/.3,0,1):0; this.fall+=(fallT-this.fall)*(1-Math.exp(-dt*16)); const slip=p.stun>0&&p.fall<=0?.22:0;
+  const fallT=p.fall>0?clamp((1.35-p.fall)/.32,0,1)*clamp(p.fall/.3,0,1):0; this.fall+=(fallT-this.fall)*(1-Math.exp(-dt*16)); const slip=p.stun>0&&p.fall<=0&&hal!=='haengt'?.22:0;
   const bob=Math.abs(Math.sin(this.ph))*Math.min(.05,sp*.012)+(sp<.3?Math.sin(T*2.6+p.seed)*.008:0)+(this.cheer>0&&!air?Math.abs(Math.sin(T*9+p.seed))*.16:0); if(this.cheer>0) this.cheer-=dt;
   const up=p.y/FS+bob, zehen=c.ft&&s?(s.done?1:clamp((s.mp-.4)/.4,0,1)):0; this.zeh=(this.zeh||0)+(zehen-(this.zeh||0))*(1-Math.exp(-dt*12)); const hipU=.8-this.crouch+up+this.zeh*.03; J.hip.set(-this.lean.x*.1,hipU,-this.lean.z*.12-(guard?.05:0));
-  let bo=0; if(s&&s.dunk){ const e=clamp(s.mp/s.pt,0,1); bo=s.done?.1:(s.dunk==='tomahawk'?-.2:s.dunk==='zwei'?-.12:-.05)*Math.sin(clamp((e-.2)/.8,0,1)*Math.PI); } this.bow=(this.bow||0)+(bo-(this.bow||0))*(1-Math.exp(-dt*20));
+  let bo=0; if(s&&s.dunk){ const e=clamp(s.mp/s.pt,0,1); bo=s.done?.1:(s.dunk==='tomahawk'?-.2:s.dunk==='zwei'?-.12:-.05)*Math.sin(clamp((e-.2)/.8,0,1)*Math.PI); } if(hal==='haengt') bo=-.17; else if(hal==='eng') bo=.12; this.bow=(this.bow||0)+(bo-(this.bow||0))*(1-Math.exp(-dt*20));
   const bend=(guard?.13:0)+(m==='drib'?.1:0)+(m==='screen'?-.02:0)+this.bow; J.chest.set(this.lean.x*.72+slip*.5,hipU+.43-this.fall*.05,this.lean.z*.6+bend); J.head.set(J.chest.x*1.25,J.chest.y+.36,J.chest.z*1.2+.03);
   this.wide+=(((guard?.17:m==='screen'?.17:.08)+(sp>3?-.05:0))-this.wide)*(1-Math.exp(-dt*9));
   const dirf=sp>.05?vf/sp:1,dirr=sp>.05?vr/sp:0;
@@ -98,6 +98,9 @@ class Figur{
    if(guard&&c.near) g[i].set(sd*(i===(c.oside>0?0:1)?.42:.5),i===(c.oside>0?0:1)?.72+Math.sin(T*8)*.06:1.32,.46);
    if(p.stun>0&&p.fall<=0) g[i].set(sd*.62,1.2+Math.sin(T*18+i*3)*.16,.05);
    if(p.hands||(guard&&p.air)) { g[i].set(sd*(p.air?.13:.2),(p.air?1.92:1.78)+by-this.crouch*.4,.24); k[i]=20; } }
+  if(hal==='eng'){ g[0].set(-.3,.98+by,.52); g[1].set(.3,1.12+by,.52); } // Hände am Mann
+  if(hal==='ball'){ g[1].set(.16,1.3+by,.6); g[0].set(-.4,.92+by,-.06); } // zeigt auf den Ball
+  if(hal==='haengt'){ const z=Math.sin(T*13)*.05; g[0].set(-.52,1.5+z+by,.3); g[1].set(.52,1.42-z+by,.34); } // Arme hoch, kommt am Block nicht vorbei
   if(p.poke){ const q=clamp(p.poke.t/.42,0,1.4),o=c.oside>0?0:1; g[o].set((o?1:-1)*(q<.75?.42:.12),q<.75?1.02:.72,q<.75?-.12:.74); k[o]=q<.75?16:34; }
   if(m==='screen'){ g[0].set(.05,.98,.25); g[1].set(-.05,1.02,.27); }
   if(this.cheer>0){ g[0].set(-.3,1.8+by,.1); g[1].set(.3,1.85+by,.1); }

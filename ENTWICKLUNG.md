@@ -3,8 +3,9 @@ Bis 0.6 „Rookie 2“. Repo, Webadresse und Speicherschlüssel heißen weiter r
 Basketball fürs Handy (Hochformat, Android). Vorbilder: New Star Soccer (Karriere), NBA 2K (Shot-Meter), Sprössling (Joystick).
 Artifact „Rookie 2: Freiplatz“: https://claude.ai/artifact/C5nJLnTnkmKnosQZP1rNZN (öffentlich geteilt: keine privaten Notizen darin ablegen)
 
-## Stand: Prototyp 0.8 (22.12.2026)
-Neu in 0.8: **NBA-Karriere.** 30 Teams, 20 Spiele, Tabelle, Playoffs, Energie, Verletzungen, Rolle, Vereinsziel, Chronik, beliebig viele Saisons. Beschreibung unter „NBA“. Spielstände aus 0.7 laufen weiter. Das freie Spiel ist unverändert (800 Szenen mit gleichem Zufall in 0.7 und 0.8 gleich).
+## Stand: Prototyp 0.8.1 (22.12.2026)
+Neu in 0.8.1: **Szenen ohne Ball** in College und NBA, dazu „Ohne Ball üben“ im freien Spiel. Beschreibung unter „Szenen ohne Ball“. Spielstände laufen weiter, das übrige freie Spiel ist unverändert (800 Szenen mit gleichem Zufall in 0.8 und 0.8.1 gleich).
+Neu in 0.8: **NBA-Karriere.** 30 Teams, 20 Spiele, Tabelle, Playoffs, Energie, Verletzungen, Rolle, Vereinsziel, Chronik, beliebig viele Saisons. Beschreibung unter „NBA“. Spielstände aus 0.7 laufen weiter.
 Behoben: In der Karriere zählten Teamfouls doppelt, Freiwürfe gab es deshalb zu früh.
 Seit 0.7: College-Karriere, installierbare App, Name „Rookie: Legacy“ (kurz „Rookie“, Lukas will die „2“ nicht mehr).
 
@@ -58,6 +59,17 @@ Lukas' Bauaufträge vom 22.12.2026 sind umgesetzt, alle Zahlen stehen in `LW` (n
 - Trikots: Das eigene Team trägt seine Farben, bei zu ähnlichen Farben spielt der Gegner in Weiß oder Dunkel. Stars haben eigenes Aussehen.
 - Tests: `node dev/nba_test.js 4 mittel 2 echt` (Bots, prüft auch Spielplan und Tabelle; `schnell` als 5. Wort würfelt die Angriffe, für viele Jahre), `python3 dev/test_nba.py [Bilderordner]` (alle Bildschirme).
 - Richtwerte je Saison: guter Bot 10 bis 13 Siege beim schwachen Team, 17 beim starken, Note 3,1. Mittlerer Bot 8 bis 9 bzw. 15, Note 3,6. Rund 180 bis 220 gespielte Angriffe mit Playoffs. Mit gutem Spiel beim Topteam ist ein Titel schon im ersten Jahr möglich.
+
+## Szenen ohne Ball (seit 0.8.1)
+Lukas' Auftrag vom 22.12.2026. Alles in `ohneball.js`, Stellwerte `OB`, Aufstellungen `SZ`. `new Sim({ohne:{art,blind}})`, nur Halle. `sim.ohne` = Lukas hatte den Ball noch nicht, `sim.blind` = er wird übersehen, `sim.kontaktH` = er hatte ihn.
+- Ablauf: Ein Mitspieler führt den Ball, der Wurf-Knopf heißt „Ball fordern“. Vier Szenen: `raus` (von unten nach außen), `linie` (an der Grundlinie entlang), `oben` (vom Flügel zur Mitte), `fluegel` (ohne Block). Ohne Ruf kommt der Ball nach 3,6 bis 4,5 s, dann ist es ein normales Eins gegen Eins. Die Zeit läuft erst, wenn man sich bewegt.
+- **Lücken zeigt nur die Haltung** (`d.hal`, gezeichnet in figuren.js): `eng` klebt tief an ihm und läuft am Block hinterher (zum Korb ziehen), `ball` steht aufrecht und schaut zum Ball (in seinem Rücken schneiden), `haengt` rudert am Block (rauslaufen, werfen), leer = passt auf, schaut aber manchmal kurz weg. Keine Pfeile, keine Hinweise: Die Ringe sind bis zum Fangen weiß, der blasse Ring zeigt nur, wer der eigene Verteidiger ist.
+- Hängen bleibt er eher, je enger man am Block vorbeiläuft, und nur, wenn der Block zwischen beiden steht.
+- Knopf beim Fangen gehalten = Wurf startet sofort (`fang`). Der Pass ist nur durch den eigenen Verteidiger gefährdet (`b.nur`, `obDeckung`), über andere geht er im Bogen.
+- Karriere (`OHNE`, `ohneBall` in karriere.js): Anteil Playmaker 20 %, Shooter 50 %, Slasher 40 %. Der Typ folgt fließend aus den Werten (Zuwachs seit dem Start), am Anfang sind es 37 %. Übersehen: Bank 25 %, Starter 10 %, Star 2 %, nie in der Crunch Time. Nach einem Angriff ohne Ballkontakt beginnt der nächste mit Ball (`S.nie`). Übersehene Angriffe zählen nicht für die Note, ein abgefangener Ruf schon (`gefordert`).
+- Kamera: Mitte zwischen Lukas und Ballführer, Zoom 1,24.
+- Test: `node dev/bots_ohne.js 400 .3 liest,raus,cut,sofort,wartet [Szene]`. Punkte je Angriff bei Stärke 20 / 45 / 70 / 95: liest die Haltung 1,65 / 1,5 / 1,25 / 1,1, läuft immer raus 1,6 / 1,4 / 1,2 / 1,1, fordert im Stand 1,25 / 1,15 / 1,1 / 1,05, wartet 1,05 / 0,95 / 0,85 / 0,75. Klebt der Verteidiger, bringt Rauslaufen nur 1,3 / 1,1 / 0,85 / 0,6. Mit Ball zum Vergleich 1,1 / 1,1 / 0,9 / 0,8.
+- Nicht enthalten, von Lukas gestrichen oder später: selbst Blöcke stellen in diesen Szenen, Helfen in der Defense (frühestens 0.10). Ab 0.9 soll die Beziehung mitbestimmen, ob man übersehen wird.
 
 ## App und Veröffentlichen (seit 0.7)
 - `version.js` ist die einzige Stelle für die Versionsnummer. `sw.js` liest sie mit: neue Nummer = alle Dateien werden neu geladen und auf einen Schlag getauscht. **Ohne neue Nummer sehen installierte Apps die Änderung nicht.**
@@ -117,7 +129,8 @@ Lukas' Bauaufträge vom 22.12.2026 sind umgesetzt, alle Zahlen stehen in `LW` (n
 5. ~~0.6 Eigene Screens, Wurfwerte, Freiwurf, Ruckler, Icon~~ fertig, Lukas testet.
 6. ~~0.7 College-Karriere und App~~ fertig, Lukas testet.
    ~~0.8 NBA~~ fertig, Lukas testet.
-   Danach: **0.8.1 Szenen ohne Ball** (zuerst Kameratest mit einer Szene), 0.9 neben dem Feld (Verträge, Beziehungen, Interviews, Sponsoren), 0.10 Trades, Auszeichnungen, Hall of Fame, Markenzeichen ab Wert 90, Varianten der Gegner-Defense.
+   ~~0.8.1 Szenen ohne Ball~~ fertig, Lukas testet.
+   Danach: 0.9 neben dem Feld (Verträge, Beziehungen, Interviews, Sponsoren), 0.10 Trades, Auszeichnungen, Hall of Fame, Markenzeichen ab Wert 90, Varianten der Gegner-Defense.
 7. Vorgemerkt: Nach Defensiv-Rebound oder Steal manchmal direkt weiterspielen (Idee Lukas). Freiplatz: Ball erst hinter die Dreierlinie, dann neuer Angriff. Halle: ab und zu ein Fastbreak in Überzahl.
 8. **1.0 Karriere** (Entscheidungen von Lukas, 22.12.2026):
    - Einzelspieler-Karriere bis in die NBA, dort bis Titel und Hall of Fame. Reiner 3-gegen-3-Streetball werde schnell langweilig.
@@ -129,6 +142,10 @@ Lukas' Bauaufträge vom 22.12.2026 sind umgesetzt, alle Zahlen stehen in `LW` (n
 Langfristige Ideen von Lukas: eigener Rebound-Wert als Stat; Mitspieler mit eigenen Werten (auch Defense) traden und verpflichten, eigenes Team aufstellen.
 
 ## Offen
+- Fragen an Lukas zu 0.8.1:
+  1. Erkennst du an der Haltung, was dein Verteidiger falsch macht, oder musst du raten?
+  2. Kommt der Pass so, wie du ihn erwartest, und fühlt sich Fangen und sofort Werfen gut an?
+  3. Sind die Angriffe ohne Ball zu oft, zu selten oder genau richtig?
 - Fragen an Lukas zu 0.8:
   1. Merkst du in den Playoffs, dass sich der Gegner auf dich einstellt, und hilft es, etwas anderes zu machen?
   2. Sind Topspiel und Alltagsspiel richtig lang?

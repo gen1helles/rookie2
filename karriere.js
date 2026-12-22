@@ -17,10 +17,12 @@ const KW={tempo:1.7,                       // Angriffe je Team und Minute
  staerke:.0065, streu:.5, form:[.17,.1],   // Hochrechnung: Punkte je Angriff und Punkt Teamstärke, Zufall, Einfluss der eigenen Form (Offense, Defense)
  crunch:6, mitte:.12, note:3.3,            // Crunch Time bis zu diesem Abstand; so viel Wertung je Angriff ist Note 3,5; Notenpunkte je Wertung
  nutz:.34, max:1.1, training:.5, saison:9}; // Wachstum je Aktion, höchstens je Spiel, Schwerpunkt, Deckel je Wert und Saison
+/* Szenen ohne Ball: Anteil der Angriffe je Spielertyp (der Typ folgt aus den Werten, fließend), so oft wird man übersehen (College: nach Vertrauen, NBA: nach Rolle) */
+const OHNE={anteil:{macher:.2,shooter:.5,slasher:.4},stufe:2,uebersehen:{Bank:.25,Starter:.1,Star:.02}};
 /* Wertung je Aktion. Zählt Entscheidungen mit: Fehlwurf bedrängt kostet mehr als Fehlwurf frei, ein guter Pass zählt auch ohne Treffer. */
-const W={zwei:.9,drei:1.3,fehlFrei:-.35,fehl:-.55,fehlEng:-.95,assist:.8,guterPass:.3,weg:-1.1,wegMit:-.3,uhr:-.9,foulGezogen:.5,ftTreffer:.2,ftDaneben:-.2,oreb:.5,ankle:.4,
+const W={zwei:.9,drei:1.3,fehlFrei:-.35,fehl:-.55,fehlEng:-.95,assist:.8,guterPass:.3,weg:-1.1,wegMit:-.3,gefordert:-.8,uhr:-.9,foulGezogen:.5,ftTreffer:.2,ftDaneben:-.2,oreb:.5,ankle:.4,
  steal:1.1,block:1,reb:.6,stopp:.35,zu:.4,foul:-.45,foulWurf:-.7,meiner:-.75,andere:-.12};
-const TEXT={zwei:'Körbe',drei:'Dreier',fehlEng:'Würfe trotz Bedrängnis daneben',fehlFrei:'freie Würfe daneben',assist:'Assists',guterPass:'gute Pässe',weg:'Ballverluste',uhr:'Shot Clock abgelaufen',steal:'Steals',block:'Blocks',reb:'Rebounds',oreb:'Offensiv-Rebounds',foul:'Fouls',foulWurf:'Fouls beim Wurf',meiner:'dein Mann hat getroffen',ftDaneben:'Freiwürfe vergeben',ankle:'Ankle Breaker',zu:'schwere Würfe erzwungen',foulGezogen:'Fouls gezogen'};
+const TEXT={zwei:'Körbe',drei:'Dreier',fehlEng:'Würfe trotz Bedrängnis daneben',fehlFrei:'freie Würfe daneben',assist:'Assists',guterPass:'gute Pässe',weg:'Ballverluste',gefordert:'gedeckt den Ball gefordert',uhr:'Shot Clock abgelaufen',steal:'Steals',block:'Blocks',reb:'Rebounds',oreb:'Offensiv-Rebounds',foul:'Fouls',foulWurf:'Fouls beim Wurf',meiner:'dein Mann hat getroffen',ftDaneben:'Freiwürfe vergeben',ankle:'Ankle Breaker',zu:'schwere Würfe erzwungen',foulGezogen:'Fouls gezogen'};
 
 /* Werte des laufenden Spiels, die sich zwischen College und NBA unterscheiden. S.nba gibt es nur dort. */
 const X={nba:null}, MASS={ende:40,tempo:KW.tempo,basis:1,staerke:KW.staerke,streu:KW.streu}, mass=S=>S.nba?X.nba.MASS:MASS;
@@ -69,7 +71,13 @@ function vor(K,t){
 const rest=S=>'0:'+String(Math.max(2,58-S.k*18)).padStart(2,'0'); // Restzeit in der Crunch Time
 const uhr=S=>{ if(S.crunch) return S.ot?'Overtime':(S.nba?'4. Viertel, ':'2. Halbzeit, ')+rest(S); if(S.nba) return Math.min(4,Math.floor(S.min/12)+1)+'. Viertel, '+(12-Math.floor(S.min%12))+':00'; const h=S.min<20?1:2,r=20-(S.min%20); return h+'. Halbzeit, '+r+':00'; };
 /* Was sim.js für diesen Angriff braucht */
-function params(K){ if(K.liga) return X.nba.params(K); const S=K.spiel,p=plan(K),w=K.werte,z=k=>w[k]/100,c=N.COLLEGES[p.g],heiss=p.g==='dook'?clamp(-K.milo*.002,-.03,.05):0;
+function params(K){ return {...(K.liga?X.nba.params(K):college(K)),ohne:ohneBall(K)}; }
+/* Beginnt dieser Angriff ohne Ball? Wird einmal je Angriff ausgelost und steht im Spielstand. Nie zwei Angriffe hintereinander ohne Ballkontakt (S.nie), in der Crunch Time übersieht dich keiner. */
+function ohneAnteil(K){ const d=(...k)=>k.reduce((s,q)=>s+K.werte[q]-START[q],0)/k.length, W=[['macher',d('ball','pass')],['shooter',d('mid','drei')],['slasher',d('nah','ath')]].map(([n,v])=>[n,Math.exp(v/OHNE.stufe)]), g=W.reduce((s,w)=>s+w[1],0); return W.reduce((s,[n,w])=>s+OHNE.anteil[n]*w/g,0); }
+function ohneBall(K){ const S=K.spiel; if(!S||S.side!=='off'||S.ft||S.phase!=='feld') return null; const id=[S.ab,S.k,S.crunch,S.ot].join();
+ if(!S.ob||S.ob.id!==id){ const an=!S.nie&&Math.random()<ohneAnteil(K), ro=K.liga?K.liga.rolle:K.coach<40?'Bank':K.coach<KW.viel?'Starter':'Star'; S.ob={id,an:an?1:0,blind:an&&!S.crunch&&Math.random()<OHNE.uebersehen[ro]?1:0}; }
+ return S.ob.an?{blind:S.ob.blind}:null; }
+function college(K){ const S=K.spiel,p=plan(K),w=K.werte,z=k=>w[k]/100,c=N.COLLEGES[p.g],heiss=p.g==='dook'?clamp(-K.milo*.002,-.03,.05):0;
  return {ort:'halle',n:5,tm:TEAMS.find(t=>t.id===c.stil).tm,lvl:clamp(p.lvl+heiss,0,1),wir:{wurf:clamp((K.team-50)*.0016,-.06,.06),def:clamp((K.team-50)*.004,-.15,.15)},
   st:{lay:z('nah'),mid:z('mid'),drei:z('drei'),drib:z('ball'),speed:z('ath'),pas:z('pass'),def:z('def'),reb:z('reb')}}; }
 
@@ -94,17 +102,18 @@ function ereignis(K,e,s){
    if(D){ if(S.g+e.pts>=S.m) S.sw=0; S.g+=e.pts; if(s.ft) S.offen.ft=Math.max(0,S.offen.ft-1); else { S.offen.preis=0; zaehl(S,e.by===h.man?'meiner':'andere'); } { const p=plan(K); if(p.mq?e.by===s.O[p.mi]:e.by===s.O[0]&&p.g==='dook') S.milo+=e.pts; } return true; }
    if(S.m<=S.g&&S.m+e.pts>S.g) S.sw=e.by===h?1:0; // wer die letzte Führung geholt hat (Siegwurf)
    S.m+=e.pts; if(s.ft){ S.offen.ft=Math.max(0,S.offen.ft-1); b.ft++; b.pkt+=e.pts; zaehl(S,'ftTreffer'); return true; }
-   if(e.by===h){ b.t++; if(e.pts===3) b.t3++; if(e.dunk) b.d++; b.pkt+=e.pts; zaehl(S,e.pts===3?'drei':'zwei'); } else { b.a++; zaehl(S,'assist'); nutz(S,'pass',1.2); } return true;
+   if(e.by===h){ b.t++; if(e.pts===3) b.t3++; if(e.dunk) b.d++; b.pkt+=e.pts; zaehl(S,e.pts===3?'drei':'zwei'); } else if(s.kontaktH!==false){ b.a++; zaehl(S,'assist'); nutz(S,'pass',1.2); } return true;
   case 'end': { const w=e.why,hat=s.ball.holder===h;
    if(D){ if((w==='steal'||w==='intercept')&&hat){ b.s++; zaehl(S,'steal'); nutz(S,'def',1.6); } else if(w==='rebound'&&e.by===h){ b.r++; zaehl(S,'reb'); nutz(S,'reb',1.6); } else if(w!=='score'&&w!=='foul'&&w!=='ft') zaehl(S,'stopp'); if(w!=='score'&&w!=='foul'&&w!=='ft') nutz(S,'def',.6); }
-   else if(w==='steal'||w==='intercept'){ const ich=w==='steal'||s.passer===h; if(ich) b.to++; zaehl(S,ich?'weg':'wegMit'); } else if(w==='clock'){ b.to++; zaehl(S,'uhr'); }
+   else if(s.blind){} else if(s.kontaktH===false&&w==='intercept') zaehl(S,s.ob.rief?'gefordert':'wegMit'); else if(w==='steal'||w==='intercept'){ const ich=w==='steal'||s.passer===h; if(ich) b.to++; zaehl(S,ich?'weg':'wegMit'); } else if(w==='clock'){ b.to++; zaehl(S,'uhr'); }
    else if(w==='foul'&&e.ft&&s.last&&!s.last.mate){ b.w--; if(s.last.three) b.w3--; if(S.last){ zaehl(S,S.lastK,-1); S.last=0; } } // Foul beim Wurf: Der Fehlwurf zählt nicht
+   if(!D&&!s.ft) S.nie=s.kontaktH===false?1:0; S.leer=s.blind?1:0; if(w==='foul'&&!e.ft&&S.ob) S.ob.an=0;
    naechster(K,e.ft||(w==='foul'&&!e.ft&&S.foul[S.side]>=4?2:0),w==='foul'&&!e.ft); return true; }
  } return false; }
 /* Nächster Angriff: Freiwürfe, Check Ball oder die andere Seite. Am Ende des Abschnitts wartet S.phase='abEnde' auf abschnitt(). */
 function naechster(K,ft,gleich){
  const S=K.spiel; S.offen=null; S.ft=ft||0; S.last=0; if(ft||(gleich&&!S.raus)) return;
- S.anz[S.side]++; S.segN++; S.k++; S.side=S.side==='off'?'def':'off'; if(S.raus){ S.phase='abEnde'; return; }
+ if(S.leer) S.leer=0; else { S.anz[S.side]++; S.segN++; } S.k++; S.side=S.side==='off'?'def':'off'; if(S.raus){ S.phase='abEnde'; return; }
  if(!S.crunch){ if(S.k>=S.n) S.phase='abEnde'; return; }
  const d=S.m-S.g; let o=0,f=0; for(let i=S.k;i<S.n;i++) ((i-S.k)%2?(S.side==='off'?'def':'off'):S.side)==='off'?o++:f++;
  if(S.k>=S.n){ if(d) S.phase='abEnde'; else { S.ot++; S.k=0; S.n=2; } } else if(d>4*f||-d>4*o) S.phase='abEnde';
@@ -141,7 +150,7 @@ function wachse(K,S,note){ if(K.liga) return X.nba.wachse(K,S,note); const plus=
 function abpfiff(K){
  const S=K.spiel,p=plan(K); if(S.m===S.g){ if(Math.random()<.5) S.m+=2; else S.g+=2; S.ot=1; } const sieg=S.m>S.g, n=S.anz.off+S.anz.def, mittel=n?(S.wert.off+S.wert.def)/(S.nba?n+X.nba.LW.notePuffer:n):0;
  const note=Math.round(clamp(3.5-(mittel-KW.mitte)*KW.note-(sieg?.25:-.1)+(S.raus?.5:0),1,6)*2)/2, dc=Math.round(clamp((3.4-note)*4.5+(sieg?1.5:-1),-13,12));
- const z=Object.entries(S.zahl).filter(([k,v])=>v>0&&TEXT[k]).map(([k,v])=>[k,v,W[k]*v]).sort((a,b)=>b[2]-a[2]), sag=q=>q.map(([k,v])=>k==='meiner'?v+'× '+TEXT[k]:v+' '+({zwei:v===1?'Korb':'Körbe',assist:v===1?'Assist':'Assists',weg:v===1?'Ballverlust':'Ballverluste',steal:v===1?'Steal':'Steals',block:v===1?'Block':'Blocks',reb:v===1?'Rebound':'Rebounds',oreb:v===1?'Offensiv-Rebound':'Offensiv-Rebounds',foul:v===1?'Foul':'Fouls',foulWurf:v===1?'Foul beim Wurf':'Fouls beim Wurf',foulGezogen:v===1?'Foul gezogen':'Fouls gezogen',guterPass:v===1?'guter Pass':'gute Pässe',fehlEng:v===1?'Wurf trotz Bedrängnis daneben':TEXT.fehlEng,fehlFrei:v===1?'freier Wurf daneben':TEXT.fehlFrei,zu:v===1?'schwerer Wurf erzwungen':TEXT.zu,ftDaneben:v===1?'Freiwurf vergeben':TEXT.ftDaneben,uhr:'× '+TEXT.uhr}[k]||TEXT[k]));
+ const z=Object.entries(S.zahl).filter(([k,v])=>v>0&&TEXT[k]).map(([k,v])=>[k,v,W[k]*v]).sort((a,b)=>b[2]-a[2]), sag=q=>q.map(([k,v])=>k==='meiner'?v+'× '+TEXT[k]:v+' '+({zwei:v===1?'Korb':'Körbe',assist:v===1?'Assist':'Assists',gefordert:'× '+TEXT.gefordert,weg:v===1?'Ballverlust':'Ballverluste',steal:v===1?'Steal':'Steals',block:v===1?'Block':'Blocks',reb:v===1?'Rebound':'Rebounds',oreb:v===1?'Offensiv-Rebound':'Offensiv-Rebounds',foul:v===1?'Foul':'Fouls',foulWurf:v===1?'Foul beim Wurf':'Fouls beim Wurf',foulGezogen:v===1?'Foul gezogen':'Fouls gezogen',guterPass:v===1?'guter Pass':'gute Pässe',fehlEng:v===1?'Wurf trotz Bedrängnis daneben':TEXT.fehlEng,fehlFrei:v===1?'freier Wurf daneben':TEXT.fehlFrei,zu:v===1?'schwerer Wurf erzwungen':TEXT.zu,ftDaneben:v===1?'Freiwurf vergeben':TEXT.ftDaneben,uhr:'× '+TEXT.uhr}[k]||TEXT[k]));
  const plus=wachse(K,S,note), gut=sag(z.filter(q=>q[2]>.25).slice(0,2)), schlecht=sag(z.filter(q=>q[2]<-.25).slice(-2).reverse());
  if(K.liga) return X.nba.abpfiff(K,S,{sieg,note,dc,plus,gut,schlecht});
  const c0=K.coach; K.coach=clamp(K.coach+dc,0,100); K.team=clamp(K.team+(S.box.a>=5?2:S.box.a<2?-2:0)+(sieg?1:-1),0,100);
@@ -168,6 +177,6 @@ function draft(K){
 /* ---------- Speicher ---------- */
 /* Ältere Formate hier hochziehen. Neuere (App noch alt) nicht anfassen. Format 2 (0.8): K.liga und K.chronik kommen dazu, beides entsteht erst beim Schritt in die NBA (nba.js). Stände aus 0.7 laufen deshalb ohne Umbau weiter. */
 function lade(txt){ if(!txt) return {K:null}; let d; try{ d=JSON.parse(txt); }catch(e){ return {K:null,kaputt:1}; } if(!d||!d.v) return {K:null,kaputt:1}; if(d.v>FORMAT) return {K:null,zuNeu:1}; if(d.v<2) d.v=2; if(d.liga) X.nba.lade(d); return {K:d}; }
-Object.assign(X,{FORMAT,SPIELE,WERTE,START,PLAN,KW,gesamt,plan,gegner,neu,szene,antwort,weiter,start,vor,uhr,rest,params,live,ereignis,verloren,abschnitt,los,minuten,rolle,siege,schnitt,prognose,lade,NOTE,ich,folgen,plusWert,box0});
+Object.assign(X,{FORMAT,SPIELE,WERTE,START,PLAN,KW,gesamt,plan,gegner,neu,szene,antwort,weiter,start,vor,uhr,rest,params,OHNE,ohneAnteil,live,ereignis,verloren,abschnitt,los,minuten,rolle,siege,schnitt,prognose,lade,NOTE,ich,folgen,plusWert,box0});
 G.KARRIERE=X; if(node){ module.exports=X; require('./nba.js'); }
 })(typeof window!=='undefined'?window:globalThis);

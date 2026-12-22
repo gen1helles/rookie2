@@ -1,4 +1,4 @@
-# Spielt eine ganze Partie ohne Bild: Offense, Defense, Fouls, Free Throws, Seitenwechsel, Fazit. Meldet Skriptfehler. Aufruf: test_partie.py [Gegner 0..99] [Art partie|off|def] [Team hooks|rain|bull|pick|fast|wall] [Ort frei|h5]
+# Spielt eine ganze Partie ohne Bild: Offense, Defense, Fouls, Free Throws, Seitenwechsel, Fazit. Meldet Skriptfehler. Aufruf: test_partie.py [Gegner 0..99] [Art partie|off|def|ohne] [Team hooks|rain|bull|pick|fast|wall] [Ort frei|h5]
 import os,sys; sys.path.insert(0,os.path.dirname(os.path.abspath(__file__)))
 from seite import *
 lvl=int(sys.argv[1]) if len(sys.argv)>1 else 30; art=sys.argv[2] if len(sys.argv)>2 else 'partie'; team=sys.argv[3] if len(sys.argv)>3 else 'hooks'; ort=sys.argv[4] if len(sys.argv)>4 else 'frei'
