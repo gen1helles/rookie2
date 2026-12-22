@@ -2,12 +2,13 @@
 const {Sim,DT,dist,hyp}=require('../gegner.js'),KR=require('../karriere.js'),{mk}=require('./bots.js'),D=require('./bots_def.js'),{ohne}=require('./bots_ohne.js');
 const N=+process.argv[2]||10,A=process.argv[3]?[process.argv[3]]:['gut','mittel','schwach'],AB=process.argv[4]==='abbruch';
 const ART={gut:{ohne:['liest'],off:['klug+','klug+','pick','dish'],def:['klug'],j:.015,druck:0},mittel:{ohne:['liest','raus','cut','sofort'],off:['klug','dish','roll','gerade+'],def:['folgt','klaut','klug'],j:.025,druck:.1},schwach:{ohne:['sofort','cut','wartet'],off:['gerade','sofort','cross'],def:['ball','wild','steht'],j:.045,druck:.3}};
+const GESP={nah:[0,0,0],mid:[0,0,0],drei:[0,0,0],cross:[0,0]}, gespielt=()=>'Gespielt: '+['nah','mid','drei'].map(k=>k+' '+Math.round(GESP[k][0]/Math.max(1,GESP[k][1])*100)+' % von '+GESP[k][1]+' (bedrängt '+Math.round(GESP[k][2]/Math.max(1,GESP[k][1])*100)+' %)').join(', ')+', Ankle Breaker '+GESP.cross.join('/');
 const pick=a=>a[Math.floor(Math.random()*a.length)], g=()=>{let u=0;for(let i=0;i<6;i++)u+=Math.random();return (u-3)/.707};
-function angriff(K,art){ const S=K.spiel,s=new Sim({...KR.params(K),def:S.side==='def',ft:S.ft}),a=ART[art],b=s.ft?null:s.ob?ohne(pick(a.ohne),a.j,pick(a.off)):s.def?D.mk(pick(a.def)):mk(pick(a.off),a.j); let ziel=0,k=0; const zu=AB&&Math.random()<.2?Math.floor(Math.random()*500):-1;
+function angriff(K,art){ const S=K.spiel,s=new Sim({...KR.params(K),def:S.side==='def',ft:S.ft,takt:ART[art].j/.015}),a=ART[art],b=s.ft?null:s.ob?ohne(pick(a.ohne),a.j,pick(a.off)):s.def?D.mk(pick(a.def)):mk(pick(a.off),a.j); let ziel=0,k=0; const zu=AB&&Math.random()<.2?Math.floor(Math.random()*500):-1;
  if(!s.ft) s.phase='live'; KR.live(K,s);
  while(k++<120*40){ if(k===zu&&S.offen){ K=KR.lade(JSON.stringify(K)).K; const v=[K.spiel.m,K.spiel.g],o=K.spiel.offen; if(!KR.verloren(K)&&o.ft) throw 'kein Hinweis'; if(K.spiel.offen) throw 'offen'; if(K.spiel.m>v[0]) throw 'Vorteil durch Abbruch'; return K; }
   if(s.ft){ const h=s.hero; if(!s.def){ if(s.mine&&!h.shot&&s.ft.t>.5){ s.press(); ziel=.8+g()*a.j; } if(h.shot&&!h.shot.done&&h.shot.mp>=ziel) s.release(); } } else b(s);
-  s.step(); let ende=false; for(const e of s.ev){ KR.ereignis(K,e,s); if(e.type==='end') ende=true; } s.ev.length=0; if(ende) return K; }
+  s.step(); let ende=false; for(const e of s.ev){ if(e.type==='shot'&&!s.ft){ const q=GESP[e.lay?'nah':e.three?'drei':'mid']; q[0]+=e.made?1:0; q[1]++; q[2]+=e.c>.6?1:0; } else if(e.type==='cross'){ GESP.cross[1]++; if(e.res==='ankle') GESP.cross[0]++; } KR.ereignis(K,e,s); if(e.type==='end') ende=true; } s.ev.length=0; if(ende) return K; }
  throw 'haengt'; }
 function saison(art){ let K=KR.neu({name:'Test',num:'5'}),x=0; const st={att:0,crunch:0,ot:0,raus:0,noten:[],diffs:[],pkt:[],min:[]};
  while(K.phase!=='ende'){ if(x++>3000) throw 'Endlos in '+K.phase; JSON.stringify(K);
@@ -21,4 +22,5 @@ if(require.main===module) for(const art of A){ const R=[]; for(let i=0;i<N;i++) 
  console.log('  Siege je Spiel',[...Array(8)].map((_,i)=>(R.filter(r=>r.st.diffs[i]>0).length/N).toFixed(2)).join(' '),' Picks',R.map(r=>r.K.draft.mein).sort((a,b)=>(a||99)-(b||99)).join(' '),' Milo',R.map(r=>r.K.draft.milo).join(' '));
  const P=al('pkt'); console.log('  Schnitt',['wir','gegner','Pkt','Ast','Reb'].map((n,i)=>n+' '+mi(P.map(p=>p[i])).toFixed(1)).join(', '),' Beispiel',R[0].st.pkt.map(p=>p[0]+':'+p[1]+' ('+p[2]+' P, '+p[5]+')').join(' ')); }
 
-module.exports={angriff,ART,pick};
+if(require.main===module) console.log(gespielt());
+module.exports={angriff,ART,pick,gespielt};

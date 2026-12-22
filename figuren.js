@@ -65,7 +65,10 @@ class Figur{
   const amp=clamp(sp*.088,0,.42); this.amp+=(amp-this.amp)*(1-Math.exp(-dt*14)); if(sp>.15) this.ph+=dt*sp*Math.PI/(2*Math.max(.13,amp)); else { const e=Math.round(this.ph/Math.PI)*Math.PI; this.ph+=(e-this.ph)*(1-Math.exp(-dt*8)); }
   let cr=guard?.13:.03; if(m==='screen') cr=.1; if(m==='drib') cr=.09+(sp<1?.03:0); if(s&&!s.done&&!s.lay) cr=.03+.17*Math.sin(clamp(s.mp/.36,0,1)*Math.PI); if(p.land>0) cr=.24; if(m==='fake'||m==='reb') cr=.02; if(p.poke) cr=.2; if(hal==='eng') cr=.21; if(hal==='ball') cr=.01;
   this.crouch+=(cr-this.crouch)*(1-Math.exp(-dt*(s||p.land>0?22:12)));
-  const fallT=p.fall>0?clamp((1.35-p.fall)/.32,0,1)*clamp(p.fall/.3,0,1):0; this.fall+=(fallT-this.fall)*(1-Math.exp(-dt*16)); const slip=p.stun>0&&p.fall<=0&&hal!=='haengt'?.22:0;
+  // Selbst ausgespielt (p.sturz): Beine verheddern sich, Arme rudern, dann rücklings auf den Boden, kurz sitzen bleiben, aufstehen
+  const st=p.sturz, sq=st?st.t:9, wank=st?clamp(sq/STURZ.kippt,0,1):0, kipp=st?clamp((sq-STURZ.kippt)/(STURZ.boden-STURZ.kippt),0,1):0, hoch=st?clamp((sq-STURZ.auf)/(STURZ.ende-STURZ.auf),0,1):0, prall=st&&sq>STURZ.boden?Math.sin(clamp((sq-STURZ.boden)/.18,0,1)*Math.PI)*.09:0;
+  const fallT=st?(kipp*kipp-prall-.22*clamp((sq-.66)/.2,0,1))*(1-hoch*hoch*(3-2*hoch)):p.fall>0?clamp((1.35-p.fall)/.32,0,1)*clamp(p.fall/.3,0,1):0; if(st) this.fall=fallT-.12*Math.sin(wank*Math.PI)*(1-kipp); else this.fall+=(fallT-this.fall)*(1-Math.exp(-dt*16));
+  const rollT=st?st.s*(kipp?lerp(.42,.16,kipp)*(1-hoch):wank*.42+Math.sin(sq*34)*.1*(1-wank)):0; this.roll=(this.roll||0)+(rollT-(this.roll||0))*(1-Math.exp(-dt*24)); const slip=p.stun>0&&p.fall<=0&&hal!=='haengt'?.22:0;
   const bob=Math.abs(Math.sin(this.ph))*Math.min(.05,sp*.012)+(sp<.3?Math.sin(T*2.6+p.seed)*.008:0)+(this.cheer>0&&!air?Math.abs(Math.sin(T*9+p.seed))*.16:0); if(this.cheer>0) this.cheer-=dt;
   const up=p.y/FS+bob, zehen=c.ft&&s?(s.done?1:clamp((s.mp-.4)/.4,0,1)):0; this.zeh=(this.zeh||0)+(zehen-(this.zeh||0))*(1-Math.exp(-dt*12)); const hipU=.8-this.crouch+up+this.zeh*.03; J.hip.set(-this.lean.x*.1,hipU,-this.lean.z*.12-(guard?.05:0));
   let bo=0; if(s&&s.dunk){ const e=clamp(s.mp/s.pt,0,1); bo=s.done?.1:(s.dunk==='tomahawk'?-.2:s.dunk==='zwei'?-.12:-.05)*Math.sin(clamp((e-.2)/.8,0,1)*Math.PI); } if(hal==='haengt') bo=-.17; else if(hal==='eng') bo=.12; this.bow=(this.bow||0)+(bo-(this.bow||0))*(1-Math.exp(-dt*20));
@@ -73,7 +76,7 @@ class Figur{
   this.wide+=(((guard?.17:m==='screen'?.17:.08)+(sp>3?-.05:0))-this.wide)*(1-Math.exp(-dt*9));
   const dirf=sp>.05?vf/sp:1,dirr=sp>.05?vr/sp:0;
   // Kipp-Transformation beim Sturz, danach lokale -> Szene
- const fa=this.fall*1.36, cf=Math.cos(fa), sf=Math.sin(fa), w=(q,l)=>{ let u=l.y,f=l.z; if(this.fall>.01){ u=l.y*cf+l.z*sf+sf*.17; f=l.z*cf-l.y*sf; } return q.set(R.x*l.x+F.x*f,u,R.z*l.x+F.z*f); };
+ const fa=this.fall*1.36, cf=Math.cos(fa), sf=Math.sin(fa), w=(q,l)=>{ let u=l.y,f=l.z; let x=l.x; if(Math.abs(this.fall)>.01){ u=l.y*cf+l.z*sf+Math.max(0,sf)*.17; f=l.z*cf-l.y*sf; } if(Math.abs(this.roll)>.01){ const c1=Math.cos(this.roll),s1=Math.sin(this.roll); x=l.x*c1+u*s1; u=Math.max(.05,u*c1-l.x*s1*.6); } return q.set(R.x*x+F.x*f,u,R.z*x+F.z*f); };
   this.g.position.set(p.x,0,p.z);
   const H=w(tv(),J.hip),C=w(tv(),J.chest),HD=w(tv(),J.head);
   const upv=tv().subVectors(C,H).normalize(), xax=tv().crossVectors(upv,F).normalize(), zax=tv().crossVectors(xax,upv);
@@ -87,7 +90,8 @@ class Figur{
    let fx=sd*(.09+this.wide)+dirr*off, fz=dirf*off-(guard?.02:0)+.0, fu=.07+lift+Math.max(0,up-bob)+(this.cheer>0?bob*.8:0);
    if(air){ const k=clamp(p.y/.3,0,1); fz=lerp(fz,-.14-(i?.05:0),k*.8); fu=lerp(fu,hipU-.68,k); if(s&&s.dunk){ if(s.done){ fz=(i?.2:.1)*k; fu=hipU-.64; } else if(s.dunk==='zwei'||s.dunk==='tomahawk'){ fx+=sd*.05*k; fz=-(i?.3:.24)*k; fu=hipU-.5; } else if(i===(c.side>0?0:1)){ fz=.3*k; fu=hipU-.4; } else { fz=-.28*k; fu=hipU-.7; } }
     else if(s&&s.lay){ if(i===(c.side>0?0:1)){ fz=.3*k; fu=hipU-.42; } else { fz=-.22*k; fu=hipU-.74; } } }
-   if(this.fall>.3){ fx=sd*.24; fz=.12; fu=hipU-.72+(i?.16:0); }
+   if(this.fall>.3){ fx=sd*.24; fz=.12; fu=hipU-.72+(i?.16:0); if(st){ const z=1-hoch; fx=sd*.2; fz=.12+(i?.34:.16)*z; fu=hipU-.72+(i?.3:.1)*z+(kipp<1?.25*Math.sin(kipp*Math.PI):0); } }
+   else if(st&&sq<STURZ.boden){ const q=Math.sin(sq*26+(i?0:Math.PI)); fx=sd*.1-st.s*(i===(st.s>0?1:0)?.34:-.06)*wank; fz=q*.2; fu=.07+Math.max(0,q)*.17; }
    const sl=slip?Math.sin(T*22+i*2)*.12:0; const hipL=tv(J.hip.x+sd*.1,J.hip.y-.02,J.hip.z), foot=tv(fx+sl,fu,fz), knee=tv().copy(ik(hipL,foot,.38,.38,tv(sd*.28,0,1),J.k));
    const a1=w(tv(),hipL),k1=w(tv(),knee),f1=w(tv(),foot); span(this.th[i],a1,tv().copy(k1).lerp(a1,.1)); span(this.sh[i],k1,f1); const so=tv().copy(f1).lerp(k1,.32); span(this.so[i],so,f1);
    this.ft[i].position.copy(f1).addScaledVector(zax,.05).y-=.005; const tp=sp>.5&&!air?clamp(-Math.cos(ph)*.0+(Math.sin(ph)>0?.55*Math.cos(ph):0),-.6,.6)*dirf:air?.5:0; _m.makeBasis(xax,upv,zax); if(this.fall<.1){ this.ft[i].quaternion.setFromAxisAngle(YUP,a); } else this.ft[i].quaternion.setFromRotationMatrix(_m); this.ft[i].rotateX(tp+this.zeh*.3); }
@@ -104,7 +108,8 @@ class Figur{
   if(p.poke){ const q=clamp(p.poke.t/.42,0,1.4),o=c.oside>0?0:1; g[o].set((o?1:-1)*(q<.75?.42:.12),q<.75?1.02:.72,q<.75?-.12:.74); k[o]=q<.75?16:34; }
   if(m==='screen'){ g[0].set(.05,.98,.25); g[1].set(-.05,1.02,.27); }
   if(this.cheer>0){ g[0].set(-.3,1.8+by,.1); g[1].set(.3,1.85+by,.1); }
-  if(p.fall>0){ g[0].set(-.6,1.15,-.1); g[1].set(.6,1.1,-.12); }
+  if(st){ if(sq<STURZ.boden){ for(let i=0;i<2;i++){ const q=sq*19+(i?Math.PI*.8:0); g[i].set((i?1:-1)*(.5+.1*Math.cos(q)),1.28+.36*Math.sin(q)+kipp*.15,.12+.34*Math.cos(q)); } k=[30,30]; } else if(hoch<.35){ g[0].set(-.5,.98,-.26); g[1].set(.5,1.02,-.24); k=[22,22]; } else { g[0].set(-.3,.82,.34); g[1].set(.26,.86,.36); k=[14,14]; } }
+  else if(p.fall>0){ g[0].set(-.6,1.15,-.1); g[1].set(.6,1.1,-.12); }
   const bp=this.ballP; let has=0;
   if(m==='drib'){ has=1; this.side+=((c.side>0?1:-1)-this.side)*(1-Math.exp(-dt*(c.cross?17:12))); const cross=1-Math.abs(this.side), hz=c.cross?3.4:lerp(1.75,2.5,clamp(sp/4,0,1)), o=this.db; this.db=(this.db+dt*hz)%1; if((o<.5&&this.db>=.5)) c.onBounce&&c.onBounce(sp);
     const u=Math.abs(2*this.db-1),top=lerp(.86,.6,cross)-this.crouch*.4; const y=.12/FS+(top-.1)*(1-(1-u)*(1-u)); bp.set(this.side*.41,y,.27+sp*.028+cross*.12); const hy=Math.max(y+.1,top-.12); g[D].set(bp.x*.98,hy,bp.z-.03); k[D]=30; g[O].set((O?1:-1)*.36,1.02,.3-sw*.05); k[O]=14; }
