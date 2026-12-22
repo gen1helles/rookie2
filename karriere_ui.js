@@ -16,7 +16,9 @@ addEventListener('storage',e=>{ if(e.key===KEY||e.key===null){ sperre='Die Karri
 /* ---------- Bausteine ---------- */
 const HAUT=[0xf0c19a,0xe0aa7d,0xc98658,0x8a5638,0x7d4c31], HAAR=[0x241a1a,0x7a3b20,0xb5532a,0xd9a441], SCHUH=[0xff5a36,0xffffff,0x1cbcab,0xffd23f], FRISUR=[['band','Stirnband'],['zopf','Zopf'],['afro','Afro'],['iro','Iro'],['dutt','Dutt'],['glatze','Glatze']];
 const G=(t,id,k='gross')=>`<button class="${k}" id="${id}">${t}</button>`, klick=(id,f)=>{ $(id).onclick=()=>{ Ton.init(); Ton.klick(); f(); }; };
-const zeige=(html,klein)=>{ clearTimeout(uhrId); for(const i of['heim','start','ein','stats','fazit']) $(i).hidden=true; kar.innerHTML=html; kar.classList.toggle('klein',!!klein); kar.hidden=false; kar.scrollTop=0; };
+/* haus: Zeichnung über dem Blatt (zuhause.js), sonst sieht man den Platz */
+const hausZu=()=>{ $('haus').hidden=true; };
+const zeige=(html,klein,haus)=>{ clearTimeout(uhrId); const hz=$('haus'); hz.hidden=!haus; if(haus&&hz.stand!==haus){ hz.stand=haus; $('hausB').innerHTML=haus; } for(const i of['heim','start','ein','stats','fazit']) $(i).hidden=true; kar.innerHTML=html; kar.classList.toggle('klein',!!klein); kar.hidden=false; kar.scrollTop=0; };
 const stand=q=>(q.m>q.gg?'S ':'N ')+q.m+':'+q.gg+(q.ot?' OT':''), pickT=p=>p?'Pick '+p:'nicht gelistet', bilanz=()=>{ const s=R.siege(K); return s+'–'+(K.spiele.length-s); };
 const col=c=>N.COLLEGES[c]||R.nba.team(c), geg=()=>R.gegner(R.plan(K));
 /* Trikot des Gegners: Sind sich die Farben zu ähnlich, spielt er in Weiß oder Dunkel */
@@ -24,7 +26,7 @@ const fern=(a,b)=>Math.hypot((a>>16)-(b>>16),(a>>8&255)-(b>>8&255),(a&255)-(b&25
 function gegTrikot(){ const t=geg(); if(!K.liga) return t; const m=R.ich(K); if(fern(t.jersey,m.jersey)>120) return t; const hell=fern(0xf2f4ff,m.jersey)>150; return {...t,jersey:hell?0xf2f4ff:0x26242e,shorts:hell?t.jersey:t.shorts,num:hell?'#26242e':'#ffffff'}; }
 
 /* ---------- Hauptmenü ---------- */
-function heim(){ SPIEL.menue(); kar.hidden=true; $('start').hidden=true; $('heim').hidden=false; const b=$('kLos'), k=$('kKarte');
+function heim(){ SPIEL.menue(); hausZu(); kar.hidden=true; $('start').hidden=true; $('heim').hidden=false; const b=$('kLos'), k=$('kKarte');
  if(sperre){ k.innerHTML='<p>'+sperre+'</p>'; b.hidden=true; return; }
  b.disabled=false; if(!K){ k.innerHTML='<p>Vom Freiplatz in die NBA. Jeder Wurf zählt.</p>'; b.textContent='Karriere starten'; return; }
  const i=K.liga?NBAUI.kurz(K):K.phase==='ende'?'Draft: '+(K.nba.pick?'Pick '+K.nba.pick:'ungedraftet')+', '+K.nba.team:K.phase==='spiel'?'Mitten in Spiel '+(K.nr+1)+' gegen '+geg().name:'College, Spiel '+Math.min(K.nr+1,R.SPIELE)+' von '+R.SPIELE;
@@ -59,8 +61,8 @@ function szene(){
 /* ---------- Saison ---------- */
 const kacheln=(tag,f)=>R.WERTE.map(([k,n])=>f(k,n)).join(''), mehr=h=>`<details class="mehr"><summary>Mehr</summary>${h}</details>`;
 /* Auswahl eines Werts (Fokus). nimm(k) merkt ihn sich. */
-const fokusWahl=(titel,an)=>`<h3>${titel}</h3><div class="werte" id="fW" role="group" aria-label="${titel}">${kacheln('',(k,n)=>`<button value="${k}" aria-pressed="${an===k}"><b>${Math.floor(K.werte[k])}</b>${n}</button>`)}</div>`;
-const fokusKlick=nimm=>{ $('fW').onclick=e=>{ const b=e.target.closest('button'); if(!b) return; Ton.klick(); nimm(b.value); sichern(); for(const x of b.parentNode.children) x.setAttribute('aria-pressed',x===b); }; };
+const fokusWahl=(titel,an)=>`<h3>${titel}</h3><div class="werte" id="fW" role="group" aria-label="${titel}">${kacheln('',(k,n)=>`<button value="${k}" aria-pressed="${[].concat(an).includes(k)}"><b>${Math.floor(K.werte[k])}</b>${n}</button>`)}</div>`;
+const fokusKlick=nimm=>{ $('fW').onclick=e=>{ const b=e.target.closest('button'); if(!b) return; Ton.klick(); const an=[].concat(nimm(b.value)||b.value); sichern(); for(const x of b.parentNode.children) x.setAttribute('aria-pressed',an.includes(x.value)); }; };
 /* Bericht nach dem Spiel: Bewertung, höchstens ein Lob und eine Kritik, welche Werte eine Stufe gestiegen sind */
 const urteil=b=>`<div class="note"><b>${R.NOTE(b.note)}</b><div>${[].concat(b.gut).slice(0,1).map(t=>'<div class="gut">'+t+'</div>').join('')}${[].concat(b.schlecht).slice(0,1).map(t=>'<div class="schlecht">'+t+'</div>').join('')}${!b.gut.length&&!b.schlecht.length?'Ein ruhiges Spiel von dir.':''}</div></div>`;
 const zahlen6=x=>`<div class="zahl" style="margin-bottom:16px">${[[x.pkt,'Punkte'],[x.t+'/'+x.w,'Würfe'],[x.t3+'/'+x.w3,'Dreier'],[x.a,'Assists'],[x.r,'Rebounds'],[x.s+'/'+x.b,'Steals/Blocks']].map(z=>`<div><b>${z[0]}</b><span>${z[1]}</span></div>`).join('')}</div>`;
@@ -79,7 +81,7 @@ function saison(){
 }
 
 /* ---------- Im Spiel ---------- */
-function spiel(){ const S=K.spiel; if(S.phase==='abEnde'){ SPIEL.pauseFeld(); R.abschnitt(K); sichern(); return weiter(); } if(S.phase==='feld'){ kar.hidden=true; $('heim').hidden=true; SPIEL.karriere(); return; }
+function spiel(){ const S=K.spiel; if(S.phase==='abEnde'){ SPIEL.pauseFeld(); R.abschnitt(K); sichern(); return weiter(); } if(S.phase==='feld'){ hausZu(); kar.hidden=true; $('heim').hidden=true; SPIEL.karriere(); return; }
  if(!SPIEL.pausiert) SPIEL.pauseFeld(); const c=S.karte,q=geg(),auf=R.um.aufStand(S),t=[c.text,!S.aus&&S.box.f>3?'Du hast vier Fouls. Beim nächsten bist du raus.':''].filter(Boolean).join(' ');
  zeige((S.top?`<span class="chip">${K.liga.po?S.top+', Spiel '+(K.liga.po.ich.s+K.liga.po.ich.n+1):'Topspiel: '+S.top}</span>`:'')+`<h2>${c.titel}</h2><div class="stand"><span>${R.ich(K).name}</span><b>${S.m}:${S.g}</b><span>${q.name}</span></div>`
   +(S.aus?'':`<p class="unter mitte">${R.uhr(S)}</p>`)+(t?`<p class="mitte">${t}</p>`:'')+(auf&&!S.aus&&S.ab?`<p class="unter mitte">Auftrag: ${auf.text}</p>`:'')+(c.spruch?zeile([K.liga?R.nba.team(K.liga.team).coach:N.COACH,c.spruch.replace(/[„“]/g,'')]):'')+G(S.aus?'Zum Spielbericht':'Aufs Feld','kW'),1);
@@ -120,5 +122,8 @@ function neuKnopf(){ let sicher=0; klick('kN',()=>{ if(!sicher){ sicher=1; $('kN
   try{ const a=JSON.parse(localStorage.getItem(ALT)||'[]'); a.unshift(K); localStorage.setItem(ALT,JSON.stringify(a.slice(0,5))); localStorage.removeItem(KEY); }catch(e){} K=null; SPIEL.menue(); erstellen(); });
 }
 window.KARH={mehr,fokusWahl,fokusKlick,urteil,zahlen6,hoch,besser,vertrauen,zeige,G,klick,esc,hex,kar,kacheln,weiter,sichern,heim,neuKnopf};
+// Das Haus endet dort, wo das Blatt beginnt
+const hausMass=()=>{ $('haus').style.bottom=Math.max(0,innerHeight-kar.getBoundingClientRect().top-28)+'px'; }; new ResizeObserver(hausMass).observe(kar); addEventListener('resize',hausMass);
+$('hausK').onclick=()=>{ if(!K||!K.liga||K.kasse||K.sommer) return; Ton.init(); Ton.klick(); NBAUI.seiteZuhause(K); };
 $('kLos').onclick=()=>{ Ton.init(); Ton.klick(); weiter(); };
 }

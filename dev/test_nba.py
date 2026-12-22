@@ -1,10 +1,11 @@
 # Prüft die Bildschirme der NBA im Browser: Schritt vom alten 0.7-Stand in die NBA, zwei echte Spiele mit Abbruch mittendrin, danach jeder Bildschirm mit einem erzeugten Spielstand.
-# Aufruf: test_nba.py [Ordner für Bilder]. Achtung: Die Bilder zeigen die Story.
+# Aufruf: test_nba.py [Ordner für Bilder] [ablauf|a|b|einzelne Bildschirme wie vertrag,verlaengern]. Mit dem zweiten Wort läuft nur ein Teil, dann lassen sich drei Teile gleichzeitig starten (jeder mit eigenem PORT und Ordner). Achtung: Die Bilder zeigen die Story.
 import os,sys,json,subprocess; sys.path.insert(0,os.path.dirname(os.path.abspath(__file__)))
 from seite import *
 from test_karriere import SPIELEN
-D=sys.argv[1] if len(sys.argv)>1 else None; W='angebot,szene:interview,nba:vers,nba:sponsoren,nba:mitte,block,verletzt:leicht,verletzt:schwer,pause,po,po:anp,serie,serie:titel,rueckblick,rueckblick:meister'
-ST=json.loads(subprocess.run(['node',os.path.join(ROOT,'dev/nba_test.js'),'1','gut','2','spaet','schnell'],env={**os.environ,'STAND':W},capture_output=True,text=True,check=True).stdout)
+D=sys.argv[1] if len(sys.argv)>1 and sys.argv[1]!='-' else None; TEIL=sys.argv[2] if len(sys.argv)>2 else ''; W='vertrag,verlaengern,geld:jahr1,geld:spaeter,nba:analyst,nba:reich,angebot,szene:interview,nba:vers,nba:sponsoren,nba:mitte,block,verletzt:leicht,verletzt:schwer,pause,po,po:anp,serie,serie:titel,rueckblick,rueckblick:meister'
+if TEIL: W='' if TEIL=='ablauf' else W if TEIL=='' else TEIL if ':' in TEIL or TEIL[0]=='v' else ','.join(W.split(',')[TEIL=='b'::2])
+ST=json.loads(subprocess.run(['node',os.path.join(ROOT,'dev/nba_test.js'),'1','gut','7','spaet','schnell'],env={**os.environ,'STAND':W},capture_output=True,text=True,check=True).stdout) if W else {}
 ALT={'v':1,'id':'x','spieler':{'name':'Test','num':'5','skin':0xc98658,'hair':'afro','hairCol':0x241a1a,'shoe':0xff5a36},'werte':dict(nah=52,mid=48,drei=50,ball=51,**{'pass':50},**{'def':47},reb=42,ath=52),'start':{},'coach':60,'team':55,'milo':12,'hype':3,'nr':8,'spiele':[{'g':'dook','m':60,'gg':50,'ot':0,'note':3,'min':25,'box':dict(pkt=14,w=10,t=6,w3=3,t3=2,fw=0,ft=0,a=4,r=3,s=1,b=0,to=2,f=1,k=0,d=0),'milo':20}]*8,'training':'drei','merk':{'pike':'privat'},'phase':'ende','szenen':[],'echo':None,'spiel':None,'bericht':None,'miloP':8,'neues':'','draft':{'mein':9,'milo':8,'liste':[],'gesehen':0},'nba':{'team':'Sacramento Kinglets','farbe':0x6b3fb0,'rang':9,'pick':9,'rolle':'Starter','milo':'San Antonio Spurts'}}
 with sync_playwright() as p:
     b,pg,errs=open_page(p,412,860,1); nr=0
@@ -17,23 +18,28 @@ with sync_playwright() as p:
         pg.screenshot(path='%s/%02d_%s.png'%(D,nr,n.replace(':','_')))
     def lade(K): pg.set_viewport_size({'width':412,'height':860}); pg.evaluate("k=>{ KAR.S; localStorage.setItem('rookie2_karriere',k); }",json.dumps(K)); pg.goto(pg.url); pg.wait_for_function('window.__G',timeout=60000); pg.click('#kLos')
     ph=lambda: pg.evaluate("()=>[KAR.K.phase,!!KAR.K.echo,KAR.K.liga&&KAR.K.liga.nr,KAR.S&&KAR.S.phase]")
-    lade(ALT); bild('ende07'); pg.click('#kW'); gesehen=set(); brach=0
-    for i in range(300):
-        f,e,n,s=ph()
-        if n and n>=2 and f=='nba': break
-        if pg.evaluate('__G.state')=='play':
-            if not brach:
-                pg.evaluate(SPIELEN,40)
-                if pg.evaluate("!!(KAR.S&&KAR.S.offen)"): brach=1; bild('feld'); v=pg.evaluate("[KAR.S.m,KAR.S.g]"); pg.goto(pg.url); pg.wait_for_function('window.__G'); print('Abbruch',v,'->',pg.evaluate("[KAR.S.m,KAR.S.g,KAR.S.offen]"),pg.inner_text('.hinweis')); pg.click('#kLos'); continue
-            pg.evaluate(SPIELEN,60000); pg.wait_for_timeout(200); continue
-        t=f+str(e)+str(s)
-        if t not in gesehen or f=='szene': bild(t); gesehen.add(t)
-        if pg.query_selector('#kar [data-i]'): pg.click('#kar [data-i="0"]')
-        elif pg.query_selector('#wK'): pg.click('#wK button:first-child')
-        else: pg.click('#kW')
-        pg.wait_for_timeout(30)
-    print('nach zwei Spielen',ph(),pg.evaluate("[KAR.K.liga.spiele,KAR.K.liga.en,KAR.K.coach]"))
-    for k in ['kT','kS','kC','kU']: pg.evaluate(AUF); pg.click('#'+k); bild(k,True); pg.set_viewport_size({'width':412,'height':860}); pg.click('#kW')
+    if TEIL in ('','ablauf'):
+        lade(ALT); bild('ende07'); pg.click('#kW'); gesehen=set(); brach=0
+        for i in range(300):
+            f,e,n,s=ph()
+            if n and n>=2 and f=='nba': break
+            if pg.evaluate('__G.state')=='play':
+                if not brach:
+                    pg.evaluate(SPIELEN,40)
+                    if pg.evaluate("!!(KAR.S&&KAR.S.offen)"): brach=1; bild('feld'); v=pg.evaluate("[KAR.S.m,KAR.S.g]"); pg.goto(pg.url); pg.wait_for_function('window.__G'); print('Abbruch',v,'->',pg.evaluate("[KAR.S.m,KAR.S.g,KAR.S.offen]"),pg.inner_text('.hinweis')); pg.click('#kLos'); continue
+                pg.evaluate(SPIELEN,60000); pg.wait_for_timeout(200); continue
+            t=f+str(e)+str(s)
+            if t not in gesehen or f=='szene': bild(t); gesehen.add(t)
+            if pg.query_selector('#kar [data-i]'): pg.click('#kar [data-i="0"]')
+            elif pg.query_selector('#wK'): pg.click('#wK button:first-child')
+            elif f=='geld':
+                for d in ['stab','team','wohnen','klein']: pg.click('.fach[data-f=%s] summary'%d); pg.wait_for_timeout(60); d=='stab' and pg.click('[data-a=stab][value="physio:1"]'); d=='wohnen' and pg.click('[data-a=kauf]:not([disabled])'); bild('geld_'+d)
+                assert pg.evaluate('KAR.K.kasse.kauf&&KAR.K.kasse.stab.physio===1'); pg.click('#kW')
+            else: pg.click('#kW')
+            pg.wait_for_timeout(30)
+        print('nach zwei Spielen',ph(),pg.evaluate("[KAR.K.liga.spiele,KAR.K.liga.en,KAR.K.coach]"))
+        for k in ['kT','kS','kC','kU','kH']: pg.evaluate(AUF); pg.click('#'+k); bild(k,True); pg.set_viewport_size({'width':412,'height':860}); pg.click('#kW')
+    assert len(ST)==len([w for w in W.split(',') if w]),('Stand fehlt',W,list(ST))
     for w,K in ST.items():
         lade(K); assert ph()[0]==w.split(':')[0],(w,ph()); bild(w); pg.evaluate(AUF); bild(w+'_mehr',True); t=pg.inner_text('#kar'); assert 'undefined' not in t and 'NaN' not in t,(w,t)
         if w=='nba:sponsoren': pg.click('#kU'); bild('beziehungen',True); pg.set_viewport_size({'width':412,'height':860}); pg.click('#kW'); pg.evaluate(AUF)
@@ -42,6 +48,13 @@ with sync_playwright() as p:
             pg.wait_for_timeout(50); bild('interview_frage'); pg.click('#kar [data-i="0"]')
             while not pg.query_selector('.folgen'): pg.click('#kW')
             bild('interview_folgen')
+        pg.set_viewport_size({'width':412,'height':860})
+        if w=='vertrag':
+            pg.click('.angeb button'); bild('angebot_vertrag'); pg.click('#kV'); bild('verhandeln'); pg.click('.wunsch button'); bild('wunsch'); pg.click('#kW'); bild('antwort'); pg.query_selector('.angeb') and pg.click('.angeb button'); pg.click('#kW'); assert ph()[0]=='geld',ph(); continue
+        if w=='geld:spaeter':
+            for d in ['stab','team','wohnen','klein']: pg.evaluate("d=>{ const e=document.querySelector('.fach[data-f='+d+']'); e.open=true; }",d); pg.wait_for_timeout(40); bild('geld_'+d,True)
+            pg.set_viewport_size({'width':412,'height':860})
+        if w=='nba:reich': pg.evaluate("document.getElementById('hausK').click()"); bild('zuhause'); bild('zuhause_ganz',True); pg.set_viewport_size({'width':412,'height':860}); v=pg.evaluate('KAR.K.geld'); pg.click('.vk'); pg.click('.vk'); assert pg.evaluate('KAR.K.geld')>v; pg.click('#kW')
         k=pg.query_selector('#kW,#vP'); 
         if k: k.click(); assert not errs,errs
     print('Bildschirme',nr,'Fehler',errs); b.close()

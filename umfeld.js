@@ -13,7 +13,7 @@ const UM={
  spiel:40, block:40, blind:.02, blindMax:.4,          // Teamwert 50 ± so viel = volle Wirkung auf Pässe und Blöcke; je Punkt unter 50 wird man so viel öfter übersehen
  rivale:{feind:-10,freund:10,eng:6,klar:15,haerte:.003}, // Schwellen wie in story_nba.js; knappes und klares Duell; so viel stärker spielt er je Punkt Feindschaft
  interview:{saison:5,po:2,abstand:2,chance:.4,sperre:2}, // höchstens je Saison, dazu in den Playoffs; Spiele dazwischen; Chance ohne großen Anlass; Saisons Pause je Frage
- sponsor:{ab:35,klasse:[0,55,70],geld:[[200,600],[1500,4000],[6000,14000]],chance:.7,mehr:1.2,hoch:1.08}, // ab diesem Image; Image je Klasse; Tausend Dollar je Saison; Aufschlag bei Verlängerung; so viel mehr als dein Schnitt wird verlangt
+ sponsor:{ab:35,klasse:[0,55,70],geld:[[500,1000],[1500,3000],[3500,5000]],chance:.7,mehr:1.2,deckel:1.4,hoch:1.08}, // ab diesem Image; Image je Klasse; Tausend Dollar je Saison; Aufschlag bei Verlängerung; höchstens so viel mal das beste Angebot der Klasse; so viel mehr als dein Schnitt wird verlangt. Zwei Verträge zusammen bringen 1 bis 10 Mio. (Vorschlag Lukas)
  sommer:.15};
 
 /* ---------- Beziehungen ---------- */
@@ -98,7 +98,7 @@ const BED={ // ist = Stand, neu = Forderung aus dem bisherigen Schnitt (null = p
  image:{ganz:1,ist:(L,K)=>K.image,neu:(s,f,K)=>clamp(Math.round(K.image)+3,45,85),text:n=>'Image '+n+' am Saisonende'}};
 const bedText=s=>BED[s.art].text(s.n), bedIst=(K,s)=>BED[s.art].ist(K.liga,K), bedOk=(K,s)=>BED[s.art].hoch?bedIst(K,s)<=s.n:Math.round(bedIst(K,s)*10)/10>=s.n, bedStand=(K,s)=>{ const v=bedIst(K,s); return BED[s.art].ganz?String(Math.round(v)):k1(v); };
 const marke=id=>N.SPONSOREN.find(q=>q[0]===id), klasse=i=>UM.sponsor.klasse.reduce((k,ab,j)=>i>=ab?j+1:k,1);
-const dollar=t=>t>=1000?k1(t/1000).replace(',0','')+' Mio. $':Math.round(t)+'.000 $';
+const dollar=t=>t>=1000?k1(t/1000).replace(',0','')+'\u00a0Mio.\u00a0$':Math.round(t)+'.000\u00a0$'; // geschützte Leerzeichen
 /* Neues Angebot (K.angebot). Vor der Saison zählt der Schnitt der letzten, danach der laufende. Sind beide Plätze belegt, kommt höchstens eine größere Marke. */
 function angebot(K,vor){ const L=K.liga,U=UM.sponsor,C=K.chronik.saisons,s=vor?C.length&&C[C.length-1].sum:L.sum; K.angebot=null; if(!s||s.sp<3||K.image<U.ab||L.nr>10) return; if(Math.random()>(K.spons.length?U.chance:1)) return;
  const voll=K.spons.length>1, alt=voll?[...K.spons].sort((a,b)=>marke(a.id)[1]-marke(b.id)[1]||a.geld-b.geld)[0]:null, k=Math.max(1,klasse(K.image)-(Math.random()<.2?1:0)); if(voll&&(!vor||k<=marke(alt.id)[1])) return;
@@ -108,7 +108,7 @@ function antwortSponsor(K,ja){ const o=K.angebot,L=K.liga; K.angebot=null; if(!o
 /* Gezahlt wird nach jedem Block ein Viertel */
 function zahltag(K){ for(const s of K.spons){ const g=Math.round(s.geld/4); s.verdient+=g; K.geld+=g; } }
 /* Saisonende: Bedingung geschafft = der Vertrag läuft weiter, zahlt mehr und verlangt mehr. Sonst ist Schluss. */
-function abrechnung(K){ const R=[],L=K.liga; K.spons=K.spons.filter(s=>{ const ok=bedOk(K,s); R.push({id:s.id,ok:ok?1:0,text:bedText(s),stand:bedStand(K,s)}); if(ok){ s.geld=Math.round(s.geld*UM.sponsor.mehr/10)*10; if(s.art!=='fit'&&s.art!=='image'){ const n=BED[s.art].neu(L.sum,1.03,K); if(n>s.n) s.n=n; } } return ok; }); return R; }
+function abrechnung(K){ const R=[],L=K.liga; K.spons=K.spons.filter(s=>{ const ok=bedOk(K,s); R.push({id:s.id,ok:ok?1:0,text:bedText(s),stand:bedStand(K,s)}); if(ok){ s.geld=Math.max(s.geld,Math.min(UM.sponsor.geld[marke(s.id)[1]-1][1]*UM.sponsor.deckel,Math.round(s.geld*UM.sponsor.mehr/10)*10)); if(s.art!=='fit'&&s.art!=='image'){ const n=BED[s.art].neu(L.sum,1.03,K); if(n>s.n) s.n=n; } } return ok; }); return R; }
 /* Stände aus 0.8: neue Werte mit Vorgabe */
 function lade(K){ if(K.image==null) K.image=50; if(K.geld==null) K.geld=0; if(!K.spons) K.spons=[]; if(K.vers===undefined) K.vers=null; if(K.angebot===undefined) K.angebot=null; K.milo=clamp(K.milo||0,...GRENZE.milo); K.coach=Math.round(K.coach); K.team=Math.round(K.team); }
 function sommer(K){ K.image=Math.round(lerp(K.image,50,UM.sommer)); }

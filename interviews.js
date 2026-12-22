@@ -259,7 +259,7 @@ frage('ge2','geruecht',DX,()=>['Jemand aus eurer Kabine sagt, du gibst den Ball 
 frage('ge3','geruecht',LE,F=>['Dein Vertrag endet nach dieser Saison.','Sag mal, bleibst du?'],[
  ['Ich fühle mich hier wohl.',{team:3,image:-1},st('Gut. Er schuldet mir nämlich noch ein Abendessen.')],
  ['Mal sehen, wer anruft.',{image:3,coach:-2},co('Mein Telefon ist auch an.')],
- ['Das bespreche ich nicht im Fernsehen.',{coach:2,image:-2},[[LE,'Einen Versuch war es wert!']]]],F=>F.vertrag.bis===F.jahr);
+ ['Das bespreche ich nicht im Fernsehen.',{coach:2,image:-2},[[LE,'Einen Versuch war es wert!']]]],F=>F.vertrag.bis===F.jahr&&!F.vertrag.folge);
 frage('ge4','geruecht',DX,F=>['Stimmt es, dass '+F.star+' und du euch um den letzten Wurf streitet?','Meine Quelle ist sehr sicher!'],[
  ['Quatsch. Wer frei ist, wirft.',{team:3,image:-1},st('Also ich. Ich bin immer frei.')],
  ['Den letzten Wurf nehme ich.',{image:3,team:-3},st('Das werden wir ja sehen.')],
@@ -327,6 +327,20 @@ frage('we1','weiter',LE,F=>[F.runde+' geschafft!','Sag mal, wird jetzt gefeiert?
  ['Heute schon!',{team:3,coach:-1},['Die Feier dauert bis 23 Uhr. Dann schickt euch der Coach ins Bett.']],
  ['Wer will als Nächstes verlieren?',{image:3,coach:-2},co('So reden wir nicht. Jedenfalls nicht vor der Kamera.')]]);
 
+/* ---------- Neues Team ---------- */
+frage('nt1','neuteam',WA,F=>['Sie spielen jetzt bei den '+F.team+'.','Warum gerade hier?'],[
+ ['Weil wir hier gewinnen können.',{coach:3,image:-1},co('Dann fangen wir gleich damit an.')],
+ ['Weil sie angerufen haben.',{image:2,team:-2},st('Also ich war das nicht.')],
+ ['Wegen der Mitspieler.',{team:3,image:-1},st('Gute Antwort. Hast du die geübt?')]]);
+frage('nt2','neuteam',DX,F=>['Die Fans der '+F.altTeam+' sind richtig sauer!','Was sagst du ihnen?'],[
+ ['Danke für alles.',{image:2,coach:-1},co('Schön. Und jetzt bitte alles für uns.')],
+ ['Schaut mir einfach weiter zu.',{image:3,team:-2},st('Und wir? Uns schaut keiner zu?')],
+ ['Ich denke nur noch an mein neues Team.',{team:3,image:-2},st('So gehört sich das.')]]);
+frage('nt3','neuteam',LE,()=>['Neue Stadt, neue Kabine.','Sag mal, kennst du schon alle Namen?'],[
+ ['Klar. Frag mich ab!',{image:2,team:-2},['Drei von vierzehn. Das ganze Team schaut zu.']],
+ ['Ich lerne noch.',{team:3,image:-1},['Am nächsten Tag kommen alle mit Namensschild. Auch der Coach.']],
+ ['Den vom Coach auf jeden Fall.',{coach:3,team:-1},co('Sehr gut. Fehlen noch vierzehn.')]]);
+
 /* ---------- Vor der Saison ---------- */
 frage('va1','start',WA,()=>['Sie sind Meister. Ab jetzt will jeder Sie schlagen.','Macht Ihnen das Angst?'],[
  ['Nein. Sollen sie es versuchen.',{image:3,coach:-1},co('Sie werden es versuchen. Zwanzigmal.')],
@@ -350,7 +364,7 @@ frage('va5','start',WA,F=>['Letzte Saison machten Sie '+F.vorT+' Punkte im Schni
  ['Ich will vor allem besser verteidigen.',{coach:3,image:-1},co('Mir wird ganz warm ums Herz.')]],F=>F.vor&&F.vor.sum.sp>=8);
 
 /* Aus jeder Frage wird eine Szene wie in story.js */
-const fakten=K=>{ const F=X.um.fakten(K),c=F.college,v=F.vor; F.col=c&&c.sp?c.box.pkt/c.sp:0; F.colT=F.col.toFixed(1).replace('.',','); if(v){ F.vorR=v.po?X.nba.RUNDEN[v.po.runde-1]:''; F.vorT=(v.sum.sp?v.sum.box.pkt/v.sum.sp:0).toFixed(1).replace('.',','); } const T=X.nba.scorer(K); F.rang=T.findIndex(q=>q.ich)+1; F.erster=T[0]?T[0].name:''; return F; };
+const fakten=K=>{ const F=X.um.fakten(K),c=F.college,v=F.vor; F.col=c&&c.sp?c.box.pkt/c.sp:0; F.colT=F.col.toFixed(1).replace('.',','); if(v){ F.vorR=v.po?X.nba.RUNDEN[v.po.runde-1]:''; F.altTeam=X.nba.team(v.team).name; F.vorT=(v.sum.sp?v.sum.box.pkt/v.sum.sp:0).toFixed(1).replace('.',','); } const T=X.nba.scorer(K); F.rang=T.findIndex(q=>q.ich)+1; F.erster=T[0]?T[0].name:''; return F; };
 for(const q of L) S0.SZENEN[q.id]={wer:'Interview',text:K=>q.q(fakten(K)).map(t=>[q.r,t]),wahl:q.a.map(a=>({t:K=>auf(a[0],fakten(K)),e:a[1],echo:K=>auf(a[2],fakten(K)),vers:a[3]?K=>auf(a[3],fakten(K)):null}))};
 X.fragen=L; X.fakten=fakten;
 if(node) module.exports=L;
