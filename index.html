@@ -32,7 +32,7 @@ button:focus-visible,input:focus-visible{outline:3px solid #fff;outline-offset:3
 #wurf{width:112px;height:112px;right:18px;bottom:34px;background:var(--rot);color:#fff;font-size:25px}
 #block{width:72px;height:72px;right:134px;bottom:18px;background:var(--tuerkis);color:#0d2b3c;font-size:16px}
 #block.aus,#wurf.aus{opacity:.38}#block.ruf{background:var(--gelb)}
-#wurf.reb{font-size:21px}#wurf.jetzt{background:var(--gelb);color:#2a1650}
+#wurf.reb{font-size:21px}#wurf.fordern{background:var(--gelb);color:#2a1650;font-size:21px;line-height:1.05}#wurf.jetzt{background:var(--gelb);color:#2a1650}
 .links #wurf{right:auto;left:18px}.links #block{right:auto;left:134px}
 #tipp{position:fixed;z-index:3;left:14px;right:14px;bottom:166px;text-align:center;pointer-events:none;font-weight:700;font-size:17px;line-height:1.25;color:#2a1650;text-wrap:balance}
 #tipp span{display:inline-block;background:var(--creme);border-radius:12px;padding:7px 14px;max-width:360px}
@@ -112,7 +112,7 @@ input[type=text]{width:100%;min-height:48px;border:0;border-radius:14px;backgrou
  <div class="wahl"><button id="tL" aria-label="Voriger Gegner">‹</button><div id="tKarte" aria-live="polite"></div><button id="tR" aria-label="Nächster Gegner">›</button></div>
  <div class="stufen" id="stufen" role="group" aria-label="Schwierigkeit"></div>
  <button class="gross" id="los" disabled>Lädt …</button>
- <div class="zwei"><button class="leise" id="ubO">Offense üben</button><button class="leise" id="ubD">Defense üben</button><button class="leise" id="zuStats">Statistik</button><button class="leise" id="zuEin">Einstellungen</button></div>
+ <div class="zwei"><button class="leise" id="ubO">Offense üben</button><button class="leise" id="ubD">Defense üben</button><button class="leise" id="ubB">Ohne Ball üben</button><button class="leise" id="zuStats">Statistik</button><button class="leise" id="zuEin" style="grid-column:1/-1">Einstellungen</button></div>
  <details id="hilfe"><summary>Steuerung</summary>
  <dl class="steu">
   <dt>Daumen ziehen</dt><dd>laufen und dribbeln</dd>
@@ -122,6 +122,7 @@ input[type=text]{width:100%;min-height:48px;border:0;border-radius:14px;backgrou
   <dt>Mitspieler antippen</dt><dd>Pass (oder vom Wurf-Knopf in seine Richtung wischen)</dd>
   <dt>Screen mit Ball</dt><dd>ein Mitspieler stellt sich deinem Gegner in den Weg</dd>
   <dt>Screen ohne Ball</dt><dd>du stellst ihn selbst: Lauf auf den blauen Ring neben dem Gegner deines Mitspielers. Er zieht vorbei, du rollst zum Korb oder gehst nach außen</dd>
+  <dt>Ball fordern</dt><dd>führt ein Mitspieler den Ball, läufst du dich frei. Bist du frei, kommt der Pass, bist du gedeckt, kann er weg sein. Hältst du den Knopf beim Fangen, startet dein Wurf sofort</dd>
   <dt>In der Defense</dt><dd>derselbe Knopf ist je nach Lage Steal, Block oder Rebound</dd>
  </dl></details>
  <button class="leise" id="zuHeim">Hauptmenü</button>
@@ -153,6 +154,7 @@ input[type=text]{width:100%;min-height:48px;border:0;border-radius:14px;backgrou
 <script src="lib/three.min.js"></script>
 <script src="sim.js"></script>
 <script src="gegner.js"></script>
+<script src="ohneball.js"></script>
 <script src="namen.js"></script>
 <script src="story.js"></script>
 <script src="story_nba.js"></script>

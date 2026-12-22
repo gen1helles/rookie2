@@ -1,9 +1,9 @@
 // Spielt ganze College-Saisons ohne Bild: node dev/karriere_test.js Anzahl [gut|mittel|schwach]. Mit abbruch als 3. Wort wird bei jedem 5. Angriff mittendrin „die App geschlossen“ und neu geladen.
-const {Sim,DT,dist,hyp}=require('../gegner.js'),KR=require('../karriere.js'),{mk}=require('./bots.js'),D=require('./bots_def.js');
+const {Sim,DT,dist,hyp}=require('../gegner.js'),KR=require('../karriere.js'),{mk}=require('./bots.js'),D=require('./bots_def.js'),{ohne}=require('./bots_ohne.js');
 const N=+process.argv[2]||10,A=process.argv[3]?[process.argv[3]]:['gut','mittel','schwach'],AB=process.argv[4]==='abbruch';
-const ART={gut:{off:['klug+','klug+','pick','dish'],def:['klug'],j:.03,druck:0},mittel:{off:['klug','dish','roll','gerade+'],def:['folgt','klaut','klug'],j:.05,druck:.1},schwach:{off:['gerade','sofort','cross'],def:['ball','wild','steht'],j:.08,druck:.3}};
+const ART={gut:{ohne:['liest'],off:['klug+','klug+','pick','dish'],def:['klug'],j:.03,druck:0},mittel:{ohne:['liest','raus','cut','sofort'],off:['klug','dish','roll','gerade+'],def:['folgt','klaut','klug'],j:.05,druck:.1},schwach:{ohne:['sofort','cut','wartet'],off:['gerade','sofort','cross'],def:['ball','wild','steht'],j:.08,druck:.3}};
 const pick=a=>a[Math.floor(Math.random()*a.length)], g=()=>{let u=0;for(let i=0;i<6;i++)u+=Math.random();return (u-3)/.707};
-function angriff(K,art){ const S=K.spiel,s=new Sim({...KR.params(K),def:S.side==='def',ft:S.ft}),a=ART[art],b=s.ft?null:s.def?D.mk(pick(a.def)):mk(pick(a.off),a.j); let ziel=0,k=0; const zu=AB&&Math.random()<.2?Math.floor(Math.random()*500):-1;
+function angriff(K,art){ const S=K.spiel,s=new Sim({...KR.params(K),def:S.side==='def',ft:S.ft}),a=ART[art],b=s.ft?null:s.ob?ohne(pick(a.ohne),a.j,pick(a.off)):s.def?D.mk(pick(a.def)):mk(pick(a.off),a.j); let ziel=0,k=0; const zu=AB&&Math.random()<.2?Math.floor(Math.random()*500):-1;
  if(!s.ft) s.phase='live'; KR.live(K,s);
  while(k++<120*40){ if(k===zu&&S.offen){ K=KR.lade(JSON.stringify(K)).K; const v=[K.spiel.m,K.spiel.g],o=K.spiel.offen; if(!KR.verloren(K)&&o.ft) throw 'kein Hinweis'; if(K.spiel.offen) throw 'offen'; if(K.spiel.m>v[0]) throw 'Vorteil durch Abbruch'; return K; }
   if(s.ft){ const h=s.hero; if(!s.def){ if(s.mine&&!h.shot&&s.ft.t>.5){ s.press(); ziel=.8+g()*a.j; } if(h.shot&&!h.shot.done&&h.shot.mp>=ziel) s.release(); } } else b(s);
