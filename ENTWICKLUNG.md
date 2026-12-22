@@ -3,8 +3,9 @@ Bis 0.6 „Rookie 2“. Repo, Webadresse und Speicherschlüssel heißen weiter r
 Basketball fürs Handy (Hochformat, Android). Vorbilder: New Star Soccer (Karriere), NBA 2K (Shot-Meter), Sprössling (Joystick).
 Artifact „Rookie 2: Freiplatz“: https://claude.ai/artifact/C5nJLnTnkmKnosQZP1rNZN (öffentlich geteilt: keine privaten Notizen darin ablegen)
 
-## Stand: Prototyp 0.10.7 (22.12.2026), danach TEST 1
-Neu in 0.10.7: **Ereignisse, eine Geschichte pro Saison und Spiele mit besonderer Lage**, Abschnitt „Lebendige Saison“. Der Fastbreak beginnt in fünf Lagen, und die Verteidiger verhalten sich verschieden. Das Horn kommt nur noch am Spielende und leiser (Lukas: „zu oft, nervt“). Neu in den Einstellungen: **„Testdaten kopieren“** (`daten.js`), Lukas fügt den Text im Chat ein. Alte Stände laufen weiter, `FORMAT` bleibt 4.
+## Stand: Prototyp 0.11.0 (22.12.2026), TEST 1 läuft nebenher
+Neu in 0.11.0: **Spielgefühl.** Vibration, Korb mit beweglichem Netz, Ring und Brett, Zeitlupe und Wiederholung beim Siegwurf, Jubelgesten. Abschnitt „Spielgefühl“. Dazu Lukas' erste Rückmeldung zu 0.10.7 (Szenen in jedem Viertel, Viertelbalken, Horn, Shot Clock, Bewertung bei großer Statistik) und eine Anleitung zum Installieren für neue Spieler. `FORMAT` bleibt 4, laufende Spiele gehen mit der alten Aufteilung zu Ende.
+0.10.7: **Ereignisse, eine Geschichte pro Saison und Spiele mit besonderer Lage**, Abschnitt „Lebendige Saison“. Der Fastbreak beginnt in fünf Lagen, und die Verteidiger verhalten sich verschieden. Neu in den Einstellungen: **„Testdaten kopieren“** (`daten.js`), Lukas fügt den Text im Chat ein. Alte Stände laufen weiter, `FORMAT` bleibt 4.
 0.10.6: **Die eigene Leistung zählt sichtbar.** Abschnitt „Form, Zeitraffer, Bewertung“. Dazu deutlichere Haltungen der Gegner-Defense, Überschriften, die allein verraten, worum es geht (All-Star-Wahl mit beiden Conferences), und ein MVP-Rennen, das zu Ranglisten und All-Stars passt. `FORMAT` ist jetzt 4: Bisherige Bewertungen werden einmal umgerechnet (`NOTEN.um`), laufende Spiele gehen weiter.
 0.10.5.1: „Weiter“ vor den Playoffs reagiert wieder. Seitdem gibt es `dev/test_klick.py`.
 Neu in 0.10.5: **Geld und Einkaufen nach jedem Block, Pokal, Blockziel, Schonen.** Abschnitt „Blöcke und Pokal“. Das Bild hinter der Karte vor einem Abschnitt ist genau die Szene, mit der es losgeht. Das Quietschen der Schuhe ist weg (Lukas: „schrecklich“, übriger Klang „alles super“). Alte Stände laufen weiter, `FORMAT` bleibt 3.
@@ -99,7 +100,7 @@ Seit 22.12.2026 online über GitHub Pages: https://gen1helles.github.io/rookie2/
 - Bewertung und Form: Abschnitt „Form, Zeitraffer, Bewertung“. Entscheidungen zählen (`W`): bedrängter Fehlwurf kostet mehr als ein freier, ein guter Pass zählt auch ohne Treffer.
 - Vertrauen bestimmt 14 bis 36 Minuten. Werte wachsen durch das, was man tut (`nutz`), dazu 0,5 je Spiel für den Fokus, höchstens 9 je Wert und Saison, gebremst.
 - Acht Werte: Korbleger & Dunk (intern `nah`), Midrange, Dreier, Ballhandling, Passing (Tempo und Risiko der Pässe), Defense (Steal, Block, Bedrängen), Rebound (Griffweite), Athletik (Lauftempo). Passing, Defense und Rebound sind neu in der Sim, .5 ist neutral.
-- Alle Stellwerte in `KW`. Bot-Test (`node dev/karriere_test.js 10`): gut 5 Siege, Bewertung 7,1, Pick 12 bis 36; mittel 4 Siege, 5,9, Pick 24 bis 45; schwach 2 Siege, 4,6, Pick 41 bis ungedraftet. Gesamtwert steigt von 45 auf 48 bis 50. Rund 16 bis 18 gespielte Angriffe je Spiel, davon 3 bis 4 Spiele mit Schlussphase.
+- Alle Stellwerte in `KW`. Bot-Test (`node dev/karriere_test.js 10`): gut 5 Siege, Bewertung 7,1, Pick 12 bis 36; mittel 6 Siege, 7,1, Pick 5 bis 31 (0.10.7 und 0.11); schwach 2 Siege, 4,6, Pick 41 bis ungedraftet. Gesamtwert steigt von 45 auf 48 bis 50. Rund 16 bis 18 gespielte Angriffe je Spiel, davon 3 bis 4 Spiele mit Schlussphase.
 
 ## NBA (seit 0.8)
 Lukas' Bauaufträge vom 22.12.2026 sind umgesetzt, alle Zahlen stehen in `LW` (nba.js) und sind Startwerte. **Die Geschichte in `story_nba.js` ist genauso geheim wie `story.js`.**
@@ -169,6 +170,20 @@ Regeln in `karriere.js` (`FORM`, `NOTEN`, `SCHLUSS`), Anzeige in `karriere_ui.js
 - **Prüfen:** `node dev/leistung_test.js 100 0` (Spiele, Topspiel), davor `GEGNER=top` oder `gleich`. Starter, nur schlechte / gemischt / nur gute Szenen: Punkte 3 / 12 / 24, Siege 1 / 55 / 100 %, nur gute gegen ein Topteam 99 %. Lukas' Ziel sind dort 75 %, gegen gleich starke höchstens 90 %: erst nach seinem Test anpassen.
 - Lange Karrieren (`nba_test.js 20 … 25 echt schnell`): gut 3,5 MVP-Titel, mittel 2,1; Hall of Fame mittel immer, schwach 6 von 20.
 
+- **Einsätze (seit 0.11):** Starter und Stars spielen in jedem Viertel. `EINSATZ` in nba.js verteilt die Angriffe (`S.plan`), Bank und College wie bisher. Zwischen den Vierteln kommt die Karte nur, wenn sie etwas Neues sagt.
+- **Viertelbalken** (`balken`): zeigt die gespielte Zeit des laufenden Viertels, voll nur am Viertelende. Einstieg bei 2:00 = 83 %.
+- **Außergewöhnliche Statistik** (`hebe`, `NOTEN.stat`) hebt die Bewertung am Spielende an, senkt sie nie (57 Punkte: 9,3 statt 7,8). Zuwachs, Coach und Draft (`roh`) rechnen ohne den Zuschlag. 50 Punkte oder mehr schafft ein Star in 2 bis 3 % der Spiele.
+
+## Spielgefühl (seit 0.11.0)
+**Der Code enthält Überraschungen, Lukas nichts davon verraten.**
+- **Korb** (`korb.js`, Stellwerte `KO`): Brett und Ring sind Federn, das Netz hat 7 Reihen und reagiert auf Ball, Abpraller und Dunk. Nur Optik, die Trefferlogik bleibt in `sim.js`.
+- **Vibration** (`VIB` in spiel.js): perfekter Wurf, Dunk, Block, Siegwurf. Knopf in den Einstellungen (`SV.vib`), unsichtbar, wenn das Gerät es nicht kann (iPhone).
+- **Siegwurf:** Zeitlupe im letzten Teil des Flugs (`flug`), nur wenn der Wurf das Spiel entscheidet. Danach laufen die Mitspieler zum Schützen und eine Wiederholung zeigt den Wurf von hinten (`wiederholung.js`, Stellwerte `WH`, rund 4 s, Antippen überspringt).
+- **Jubel** (`jubel.js`): Geste passend zur Aktion, nach dem eigenen Korb auch mit dem Joystick wählbar (hoch, runter, links, rechts).
+- **Uhren:** Bei 0 ist der Angriff vorbei, auch mitten in der Wurfbewegung (`ablauf` in sim.js). Nur ein Ball in der Luft zählt noch. Das gilt für Shot Clock, Schlussphase und Spieluhr.
+- **Horn** nur bei abgelaufener Shot Clock und am Spielende, höchstens einmal je Angriff (`horn`). Sonst nirgends, auch nichts Ähnliches (Lukas zweimal: „zu oft, nervig“).
+- Test: `python3 dev/test_gefuehl.py Ordner [netz|jubel|sieg|brett] [frei|h5]`.
+
 ## Blöcke und Pokal (seit 0.10.5, nur NBA)
 Lukas' Auftrag „Lebendigere Saison“, Teil 1. `block.js` (Topspiele, Pokal, Rhythmus, Blockziel, Schonen, Stellwerte `BW`), `angebote.js` (Angebote, Schuhkarton, Stellwerte `AW`; **enthält Überraschungen**), Bildschirme in `block_ui.js`.
 - **Topspiele** `topspiele(L,b)` liegen auf festen Plätzen (`slot`), dadurch folgen nie mehr als zwei gewöhnliche Spiele. Getauscht werden ganze Runden im Block, sobald der Block davor gespielt ist. Block 1 Auftakt, Block 2 Pokal-Halbfinale und Weihnachtsspiel, Block 3 Pokalfinale nach einem Sieg im Halbfinale, Block 4 der Kampf um die Playoffs.
@@ -236,6 +251,7 @@ Lukas' Auftrag vom 22.12.2026. Alles in `ohneball.js`, Stellwerte `OB`, Aufstell
 - Nicht enthalten, von Lukas gestrichen oder später: selbst Blöcke stellen in diesen Szenen, Helfen in der Defense (frühestens 0.10). Seit 0.9 bestimmt der Teamwert mit, ob man übersehen wird.
 
 ## App und Veröffentlichen (seit 0.7)
+- **Anleitung zum Installieren** (`anleitung` in app.js, seit 0.11): erscheint einmal beim ersten Öffnen auf dem Handy im Browser, nie in der App oder mit vorhandenem Stand, später über die Einstellungen. Android mit Dialog des Browsers, sonst Schritte. Eingebaute Browser (WhatsApp, Instagram) verweisen auf Chrome oder Safari. Grund für den frühen Zeitpunkt: Auf dem iPhone hat die App einen eigenen Speicher. Test: `python3 dev/test_install.py Ordner`.
 - `version.js` ist die einzige Stelle für die Versionsnummer. `sw.js` liest sie mit: neue Nummer = alle Dateien werden neu geladen und auf einen Schlag getauscht. **Ohne neue Nummer sehen installierte Apps die Änderung nicht.**
 - Neue Dateien in `DATEIEN` (sw.js) eintragen. `node dev/pruefe.js` prüft das, `python3 dev/test_app.py` prüft Offline-Start, Update und Spielstand.
 - Update: direkt nach dem Öffnen von selbst, sonst über „Neue Version laden“ im Hauptmenü, nie mitten im Spiel (`app.js`).
@@ -299,7 +315,7 @@ Lukas' Auftrag vom 22.12.2026. Alles in `ohneball.js`, Stellwerte `OB`, Aufstell
    ~~0.9.1 Verträge, Geld, Stab, Zuhause~~, ~~0.9.2 drei Spielstände~~, ~~0.9.3 aufgeräumte Oberfläche~~, ~~0.9.4 leichterer Einstieg~~, ~~0.9.5 Weiterspielen auf dem Freiplatz~~, ~~0.9.6 mehr Pässe nach draußen~~ fertig, Lukas testet.
    ~~0.10.0 Sicherung, Karriereende, Hall of Fame, Auszeichnungen, MVP-Rennen, Dreierwettbewerb~~ fertig.
    ~~0.10.1 Trades, Startbild nach Karrierestand~~, ~~0.10.2 Freiplatz, Turnier, Kind, nächste Karriere~~, ~~0.10.3 Markenzeichen, Defense, Fastbreak, Extras, eigener Schuh~~ fertig.
-   ~~0.10.4 Klang~~ fertig. Danach laut Dauerauftrag ohne Freigabe: ~~0.10.5 Blöcke, Pokal, Geld~~ fertig, ~~0.10.6 Meine Leistung zählt sichtbar~~ fertig, ~~0.10.7 Ereignisse, besondere Lagen, Testdaten~~ fertig, **TEST 1 (Lukas spielt etwa 10 Minuten)**, danach Siegquote bei nur guten Szenen anpassen, 0.11 Spielgefühl (Vibration, Netz/Ring/Brett, Zeitlupe, Jubelgesten), 0.12 Abwechslung, TEST 2, 0.13 Look und Atmosphäre, 1.0 Feinschliff.
+   ~~0.10.4 Klang~~ fertig. Danach laut Dauerauftrag ohne Freigabe: ~~0.10.5 Blöcke, Pokal, Geld~~ fertig, ~~0.10.6 Meine Leistung zählt sichtbar~~ fertig, ~~0.10.7 Ereignisse, besondere Lagen, Testdaten~~ fertig, ~~0.11 Spielgefühl~~ fertig, **TEST 1 läuft nebenher**, Siegquote erst mit mehr Testdaten anpassen, 0.12 Abwechslung (dazu Lukas, 22.12.: Mitspieler und Gegner laufen mehr echte Spielzüge, laufen sich mehr frei und stellen Lukas öfter von selbst einen Screen, gute Teams besonders), TEST 2, 0.13 Look und Atmosphäre, 1.0 Feinschliff.
 7. ~~Fastbreak in der Halle~~ fertig (0.10.3).
 8. **1.0 Karriere** (Entscheidungen von Lukas, 22.12.2026):
    - Einzelspieler-Karriere bis in die NBA, dort bis Titel und Hall of Fame. Reiner 3-gegen-3-Streetball werde schnell langweilig.
@@ -311,6 +327,9 @@ Lukas' Auftrag vom 22.12.2026. Alles in `ohneball.js`, Stellwerte `OB`, Aufstell
 Langfristige Ideen von Lukas: eigener Rebound-Wert als Stat; Mitspieler mit eigenen Werten (auch Defense) traden und verpflichten, eigenes Team aufstellen.
 
 ## Offen
+- Fragen zu 0.11: Fühlen sich Vibration und Netz richtig an oder ist etwas zu viel? Ist die Wiederholung kurz genug? Sind die Szenen im 2. und 3. Viertel gut verteilt?
+- Annahmen in 0.11, die Lukas ändern kann: Zeitlupe nur bei eigenen Würfen, die das Spiel entscheiden; Bankspieler spielen weiter nur in zwei Vierteln; die Schlusssekunden ticken leise statt zu piepen.
+- Ungeprüft auf echten Geräten: Vibration, Installieren auf iPhone und aus WhatsApp heraus.
 - Fragen zu 0.10.7: Kommen die Ereignisse oft genug, ohne zu stören? Spürst du ihre Wirkung im nächsten Spiel? Entscheidest du im Fastbreak jetzt wirklich, oder reicht immer derselbe Weg?
 - Annahmen in 0.10.7, die Lukas ändern kann: 6 statt 8 Ereignisse je Saison plus 3 Teile der Geschichte; kein Ereignis in den Playoffs; die Lage ersetzt die Spielnummer in der Kopfzeile.
 - Fragen zu 0.10.6: Merkst du ohne Text, ob du heiß oder kalt bist? Erkennst du jetzt, wie die Defense steht? Gewinnst du mit guten Szenen zu sicher?

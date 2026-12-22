@@ -126,25 +126,29 @@ function spieler(){ const pr=R.prognose(K),mp=R.miloPick(K),wo=v=>v?100-(v-1)/59
 /* ---------- Im Spiel ---------- */
 /* Zeitraffer: Uhr und Spielstand laufen, eigene Punkte, Assists und Rebounds kommen einzeln dazu. Antippen überspringt. Danach geht es mit fertig() weiter. */
 const RAFFER=3600; let raffT=0;
+/* Balken = laufendes Viertel (College: Halbzeit): voll ist er nur, wenn es zu Ende ist */
+const balken=(S,t,halt)=>{ const v=S.nba?12:20,E=S.nba?48:40; if(t>=E) return 1; const r=t%v; return halt&&t>0&&r<.01?1:r/v; };
 function zeitraffer(S,q,fertig){ const r=S.raffer,E=r.ev,ab=r.von[2],bis=Math.max(r.bis,E[E.length-1][0]),mein=E.some(e=>e[3]); let i=0,m=r.von[0],g=r.von[1]; const z=r.von.slice(3);
  zeige(`<div class="raffer" id="raf" role="button" aria-label="Überspringen"><div class="stand"><span>${R.ich(K).name}</span><b id="rS"><i>${m}</i>:<i>${g}</i></b><span>${q.name}</span></div><p class="zeit" id="rZ"></p><div class="bahn"><i id="rB"></i></div>${mein||z.some(v=>v)?zahlen(z.map((v,k)=>[v,['Punkte','Assists','Rebounds'][k]])):''}</div>`,1);
  const L=K.liga; if(L&&S.ab&&!L.tier&&Math.random()<.04){ L.tier=1; sichern(); SPIEL.tier(); }
- const T0=Date.now(),B=[...kar.querySelectorAll('.zahl>div')],[mE,gE]=$('rS').children, puls=e=>{ e.classList.remove('hupf'); void e.offsetWidth; e.classList.add('hupf'); };
- const zeig=t=>{ $('rZ').textContent=R.zeitText(S,t); $('rB').style.width=100*Math.min(1,(t-ab)/Math.max(.1,bis-ab))+'%'; for(;i<E.length&&E[i][0]<=t+1e-6;i++){ const [,sie,p,art]=E[i]; if(sie) g+=p; else m+=p; if(p) puls(sie?gE:mE); if(!art) continue; const k=art-1,d=B[k]; z[k]+=k?1:p; d.firstChild.textContent=z[k]; puls(d.firstChild); const s=document.createElement('em'); s.textContent='+'+(k?1:p); d.append(s); } mE.textContent=m; gE.textContent=g; };
+ const dauer=RAFFER*Math.max(.6,Math.min(1,(bis-ab)/14)),T0=Date.now(),B=[...kar.querySelectorAll('.zahl>div')],[mE,gE]=$('rS').children, puls=e=>{ e.classList.remove('hupf'); void e.offsetWidth; e.classList.add('hupf'); };
+ const zeig=t=>{ $('rZ').textContent=R.zeitText(S,t); $('rB').style.width=100*balken(S,t,t>=bis)+'%'; for(;i<E.length&&E[i][0]<=t+1e-6;i++){ const [,sie,p,art]=E[i]; if(sie) g+=p; else m+=p; if(p) puls(sie?gE:mE); if(!art) continue; const k=art-1,d=B[k]; z[k]+=k?1:p; d.firstChild.textContent=z[k]; puls(d.firstChild); const s=document.createElement('em'); s.textContent='+'+(k?1:p); d.append(s); } mE.textContent=m; gE.textContent=g; };
  let zu=0; const ende=weg=>{ if(zu) return; zu=1; DATEN.raffer(weg,(Date.now()-T0)/1000); clearInterval(raffT); fertig(); };
  $('raf').onclick=()=>{ Ton.klick(); ende(1); }; if(window.__test&&!window.__raffer){ ende(); return; }
- zeig(ab); raffT=setInterval(()=>{ if(!$('raf')){ clearInterval(raffT); return; } const v=(Date.now()-T0)/RAFFER; if(v<1) zeig(ab+(bis-ab)*v); else if(i<E.length) zeig(bis); else if(v>1.16) ende(); },50); zeig(ab); }
+ zeig(ab); raffT=setInterval(()=>{ if(!$('raf')){ clearInterval(raffT); return; } const v=(Date.now()-T0)/dauer; if(v<1) zeig(ab+(bis-ab)*v); else if(i<E.length) zeig(bis); else if(v>1.16) ende(); },50); zeig(ab); }
 /* Zwischen zwei Abschnitten nur Spielstand und Restzeit. Ohne neue Info geht es gleich weiter. Der Auftrag steht hinter dem Spielstand. */
 function spiel(){ clearInterval(raffT); const S=K.spiel; if(S.phase==='abEnde'){ SPIEL.pauseFeld(); const p=R.plan(K),r=K.liga?K.liga.rolle:'Spiele'; R.abschnitt(K); if(K.phase!=='spiel') DATEN.partie(K,p,r); if(K.phase==='spiel') SPIEL.pauseFeld(); sichern(); return weiter(); } if(S.phase==='feld'){ hausZu(); kar.hidden=true; $('heim').hidden=true; SPIEL.karriere(); return; }
  const c=S.karte||{},q=geg(),auf=R.um.aufStand(S),los=()=>{ R.los(K); sichern(); weiter(); },null0=!S.aus&&!S.m&&!S.g;
  if(S.raffer&&S.raffer.ev.length){ if(!SPIEL.pausiert) SPIEL.pauseFeld(); zeitraffer(S,q,()=>{ S.raffer=null; sichern(); spiel(); }); return; }
- if(!c.spruch&&(S.aus?!c.text:null0)){ los(); return; }
+ if(!c.spruch&&(S.aus?!c.text:null0||S.plan&&S.ab&&!S.crunch&&!auf&&S.box.f<4)){ los(); return; }
  if(!SPIEL.pausiert) SPIEL.pauseFeld(); const chip=S.aus?c.text&&c.titel:S.box.f>3?'4 Fouls':'';
  zeige((c.spruch?zeile([K.liga?R.nba.team(K.liga.team).coach:N.COACH,c.spruch.replace(/[„“]/g,'')]):'')+(null0?'':tip(`<div class="stand"><span>${R.ich(K).name}</span><b>${S.m}:${S.g}</b><span>${q.name}</span></div>`,auf&&!S.aus&&!c.spruch?'Auftrag: '+auf.text:'','mitte')+(S.aus?'':`<p class="zeit${S.crunch?' heiss':''}">${R.uhr(S)}</p>`)+(chip?`<p class="mitte"><span class="chip rot">${chip}</span></p>`:''))+G(S.aus?'Weiter':'Aufs Feld','kW'),1);
  klick('kW',los); }
 const KARUI={ params(){ const o=K.spiel&&K.spiel.ob,p=R.params(K); if(K.spiel&&K.spiel.ob!==o) sichern(); return p; }, team:gegTrikot, get S(){ return K&&K.spiel; }, get K(){ return K; }, held:()=>K&&K.spieler, koepfe:()=>!K||K.phase!=='spiel'?{A:{},B:{}}:K.liga?R.nba.koepfe(K):{A:{},B:R.plan(K).g==='dook'?{0:N.RIVALE.look}:{}}, trikot:()=>K&&K.liga?R.nba.team(K.liga.team):null,
  live(s){ if(R.live(K,s)) sichern(); }, ereignis(e,s){ const S=K.spiel,n=S.nz,v=S.note; DATEN.vorher(K); const neu=R.ereignis(K,e,s); DATEN.ereignis(K,e,s); if(neu){ sichern(); SPIEL.tafel(); if(S.nz!==n) SPIEL.bewertung(R.NOTE(S.note),S.note-v); } }, weiter(){ if(K.spiel.phase==='feld') SPIEL.angriff(); else weiter(); },
  tafel(){ const S=K.spiel,s=SPIEL.sim; return {pkt:S.m+':'+S.g,name:'Du : '+geg().kurz,ang:R.uhrKurz(S,s&&s.lz,s&&s.zeit)}; },
+ /* Brett zerspringt: höchstens einmal je Saison */
+ brett(){ const L=K&&K.liga; if(!L||L.brett) return 0; L.brett=1; sichern(); return 1; },
  licht(){ const L=K&&K.liga; if(!L||L.licht||K.spiel.crunch||Math.random()>.015) return 0; L.licht=1; sichern(); return 1; },
  weg(){ if(K.spiel&&K.spiel.offen) DATEN.abbruch(); hinweis=R.verloren(K); sichern(); heim(); }, verlassen(){ hinweis=R.platz.verlassen(K); sichern(); heim(); }, heim, zurueck:weiter, weiterMenue:weiter, get offen(){ return !!(K&&K.spiel&&K.spiel.offen); } };
 /* ---------- Startbild ---------- Was hinter dem Hauptmenü zu sehen ist, folgt der gewählten Karriere: Freiplatz, College, eigenes Team gegen den nächsten Gegner, Sommer, Meisterfeier, danach allein bei Nacht.

@@ -103,7 +103,7 @@ with sync_playwright() as p:
         if w=='ziel:b1': pg.set_viewport_size({'width':BR,'height':860}); pg.click('#z1'); assert ph()[0]!='ziel'; bild('ziel_danach'); continue
         if w=='nba:schonbar': pg.set_viewport_size({'width':BR,'height':860}); n=pg.evaluate('KAR.K.liga.nr'); pg.click('#kS'); assert ph()[0]=='pause' and pg.evaluate('KAR.K.liga.nr')==n+1; bild('geschont'); pg.click('#kW'); continue
         if w=='ziel:b3': continue
-        if w=='nba:mitte': pg.set_viewport_size({'width':BR,'height':860}); pg.click('#wK button:first-child'); bild('nba_entschieden')
+        if w=='nba:mitte' and pg.query_selector('#wK'): pg.set_viewport_size({'width':BR,'height':860}); pg.click('#wK button:first-child'); bild('nba_entschieden')
         if w=='szene:interview':
             while not pg.query_selector('#kar [data-i]'): pg.click('#kW')
             pg.wait_for_timeout(50); bild('interview_frage'); pg.click('#kar [data-i="0"]')

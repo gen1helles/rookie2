@@ -35,9 +35,9 @@ class Buehne{
   const add=(geo,mat,x,y,z,o,o2)=>{ const m=new THREE.Mesh(geo,mat); m.position.set(x,y,z); m.castShadow=true; if(o){ const k=new THREE.Mesh(o,OUTM); m.add(k); } (o2||S).add(m); return m; }, box=(a,b,c,e=0)=>new THREE.BoxGeometry(a+e,b+e,c+e);
   // Korb
   const st=toon(0x2b2d6e),re=toon(0xff5a36),po=toon(0xffc93c); this.teile={mast:st,ring:re,polster:po}; // hof.js färbt sie um add(new THREE.CylinderGeometry(.12,.14,3.3,14),st,0,1.65,-1.75,new THREE.CylinderGeometry(.15,.17,3.3,14),F); add(box(.13,.13,1.0),st,0,3.35,-1.02,box(.13,.13,1.0,.05),F); add(box(.5,1.7,.42),po,0,.85,-1.75,box(.5,1.7,.42,.06),F);
-  this.board=add(box(1.8,1.08,.05),toon(0xfdf6e6),0,3.42,-.42,box(1.8,1.08,.05,.06)); const fr=(w,h,x,y,c=0xff5a36)=>{ const m=new THREE.Mesh(box(w,h,.02),new THREE.MeshBasicMaterial({color:c})); m.position.set(x,y,-.385); S.add(m); }; fr(.62,.05,0,3.62);fr(.62,.05,0,3.17);fr(.05,.5,-.285,3.395);fr(.05,.5,.285,3.395); fr(1.8,.05,0,3.94,0x2b2d6e); fr(1.8,.05,0,2.9,0x2b2d6e);
-  this.rim=add(new THREE.TorusGeometry(.235,.028,10,30),re,0,RIMY,0); this.rim.rotation.x=Math.PI/2; add(box(.16,.05,.2),re,0,RIMY-.01,-.31);
-  const nt=netTex(); nt.repeat.set(1,1); this.net=new THREE.Mesh(new THREE.CylinderGeometry(.23,.135,.46,20,6,true),new THREE.MeshBasicMaterial({map:nt,transparent:true,side:THREE.DoubleSide,alphaTest:.25})); this.net.position.set(0,RIMY-.24,0); S.add(this.net); this.np=this.net.geometry.attributes.position.array.slice(); this.nk=0; this.nt=0;
+  this.board=add(box(1.8,1.08,.05),toon(0xfdf6e6),0,3.42,-.42,box(1.8,1.08,.05,.06)); const bretter=[this.board],fr=(w,h,x,y,c=0xff5a36)=>{ const m=new THREE.Mesh(box(w,h,.02),new THREE.MeshBasicMaterial({color:c})); m.position.set(x,y,-.385); S.add(m); bretter.push(m); }; fr(.62,.05,0,3.62);fr(.62,.05,0,3.17);fr(.05,.5,-.285,3.395);fr(.05,.5,.285,3.395); fr(1.8,.05,0,3.94,0x2b2d6e); fr(1.8,.05,0,2.9,0x2b2d6e);
+  this.rim=add(new THREE.TorusGeometry(.235,.028,10,30),re,0,RIMY,0); this.rim.rotation.x=Math.PI/2; const steg=add(box(.16,.05,.2),re,0,RIMY-.01,-.31);
+  const nt=netTex(); nt.repeat.set(1,1); this.net=new THREE.Mesh(new THREE.CylinderGeometry(.23,.135,.46,20,6,true),new THREE.MeshBasicMaterial({map:nt,transparent:true,side:THREE.DoubleSide,alphaTest:.25})); this.net.position.set(0,RIMY-.24,0); S.add(this.net); this.korb=new Korb(S,{ring:[this.rim,steg],brett:bretter},this.net);
   // Zaun
   const pm=toon(0x4b3d6b),ZA=this.zaun=new THREE.Group(); F.add(ZA); for(let i=-5;i<=5;i++) add(new THREE.CylinderGeometry(.06,.06,2.6,8),pm,i*2,1.3,-4.6,null,ZA); add(box(20.4,.09,.09),pm,0,2.6,-4.6,null,ZA); add(box(20.4,.09,.09),pm,0,.15,-4.6,null,ZA);
   { const c=document.createElement('canvas'); c.width=c.height=32; const g=c.getContext('2d'); g.strokeStyle='rgba(75,61,107,.8)'; g.lineWidth=2.5; g.beginPath(); g.moveTo(0,0); g.lineTo(32,32); g.moveTo(32,0); g.lineTo(0,32); g.stroke(); const t=new THREE.CanvasTexture(c); t.wrapS=t.wrapT=THREE.RepeatWrapping; t.repeat.set(66,8.5); const m=new THREE.Mesh(new THREE.PlaneGeometry(20,2.5),new THREE.MeshBasicMaterial({map:t,transparent:true,side:THREE.DoubleSide,depthWrite:false})); m.position.set(0,1.35,-4.6); ZA.add(m); }
@@ -83,7 +83,6 @@ class Buehne{
  size(w,h){ this.w=w; this.h=h; this.r.setPixelRatio(this.dpr); this.r.setSize(w,h,false); this.cam.aspect=w/h; this.cam.updateProjectionMatrix(); }
  burst(x,y,z,n,cols,f=3){ const c=new THREE.Color(); for(let i=0;i<n;i++){ const q=this.ps[this.pi]; c.set(pick(cols)); this.pm.setColorAt(this.pi,c); this.pi=(this.pi+1)%this.pn; q.l=rand(.5,1); q.p.set(x,y,z); q.v.set(rand(-1,1)*f,rand(.2,1.2)*f,rand(-1,1)*f); q.r=rand(0,6); } this.pm.instanceColor.needsUpdate=true; }
  ring(x,z,col){ this.wt=0; this.wave.position.x=x; this.wave.position.z=z; this.wave.material.color.set(col); }
- swish(k){ this.nk=k; this.nt=0; }
  /* Kurz dunkel in der Halle: zwei Flackerer, dann nur ein Lichtkegel auf (x,z), nach FINSTER Sekunden wieder hell. Nur Bild, das Spiel läuft weiter. */
  finster(){ if(this.A===ANSICHT.halle) this.fin=1e-4; }
  kegel(dt,x,z){ const A=this.A,t=this.fin+=dt; if(!this.lk){ this.lk=new THREE.Mesh(new THREE.CircleGeometry(1.5,36),new THREE.MeshBasicMaterial({color:0xfff0c0,transparent:true,opacity:0,depthWrite:false,blending:THREE.AdditiveBlending})); this.lk.rotation.x=-Math.PI/2; this.lk.position.y=.021; this.scene.add(this.lk); }
@@ -91,15 +90,16 @@ class Buehne{
  frame(dt,t,foc){
   // Kamera: folgt weich, Korb bleibt immer im Bild
   const land=this.w>this.h, k=1-Math.exp(-dt*3.2); this.cx+=(foc.x-this.cx)*k; this.cz+=(foc.z-this.cz)*k; this.tz+=(foc.zoom-this.tz)*(1-Math.exp(-dt*2.6)); this.shake*=Math.exp(-dt*9);
-  const phi=.98, A=this.A, vis=(land?A.q:Math.max(A.h,A.b/this.cam.aspect))/this.tz, d=vis/(2*Math.tan(this.cam.fov*Math.PI/360)), tz=(land?A.zq:A.z)+this.cz, sx=(Math.random()-.5)*this.shake, sy=(Math.random()-.5)*this.shake;
+  const phi=.98, A=this.A, vis=(land?A.q:Math.max(A.h,A.b/this.cam.aspect))/this.tz, d=vis/(2*Math.tan(26*Math.PI/360)), tz=(land?A.zq:A.z)+this.cz, sx=(Math.random()-.5)*this.shake, sy=(Math.random()-.5)*this.shake;
   if(this.A===ANSICHT.halle){ const w=Math.max(0,this.cz-.5); if(w!==this.sw){ this.sw=w; this.sun.position.z=A.pos[2]+w; this.sun.target.position.z=3.6+w; } } // Fastbreak: Die Schatten wandern mit
   this.cam.position.set(this.cx+sx,.8+Math.sin(phi)*d+sy,tz+Math.cos(phi)*d); this.cam.lookAt(this.cx+sx,.8+sy,tz);
   // Hauptmenü: Bild so weit hochschieben, dass der eigene Spieler über der Menükarte steht (foc.frei = deren Oberkante)
   const c=this.cam; if(c.view&&c.view.enabled) c.clearViewOffset(); if(foc.frei&&!land){ c.updateMatrixWorld(); const y=this.proj(foc.hx,0,foc.hz).y+16-foc.frei; if(y>0) c.setViewOffset(this.w,this.h,0,y,this.w,this.h); }
+  // Wiederholung: eigene Kamera (foc.kam = {cam, ziel})
+  { const f=foc.kam?foc.kam.fov:26; if(c.fov!==f){ c.fov=f; c.updateProjectionMatrix(); } if(foc.kam){ c.position.copy(foc.kam.cam); c.lookAt(foc.kam.ziel); } }
   if(this.fin) this.kegel(dt,foc.hx,foc.hz);
-  // Netz
-  this.nt+=dt; this.nk*=Math.exp(-dt*3.4); { const P=this.net.geometry.attributes.position; if(this.nk>.01||this.nd){ const w=Math.sin(this.nt*17)*this.nk; for(let i=0;i<P.count;i++){ const y=this.np[i*3+1],q=(.23-y)/.46; P.array[i*3]=this.np[i*3]*(1+q*w*.45)+q*q*w*.06; P.array[i*3+2]=this.np[i*3+2]*(1+q*w*.45); P.array[i*3+1]=y+q*w*.13; } P.needsUpdate=true; this.nd=this.nk>.01; } }
-  this.rim.position.y=RIMY-(this.dunk>0?Math.sin(this.dunk*30)*this.dunk*.12:0); if(this.dunk>0) this.dunk-=dt;
+  // Brett, Ring, Netz (korb.js)
+  this.korb.takt(dt,this.ball.position);
   this.hype=Math.max(0,this.hype-dt); if(!this.frei.visible) this.hl.update(t,this.hype); else for(const f of this.fans){ const j=this.hype>0?Math.abs(Math.sin(t*8+f.s))*.3*Math.min(1,this.hype*2):0; f.G.position.y=f.y+j; f.G.rotation.y=clamp((this.ball.position.x-f.G.position.x)*.08,-.6,.6); f.G.rotation.z=Math.sin(t*1.7+f.s)*.03; }
   if(this.hofT&&this.frei.visible) this.hofT.update(dt,t,this.hype);
   if(this.sn&&this.sn.visible){ const q=this.sn.geometry.attributes.position,a=q.array; for(let i=0;i<a.length;i+=3){ a[i]+=Math.sin(t*.8+i)*dt*.3; a[i+1]-=dt*(.8+i%5*.12); if(a[i+1]<0) a[i+1]=9; } q.needsUpdate=true; }

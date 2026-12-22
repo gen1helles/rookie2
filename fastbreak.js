@@ -40,7 +40,7 @@ Object.assign(Sim.prototype,{
   if(B.aus){ this.mates(dt); this.defense(dt); return; }
   // Mitspieler
   for(const m of this.O){ if(m===h) continue; if(m.shot){ this.mateShot(m,dt); continue; } const rd=rimD(m),blick=Math.atan2(b.x-m.x,b.z-m.z); let tx=m.spot[0],tz=m.spot[1],mx=5*FB.zurueck;
-   if(this.over){ this.steer(m,m.x,m.z,1,10,dt); this.turn(m,blick,dt); continue; }
+   if(this.over){ this.traubeZu(m,dt)||this.steer(m,m.x,m.z,1,10,dt); this.turn(m,blick,dt); continue; }
    if(B.M.includes(m)){ if(b.holder===m){ m.hold=(m.hold||0)+dt; const c=this.contest(m); if(this.call>0&&this.lane(m,h)>.5&&m.hold>.1){ this.call=0; this.throwTo(m,h); continue; } if(rd<(c<.4&&hyp(m.vx,m.vz)>2.5?3.3:2.5)||(c>.55&&rd<3.2)){ this.mateWurf(m,Math.min(rd,2.2),c); continue; } tx=m.x*.12; tz=.7; mx=FB.lauf; }
      else if(b.st==='pass'&&b.to===m){ this.steer(m,m.x+m.vx,m.z+m.vz-1,FB.lauf,20,dt); this.turn(m,Math.atan2(m.vx,m.vz),dt); continue; }
      else { const v=clamp(1+(m.z-(h.z-1.1))*.22,.55,1.12); if(m.z>7.4){ tx=m.bahn*4.4; tz=m.z-3; } else { tx=m.bahn*1.7; tz=.9; } mx=FB.lauf*v; } }

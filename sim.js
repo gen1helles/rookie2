@@ -230,6 +230,8 @@ class Sim{
  }
  /* Ball an die Verteidiger verloren: Der Angriff endet, auf dem Freiplatz läuft das Spiel weiter (fluss.js) */
  verloren(why,o={}){ if(this.fluss&&!this.schluss) this.flip={why,...o}; else this.end(why,o); }
+ /* Uhr auf 0 und der Ball ist noch in der Hand: Schluss, auch mitten in der Wurfbewegung. Nur ein schon losgelassener Dunk (pend) darf noch an den Ring. */
+ ablauf(){ for(const p of this.O) if(p.shot&&!p.shot.done){ p.shot=null; if(p.y>0){ p.air=true; p.vy=0; } } this.end('clock'); }
  end(why,o={}){ if(this.over) return; this.over={why,...o}; this.phase='dead'; this.deadT=0; this.emit('end',this.over); }
  /* ---------- Bewegung ---------- */
  steer(p,tx,tz,max,acc,dt,k=5){
@@ -243,7 +245,7 @@ class Sim{
  step(){
   const dt=DT; this.t+=dt; if(this.wett){ this.wettStep(dt); return; } if(this.ft){ this.ftStep(dt); return; } const h=this.H,b=this.ball,I=this.inp;
   if(this.phase==='ready'){ if(I.m>.15||(this.def||this.brk)&&this.t>this.wait) this.phase='live'; else { this.idle(dt); return; } }
-  if(this.phase==='live'){ if(b.st!=='shot') this.clock-=dt; if(!this.over){ this.lz+=dt; if(this.zeit!=null){ this.zeit=Math.max(0,this.zeit-dt); this.clock=Math.min(this.clock,this.zeit); } } if(this.clock<=0&&b.st!=='shot'&&b.st!=='loose'&&!this.O.some(p=>p.shot&&!p.shot.done)){ this.clock=0; this.end('clock'); } }
+  if(this.phase==='live'){ if(b.st!=='shot') this.clock-=dt; if(!this.over){ this.lz+=dt; if(this.zeit!=null){ this.zeit=Math.max(0,this.zeit-dt); this.clock=Math.min(this.clock,this.zeit); } } if(this.clock<=0&&b.st!=='shot'&&b.st!=='loose'&&!this.O.some(p=>p.shot&&p.shot.pend&&!p.shot.done)){ this.clock=0; this.ablauf(); } }
   else this.deadT+=dt;
   this.hist.push({x:h.x,z:h.z,vx:h.vx,vz:h.vz}); if(this.hist.length>90) this.hist.shift();
   this.cutCd-=dt; this.cutT+=dt; this.cutZ+=dt; this.burst-=dt; this.catchT+=dt; this.scrCd-=dt; if(this.call>0) this.call-=dt;
@@ -284,6 +286,8 @@ class Sim{
    if(com>.9){ this.cuts++; if(q*(this.ank?.45:1)*ANKLE.lern**this.anks>ANKLE.ab+Math.random()*ANKLE.streu){ d.stun=1.5; d.fall=1.35; d.vx*=.5; d.vz*=.5; res='ankle'; this.ank=1; } else if(gut||qe*ANKLE.beat**this.anks>.24+Math.random()*.26+(d.plus||0)){ d.stun=(gut?.22+.2*nov:.4)*(this.vari==='eng'?this.VAR.eng.stun:1); res='beat'; } } }
   this.emit('cross',{res,d});
  }
+ /* Nach dem Siegwurf laufen die Mitspieler zum Schützen (traube, gesetzt von spiel.js) */
+ traubeZu(m,dt){ const z=this.traube; if(!z||z===m) return false; const w=m.i*2.4+.6; this.steer(m,z.x+Math.cos(w)*1.15,z.z+Math.sin(w)*1.15,5.2,16,dt); return true; }
  hesi(){ const h=this.hero,d=this.onBall; this.hes=0; this.burst=.4; if(dist(d,h)<2.3&&d.stun<=0&&Math.random()<(.45+.45*this.st.drib)*(1.1-.7*this.lvOf(d))*(this.hesN?.5:1)){ d.stun=.32; this.emit('hesi',{ok:1,d}); } else this.emit('hesi',{}); this.hesN=1; }
  /* ---------- Mitspieler ---------- */
  /* Freier Platz an der Dreierlinie: weit weg vom Ballführer, nicht dort, wo schon ein anderer steht */
@@ -301,7 +305,7 @@ class Sim{
    if(b.holder===m&&m.dr&&!this.over){ this.mateZug(m,dt); continue; }
    if(b.holder===m){ this.mateBall(m,dt); this.turn(m,Math.atan2(-m.x,-m.z),dt,9); this.steer(m,m.x,m.z,1,20,dt); continue; }
    if(b.st==='pass'&&b.to===m){ this.steer(m,b.p1.x,b.p1.z,max*1.1,24,dt,7); this.turn(m,face,dt,12); continue; }
-   if(this.over){ this.steer(m,m.x,m.z,1,12,dt); this.turn(m,face,dt); continue; }
+   if(this.over){ this.traubeZu(m,dt)||this.steer(m,m.x,m.z,1,12,dt); this.turn(m,face,dt); continue; }
    if(m.act==='toScreen'){ const d=this.onBall,rd=rimD(h)||1,ux=-h.x/rd,uz=-h.z/rd; const ab=.8+(this.def?0:Math.max(0,-this.wir.block))*BLOCK_GUT[2]; tx=d.x-uz*m.sg*ab-ux*.12; tz=d.z+ux*m.sg*ab-uz*.12; if(hyp(tx-m.x,tz-m.z)<.3){ m.act='screen'; m.actT=0; m.vx=m.vz=0; this.emit('screen',{m}); } else if(m.actT>2.6||!this.led) this.endScr(m); fast=1.4; }
    if(m.act==='screen'){ m.vx=m.vz=0; if(this.ohne){ this.turn(m,Math.atan2(this.onBall.x-m.x,this.onBall.z-m.z),dt,5); continue; } this.turn(m,Math.atan2(this.onBall.x-m.x,this.onBall.z-m.z),dt,12); if(m.actT>1.7||(m.actT>.3&&(rimD(h)<rimD(m)-.1||dist(h,m)>3))){ m.act='roll'; m.actT=0; } continue; }
    if(m.act==='roll'){ tx=clamp(m.x*.35,-1.3,1.3); tz=1.15; fast=1.12; if(m.actT>2.4||hyp(tx-m.x,tz-m.z)<.4&&m.actT>.9){ this.endScr(m); m.spot=[Math.sign(m.x||1)*2.5,.9]; } }
@@ -417,7 +421,7 @@ class Sim{
    b.x=b.p1.x; b.y=b.p1.y; b.z=b.p1.z;
    if(b.made){ b.st='net'; b.t=0; b.vy=b.dunk?-5:-2.2; b.vx=0; b.vz=.15; this.emit('score',{pts:b.pts,by:b.by,dunk:b.dunk,clean:this.last.gr==='perfekt'}); if(!this.solo) this.end('score',{pts:b.pts,ast:b.by!==this.H,ft:this.sf?1:0}); return; }
    const l=hyp(b.x,b.z)||1,o=rand(1.4,3.1); b.st='loose'; b.t=0; this.jagd=null; if(b.air){ b.vx=-b.x*1.5; b.vz=-b.z*1.5; b.vy=-3; this.emit('air'); } else { b.vx=b.x/l*o+rand(-1.1,1.1); b.vz=Math.abs(b.z/l*o)*.7+rand(.2,1.5); b.vy=rand(1.8,3.3); this.emit('rim'); }
-   if(this.sf) this.end('foul',{art:'shooting',by:this.sf.by,ft:this.sf.n}); if(this.fluss) this.clock=Math.max(this.clock,7); else if(this.clock<=0&&!this.solo) this.end('miss'); this.predict(); return; }
+   if(this.sf) this.end('foul',{art:'shooting',by:this.sf.by,ft:this.sf.n}); if(this.fluss&&!(this.zeit<=0)) this.clock=Math.max(this.clock,7); else if(this.clock<=0&&!this.solo) this.end('miss'); this.predict(); return; }
   b.vy-=9.8*dt; b.x+=b.vx*dt; b.y+=b.vy*dt; b.z+=b.vz*dt;
   if(b.st==='net'){ if(b.y<2.55) b.st='dead'; }
   if(b.y<.13){ b.y=.13; if(b.st==='loose') this.land=null; // aufgekommen: ab jetzt laufen alle dem Ball selbst nach
