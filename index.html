@@ -2,16 +2,18 @@
 <html lang="de">
 <head>
 <meta charset="utf-8">
-<title>Rookie 2: Legacy</title>
+<title>Rookie: Legacy</title>
+<meta name="robots" content="noindex">
 <link rel="manifest" href="manifest.json">
 <link rel="icon" type="image/png" sizes="192x192" href="icon/icon-192.png">
 <link rel="apple-touch-icon" href="icon/icon-192.png">
 <meta name="theme-color" content="#2a1650">
-<meta name="claude:search" content="Prototyp eines Basketballspiels fürs Handy im Hochformat: 3 gegen 3 auf einem bunten Freiplatz am Abend oder 5 gegen 5 in der Halle, von schräg oben gesehen, mit ganzen Partien gegen sechs Teams mit eigenem Stil, vier Schwierigkeitsstufen und Statistik. Man steuert den Guard mit dem Daumen-Joystick, spielt Crossover, Pump Fake, Screen und Pass, stellt selbst Screens, wirft mit einem Shot-Meter und verteidigt mit Steal, Block und Rebound. Ähnlich wie New Star Soccer und NBA Street, mit 3D-Figuren im Chibi-Stil.">
+<meta name="description" content="Basketballspiel fürs Handy im Hochformat: College-Karriere bis zur Draft Night, dazu freies Spielen 3 gegen 3 auf dem Freiplatz und 5 gegen 5 in der Halle.">
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
-<link rel="preconnect" href="https://fonts.googleapis.com">
-<link href="https://fonts.googleapis.com/css2?family=Kanit:ital,wght@0,500;0,700;1,800&display=swap" rel="stylesheet">
 <style>
+@font-face{font-family:Kanit;font-weight:500;font-display:swap;src:url(lib/kanit-500.woff2) format("woff2")}
+@font-face{font-family:Kanit;font-weight:700;font-display:swap;src:url(lib/kanit-700.woff2) format("woff2")}
+@font-face{font-family:Kanit;font-weight:800;font-style:italic;font-display:swap;src:url(lib/kanit-800i.woff2) format("woff2")}
 :root{--nacht:#1f1c4d;--gelb:#ffd23f;--rot:#ff5a4a;--creme:#fff4dc;--tuerkis:#1cbcab;color-scheme:dark}
 *{box-sizing:border-box;-webkit-tap-highlight-color:transparent;user-select:none;-webkit-user-select:none}
 html,body{margin:0;height:100%;overflow:hidden;background:#e8a765;color:var(--creme);font:500 16px/1.4 Kanit,"Trebuchet MS",sans-serif;overscroll-behavior:none;touch-action:none}
@@ -53,6 +55,23 @@ h1,h2{font:italic 800 44px/1 Kanit,sans-serif;margin:0 auto 8px;color:var(--gelb
 .orte{grid-template-columns:repeat(2,1fr);margin-bottom:12px}.orte button{line-height:1.15;min-height:54px}.orte small{display:block;font-weight:500;font-size:14px}
 summary{min-height:48px;display:flex;align-items:center;justify-content:center;font-weight:700;cursor:pointer}details .steu{margin-top:6px}
 h3{font:700 17px/1.2 Kanit,sans-serif;margin:20px auto 6px;color:#fff}.liste{display:grid;gap:0}.liste div{display:grid;grid-template-columns:14px 1fr auto;gap:10px;align-items:center;min-height:36px;border-top:1px solid #ffffff1f;font-size:15.5px}.liste i{width:14px;height:14px;border-radius:4px}.liste b{font-variant-numeric:tabular-nums}.liste small{color:#d9d3f5;font-size:14px}
+input[type=text]{width:100%;min-height:48px;border:0;border-radius:14px;background:#343180;color:#fff;font:700 19px/1 Kanit,sans-serif;padding:0 14px;user-select:text;-webkit-user-select:text;touch-action:manipulation}input::placeholder{color:#a9a3d8}
+.namen{display:grid;grid-template-columns:1fr 84px;gap:8px}.namen input:last-child{text-align:center}
+.zeile{display:grid;grid-template-columns:78px 1fr;gap:8px;align-items:center;margin-top:10px;font-weight:700;font-size:15.5px}.farben,.arten{display:flex;gap:8px;flex-wrap:wrap}.farben button{flex:1;max-width:72px;height:44px;border-radius:14px;box-shadow:inset 0 0 0 3px #0003}.farben button[aria-pressed=true]{box-shadow:inset 0 0 0 4px var(--nacht),0 0 0 3px #fff}
+.arten{display:grid;grid-template-columns:repeat(3,1fr)}.arten button{min-height:44px;font-size:15px;padding:0;border-radius:14px;background:#343180;font-weight:700}.arten button[aria-pressed=true]{background:var(--creme);color:#2a1650}
+#kar{padding-top:18px}#kar.klein{max-height:64%}#kar h2{margin-bottom:4px}#kar .unter{color:#d9d3f5;margin-bottom:12px}
+.kopf{display:flex;justify-content:space-between;align-items:flex-end;gap:12px;margin-bottom:10px}.kopf p{margin:0;color:#d9d3f5}.kopf>b{font:italic 800 54px/.85 Kanit,sans-serif;color:#fff;text-align:right}.kopf>b small{display:block;font:500 14px/1.2 Kanit,sans-serif;color:#d9d3f5;margin-top:6px}
+.neues{background:#2b2866;border-radius:12px;padding:8px 12px;font-size:15.5px;line-height:1.3;margin-bottom:12px}
+.balken{margin-bottom:14px}.balken div:first-child{display:flex;justify-content:space-between;gap:10px;font-size:15.5px;margin-bottom:5px}.balken div:first-child span{color:#d9d3f5;text-align:right}.bahn{position:relative;height:14px;border-radius:7px;background:#343180}.bahn i{position:absolute;inset:0 auto 0 0;border-radius:7px;background:var(--tuerkis)}.bahn u{position:absolute;inset:0 auto 0 0;border-radius:7px;background:#ffffff66}
+.bahn em{position:absolute;top:50%;width:22px;height:22px;margin:-11px 0 0 -11px;border-radius:50%;border:4px solid var(--nacht);background:var(--gelb)}.bahn em.milo{background:#5b8cff}
+.karte{background:#2b2866;border-radius:14px;border-left:12px solid var(--rot);padding:9px 12px 10px;margin-bottom:12px}.karte b{display:flex;justify-content:space-between;align-items:baseline;gap:8px;font:italic 800 23px/1.1 Kanit,sans-serif;color:#fff}.karte b i{font:700 15px/1 Kanit,sans-serif;color:#d9d3f5;white-space:nowrap}.karte span{display:block;font-size:15.5px;line-height:1.3;color:#d9d3f5;margin-top:4px}
+.werte{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;margin-bottom:6px}.werte button,.werte div{background:#343180;border-radius:14px;padding:8px 2px 7px;min-height:62px;text-align:center;font-size:13px;line-height:1.1}.werte b{display:block;font:italic 800 25px/1 Kanit,sans-serif;color:#fff;margin-bottom:3px}.werte button[aria-pressed=true]{background:var(--creme);color:#2a1650}.werte button[aria-pressed=true] b{color:#2a1650}.werte small{display:block;font:700 14px/1.2 Kanit,sans-serif;color:#5dff9b}
+.stand{display:grid;grid-template-columns:1fr auto 1fr;align-items:center;gap:12px;text-align:center;font-weight:700;margin:4px auto 10px}.stand b{font:italic 800 56px/1 Kanit,sans-serif;color:#fff;white-space:nowrap}
+.note{display:flex;align-items:center;gap:16px;margin-bottom:12px}.note>b{font:italic 800 58px/1 Kanit,sans-serif;color:var(--nacht);background:var(--gelb);border-radius:18px;padding:8px 14px 10px;min-width:104px;text-align:center}.note>div{font-size:15.5px;line-height:1.35}.note .gut{color:#5dff9b}.note .schlecht{color:#ff9a8c}
+.rede p{font-size:19px;line-height:1.4;margin-bottom:12px;color:#fff}.wer{font-weight:700;color:var(--gelb);margin-bottom:8px}.wahlk{display:grid;gap:10px}.wahlk button{min-height:56px;border-radius:16px;background:var(--creme);color:#2a1650;font-weight:700;font-size:18px;line-height:1.2;padding:9px 16px;text-align:left}
+.folgen{display:flex;gap:8px;flex-wrap:wrap}.folgen span{border-radius:10px;padding:4px 11px;font-weight:700;background:#1f5f4d;color:#8dffc0}.folgen span.minus{background:#6b2b3c;color:#ffb3a8}
+.picks{height:min(46vh,380px);overflow:hidden;display:flex;flex-direction:column;justify-content:flex-end}.picks div{display:grid;grid-template-columns:38px 10px 1fr;gap:10px;align-items:center;padding:7px 10px;border-radius:12px;line-height:1.2}.picks div b{font:italic 800 25px/1 Kanit,sans-serif;text-align:right}.picks div i{width:10px;height:34px;border-radius:4px}.picks div span small{display:block;color:#d9d3f5;font-size:14px}.picks .ich{background:var(--gelb);color:#2a1650}.picks .ich small{color:#2a1650!important}.picks .milo{background:#2f4db0}
+.hinweis{background:#6b2b3c;border-radius:12px;padding:8px 12px;margin-bottom:12px}
 .v{font-size:13px;color:#a9a3d8;text-align:center;margin:14px auto 0}
 @media(max-height:640px){#wurf{width:92px;height:92px;bottom:20px}#block{right:116px}.links #block{left:116px}#tipp{bottom:172px}#tipp span{font-size:15px}}
 @media(orientation:landscape){#tipp{bottom:14px;left:180px;right:220px}}
@@ -71,8 +90,18 @@ h3{font:700 17px/1.2 Kanit,sans-serif;margin:20px auto 6px;color:#fff}.liste{dis
 <button class="akt" id="wurf" hidden>Wurf</button>
 <button class="akt" id="block" hidden>Screen</button>
 <div id="schleier"></div>
-<section class="blatt" id="start">
- <h1 id="titel">Rookie 2: Legacy</h1>
+<section class="blatt" id="heim">
+ <h1 id="titel">Rookie: Legacy</h1>
+ <div id="kKarte"></div>
+ <button class="gross" id="kLos" disabled>Lädt …</button>
+ <div class="zwei"><button class="leise" id="zuFrei">Freies Spiel</button><button class="leise" id="zuEinH">Einstellungen</button></div>
+ <button class="leise" id="appB" hidden>Als App installieren</button>
+ <button class="leise" id="neuB" hidden>Neue Version laden</button>
+ <p class="v" id="best"></p>
+</section>
+<section class="blatt" id="kar" hidden></section>
+<section class="blatt" id="start" hidden>
+ <h2>Freies Spiel</h2>
  <div class="stufen orte" id="orte" role="group" aria-label="Spielort"></div>
  <div class="wahl"><button id="tL" aria-label="Voriger Gegner">‹</button><div id="tKarte" aria-live="polite"></div><button id="tR" aria-label="Nächster Gegner">›</button></div>
  <div class="stufen" id="stufen" role="group" aria-label="Schwierigkeit"></div>
@@ -89,18 +118,18 @@ h3{font:700 17px/1.2 Kanit,sans-serif;margin:20px auto 6px;color:#fff}.liste{dis
   <dt>Screen ohne Ball</dt><dd>du stellst ihn selbst: Lauf auf den blauen Ring neben dem Gegner deines Mitspielers. Er zieht vorbei, du rollst zum Korb oder gehst nach außen</dd>
   <dt>In der Defense</dt><dd>derselbe Knopf ist je nach Lage Steal, Block oder Rebound</dd>
  </dl></details>
- <p class="v" id="best">Prototyp 0.6</p>
+ <button class="leise" id="zuHeim">Hauptmenü</button>
 </section>
 <section class="blatt" id="ein" hidden>
  <h2>Einstellungen</h2>
- <p>Probier ruhig Extreme aus, zum Beispiel einen Shooter mit viel Dreier. Midrange zählt auch für Freiwürfe.</p>
+ <div id="regler"><p>Gilt nur fürs freie Spiel. Probier ruhig Extreme aus, zum Beispiel einen Shooter mit viel Dreier. Midrange zählt auch für Freiwürfe.</p>
  <label class="reg">Nah am Korb<input type="range" min="5" max="99" id="lay"><b></b></label>
  <label class="reg">Midrange<input type="range" min="5" max="99" id="mid"><b></b></label>
  <label class="reg">Dreier<input type="range" min="5" max="99" id="drei"><b></b></label>
  <label class="reg">Dribbling<input type="range" min="5" max="99" id="drib"><b></b></label>
  <label class="reg">Tempo<input type="range" min="5" max="99" id="speed"><b></b></label>
  <label class="reg">Gegner<input type="range" min="0" max="99" id="lvl"><b></b></label>
- <label class="reg">Minuten<input type="range" min="3" max="5" step="1" id="dauer"><b></b></label>
+ <label class="reg">Minuten<input type="range" min="3" max="5" step="1" id="dauer"><b></b></label></div>
  <button class="leise" id="tonB">Ton: an</button>
  <button class="leise" id="handB">Wurf-Knopf: rechts</button>
  <button class="gross" id="einZu">Fertig</button>
@@ -114,13 +143,19 @@ h3{font:700 17px/1.2 Kanit,sans-serif;margin:20px auto 6px;color:#fff}.liste{dis
  <h2>Statistik</h2><div id="sInhalt"></div>
  <button class="gross" id="sZu">Fertig</button>
 </section>
-<script src="https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.min.js"></script>
+<script src="version.js"></script>
+<script src="lib/three.min.js"></script>
 <script src="sim.js"></script>
 <script src="gegner.js"></script>
+<script src="namen.js"></script>
+<script src="story.js"></script>
+<script src="karriere.js"></script>
 <script src="figuren.js"></script>
 <script src="halle.js"></script>
 <script src="buehne.js"></script>
 <script src="ton.js"></script>
+<script src="karriere_ui.js"></script>
 <script src="spiel.js"></script>
+<script src="app.js"></script>
 </body>
 </html>

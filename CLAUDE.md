@@ -1,11 +1,12 @@
-# Rookie 2 – Anweisungen für Claude
+# Rookie: Legacy – Anweisungen für Claude
 Lies zuerst ENTWICKLUNG.md. Mehr ist zum Einstieg nicht nötig.
 
 ## Regeln
 - Deutsch, knapp, direkt. Bei unsicheren Aussagen Sicherheit in % angeben.
 - Kein Pay-to-Win, kein Grind, keine neuen Features ungefragt. Erst Kern, dann Karriere.
 - Oberfläche deutsch, englisch nur gängige Basketballbegriffe (Sprachregel in ENTWICKLUNG.md).
-- Versionsnummer (`VER` in spiel.js) immer sichtbar und bei jeder Version erhöhen.
+- Versionsnummer (`version.js`) immer sichtbar und bei jeder Version erhöhen, sonst bekommen installierte Apps die Änderung nicht. Vor dem Hochladen `node dev/pruefe.js`.
+- `story.js` enthält Spoiler: Lukas will überrascht werden, Wendungen nirgends verraten.
 - Was man sieht, muss zum Ergebnis passen (Meter, Block, Treffer).
 - Nach jeder Änderung ENTWICKLUNG.md aktualisieren (Stand, Feedback, Offen).
 
@@ -18,7 +19,8 @@ Lies zuerst ENTWICKLUNG.md. Mehr ist zum Einstieg nicht nötig.
   - Hängt Sonnet nach zwei Versuchen am selben Fehler: Wechsel zu Opus empfehlen.
 - Nur die betroffene Datei lesen: erst `grep -n`, dann gezielter Bereich. Nach einem Edit nicht zur Kontrolle neu lesen.
 - Balancing ohne Bild prüfen: `node dev/bots.js 300 | cut -c1-140` (ca. 15–30 s), einzeln: `node dev/bots.js Anzahl Gegner Korbleger` (0..1), Defense: `node dev/bots_def.js 300 0.6`. Gegnerteam mit `TEAM=rain` davor (ids in `TEAMS`), Halle mit `N=5` davor (eigene Screens: Bots `pick,pop,spaet`). Stufen parallel starten. Screenshots nur bei Optik-Änderungen.
-- Testseite: `three` 0.160.0 per `npm pack` laden und entpacken, Pfad zu `build/three.min.js` in `THREE_JS`. In der Cloud zusätzlich `pip install playwright pillow`; `PORT` ändern, um Tests parallel zu starten.
+- Karriere: `node dev/karriere_test.js 10 mittel` (gut, mittel, schwach; mit `abbruch` dahinter wird mitten im Angriff geschlossen).
+- Browser-Tests: In der Cloud zuerst `pip install playwright pillow`; `PORT` ändern, um Tests parallel zu starten.
 
 ## Dateien (kein Build-Schritt, Ladereihenfolge wie in index.html)
 | Datei | Inhalt |
@@ -29,9 +31,16 @@ Lies zuerst ENTWICKLUNG.md. Mehr ist zum Einstieg nicht nötig.
 | `halle.js` | die Halle: Parkett, Tribünen, Bande, Hallenkorb (wird erst bei Bedarf gebaut) |
 | `buehne.js` | Freiplatz, Korb, Netz, Licht, Kamera, Partikel, Wechsel des Spielorts |
 | `ton.js` | erzeugte Klänge |
+| `version.js` | die Versionsnummer |
+| `namen.js`, `story.js` | Namen und Szenen der Karriere (Spoiler) |
+| `karriere.js` | Regeln der Karriere ohne Grafik: Spielstand, Hochrechnung, Note, Wachstum, Draft |
+| `karriere_ui.js` | Bildschirme der Karriere, Speichern (`rookie2_karriere`) |
+| `app.js`, `sw.js` | Installieren, Offline-Betrieb, Updates |
+| `lib/` | `three` 0.160.0, Schrift Kanit, Lizenzen |
 | `spiel.js` | Ablauf, Joystick, Knöpfe, Shot-Meter, Texte, Speicher (`rookie2_v1`) |
 | `manifest.json`, `icon/` | App-Icon, Vorlage ist `icon/icon.svg` |
 | `dev/bots.js`, `dev/bots_def.js` | Testspieler für das Balancing (Offense, Defense) |
+| `dev/karriere_test.js`, `dev/test_karriere.py`, `dev/test_app.py`, `dev/pruefe.js` | Tests für Karriere (Bots, Browser), App und Vollständigkeit |
 | `dev/seite.py`, `dev/bildfolge.py`, `dev/test_partie.py` | Browser-Tests (ganze Partie ohne Bild), Bildfolgen für Animationen |
 
 Die Logik meldet Ereignisse über `sim.ev`; `spiel.js` macht daraus Ton, Text und Effekte.

@@ -16,7 +16,7 @@ function parkettTex(){
  for(const [x,z] of [[-4.4,1.5],[4.4,1.5],[-4.4,7],[4.4,7],[0,10.5]]){ const q=g.createRadialGradient(x,z,.1,x,z,2.6); q.addColorStop(0,'rgba(255,240,214,.17)'); q.addColorStop(1,'rgba(255,240,214,0)'); g.fillStyle=q; g.fillRect(x-3,z-3,6,6); }
  const t=new THREE.CanvasTexture(c); t.colorSpace=THREE.SRGBColorSpace; t.anisotropy=4; return {t,W,D,Z0};
 }
-function bandeTex(){ const c=document.createElement('canvas'); c.width=1024; c.height=64; const g=c.getContext('2d'); g.fillStyle='#1f1c4d'; g.fillRect(0,0,1024,64); g.font='italic 800 44px Kanit,sans-serif'; g.textBaseline='middle'; g.textAlign='center'; ['ROOKIE 2','DEFENSE!','ROOKIE 2','TIP-OFF'].forEach((t,i)=>{ g.fillStyle=['#ffd23f','#ff6f59','#ffd23f','#35d0ba'][i]; g.fillText(t,128+i*256,35); }); const t=new THREE.CanvasTexture(c); t.colorSpace=THREE.SRGBColorSpace; return t; }
+function bandeTex(){ const c=document.createElement('canvas'); c.width=1024; c.height=64; const g=c.getContext('2d'); g.fillStyle='#1f1c4d'; g.fillRect(0,0,1024,64); g.font='italic 800 44px Kanit,sans-serif'; g.textBaseline='middle'; g.textAlign='center'; ['ROOKIE','DEFENSE!','ROOKIE','TIP-OFF'].forEach((t,i)=>{ g.fillStyle=['#ffd23f','#ff6f59','#ffd23f','#35d0ba'][i]; g.fillText(t,128+i*256,35); }); const t=new THREE.CanvasTexture(c); t.colorSpace=THREE.SRGBColorSpace; return t; }
 class Halle{
  constructor(){
   const G=this.g=new THREE.Group(), add=(geo,mat,x,y,z,o,p=G)=>{ const m=new THREE.Mesh(geo,mat); m.position.set(x,y,z); if(o) m.add(new THREE.Mesh(o,OUTM)); p.add(m); return m; }, box=(a,b,c,e=0)=>new THREE.BoxGeometry(a+e,b+e,c+e);
