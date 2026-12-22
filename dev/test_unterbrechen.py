@@ -71,7 +71,7 @@ with sync_playwright() as p:
     pruefe('Dreierwettbewerb','[__G.pts,__G.sim.wett.st,__G.sim.wett.zeit>5]',lambda: pg.click('#kLos'))
     # Einstieg: eine Lernszene und danach das freie Spiel bis 7
     for nr,seite in((2,'off'),(6,'off')):
-        ev("a=>{ KAR.heim(); localStorage.clear(); localStorage.rookie2_einstieg=JSON.stringify({v:1,teil:'spiel',nr:a[0],vers:0,sieg:0,S:{st:'spiel',m:3,g:1,side:a[1],ft:0,foul:{off:0,def:0}}}); }",[nr,seite]); neu(); assert spielt(); lauf(130); pruefe('Einstieg %d'%nr,"(({nr,S})=>[nr,S.m,S.g,S.side])(JSON.parse(localStorage.rookie2_einstieg))",lambda:0)
+        ev("a=>{ KAR.heim(); localStorage.clear(); localStorage.rookie2_einstieg=JSON.stringify({v:1,teil:'spiel',nr:a[0],vers:0,sieg:0,S:{st:'spiel',m:3,g:1,side:a[1],ft:0,foul:{off:0,def:0}}}); }",[nr,seite]); neu(); assert spielt(); ev('window.__stick=()=>({x:.7,z:-.3,m:1})'); lauf(40); ev('window.__stick=()=>({x:0,z:0,m:0})'); lauf(5); pruefe('Einstieg %d'%nr,"(({nr,S})=>[nr,S.m,S.g,S.side])(JSON.parse(localStorage.rookie2_einstieg))",lambda:0)
     # Zurück auf den Bildschirmen: eine Seite zurück, dann Hauptmenü, dann raus
     lade(ST['nba:mitte'])
     while ev('KAR.K.phase')!='nba': pg.click('#kW')

@@ -25,6 +25,7 @@ if __name__=='__main__':
             if f=='spiel': pg.evaluate(SPIEL,{'gut':.72,'mittel':.55,'schwach':.35}[ART]); weg.append('po%d'%po if po else 's'); tot=0; continue
             if f in ('turnier','dreier'): # spielen auf dem Feld, hier überspringen
                 pg.evaluate("()=>{ const K=KAR.K,R=KARRIERE; if(K.phase==='dreier') R.nba.geehrt(K); else if(K.liga.tu.st==='frage'){ R.platz.mitmachen(K,false); R.weiter(K); } KAR.weiterMenue(); }"); continue
+            if pg.evaluate("__G.state==='play'&&!document.getElementById('skip').hidden"): pg.click('#skip'); tot=0; continue # Übungsszene
             v,h,was=pg.evaluate(TIPP); tot=tot+1 if v==h else 0
             if not weg or weg[-1]!=f: weg.append(f)
             if f in ('vertrag','schuh','mz','ausbau') or 'wort' in was: pg.wait_for_timeout(20)

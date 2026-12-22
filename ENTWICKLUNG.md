@@ -3,8 +3,9 @@ Bis 0.6 „Rookie 2“. Repo, Webadresse und Speicherschlüssel heißen weiter r
 Basketball fürs Handy (Hochformat, Android). Vorbilder: New Star Soccer (Karriere), NBA 2K (Shot-Meter), Sprössling (Joystick).
 Artifact „Rookie 2: Freiplatz“: https://claude.ai/artifact/C5nJLnTnkmKnosQZP1rNZN (öffentlich geteilt: keine privaten Notizen darin ablegen)
 
-## Stand: Prototyp 0.14.0 (22.12.2026), TEST 1 läuft nebenher
-Neu in 0.14.0: **Nichts geht verloren, Fehlersuche** (Punkte 3 und 4 aus dem Auftrag „Freunde-Version“). Pause bei Anruf und App-Wechsel, Zurück-Geste, Neustart mitten in der Szene, Affentest. Abschnitt „Nichts geht verloren“. `FORMAT` bleibt 4, Stände seit 0.7 laufen weiter (412 Stände aus 23 Versionen geprüft).
+## Stand: Prototyp 0.15.0 (22.12.2026), TEST 1 läuft nebenher
+Neu in 0.15.0: **Einstieg für neue Spieler** (Punkte 1, 8, 9, 10 aus dem Auftrag „Freunde-Version“). Erstes Spiel ohne Menü, Vorschau beim Teilen, Startbild, Ton-Knopf, Kacheln nach und nach, Übungsszenen und Seite „Moves“. Abschnitt „Einstieg und Übungen“. `FORMAT` bleibt 4 (257 alte Stände geprüft), die Spiellogik ist bei gleichem Zufall Schritt für Schritt dieselbe wie in 0.14.
+0.14.0: **Nichts geht verloren, Fehlersuche** (Punkte 3 und 4 aus dem Auftrag „Freunde-Version“). Pause bei Anruf und App-Wechsel, Zurück-Geste, Neustart mitten in der Szene, Affentest. Abschnitt „Nichts geht verloren“. `FORMAT` bleibt 4, Stände seit 0.7 laufen weiter (412 Stände aus 23 Versionen geprüft).
 0.13.1: **Geld zwischen den Spielen** (Lukas: „jetzt“). Vor jedem Spiel einkaufen und Betreuer ändern (Kachel „Zuhause“), jederzeit in den Freiplatz einzahlen, ein Sparziel, keine Grenze für große Käufe. Abschnitte „Verträge, Geld, Zuhause“ und „Freiplatz und Sommer“. `FORMAT` bleibt 4, alte Stände laufen weiter.
 0.13.0: **Look und Atmosphäre.** Jede Halle sieht anders aus, das Publikum wächst mit der Bekanntheit, Playoffs und Finale wirken größer, Freiplatz und Zuhause folgen Tages- und Jahreszeit, Bildschirme gleiten ineinander. Abschnitt „Look und Atmosphäre“. Regeln, Schwierigkeit und `FORMAT` 4 unverändert, laufende Spiele gehen weiter.
 0.12.0: **Fünf neue Aktionen, Mitspieler und Gegner mit echten Spielzügen, besondere Lagen, Stars mit eigenem Stil.** Abschnitte „Aktionen und Stile“, „Zusammenspiel“, „Lagen im Spiel“. Keine neuen Knöpfe. `FORMAT` bleibt 4, laufende Spiele gehen weiter.
@@ -79,7 +80,7 @@ Seit 22.12.2026 online über GitHub Pages: https://gen1helles.github.io/rookie2/
 
 ## Aktionen und Stile (seit 0.12.0)
 `moves.js`, Stellwerte `MV`, Texte `AKTION` in schuh.js. Keine Knöpfe, jede Aktion entsteht aus dem, was man sowieso macht, ab einem Wert (`MV.ab`): Eurostep (Korbleger & Dunk 58), Stepback (Ballhandling 62), Floater (Mitteldistanz 66), Alley-oop (Pass 68), Spin Move (Ballhandling 74). Unter dem Wert passiert dasselbe wie vorher. Dunks gehen immer vor und sind unverändert.
-- Jede Wiederholung im selben Angriff klappt seltener (`nochmal`). Neue Aktionen zeigt einmal die Phase `mz`, mehrere zusammen auf einem Bildschirm (`K.mz`, auch bei alten Ständen).
+- Jede Wiederholung im selben Angriff klappt seltener (`nochmal`). Neue Aktionen zeigt einmal die Phase `mz`, mehrere zusammen auf einem Bildschirm (`K.mz`).
 - Auf dem Freiplatz und im freien Spiel gelten dieselben Schwellen, für den Alley-oop dort das Ballhandling. In der Partie auf dem Freiplatz gibt es keinen Alley-oop.
 - **Stile der Stars** (`STIL`, je Verein `STERN` in namen.js): scharf, wucht, ball, regie, mitte, turm, post. Der Stil ändert, was ein Star versucht, kaum wie gut er ist. Auch der eigene Star spielt so (`stilA`).
 
@@ -226,6 +227,17 @@ Lukas' Auftrag „Lebendigere Saison“, Teil 2. Regeln in `ereignisse.js` (Stel
 - Neues Ereignis: Eintrag in `LISTE`, dann `node dev/nba_test.js 12 mittel 6 echt schnell` (prüft Länge, Vor- und Nachteil, Wiederholung, Rhythmus) und `python3 dev/test_ereignis.py Ordner [karten|lagen]` (alle Karten als Bild).
 - Bots, Siege je Saison (gut / mittel / schwach): 16,5 / 15 / 12,5, wie vorher.
 
+## Einstieg und Übungen (seit 0.15)
+- **Ablauf** (`einstieg.js`, Speicher `rookie2_einstieg`, Szene `rookie2_szene_ein`): leerer Speicher → sofort 3 gegen 3 bis 7 → kurze Szene (`STORY.EIN`, auch nach einer Niederlage) → Anleitung zum Installieren (`INST.frage`) → Spieler erstellen. „Überspringen“ springt zur Anleitung. Bis dahin steht im Menü „Weiter 3:1“ statt „Karriere“. Wer schon einen Stand hat, merkt nichts davon.
+- **Lernszenen** (`lehre.js`, `new Sim({lehre:{art,vers,zeig}})`): laufen, werfen, cross, pass, def, höchstens drei Versuche, ab dem zweiten wird geholfen. Keine Fouls, Ballverluste oder Shot Clock, wer nichts zu tun hat, steht. `LEHRER` in einstieg.js zeigt die Hand und höchstens vier Wörter. Das Timing des Crossovers wird nicht erklärt.
+- **Großzügiges Feld** (`SV.neu`, `NEU` in spiel.js): 50 ms zu Beginn, bis zum 30. Wurf gleitend zum Messwert, in Lernszenen 60 ms. Würfe in Lernszenen und in der Zeitlupe zählen nicht für die Messung.
+- **iPhone und eingebaute Browser**: Die App hat dort einen eigenen Speicher. Ein Cookie (`rookie_ein`) oder `#weiter` im kopierten Link überspringt das erste Spiel, dann geht es gleich mit dem Erstellen weiter. Übernimmt iOS das Cookie nicht (ungeprüft), beginnt die App mit dem ersten Spiel.
+- **Karriere danach** (`merk.ein`): Die erste Szene heißt dann `prolog1_n` und schließt an denselben Abend an.
+- **Übungen** (`moves_ui.js`): Die Phase `mz` bietet „Ausprobieren“ oder „Später“. Der Computer macht es vor (`lehreBot`), dann so viele Versuche wie nötig. Seite „Moves“ unter „Meine Stats“, Antippen übt. Alte Stände (`K.ueb` fehlt) gelten bei allem Freigeschalteten als geübt.
+- **Kacheln** (`WANN` in nba_ui.js, `K.kach`): Beziehungen ab Spiel 2, Zuhause ab 5, Vertrag ab 10 oder mit dem ersten Sponsor, Chronik ab 15, Vermächtnis mit den ersten Punkten, Freiplatz ab Jahr 2. Fehlt `K.kach` (Stände bis 0.14), sind alle da.
+- **Erster Eindruck**: og-Angaben in index.html, Bild `icon/vorschau.jpg` (`dev/vorschau.py`). Der Ton blendet nach dem ersten Tippen in 2,5 s ein (`SANFT` in ton.js), `#stumm` ist immer da, im Spiel unter dem Pause-Knopf.
+- Tests: `node dev/lehre_test.js`, `python3 dev/test_einstieg.py Ordner [ablauf|geraet|moves]`. In Browser-Tests kommt der Einstieg nur mit `window.__neu`.
+
 ## Nichts geht verloren (seit 0.14)
 - **Pause von selbst** (`weggeschaut` in spiel.js): App verdeckt, Anruf, anderes Fenster. Nach „Weiter“ steht die Szene noch 1,5 s (`HALT`), dabei zählt es herunter. Liegt der Finger dabei auf dem Wurf-Knopf (`pointercancel`), geht der Wurf nicht los (`absetzen` in sim.js). Zeitraffer und Draft warten im Hintergrund.
 - **Schnappschuss** (`schnapp.js`): Beim Weglegen und bei jedem Speichern im Spiel landet die ganze Szene in `rookie2_szene_1` bis `_3` (freie Partie: `rookie2_szene_frei`), höchstens 18 KB. Er gilt nur, wenn Version und Spielstand dazu passen, sonst beginnt die Szene ohne Strafe neu (`ansetzen` in karriere.js; nach einem gefallenen Korb zählt sie als beendet). Deshalb: **Im Sim-Objekt keine Funktionen ablegen und Dinge nach Werten vergleichen, nicht nach Identität.** Prüfen: `node dev/schnapp_test.js 2600`.
@@ -288,7 +300,7 @@ Lukas' Auftrag vom 22.12.2026. Alles in `ohneball.js`, Stellwerte `OB`, Aufstell
 - Nicht enthalten, von Lukas gestrichen oder später: selbst Blöcke stellen in diesen Szenen, Helfen in der Defense (frühestens 0.10). Seit 0.9 bestimmt der Teamwert mit, ob man übersehen wird.
 
 ## App und Veröffentlichen (seit 0.7)
-- **Anleitung zum Installieren** (`anleitung` in app.js, seit 0.11): erscheint einmal beim ersten Öffnen auf dem Handy im Browser, nie in der App oder mit vorhandenem Stand, später über die Einstellungen. Android mit Dialog des Browsers, sonst Schritte. Eingebaute Browser (WhatsApp, Instagram) verweisen auf Chrome oder Safari. Grund für den frühen Zeitpunkt: Auf dem iPhone hat die App einen eigenen Speicher. Test: `python3 dev/test_install.py Ordner`.
+- **Anleitung zum Installieren** (`anleitung` in app.js, seit 0.11): erscheint einmal auf dem Handy im Browser, seit 0.15 zwischen dem ersten Spiel und dem Erstellen, nie in der App oder mit vorhandenem Stand, später über die Einstellungen. Android mit Dialog des Browsers, sonst Schritte. Eingebaute Browser (WhatsApp, Instagram) verweisen auf Chrome oder Safari. Grund für den frühen Zeitpunkt: Auf dem iPhone hat die App einen eigenen Speicher. Test: `python3 dev/test_install.py Ordner`.
 - `version.js` ist die einzige Stelle für die Versionsnummer. `sw.js` liest sie mit: neue Nummer = alle Dateien werden neu geladen und auf einen Schlag getauscht. **Ohne neue Nummer sehen installierte Apps die Änderung nicht.**
 - Neue Dateien in `DATEIEN` (sw.js) eintragen. `node dev/pruefe.js` prüft das, `python3 dev/test_app.py` prüft Offline-Start, Update und Spielstand.
 - Update: direkt nach dem Öffnen von selbst, sonst über „Neue Version laden“ im Hauptmenü, nie mitten im Spiel (`app.js`).
@@ -352,7 +364,7 @@ Lukas' Auftrag vom 22.12.2026. Alles in `ohneball.js`, Stellwerte `OB`, Aufstell
    ~~0.9.1 Verträge, Geld, Stab, Zuhause~~, ~~0.9.2 drei Spielstände~~, ~~0.9.3 aufgeräumte Oberfläche~~, ~~0.9.4 leichterer Einstieg~~, ~~0.9.5 Weiterspielen auf dem Freiplatz~~, ~~0.9.6 mehr Pässe nach draußen~~ fertig, Lukas testet.
    ~~0.10.0 Sicherung, Karriereende, Hall of Fame, Auszeichnungen, MVP-Rennen, Dreierwettbewerb~~ fertig.
    ~~0.10.1 Trades, Startbild nach Karrierestand~~, ~~0.10.2 Freiplatz, Turnier, Kind, nächste Karriere~~, ~~0.10.3 Markenzeichen, Defense, Fastbreak, Extras, eigener Schuh~~ fertig.
-   ~~0.10.4 Klang~~ fertig. Danach laut Dauerauftrag ohne Freigabe: ~~0.10.5 Blöcke, Pokal, Geld~~ fertig, ~~0.10.6 Meine Leistung zählt sichtbar~~ fertig, ~~0.10.7 Ereignisse, besondere Lagen, Testdaten~~ fertig, ~~0.11 Spielgefühl~~ fertig, ~~0.11.1 Startbildschirm und Pokal~~ fertig, ~~0.12 Abwechslung, Spielzüge, Zusammenspiel~~ fertig, **TEST 1 und 2 laufen nebenher**, Siegquote erst mit mehr Testdaten anpassen, ~~0.13 Look und Atmosphäre~~, ~~0.13.1 Geld zwischen den Spielen~~ fertig. Danach Lukas' Auftrag „1.0 Freunde-Version“, ohne Nachfragen: ~~0.14 nichts geht verloren und Fehlersuche~~ fertig, 0.15 Einstieg, 0.16 Teilen-Karte und große Momente, 1.0 Geräte, Texte, Balance.
+   ~~0.10.4 Klang~~ fertig. Danach laut Dauerauftrag ohne Freigabe: ~~0.10.5 Blöcke, Pokal, Geld~~ fertig, ~~0.10.6 Meine Leistung zählt sichtbar~~ fertig, ~~0.10.7 Ereignisse, besondere Lagen, Testdaten~~ fertig, ~~0.11 Spielgefühl~~ fertig, ~~0.11.1 Startbildschirm und Pokal~~ fertig, ~~0.12 Abwechslung, Spielzüge, Zusammenspiel~~ fertig, **TEST 1 und 2 laufen nebenher**, Siegquote erst mit mehr Testdaten anpassen, ~~0.13 Look und Atmosphäre~~, ~~0.13.1 Geld zwischen den Spielen~~ fertig. Danach Lukas' Auftrag „1.0 Freunde-Version“, ohne Nachfragen: ~~0.14 nichts geht verloren und Fehlersuche~~ fertig, ~~0.15 Einstieg~~ fertig, 0.16 Teilen-Karte und große Momente, 1.0 Geräte, Texte, Balance.
 7. ~~Fastbreak in der Halle~~ fertig (0.10.3).
 8. **1.0 Karriere** (Entscheidungen von Lukas, 22.12.2026):
    - Einzelspieler-Karriere bis in die NBA, dort bis Titel und Hall of Fame. Reiner 3-gegen-3-Streetball werde schnell langweilig.
@@ -364,6 +376,9 @@ Lukas' Auftrag vom 22.12.2026. Alles in `ohneball.js`, Stellwerte `OB`, Aufstell
 Langfristige Ideen von Lukas: eigener Rebound-Wert als Stat; Mitspieler mit eigenen Werten (auch Defense) traden und verpflichten, eigenes Team aufstellen.
 
 ## Offen
+- Fragen zu 0.15: Kommen Freunde ohne Hilfe durch das erste Spiel? Sind die Übungsszenen kurz genug? Erscheinen die Kacheln zum richtigen Zeitpunkt?
+- Annahmen in 0.15, die Lukas ändern kann: Punkte 1 und 2 wie beim Turnier; „Überspringen“ überspringt auch die Szene am Zaun; mehrere neue Aktionen werden nacheinander geübt; im ersten Jahr zeigt der Freiplatz keine Kachel (einzahlen geht über „Zuhause“).
+- Ungeprüft auf echten Geräten: Vorschau in WhatsApp, Cookie für die App auf dem iPhone.
 - Annahmen in 0.14, die Lukas ändern kann: „Hauptmenü“ und Neustart kosten keinen Angriff mehr; nach jeder Pause durch Anruf oder Neustart zählt es kurz herunter.
 - Ungeprüft auf echten Geräten: Pause bei einem Anruf, Zurück-Geste in der installierten App.
 - Annahmen in 0.13.1, die Lukas ändern kann: Einstellen mitten im Block kostet nur den Rest des Blocks (der Berater den ganzen); in den Freiplatz einzahlen geht schon im ersten Jahr; ein Schuhkarton je Block.
