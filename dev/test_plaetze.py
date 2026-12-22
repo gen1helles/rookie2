@@ -20,7 +20,7 @@ with sync_playwright() as p:
     def bis_feld():
         for i in range(80):
             if pg.evaluate('__G.state')=='play': return
-            q=pg.query_selector('#kar [data-i]'); (q or pg.query_selector('#kar #kW')).click(); pg.wait_for_timeout(20)
+            q=pg.query_selector('#kar [data-i]'); (q or pg.query_selector('#kar #kW') or pg.query_selector('#kar .wahlk button')).click(); pg.wait_for_timeout(20)
         raise SystemExit('kein Feld')
     # Ohne Karriere: keine Spielstände, nur der Knopf
     assert not pg.query_selector('.platz') and pg.inner_text('#kLos')=='Karriere starten'; bild('leer')

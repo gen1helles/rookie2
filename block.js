@@ -10,7 +10,7 @@ const BW={
  slot:[[0,3],[6,8],[11,13],[16,19]],                       // Plätze der zwei Topspiele je Block (Spiel ab 0). So liegen nie mehr als zwei gewöhnliche Spiele hintereinander
  pokal:[500,3000], ernst:{r:[4,7],lvl:[.03,.06]},           // Preisgeld für Halbfinale und Finale in Tausend Dollar; so viel stärker spielt der Gegner dort
  schon:{max:3,en:20,coach:[-3,-5,-7],ab:80},                // Spiele je Saison, Energie, Vertrauen beim ersten, zweiten, dritten Mal; angeboten unter so viel Energie
- stat:[.85,1.05,1.3], sieg:[-.6,.3,1.2], gut:6,             // Blockziel leicht / mittel / schwer: Anteil am erwarteten Wert; Siege über der Erwartung; ab dieser Bewertung zählt ein Spiel
+ stat:[.85,1.05,1.3], sieg:[-.6,.3,1.2], gut:7.5,           // Blockziel leicht / mittel / schwer: Anteil am erwarteten Wert; Siege über der Erwartung; ab dieser Bewertung zählt ein Spiel
  basis:{Bank:{pkt:7,a:2,r:2,t3:.8,def:.8},Starter:{pkt:13,a:3.5,r:3,t3:1.4,def:1.2},Star:{pkt:21,a:5.5,r:5,t3:2,def:1.6}}, probe:3, // Schnitt je Rolle, zählt wie so viele Spiele
  lohn:{geld:[.02,.04,.08],coach:[3,5,8],team:[3,5,8],image:[1,2,4],en:[15,25,40],wert:[.3,.6,1]}}; // geld: Anteil am Jahresgehalt
 

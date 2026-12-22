@@ -17,7 +17,7 @@ if TR: L=[]
 MERK=os.environ.get('ZUSTAND') # Datei: erzeugte Spielstände aufheben und beim nächsten Lauf wiederverwenden
 if MERK and os.path.exists(MERK): ST=json.load(open(MERK))
 else:
-  for p in [start(w,a,'25',ZEIT='45',FORDERT=f) for w,a,f in zip(TR,('mittel','mittel','schwach','gut'),('.1','0','.02','0'))]+[start([w for w in L if w not in r],'gut','14' if TEIL=='x' else '7'),start([w for w in r if w not in SCHWACH+['keins']],'gut','25','frueh'),start([w for w in r if w in SCHWACH],'schwach','25'),start([w for w in r if w=='keins'],'schwach','25','spaet','99')]:
+  for p in [start(w,a,'25',ZEIT='45',FORDERT=f) for w,a,f in zip(TR,('mittel','schwach','schwach','gut'),('.1','0','.02','0'))]+[start([w for w in L if w not in r],'gut','14' if TEIL=='x' else '7'),start([w for w in r if w not in SCHWACH+['keins']],'gut','25','frueh'),start([w for w in r if w in SCHWACH],'schwach','25'),start([w for w in r if w=='keins'],'schwach','25','spaet','99')]:
     if p: ST.update(json.loads(p.communicate()[0]))
   if MERK: json.dump(ST,open(MERK,'w'))
 if 'legende' in ST:

@@ -11,10 +11,9 @@ const MASS={ende:48,tempo:2.05,basis:1.09,staerke:.004,streu:.75};       // Minu
 const LW={
  spiele:20, block:5, top:2,                                               // Spiele je Saison und Block, Topspiele je Block
  teams:[41,59], abstand:.784, zufall:11,                                  // Stärke vom schwächsten zum stärksten Team; Punkte Abstand je Stärkepunkt und Zufall in Spielen ohne dich
- form:{Bank:.10,Starter:.25,Star:.40}, formwert:45,                       // So viel vom simulierten Teil entscheidet deine Form. Beste Form zählt wie 45 Punkte Teamstärke
  wert:{Bank:.04,Starter:.14,Star:.28},                                    // So stark hebt dein Gesamtwert über 50 die Teamstärke
- minuten:{Bank:[10,20],Starter:[24,34],Star:[32,40]}, quote:{Bank:.11,Starter:.125,Star:.158}, // Spielzeit bei Vertrauen 0 / 100; Anteil an den Körben des Teams
- crunchAb:{Bank:55,Starter:25,Star:0}, crunchN:[3,4],                     // So viel Vertrauen braucht man für die Crunch Time; Angriffe im Alltagsspiel / Topspiel
+ minuten:{Bank:[10,20],Starter:[24,34],Star:[32,40]}, quote:{Bank:.08,Starter:.09,Star:.098}, // Spielzeit bei Vertrauen 0 / 100; Anteil an den Körben des Teams
+ crunchAb:{Bank:55,Starter:25,Star:0},                                    // So viel Vertrauen braucht man für die Schlussphase
  lvl:.27, lvlTeam:.22, lvlStar:.01, lvlTop:.04, lvlPo:.045, poStern:.75, lvlRolle:{Bank:0,Starter:.05,Star:.12}, // Stärke der Gegner auf dem Feld (0..1); in den Playoffs zählt ihr Star mehr
  rolle:{Starter:[45,55],Star:[65,70]}, rolleTeam:.4, runter:{Starter:30,Star:42},                   // Rollencheck: Gesamtwert (Team mit Stärke 40, stärkere verlangen mehr) und Vertrauen; darunter geht es abwärts
  energie:{alltag:10,top:15,bank:.5,pause:5,block:10,erholung:15,erholungAlt:10,training:-5,team:0,poErholung:8,poRunde:10,verpasst:10},
@@ -25,7 +24,7 @@ const LW={
  schub:[[5,6],[30,4],[60,2]], leicht:-.2,                                 // So viel steigt jeder Wert nach dem Draft (bis zu diesem Pick; ohne Pick wie 2. Runde); so viel schwächer ist dein direkter Gegenspieler in Saison 1 in Alltagsspielen
  erwartet:{Bank:[.2,54],Starter:[.38,58],Star:[.6,72]}, erwartetWert:.014, stufe:2.4, schnitt:[5,6,7.5], // Was von dir bei diesem Gesamtwert erwartet wird (0 = ordentliches Spiel), je Punkt mehr wird mehr verlangt; Punkte auf der Skala 1 bis 10; Saisonschnitt schwach / Erwartung erfüllt / überragend
  gipfel:[87,89], hoch:[90,3],                                           // Zwischen diesen Gesamtwerten läuft das Wachstum aus; höchstens 3 Werte über 90
- teamCoach:2, notePuffer:2, milo:.2, star:[.03,.02],  // Wirkung von „Team“; dämpft Noten aus wenigen Angriffen; so viel stärker als ihr Team sind Milo und Stars (Grundwert, je Klasse)
+ teamCoach:2, milo:.2, star:[.03,.02],  // Wirkung von „Team“; so viel stärker als ihr Team sind Milo und Stars (Grundwert, je Klasse)
  ziel:{ok:12,nein:-12}, anp:[0,.5,.8,1], studiert:.5,                     // Vereinsziel; Anpassung in den Playoffs nach Stufe; Gegner studieren
  siege:[2,2,2,3],
  gejagt:{lvl:.03,r:2.5,max:5}};                                          // Wer schon Titel hat, wird in den Playoffs gejagt: so viel stärker spielen dort alle je Titel, höchstens so oft
@@ -140,7 +139,7 @@ function neueSaison(K){ const a=K.liga,S=K.sommer,r=S.r,team=S.team||a.team,noti
 /* ---------- Welches Spiel, welche Stärke ---------- */
 function plan(K){ const L=K.liga,po=L.po,g=po?po.ich.g:L.plan[L.nr].g,t=team(g),jagd=po?Math.min(LW.gejagt.max,K.chronik.saisons.filter(s=>s.titel).length):0,top=po?RUNDEN[po.runde-1]:L.plan[L.nr].top||'', ex=X.trade.istEx(K,g), milo=g===L.milo.team, i=POS[t.star.pos];
  const ernst=top==='Pokalfinale'?1:top==='Pokal-Halbfinale'?0:-1, E=X.bl.BW.ernst; const lvl=clamp(LW.lvl+(ernst<0?0:E.lvl[ernst])+(L.r[g]-40)/20*LW.lvlTeam+t.star.s*LW.lvlStar+(top?LW.lvlTop:0)+LW.lvlRolle[L.rolle]+(po?po.runde*LW.lvlPo+jagd*LW.gejagt.lvl:0)+(milo?clamp(-K.milo*.002,-.03,.05):0),.1,.95);
- return {nba:1,g,lvl,r:L.r[g]+(ernst<0?0:E.r[ernst])+(po?t.star.s*LW.poStern+jagd*LW.gejagt.r:0),ich:L.r[L.team]+beitrag(K),q:LW.form[L.rolle],sq:LW.quote[L.rolle],top,milo,ex,mi:milo?0:i,mq:milo?.17:.1+t.star.s*.013,star:t.star}; }
+ return {nba:1,g,lvl,r:L.r[g]+(ernst<0?0:E.r[ernst])+(po?t.star.s*LW.poStern+jagd*LW.gejagt.r:0),ich:L.r[L.team]+beitrag(K),sq:LW.quote[L.rolle],top,milo,ex,mi:milo?0:i,mq:milo?.17:.1+t.star.s*.013,star:t.star}; }
 /* Figuren mit eigenem Aussehen: Star und Rivale beim Gegner, der Star im eigenen Team */
 function koepfe(K){ const L=K.liga,g=plan(K).g,s=team(g).star,m=team(L.team).star,B={},A={}; let i=POS[s.pos]; if(g===L.milo.team){ B[0]=N.RIVALE.look; if(!i) i=1; } B[i]=s.look; const n=m.num===K.spieler.num?String((+m.num+1)%100):m.num; A[POS[m.pos]||1]={...m.look,num:n}; const t=X.gd.talentVon(K,L.team,1),u=X.gd.talentVon(K,g,1); if(t) A[4]=t.look; if(u) B[4]=u.look; const P=X.platz; if(P.nah(K,L.team)) A[A[3]?1:3]=K.kind.look; if(P.nah(K,g)) B[B[3]?1:3]=K.kind.look; return {A,B,F:X.sh.traeger(K)}; }
 /* Stars sind einzeln stärker als ihr Team: schwerer auszuspielen und treffsicherer */
@@ -150,8 +149,8 @@ function params(K){ const L=K.liga,p=plan(K),w=K.werte,z=k=>w[k]/100,a=anpassung
  const q=X.gd.schwaeche(K); if(q){ const w=X.gd.GW.schwach; if(q.art==='fake') tm.biss=(tm.biss||0)+w.fake; else if(q.art==='drei') anp={nah:0,mid:0,drei:-w.drei}; else if(K.spiel&&K.spiel.side==='off') plus[0]=(plus[0]||0)-w.cross; } const hilf=X.gd.talentVon(K,L.team,1)?1:0;
  return {ort:'halle',n:5,tm,lvl:p.lvl,plus,anks:K.spiel?K.spiel.box.k:0,gr:gruen(K)*X.ruhm.erfahrung(K),knick:1,anp,wir:{...X.um.wir(K),wurf:clamp((s-5)*.004,-.07,.08)+hilf*.03+(X.platz.nah(K,L.team)?.02:0),def:clamp((L.r[L.team]-50)*.01,-.2,.2)+hilf*.05},
   st:{lay:z('nah'),mid:z('mid'),drei:z('drei'),drib:z('ball'),speed:Math.min(.99,z('ath')+(K.altAth||0)/100),pas:z('pass'),def:z('def'),reb:z('reb')}}; }
-function start(K){ const L=K.liga,p=plan(K),bank=L.rolle==='Bank',top=!!p.top,wenig=K.coach<30; K.phase='spiel'; const seite=Math.random()<.5?'off':'def', n=top&&wenig?3:4;
- const S=K.spiel={nba:1,top:p.top,rolle:L.rolle,m:0,g:0,min:0,soll:minuten(K),zeiten:top?(bank?[9,22,38]:[0,20,38]):(bank?[14,38]:[0,37]),n,nm:4,nc:LW.crunchN[top?1:0],ab:0,k:0,side:seite,seite,ft:0,phase:'karte',crunch:0,ot:0,offen:null,box:X.box0(),foul:{off:0,def:0},raus:0,wert:{off:0,def:0},anz:{off:0,def:0},seg:0,segN:0,zahl:{},nutz:{},akt:{nah:0,mid:0,drei:0,pass:0},ka:rand(-1,1),kb:rand(-1,1),kd:0,milo:0,eng:0,karte:null,last:0,sw:0};
+function start(K){ const L=K.liga,p=plan(K),bank=L.rolle==='Bank',top=!!p.top,wenig=K.coach<30; K.phase='spiel'; const seite=Math.random()<.5?'off':'def', n=top?(wenig?3:4):5;
+ const S=K.spiel={nba:1,top:p.top,rolle:L.rolle,m:0,g:0,min:0,soll:minuten(K),zeiten:top?(bank?[9,22,38]:[0,20,38]):(bank?[14,38]:[0,37]),n,nm:4,ab:0,k:0,side:seite,seite,ft:0,phase:'karte',crunch:0,ot:0,offen:null,box:X.box0(),foul:{off:0,def:0},raus:0,...X.leistung0(),anz:{off:0,def:0},seg:0,segN:0,zahl:{},nutz:{},akt:{nah:0,mid:0,drei:0,pass:0},ka:rand(-1,1),kb:rand(-1,1),kd:0,milo:0,eng:0,karte:null,last:0,sw:0};
  X.vor(K,S.zeiten[0]); S.karte={titel:bank?'Du wirst eingewechselt':'Tip-Off',text:p.milo?'Dein Mann: '+N.RIVALE.name+'.':p.mi===0?'Dein Mann: '+p.star.name+'.':'',spruch:p.top?X.um.auftrag(K,S,p):''}; }
 const darfCrunch=K=>K.coach>=LW.crunchAb[K.liga.rolle];
 
@@ -172,7 +171,7 @@ function abpfiff(K,S,r){
  // Energie und Verletzung
  energie(L,-kosten(K,!!p.top)); const v=L.verl; if(v&&v.hurt){ v.rest--; if(Math.random()<LW.angeschlagen.gefahr) verletze(K,'mittel',v.was); else if(v.rest<=0){ L.verl=null; hinweis='Dein '+v.was+' hat gehalten. Du bist wieder fit.'; } } else if(!v&&Math.random()<z.risiko) verletze(K);
  L.spiele.push([p.g,S.m,S.g,S.ot?1:0,r.note,b.pkt,b.a,b.r,b.s,p.top?1:0,L.po?L.po.runde:0]);
- K.bericht={nba:1,g:p.g,m:S.m,gg:S.g,ot:S.ot?1:0,note:r.note,box:b,min,gut:r.gut,schlecht:r.schlecht,plus:r.plus.filter(q=>q[2]-q[1]>=.05),warum,sw,rek,zur,duell:S.milo,wer:p.milo?N.RIVALE.kurz:p.star.name,en:[en0,L.en],neu,hinweis,top:p.top,geschenk:X.abschied.geschenk(K,p.g)}; if(!L.po) L.starPkt=p.milo?undefined:S.milo;
+ K.bericht={nba:1,g:p.g,m:S.m,gg:S.g,ot:S.ot?1:0,note:r.note,box:b,min,vl:r.vl,plus:r.plus.filter(q=>q[2]-q[1]>=.05),warum,sw,rek,zur,duell:S.milo,wer:p.milo?N.RIVALE.kurz:p.star.name,en:[en0,L.en],neu,hinweis,top:p.top,geschenk:X.abschied.geschenk(K,p.g)}; if(!L.po) L.starPkt=p.milo?undefined:S.milo;
  if(L.po) poSpiel(K,r.sieg,S); else { runde(K,S.m,S.g,p.milo?S.milo:null); nachRunde(K); }
  if(L.pokal&&L.pokal.hf&&p.top==='Pokal-Halbfinale') K.bericht.neu.unshift('Im Pokalfinale!'); const bs=X.bl.stand(K); if(bs&&bs.ok&&!K.liga.bz.da&&!['en','platz','coach'].includes(bs.art)){ L.bz.da=1; K.bericht.neu.push('Blockziel geschafft'); }
  const still=!L.po&&(L.verl&&L.verl.neu||L.ehrNeu&&L.ehrNeu.length); K.spiel=null; K.phase='bericht'; K.szenen=still?[]:STORY.szenen(K,'spiel'); if(!still&&!K.szenen.length&&X.bl.frei(K)&&!X.sh.neu(K)&&!K.angebot) K.szenen=X.um.interview(K); // höchstens eine Unterbrechung bis zum nächsten Spiel

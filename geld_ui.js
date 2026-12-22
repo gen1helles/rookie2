@@ -12,18 +12,18 @@ const STARK={Titelkandidat:4,Stark:3,Mittelfeld:2,Schwach:1}, sterne=t=>`<span c
 function vier(K,o,verl){ const s=M.staerke(K,o); return tip(`<div class="konto"><b>${D(o.gehalt)}</b></div><div class="zahl klein">${[[M.jahreT(o.jahre),'Laufzeit'],[o.rolle,'Rolle'],[sterne(s.text),s.text]].map(z=>`<div><b>${z[0]}</b><span>${z[1]}</span></div>`).join('')}</div>`,
  'Das Gehalt kommt jeden Sommer. '+(verl?'Der Vertrag zählt erst, wenn dein jetziger endet. ':'')+(o.huerde?'Hier spielen schon Stars, der Aufstieg ist schwerer. ':'Alle 5 Spiele prüft der Coach deine Rolle. ')+'Team: Nummer '+s.n+' von 30'+(o.mit?', mit neuem Mitspieler':'')+'.'+(verl?'':o.typ==='treue'?' Dein Stand bei Coach und Team bleibt.':' Bei Coach und Team fängst du in der Mitte an.')); }
 function vertrag(K){ const S=K.sommer,O=S.angebote,arm=O[0].typ==='mindest';
- zeige(`<h2>${arm?'Nur ein Anruf':'Wer bekommt dich?'}</h2>`+echo(K)+'<div class="angeb">'
+ zeige(`<h2>${arm?'Nur ein Angebot':'Vertragsangebote'}</h2>`+echo(K)+'<div class="angeb">'
   +O.map((o,i)=>{ const t=T(o.t); return `<button class="karte" value="${i}" style="border-color:${hex(t.jersey)}"><b>${t.name}<i>${D(o.gehalt)}</i></b><span class="reihe">${M.jahreT(o.jahre)}${o.typ==='treue'?'<strong>dein Team</strong>':''}${sterne(M.staerke(K,o).text)}</span></button>`; }).join('')+'</div>',0,BILDER.bild('vertrag',K)); jede('.angeb button',v=>angebot(K,O[+v])); }
 function angebot(K,o){ const W=M.wuensche(K,o);
- zeige(`<h2>${T(o.t).name}</h2>`+echo(K,o.t)+vier(K,o)+G('Unterschreiben','kW')+(W.length?G('Verhandeln','kV','leise'):'')+(K.sommer.angebote.length>1?G('Zurück','kZ','leise'):''),0,BILDER.bild('vertrag',K));
+ zeige(`<h2>Vertragsangebot</h2><p class="unter">${T(o.t).name}</p>`+echo(K,o.t)+vier(K,o)+G('Unterschreiben','kW')+(W.length?G('Verhandeln','kV','leise'):'')+(K.sommer.angebote.length>1?G('Zurück','kZ','leise'):''),0,BILDER.bild('vertrag',K));
  weg('kW',()=>{ M.unterschreibe(K,o); R.weiter(K); }); if($('kV')) klick('kV',()=>verhandeln(K,o)); if($('kZ')) klick('kZ',()=>vertrag(K)); }
 /* Punkte = Risiko. Was der Wunsch bringt und warum er riskant ist, steht beim gewählten. */
 function verhandeln(K,o){ const S=K.sommer,W=M.wuensche(K,o); let an=null;
- zeige(tip(`<h2>Verhandeln</h2><p class="unter" style="margin:0">${S.fragen===1?'Noch 1 Wunsch':'Noch '+S.fragen+' Wünsche'}</p>`,'Die Punkte zeigen das Risiko. Sagen sie Nein, sinkt das Gehalt. Bei hohem Risiko kann das Angebot ganz weg sein.')+'<div class="wahlk wunsch">'
+ zeige(tip(`<h2>Vertrag verhandeln</h2><p class="unter" style="margin:0">${S.fragen===1?'Noch 1 Wunsch':'Noch '+S.fragen+' Wünsche'}</p>`,'Die Punkte zeigen das Risiko. Sagen sie Nein, sinkt das Gehalt. Bei hohem Risiko kann das Angebot ganz weg sein.')+'<div class="wahlk wunsch">'
   +W.map(([art,n,t])=>{ const z=M.risiko(K,o,art); return `<button value="${art}" aria-pressed="false"><b>${n}<span class="risiko r${z.stufe}" role="img" aria-label="Risiko ${z.name}">${[0,1,2].map(i=>`<i class="${i<=z.stufe?'an':''}"></i>`).join('')}</span></b><small>${t}${z.stufe?'. '+z.grund:''}</small></button>`; }).join('')+'</div>'+G('Fordern','kW')+G('Zurück','kZ','leise'),0,BILDER.bild('vertrag',K));
  const b=$('kW'); b.disabled=true; jede('.wunsch button',(v,x)=>{ an=v; for(const y of x.parentNode.children) y.setAttribute('aria-pressed',y===x); b.disabled=false; b.textContent=v==='bluff'?'Bluffen':'Fordern'; });
  klick('kW',()=>{ if(!an) return; const e=M.fordere(K,o,an); sichern(); e&&e.weg?vertrag(K):angebot(K,o); }); klick('kZ',()=>angebot(K,o)); }
-function verlaengern(K){ const o=K.sommer.verl; zeige(`<h2>Verlängern?</h2><p class="unter">${T(o.t).name}</p>`+vier(K,o,1)+G('Verlängern','kW')+G('Abwarten','kN','leise'),0,BILDER.bild('vertrag',K)); weg('kW',()=>{ M.verlaengere(K,1); R.weiter(K); }); weg('kN',()=>{ M.verlaengere(K,0); R.weiter(K); }); }
+function verlaengern(K){ const o=K.sommer.verl; zeige(`<h2>Vertrag verlängern?</h2><p class="unter">${T(o.t).name}</p>`+vier(K,o,1)+G('Verlängern','kW')+G('Abwarten','kN','leise'),0,BILDER.bild('vertrag',K)); weg('kW',()=>{ M.verlaengere(K,1); R.weiter(K); }); weg('kN',()=>{ M.verlaengere(K,0); R.weiter(K); }); }
 
 /* ---------- Geld verteilen: im Sommer, dazu Einkaufen nach jedem Block (q.saison) ---------- oben die Angebote, darunter alles zum Aufklappen */
 let offen='';
@@ -60,7 +60,7 @@ function seiteVertrag(K,zu){ const V=K.vertrag,S=Object.entries(K.stab).filter(z
   +(V.folge?`<div class="karte" style="border-color:#5dff9b"><b>Danach<i>${D(V.folge.gehalt)}</i></b><span>${M.jahreT(V.folge.jahre)}</span></div>`:'')
   +(S.length?'<h3>Betreuer</h3>'+S.map(([k,n])=>tip(`<div class="en"><span>${M.STAB[k][0]}</span></div>`,n>1&&['trainer','berater','analyst'].includes(k)?M.STAB[k][1]+'. '+M.STAB[k][2]+'.':M.STAB[k][n]+'.')).join(''):'')+(H.offen(K)&&K.liga.tr.w?`<p class="mitte">Trade gefordert: ${K.liga.tr.w.map(t=>T(t).name).join(' oder ')}</p>`:'')+(H.darf(K)?G('Trade fordern','kF','leise'):''),zu); if($('kF')) klick('kF',()=>NBAUI.tradeFordern(K,()=>seiteVertrag(K,zu))); }
 /* Mit Trainer Stufe 2: Schwerpunkte auch in der Saison ändern */
-function schwerpunkte(K,zu){ zeige('<h2>Zwei Schwerpunkte</h2>'+fokusWahl(A.fokusse(K))+G('Fertig','kW'),1,haus(K)); fokusKlick(k=>{ A.fokus(K,k); return A.fokusse(K); }); klick('kW',zu||weiter); }
+function schwerpunkte(K,zu){ zeige('<h2>Trainingsschwerpunkte</h2>'+fokusWahl(A.fokusse(K))+G('Fertig','kW'),1,haus(K)); fokusKlick(k=>{ A.fokus(K,k); return A.fokusse(K); }); klick('kW',zu||weiter); }
 /* ---------- Markenzeichen und eigener Schuh ---------- Regeln in schuh.js */
 const SH=R.sh;
 function mz(K){ const k=SH.neu(K),[n,t]=SH.MARKEN[k]; zeige(`<h2>${n}</h2><p class="mitte"><span class="chip">Neues Markenzeichen</span></p><p class="mitte">${t}</p>`+G('Weiter','kW'),0,BILDER.bild('mz',K,k)); weg('kW',()=>SH.gezeigt(K)); }

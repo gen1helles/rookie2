@@ -11,9 +11,9 @@ function geruecht(K){ const L=K.liga,Q=L.tr; zeige('<h2>Ein Trade droht</h2>'+ti
 
 const neuesTeam=(K,t)=>tip(karte(t,R.gd.rolleBei(K,K.liga.r[t]),`<span>Platz ${A.platz(K.liga,t)} im ${T(t).conf==='O'?'Osten':'Westen'}</span>`),`Coach: ${T(t).coach}. Star: ${T(t).star.name.replace(/\.$/,'')}. Dein Vertrag bleibt gleich. Beim Coach fängst du in der Mitte an.`);
 function trade(K){ const L=K.liga,Q=L.tr,s=Q.stand,b=(o,h,ja='Weiter')=>{ zeige(h+G(ja,'kW')+(s==='weg'&&H.veto(K)?G('Veto einlegen','kN','leise'):''),0,o); weg('kW',()=>H.fertig(K)); if($('kN')) weg('kN',()=>H.fertig(K,1)); };
- if(s==='weg'||s==='ja') return b(BILDER.bild('koffer',K,Q.t),`<h2>${s==='ja'?'Trade perfekt!':'Getauscht!'}</h2>`+neuesTeam(K,Q.t),'Koffer packen');
+ if(s==='weg'||s==='ja') return b(BILDER.bild('koffer',K,Q.t),`<h2>${s==='ja'?'Trade perfekt!':'Du wurdest getradet'}</h2>`+neuesTeam(K,Q.t),'Koffer packen');
  if(s==='nein') return b(BILDER.bild('handy',K,'leer'),'<h2>Kein Trade</h2><p>Beide Teams sagen ab.</p>');
- b(BILDER.bild(s==='bleibt'?'ansprache':'geruecht',K,Q.t),`<h2>${s==='bleibt'?'Du bleibst!':'Noch eine Chance'}</h2>`+marke(Q.c,Q.z,Q.sg!=null)+(s==='bleibt'?'':'<p class="mitte"><span class="chip">Frist bis zum Sommer</span></p>')); }
+ b(BILDER.bild(s==='bleibt'?'ansprache':'geruecht',K,Q.t),`<h2>${s==='bleibt'?'Kein Trade: Du bleibst!':'Trade verschoben'}</h2>`+marke(Q.c,Q.z,Q.sg!=null)+(s==='bleibt'?'':'<p class="mitte"><span class="chip">Frist bis zum Sommer</span></p>')); }
 
 /* ---------- Selbst fordern: zwei Wunschteams ---------- */
 function fordern(K,zu,conf,W=[]){ const L=K.liga,c=conf||T(L.team).conf,Q=TW.forderung, S=(L.nr?A.tabelle(L,c).map(z=>z.id):A.IDS.filter(i=>T(i).conf===c).sort((a,b)=>L.r[b]-L.r[a])).map((id,i)=>[id,i+1]).filter(([id])=>H.teams(K).includes(id)), voll=W.length===2, y=conf?kar.scrollTop:0;

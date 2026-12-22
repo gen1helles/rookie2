@@ -123,6 +123,9 @@ input[type=text]{width:100%;min-height:48px;border:0;border-radius:14px;backgrou
 .ruhm.marke{margin-bottom:0}.ruhm.marke .bahn{display:block;margin:0}.ruhm.marke .bahn u{background:var(--gelb);box-shadow:0 0 0 2px var(--nacht)}.zahl.zweier{grid-template-columns:1fr 1fr;margin:8px auto 12px}.tab.wuensche{margin-bottom:0}.tab.wuensche button{grid-template-columns:24px 12px 1fr auto;border-radius:10px}.tab.wuensche b{font:700 15px/1 Kanit,sans-serif;color:#d9d3f5}.tab.wuensche button[aria-pressed=true]{background:var(--creme);color:#2a1650}.tab.wuensche button[aria-pressed=true] b{color:#2a1650}.fest{position:sticky;bottom:calc(-24px - env(safe-area-inset-bottom));background:var(--nacht);padding:12px 0 calc(24px + env(safe-area-inset-bottom));margin-bottom:calc(-24px - env(safe-area-inset-bottom))}.gross:disabled{opacity:.5}
 .stand small{font:700 22px/1 Kanit,sans-serif;color:#5dff9b;margin-left:8px}.liste.posten div{grid-template-columns:34px 1fr auto}.liste.gaben div{grid-template-columns:14px 1fr}.reiter.fuenfer{gap:5px}.reiter.fuenfer button{font-size:14px}.werte button:disabled{opacity:.35}#kar .felder+.gross{margin-top:14px}
 .sich{display:grid;gap:8px;margin-bottom:4px}.sich .karte{margin:0}.sich .karte em{font-style:normal;color:#ffb3a8}
+.kurve{flex:1;min-width:0;height:80px}.dazu{margin:-2px 0 10px}.dazu .chip{margin:0;font-size:17px;padding:4px 12px}
+.raffer{cursor:pointer;touch-action:manipulation}.raffer .bahn{height:8px;margin:12px 0 4px}.raffer .stand b i{font-style:inherit;display:inline-block}.raffer .zahl>div{position:relative}.raffer .zahl b{transform-origin:50% 60%}.raffer .zahl em{position:absolute;left:50%;top:-6px;margin-left:18px;font:italic 800 20px/1 Kanit,sans-serif;color:#5dff9b;animation:plus .9s ease-out both}@keyframes plus{0%{opacity:0;transform:translateY(8px)}20%{opacity:1}100%{opacity:0;transform:translateY(-16px)}}.hupf{animation:hupf .32s}@keyframes hupf{35%{transform:scale(1.22)}}
+#bew{position:fixed;z-index:3;left:14px;top:calc(68px + env(safe-area-inset-top));display:flex;align-items:center;gap:8px;background:var(--gelb);color:var(--nacht);border-radius:12px;padding:5px 12px 6px;font:italic 800 24px/1 Kanit,sans-serif;pointer-events:none;opacity:0}#bew.los{animation:bew 1.7s both}#bew.auf .pf{color:#1f7a58}#bew.ab .pf{color:#b3261e}@keyframes bew{0%{opacity:0;transform:translateY(-10px)}12%,80%{opacity:1;transform:none}100%{opacity:0;transform:none}}
 </style>
 </head>
 <body>
@@ -133,6 +136,7 @@ input[type=text]{width:100%;min-height:48px;border:0;border-radius:14px;backgrou
  <button id="menuB" aria-label="Pause und Einstellungen"><svg width="22" height="22" viewBox="0 0 22 22"><path d="M5 3h4v16H5zM13 3h4v16h-4z" fill="currentColor"/></svg></button>
 </div>
 <div id="ruf" aria-live="polite"></div>
+<div id="bew" aria-hidden="true"></div>
 <div id="tipp" hidden><span></span></div>
 <button class="akt" id="wurf" hidden>Wurf</button>
 <button class="akt" id="block" hidden>Screen</button>
