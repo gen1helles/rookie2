@@ -17,3 +17,10 @@ def open_page(p,w=390,h=800,dpr=1.5,sw='block',init=''):
     return b,pg,errs
 # Klappt auf den Karriere-Bildschirmen „Mehr“ auf
 AUF="document.querySelectorAll('#kar details').forEach(d=>{d.open=true})"
+
+# Grenze aus ENTWICKLUNG.md: höchstens 20 sichtbare Wörter je Bildschirm. Dialoge, Tabellen und Listen, Zahlen und Einheiten zählen nicht.
+WORTE="""()=>{ const b=[...document.querySelectorAll('.blatt')].find(e=>!e.hidden); if(!b) return []; const w=document.createTreeWalker(b,4),R=[]; for(let t;t=w.nextNode();){ const e=t.parentElement; if(!e.checkVisibility()||e.closest('.blase,.wahlk.ich,.rede,.tab,.liste,.picks,.steu,.v')) continue; R.push(...(t.data.match(/[A-Za-zÄÖÜäöüß][A-Za-zÄÖÜäöüß.’-]+/g)||[]).filter(x=>!/^(Mio|Tsd|Min)\\.?$/.test(x))); } return R; }"""
+def worte(pg,name,grenze=20):
+    w=pg.evaluate(WORTE)
+    if len(w)>grenze: print('ZU VIEL TEXT',name,len(w),' '.join(w))
+    return len(w)

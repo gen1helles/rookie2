@@ -25,7 +25,7 @@ button:focus-visible,input:focus-visible{outline:3px solid #fff;outline-offset:3
 .top{position:fixed;z-index:3;left:12px;right:12px;top:calc(10px + env(safe-area-inset-top));display:flex;align-items:center;gap:10px;pointer-events:none}
 .tafel{display:flex;align-items:stretch;background:var(--nacht);border-radius:14px;overflow:hidden;font-weight:700;box-shadow:0 4px 0 #0003}
 .tafel>div{padding:5px 13px;text-align:center;min-width:58px}.tafel b{display:block;font:italic 800 27px/1 Kanit,sans-serif}.tafel span{font-size:13px;line-height:1.1}
-#uhrBox{background:var(--rot);transition:background .2s}#uhrBox.ruhe{background:#3d41a0}
+.mitteB{display:grid;place-items:center}#uhrBox{background:var(--rot)}
 #menuB{margin-left:auto;pointer-events:auto;width:48px;height:48px;border-radius:14px;background:var(--nacht);display:grid;place-items:center;box-shadow:0 4px 0 #0003}
 .akt{position:fixed;z-index:3;border-radius:50%;font:italic 800 20px/1 Kanit,sans-serif;box-shadow:0 6px 0 #0004,inset 0 0 0 5px #ffffff40;transition:transform .08s,opacity .2s}
 .akt.an{transform:translateY(4px) scale(.96);box-shadow:0 2px 0 #0004,inset 0 0 0 5px #fff}
@@ -50,7 +50,7 @@ h1,h2{font:italic 800 44px/1 Kanit,sans-serif;margin:0 auto 8px;color:var(--gelb
 .zwei{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:12px}.zwei .leise{margin-top:0}
 .zahl{display:grid;grid-template-columns:repeat(3,1fr);gap:14px 8px;margin:14px auto 4px;text-align:center}.zahl b{display:block;font:italic 800 30px/1 Kanit,sans-serif;color:#fff}.zahl span{font-size:14px;color:#d9d3f5}
 .wahl{display:grid;grid-template-columns:48px 1fr 48px;gap:8px;margin-bottom:12px}.wahl button{background:#343180;border-radius:14px;font:italic 800 26px/1 Kanit,sans-serif}
-#tKarte{background:#2b2866;border-radius:14px;border-left:12px solid var(--rot);padding:9px 12px 10px;min-height:104px}#tKarte b{display:flex;justify-content:space-between;align-items:baseline;gap:8px;font:italic 800 25px/1.1 Kanit,sans-serif;color:#fff}#tKarte b i{font:700 15px/1 Kanit,sans-serif;color:#d9d3f5;white-space:nowrap}#tKarte span{display:block;font-size:15.5px;line-height:1.3;color:#d9d3f5;margin-top:4px}
+#tKarte{background:#2b2866;border-radius:14px;border-left:12px solid var(--rot);padding:9px 12px 10px;min-height:64px;display:grid;align-items:center}#tKarte b{display:flex;justify-content:space-between;align-items:baseline;gap:8px;font:italic 800 25px/1.1 Kanit,sans-serif;color:#fff}#tKarte b i{font:700 15px/1 Kanit,sans-serif;color:#d9d3f5;white-space:nowrap}#tKarte span{display:block;font-size:15.5px;line-height:1.3;color:#d9d3f5;margin-top:4px}
 .stufen{display:grid;grid-template-columns:repeat(4,1fr);gap:8px}.stufen button{min-height:48px;border-radius:14px;background:#343180;font-weight:700;padding:0 2px}.stufen button[aria-pressed=true]{background:var(--creme);color:#2a1650}
 .orte{grid-template-columns:repeat(2,1fr);margin-bottom:12px}.orte button{line-height:1.15;min-height:54px}.orte small{display:block;font-weight:500;font-size:14px}
 summary{min-height:48px;display:flex;align-items:center;justify-content:center;font-weight:700;cursor:pointer}details .steu{margin-top:6px}
@@ -74,8 +74,7 @@ input[type=text]{width:100%;min-height:48px;border:0;border-radius:14px;backgrou
 .warum{display:grid;grid-template-columns:auto 1fr;gap:6px 12px;align-items:baseline;margin-bottom:14px;font-size:15.5px;line-height:1.3;color:#d9d3f5}.warum b{color:#8dffc0;white-space:nowrap}.warum b.minus{color:#ffb3a8}.warum b.null{color:#d9d3f5}.karte strong,.unter strong{color:var(--gelb)}
 .chip{display:inline-block;background:var(--gelb);color:#2a1650;border-radius:9px;padding:2px 10px;font-weight:700;font-size:14.5px;margin-bottom:6px}
 .wahlk small{display:block;font-weight:500;font-size:15px;color:#4a3a72;margin-top:2px}.wahlk button:disabled{opacity:.45}.wahlk+.leise{margin-top:12px}
-.tab{display:grid;margin-bottom:14px}.tab div{display:grid;grid-template-columns:24px 12px 1fr 52px 44px;gap:8px;align-items:center;min-height:31px;padding:0 6px;font-size:15.5px;line-height:1.15;border-top:1px solid #ffffff1f}.tab div:nth-child(8){border-bottom:3px solid var(--gelb)}.tab i{width:12px;height:12px;border-radius:4px}.tab b,.tab u{text-align:right;font-variant-numeric:tabular-nums;text-decoration:none}.tab u{color:#d9d3f5}.tab .ich{background:var(--gelb);color:#2a1650;border-radius:8px;font-weight:700}.tab .ich u{color:#2a1650}.tab .milo{background:#2f4db0;border-radius:8px}
-.tab.ohne div:nth-child(8){border-bottom:0}
+.tab{display:grid;margin-bottom:14px}.tab div{display:grid;grid-template-columns:24px 12px 1fr 52px 44px;gap:8px;align-items:center;min-height:31px;padding:0 6px;font-size:15.5px;line-height:1.15;border-top:1px solid #ffffff1f}.tab i{width:12px;height:12px;border-radius:4px}.tab b,.tab u{text-align:right;font-variant-numeric:tabular-nums;text-decoration:none}.tab u{color:#d9d3f5}.tab .ich{background:var(--gelb);color:#2a1650;border-radius:8px;font-weight:700}.tab .ich u{color:#2a1650}.tab .milo{background:#2f4db0;border-radius:8px}
 .serien{display:grid;gap:6px;margin-bottom:12px}.serien div{display:grid;grid-template-columns:1fr auto 1fr;gap:10px;background:#2b2866;border-radius:10px;padding:5px 10px;font-size:15px;line-height:1.2;align-items:center}.serien span:last-child{text-align:right}.serien b{font-variant-numeric:tabular-nums}.serien .ich{background:#4a3a00;box-shadow:inset 0 0 0 2px var(--gelb)}.serien .raus{color:#a9a3d8}
 .bahn i.gelb{background:var(--gelb)}.bahn i.rot{background:var(--rot)}.pkte{display:flex;justify-content:center;gap:6px;margin:0 auto 12px}.pkte i{width:20px;height:20px;border-radius:50%;background:#343180}.pkte i.s{background:#5dff9b}.pkte i.n{background:var(--rot)}
 .hinweis{background:#6b2b3c;border-radius:12px;padding:8px 12px;margin-bottom:12px}
@@ -86,7 +85,6 @@ input[type=text]{width:100%;min-height:48px;border:0;border-radius:14px;backgrou
 #haus{position:fixed;z-index:4;inset:0 0 40% 0;overflow:hidden;background:#2b1f5c}#hausB svg{position:absolute;left:50%;bottom:0;width:max(100%,300px);max-width:620px;transform:translateX(-50%);display:block}#hausK{position:absolute;inset:0;width:100%;background:none}
 .plaetze{display:grid;gap:8px;margin-bottom:16px}.platz{display:flex;background:#2b286699;border-radius:14px;border-left:12px solid #4a4690}.platz.an{background:#343180;border-color:var(--gelb)}.platz .karte{flex:1;min-width:0;min-height:56px;margin:0;text-align:left;background:none;border:0}.platz .karte b{font-size:20px}.tonne{background:none;flex:none;width:50px;display:grid;place-items:center;color:#d9d3f5}.leise.rot{background:#b3261e;color:#fff}
 .angeb{display:grid}.angeb .karte{text-align:left;width:100%;min-height:72px}
-.vier{display:grid;gap:8px;margin-bottom:12px}.vier div{display:grid;grid-template-columns:84px 1fr;align-items:baseline;background:#2b2866;border-radius:12px;padding:8px 12px 9px}.vier span{font-size:15.5px;color:#d9d3f5}.vier b{font:italic 800 23px/1.1 Kanit,sans-serif;color:#fff}.vier small{grid-column:2;font-size:14px;line-height:1.25;color:#d9d3f5}
 .neues.gut{background:#1f5f4d;color:#c9ffe2}.neues.schlecht{background:#6b2b3c;color:#ffd5ce}
 .wunsch button[aria-pressed=true]{box-shadow:inset 0 0 0 4px var(--rot)}.wunsch em{font-style:normal;font-weight:700;border-radius:7px;padding:0 7px;margin-right:3px;background:#1f7a58;color:#fff}.wunsch em.r1{background:#8a5a00}.wunsch em.r2{background:#b3261e}.gross:disabled{background:#343180;color:#a9a3d8;box-shadow:none;transform:none}
 .konto{margin-bottom:10px}.konto b{display:block;font:italic 800 42px/1 Kanit,sans-serif;color:var(--gelb)}.konto span{display:block;margin-top:5px;font-size:15.5px;line-height:1.3;color:#d9d3f5}
@@ -97,13 +95,23 @@ input[type=text]{width:100%;min-height:48px;border:0;border-radius:14px;backgrou
 .stab button[aria-pressed=true],.tasten button[aria-pressed=true],.habe button[aria-pressed=true],.tragen button[aria-pressed=true]{background:var(--creme);color:#2a1650}.tasten button[aria-pressed=true] small{color:#2a1650}.stab button:disabled,.tasten button:disabled{opacity:.42}
 .habe{display:flex;gap:8px;margin-bottom:8px}.habe button{flex:1;min-height:50px;border-radius:14px;background:#343180;font-weight:700;padding:4px 10px;line-height:1.15}.habe .vk{flex:0 0 118px;background:none;box-shadow:inset 0 0 0 2px #4b47a8;font-size:15px}.habe small{display:block;font-weight:500;font-size:13.5px}
 .tragen{display:grid;grid-template-columns:1fr 1fr;gap:8px}.tragen button{display:flex;align-items:center;gap:8px;min-height:46px;border-radius:14px;background:#343180;font-weight:700;font-size:15px;line-height:1.1;padding:4px 10px;text-align:left}
+/* Aufgeräumte Oberfläche (0.9.3): tip = antippen für Details */
+.tip{margin-bottom:12px}.tip summary{display:flex;min-height:0;gap:10px;font-weight:inherit;list-style:none}.tip summary::-webkit-details-marker{display:none}.tip summary>*:first-child{flex:1;min-width:0}.tip summary::after{content:"";flex:none;width:9px;height:9px;margin:-5px 4px 0 0;border:solid #a9a3d8;border-width:0 3px 3px 0;transform:rotate(45deg);border-radius:1px}.tip[open] summary::after{margin-top:5px;transform:rotate(225deg)}.tip .karte,.tip .neues,.tip h2,.tip .konto,.tip .stand{margin-bottom:0}.tipT{padding:9px 4px 2px;font-size:15.5px;line-height:1.35;color:#d9d3f5;text-align:left}
+.pf{display:inline-block;width:0;height:0;border:6px solid transparent;border-top:0;border-bottom:9px solid;margin-left:2px;vertical-align:1px}.pf.ab{border-top:9px solid;border-bottom:0}
+.blitz{width:12px;height:17px;vertical-align:-2px;margin-right:2px}.en{display:flex;align-items:center;gap:10px;min-height:32px}.en .blitz{color:var(--gelb);width:16px;height:22px;flex:none}.en .bahn{flex:1}.en b{font:italic 800 23px/1 Kanit,sans-serif;color:#fff;min-width:38px;text-align:right}.en>span{min-width:62px;font-weight:700}
+.chip.rot,.folgen .rot{background:var(--rot);color:#fff}.lauf{display:flex;align-items:center;gap:10px;margin-bottom:8px!important}.lauf .chip{margin:0}.zeit{text-align:center;font:italic 800 24px/1 Kanit,sans-serif;color:#d9d3f5}.zeit.heiss{color:#ff8a7a}
+.wahlk.kurz button,.wahlk.wunsch b{display:flex;align-items:center;gap:14px}.wahlk.kurz span:first-child{flex:1}.wahlk em{font-style:normal;color:#0a6b46;white-space:nowrap}.wahlk em.minus{color:#b3261e}.wahlk.wunsch b{justify-content:space-between}.wahlk.wunsch small{display:none}.wahlk.wunsch button[aria-pressed=true] small{display:block;margin-top:4px}.wahlk.wunsch button{min-height:50px}
+.risiko,.staerke{display:inline-flex;gap:4px;align-items:center}.risiko i,.staerke i{width:12px;height:12px;border-radius:50%;background:#2a165026}.risiko.r0 .an{background:#1f7a58}.risiko.r1 .an{background:#b87400}.risiko.r2 .an{background:#b3261e}.staerke{min-height:30px}.staerke i{background:#ffffff2e}.staerke i.an{background:var(--gelb)}.karte .reihe{display:flex;align-items:center;gap:12px;margin-top:0}.karte .reihe .staerke{display:inline-flex;margin:0 0 0 auto;min-height:20px}
+.zahl.klein b{font-size:23px;min-height:30px;display:grid;place-items:center}.echo{margin-bottom:12px}#kar .zahl+.folgen{margin-top:14px;justify-content:center}.folgen .blitz{height:15px}
+.felder{display:grid;grid-template-columns:repeat(2,1fr);gap:8px;margin-top:4px}.felder button{min-height:66px;border-radius:14px;background:#343180;font-weight:700;font-size:15.5px;line-height:1.2;display:grid;place-items:center;align-content:center;gap:4px}.felder b{font:italic 800 25px/1 Kanit,sans-serif;color:var(--gelb);display:flex;align-items:center;gap:6px;min-height:26px}.dreiB{display:flex;align-items:flex-end;gap:4px;height:24px}.dreiB i{width:9px;border-radius:3px;background:var(--tuerkis)}
+.reiter{margin-bottom:12px}.reiter button{min-height:44px;font-size:15px}.stufen.drei{grid-template-columns:repeat(3,1fr);margin-top:12px}.tab div.grenze{border-bottom:3px solid var(--gelb)}.tab.nah div{grid-template-columns:24px 12px 1fr 52px;min-height:38px;font-size:17px}.stand.eins{grid-template-columns:1fr}.werte small.ab{color:#ff9a8c}.note .chip{font-size:17px;margin:0;padding:4px 12px}.note>div{font-size:17px}.konto{margin-bottom:10px}
 </style>
 </head>
 <body>
 <canvas id="buehne"></canvas>
 <canvas id="hud"></canvas>
 <div class="top" id="oben" hidden>
- <div class="tafel"><div><b id="pkt">0</b><span id="pktL">Punkte</span></div><div><b id="ang">4:00</b><span id="angL">Offense</span></div><div id="uhrBox" class="ruhe"><b id="uhr">12</b><span>Sek.</span></div></div>
+ <div class="tafel"><div><b id="pkt">0</b><span id="pktL">Punkte</span></div><div class="mitteB"><b id="ang">4:00</b></div><div class="mitteB" id="uhrBox" hidden aria-label="Shot Clock"><b id="uhr">5</b></div></div>
  <button id="menuB" aria-label="Pause und Einstellungen"><svg width="22" height="22" viewBox="0 0 22 22"><path d="M5 3h4v16H5zM13 3h4v16h-4z" fill="currentColor"/></svg></button>
 </div>
 <div id="ruf" aria-live="polite"></div>
@@ -128,24 +136,12 @@ input[type=text]{width:100%;min-height:48px;border:0;border-radius:14px;backgrou
  <div class="wahl"><button id="tL" aria-label="Voriger Gegner">‹</button><div id="tKarte" aria-live="polite"></div><button id="tR" aria-label="Nächster Gegner">›</button></div>
  <div class="stufen" id="stufen" role="group" aria-label="Schwierigkeit"></div>
  <button class="gross" id="los" disabled>Lädt …</button>
- <div class="zwei"><button class="leise" id="ubO">Offense üben</button><button class="leise" id="ubD">Defense üben</button><button class="leise" id="ubB">Ohne Ball üben</button><button class="leise" id="zuStats">Statistik</button><button class="leise" id="zuEin" style="grid-column:1/-1">Einstellungen</button></div>
- <details id="hilfe"><summary>Steuerung</summary>
- <dl class="steu">
-  <dt>Daumen ziehen</dt><dd>laufen und dribbeln</dd>
-  <dt>Richtung reißen</dt><dd>Crossover, mit Glück ein Ankle Breaker</dd>
-  <dt>Wurf halten</dt><dd>im Grünen loslassen, nah am Korb Layup oder Dunk</dd>
-  <dt>Wurf antippen</dt><dd>Pump Fake</dd>
-  <dt>Mitspieler antippen</dt><dd>Pass (oder vom Wurf-Knopf in seine Richtung wischen)</dd>
-  <dt>Screen mit Ball</dt><dd>ein Mitspieler stellt sich deinem Gegner in den Weg</dd>
-  <dt>Screen ohne Ball</dt><dd>du stellst ihn selbst: Lauf auf den blauen Ring neben dem Gegner deines Mitspielers. Er zieht vorbei, du rollst zum Korb oder gehst nach außen</dd>
-  <dt>Ball fordern</dt><dd>führt ein Mitspieler den Ball, läufst du dich frei. Bist du frei, kommt der Pass, bist du gedeckt, kann er weg sein. Hältst du den Knopf beim Fangen, startet dein Wurf sofort</dd>
-  <dt>In der Defense</dt><dd>derselbe Knopf ist je nach Lage Steal, Block oder Rebound</dd>
- </dl></details>
- <button class="leise" id="zuHeim">Hauptmenü</button>
+ <div id="ueben" hidden><div class="stufen drei"><button id="ubO">Offense</button><button id="ubD">Defense</button><button id="ubB">Ohne Ball</button></div><button class="leise" id="ubZu">Zurück</button></div>
+ <div class="zwei" id="startZ"><button class="leise" id="zuUb">Üben</button><button class="leise" id="zuStats">Statistik</button><button class="leise" id="zuEin">Einstellungen</button><button class="leise" id="zuHeim">Hauptmenü</button></div>
 </section>
 <section class="blatt" id="ein" hidden>
  <h2>Einstellungen</h2>
- <div id="regler"><p>Gilt nur fürs freie Spiel. Probier ruhig Extreme aus, zum Beispiel einen Shooter mit viel Dreier. Midrange zählt auch für Freiwürfe.</p>
+ <div id="regler">
  <label class="reg">Nah am Korb<input type="range" min="5" max="99" id="lay"><b></b></label>
  <label class="reg">Midrange<input type="range" min="5" max="99" id="mid"><b></b></label>
  <label class="reg">Dreier<input type="range" min="5" max="99" id="drei"><b></b></label>
@@ -155,15 +151,28 @@ input[type=text]{width:100%;min-height:48px;border:0;border-radius:14px;backgrou
  <label class="reg">Minuten<input type="range" min="3" max="5" step="1" id="dauer"><b></b></label></div>
  <button class="leise" id="tonB">Ton: an</button>
  <button class="leise" id="handB">Wurf-Knopf: rechts</button>
+ <details id="hilfe"><summary>Steuerung</summary>
+ <dl class="steu">
+  <dt>Daumen ziehen</dt><dd>laufen und dribbeln</dd>
+  <dt>Richtung reißen</dt><dd>Crossover, mit Glück ein Ankle Breaker</dd>
+  <dt>Wurf halten</dt><dd>im Grünen loslassen, nah am Korb Layup oder Dunk</dd>
+  <dt>Wurf antippen</dt><dd>Pump Fake</dd>
+  <dt>Mitspieler antippen</dt><dd>Pass (oder vom Wurf-Knopf hinwischen)</dd>
+  <dt>Screen mit Ball</dt><dd>ein Mitspieler blockt deinen Gegner</dd>
+  <dt>Screen ohne Ball</dt><dd>selbst stellen: auf den blauen Ring laufen</dd>
+  <dt>Ball fordern</dt><dd>freilaufen, dann drücken. Beim Fangen halten: sofort werfen</dd>
+  <dt>In der Defense</dt><dd>derselbe Knopf ist je nach Lage Steal, Block oder Rebound</dd>
+ </dl></details>
  <button class="gross" id="einZu">Fertig</button>
  <button class="leise" id="ende" hidden>Spiel abbrechen</button>
 </section>
 <section class="blatt" id="fazit" hidden>
  <h2 id="fTitel"></h2><p id="fText"></p><div class="zahl" id="fZahl"></div>
  <button class="gross" id="noch">Revanche</button><div class="zwei"><button class="leise" id="fMenu">Menü</button><button class="leise" id="fStats">Statistik</button></div>
+ <details class="mehr" id="fDet"><summary>Details</summary><div class="zahl" id="fMehr"></div></details>
 </section>
 <section class="blatt" id="stats" hidden>
- <h2>Statistik</h2><div id="sInhalt"></div>
+ <h2>Statistik</h2><div class="stufen reiter" id="sReiter"><button value="schnitt">Schnitt</button><button value="best">Rekorde</button><button value="gegner">Gegner</button><button value="spiele">Spiele</button></div><div id="sInhalt"></div>
  <button class="gross" id="sZu">Fertig</button>
 </section>
 <script src="version.js"></script>

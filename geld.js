@@ -99,7 +99,7 @@ const physio=K=>GW.physio[K.stab.physio];
 /* Eigener Court: ein Training je Block ohne Energie */
 const gratis=K=>hat(K,'wohnen','anwesen')&&K.liga.court!==K.liga.block;
 /* Schwäche des direkten Gegenspielers in Topspielen der Saison. Sie gilt immer, auch ohne Analyst, er verrät sie nur. */
-const SCHWACH={drei:'Dein Gegner lässt dir an der Dreierlinie viel Platz.',cross:'Dein Gegner kommt bei Crossovern nicht gut mit.',fake:'Dein Gegner springt auf fast jeden Pump Fake.'};
+const SCHWACH={drei:'Lässt dir an der Dreierlinie Platz.',cross:'Schwach gegen Crossover.',fake:'Springt auf Pump Fakes.'};
 function schwaeche(K){ const L=K.liga; if(L.po||!L.plan[L.nr]||!L.plan[L.nr].top) return null; const art=Object.keys(SCHWACH)[(L.nr*5+L.jahr*3+L.plan[L.nr].g.charCodeAt(1))%3]; return {art,text:SCHWACH[art]}; }
 
 /* ---------- Speicher: Stände bis 0.9.0 ----------

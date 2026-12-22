@@ -27,7 +27,7 @@ with sync_playwright() as p:
     # Stand aus 0.7
     ENDE=pg.evaluate("n=>NAMEN.NBA.map(t=>t[0]).includes(n)",ALT['nba']['team'])
     if not ENDE: ALT['nba']['team'],ALT['nba']['milo']=pg.evaluate("[NAMEN.NBA[17][0],NAMEN.NBA[4][0]]")
-    pg.evaluate("([k,v])=>localStorage.setItem(k,v)",[K1,json.dumps(ALT)]); neu(); assert roh(K1)==json.dumps(ALT); assert 'Maximilian Berg' in txt() and txt().count('Freier Spielstand')==2; assert pg.inner_text('#kLos')=='Weiter in die NBA'; bild('alt'); print('0.7-Stand:',txt())
+    pg.evaluate("([k,v])=>localStorage.setItem(k,v)",[K1,json.dumps(ALT)]); neu(); assert roh(K1)==json.dumps(ALT); assert 'Maximilian Berg' in txt() and txt().count('Frei')==2; assert pg.inner_text('#kLos')=='Weiter in die NBA'; bild('alt'); print('0.7-Stand:',txt())
     # Platz 2: neue Karriere, Platz 1 bleibt Zeichen für Zeichen gleich
     pg.click('[data-p="1"]'); assert pg.inner_text('#kLos')=='Karriere starten'; bild('wahl2'); anfang('Zwei'); assert roh(K1)==json.dumps(ALT) and json.loads(roh(K2))['spieler']['name']=='Zwei'
     bis_feld(); pg.evaluate(SPIELEN,40); assert json.loads(roh(K2))['spiel']['offen']; neu(); assert pg.query_selector('.hinweis') and json.loads(roh(K2))['spiel']['offen'] is None; bild('abbruch'); print('Abbruch Platz 2:',txt()); assert roh(K1)==json.dumps(ALT)
@@ -36,7 +36,7 @@ with sync_playwright() as p:
     # im Angriff ins Menü
     pg.evaluate(SPIELEN,40); pg.click('#menuB'); pg.click('#ende'); print('Platz 1 NBA:',txt()); bild('nba')
     # Platz 3, alle voll
-    pg.click('[data-p="2"]'); anfang('Drei'); neu(); assert pg.get_attribute('[data-p="2"]','aria-pressed')=='true' and 'Freier' not in txt(); bild('voll')
+    pg.click('[data-p="2"]'); anfang('Drei'); neu(); assert pg.get_attribute('[data-p="2"]','aria-pressed')=='true' and 'Frei' not in txt(); bild('voll')
     s1=roh(K1); s3=roh(K3)
     # Löschen: Rückfrage, behalten, wechseln bricht ab, löschen trifft nur Platz 2
     pg.click('[data-p="1"]'); pg.click('#kWeg'); assert not pg.is_visible('#kLos'); bild('loeschen'); pg.click('#kNein'); assert pg.is_visible('#kLos') and roh(K2)==s2
