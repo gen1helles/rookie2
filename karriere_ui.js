@@ -28,7 +28,7 @@ const stand=q=>(q.m>q.gg?'S ':'N ')+q.m+':'+q.gg+(q.ot?' OT':''), pickT=p=>p?'Pi
 const col=c=>N.COLLEGES[c]||R.nba.team(c), geg=()=>R.gegner(R.plan(K));
 /* Trikot des Gegners: Sind sich die Farben zu ähnlich, spielt er in Weiß oder Dunkel */
 const fern=(a,b)=>Math.hypot((a>>16)-(b>>16),(a>>8&255)-(b>>8&255),(a&255)-(b&255));
-function gegTrikot(){ const t=geg(); if(!K.liga) return t; const m=R.ich(K); if(fern(t.jersey,m.jersey)>120) return t; const hell=fern(0xf2f4ff,m.jersey)>150; return {...t,jersey:hell?0xf2f4ff:0x26242e,shorts:hell?t.jersey:t.shorts,num:hell?'#26242e':'#ffffff'}; }
+function gegTrikot(t=geg(),m=K.liga&&R.ich(K)){ if(!m) return t; if(fern(t.jersey,m.jersey)>120) return t; const hell=fern(0xf2f4ff,m.jersey)>150; return {...t,jersey:hell?0xf2f4ff:0x26242e,shorts:hell?t.jersey:t.shorts,num:hell?'#26242e':'#ffffff'}; }
 
 /* ---------- Hauptmenü ---------- */
 function heim(){ clearTimeout(uhrId); SPIEL.menue(); hausZu(); kar.hidden=true; $('start').hidden=true; $('heim').hidden=false; weg=false; karten(); }
@@ -125,6 +125,14 @@ const KARUI={ params(){ const o=K.spiel&&K.spiel.ob,p=R.params(K); if(K.spiel&&K
  live(s){ if(R.live(K,s)) sichern(); }, ereignis(e,s){ if(R.ereignis(K,e,s)){ sichern(); SPIEL.tafel(); } }, weiter(){ if(K.spiel.phase==='feld') SPIEL.angriff(); else weiter(); },
  tafel(){ const S=K.spiel; return {pkt:S.m+':'+S.g,name:'Du : '+geg().kurz,ang:R.uhrKurz(S)}; },
  weg(){ hinweis=R.verloren(K); sichern(); heim(); }, heim, zurueck:weiter, weiterMenue:weiter, get offen(){ return !!(K&&K.spiel&&K.spiel.offen); } };
+/* ---------- Startbild ---------- Was hinter dem Hauptmenü zu sehen ist, folgt der gewählten Karriere: Freiplatz, College, eigenes Team gegen den nächsten Gegner, Sommer, Meisterfeier, danach allein bei Nacht.
+   {ort, ich, geg: Trikots, halle: Team für Bande und Fans, k: Figuren mit eigenem Aussehen, solo, feier, winter} */
+function titel(){ const d=window.__datum?new Date(window.__datum):new Date(), o={ort:'frei',k:{A:{},B:{}},winter:d.getMonth()===11&&d.getDate()>=24&&d.getDate()<=26}, T=R.nba.team; if(!K) return o;
+ if(K.ende) return {...o,ort:'nacht',solo:1,ich:T(K.ende.team)}; const L=K.liga;
+ if(!L){ if(K.phase==='szene'&&!K.nr&&!K.draft) return o; if(K.nba){ const t=T(N.NBA[K.nba.rang-1][2]); return {...o,ort:'halle',ich:t,halle:t,geg:gegTrikot(T(N.NBA.find(q=>q[0]===K.nba.milo&&q[2]!==t.id)?.[2]||(t.id==='BOS'?'LAL':'BOS')),t)}; } const p=K.nr<R.SPIELE?R.plan(K).g:'dook'; return {...o,ort:'halle',geg:N.COLLEGES[p],k:{A:{},B:p==='dook'?{0:N.RIVALE.look}:{}}}; }
+ const ich=T(L.team); if(K.sommer||K.kasse&&!L.los) return {...o,ich}; const da=L.po?L.po.ich&&!L.fertig:!L.fertig&&L.nr<L.plan.length, g=da?R.plan(K).g:L.milo.team;
+ return {...o,ort:'halle',ich,halle:ich,geg:gegTrikot(T(g),ich),k:da?R.nba.koepfe(K):{A:{},B:{0:N.RIVALE.look}},feier:!!(L.fertig&&L.po&&L.po.meister===L.team)}; }
+Object.assign(KARUI,{titel,stimmung:()=>R.trade.stimmung(K),halle:()=>{ if(!K||!K.liga) return null; const s=R.trade.stimmung(K); return R.nba.team(s?K.ex.t:K.liga.team); }});
 window.KAR=KARUI;
 
 /* ---------- Spielbericht ---------- */

@@ -118,6 +118,7 @@ input[type=text]{width:100%;min-height:48px;border:0;border-radius:14px;backgrou
 .liste.kader{grid-template-columns:1fr 1fr;column-gap:14px}.liste.kader div{grid-template-columns:12px 1fr;min-height:34px;line-height:1.1}.liste.kader i{width:12px;height:12px}.liste.kader .ich{background:var(--gelb);color:#2a1650;border-radius:8px;font-weight:700;padding:0 6px}.liste.kader .milo{background:#2f4db0;border-radius:8px;padding:0 6px}
 .gold{display:inline-block;width:20px;height:20px;border-radius:50%;background:var(--gelb);vertical-align:-4px;margin-right:4px;box-shadow:inset 0 0 0 2px #c98f14}.abst{margin-top:14px}
 .ruhm{margin-bottom:6px}.ruhm .bahn{height:18px;border-radius:9px}.ruhm .bahn i{border-radius:9px}.ruhm .bahn u{left:50%;right:auto;width:4px;margin-left:-2px;background:var(--nacht);border-radius:0}.ruhm>div:last-child{display:grid;grid-template-columns:1fr 1fr;margin-top:6px;font-size:15px;color:#a9a3d8}.ruhm span{text-align:right}.ruhm span:first-child{text-align:center;grid-column:1/-1;grid-row:1}.ruhm span:last-child{grid-column:2;grid-row:1}.ruhm span b{display:block}.ruhm .an{color:var(--gelb)}
+.ruhm.marke{margin-bottom:0}.ruhm.marke .bahn{display:block;margin:0}.ruhm.marke .bahn u{background:var(--gelb);box-shadow:0 0 0 2px var(--nacht)}.zahl.zweier{grid-template-columns:1fr 1fr;margin:8px auto 12px}.tab.wuensche{margin-bottom:0}.tab.wuensche button{grid-template-columns:24px 12px 1fr auto;border-radius:10px}.tab.wuensche b{font:700 15px/1 Kanit,sans-serif;color:#d9d3f5}.tab.wuensche button[aria-pressed=true]{background:var(--creme);color:#2a1650}.tab.wuensche button[aria-pressed=true] b{color:#2a1650}.fest{position:sticky;bottom:calc(-24px - env(safe-area-inset-bottom));background:var(--nacht);padding:12px 0 calc(24px + env(safe-area-inset-bottom));margin-bottom:calc(-24px - env(safe-area-inset-bottom))}.gross:disabled{opacity:.5}
 .stand small{font:700 22px/1 Kanit,sans-serif;color:#5dff9b;margin-left:8px}.liste.posten div{grid-template-columns:34px 1fr auto}.liste.gaben div{grid-template-columns:14px 1fr}.reiter.fuenfer{gap:5px}.reiter.fuenfer button{font-size:14px}.werte button:disabled{opacity:.35}#kar .felder+.gross{margin-top:14px}
 .sich{display:grid;gap:8px;margin-bottom:4px}.sich .karte{margin:0}.sich .karte em{font-style:normal;color:#ffb3a8}
 </style>
@@ -211,6 +212,7 @@ input[type=text]{width:100%;min-height:48px;border:0;border-radius:14px;backgrou
 <script src="interviews.js"></script>
 <script src="geld.js"></script>
 <script src="ruhm.js"></script>
+<script src="trade.js"></script>
 <script src="abschied.js"></script>
 <script src="figuren.js"></script>
 <script src="halle.js"></script>
@@ -222,6 +224,7 @@ input[type=text]{width:100%;min-height:48px;border:0;border-radius:14px;backgrou
 <script src="nba_ui.js"></script>
 <script src="geld_ui.js"></script>
 <script src="ruhm_ui.js"></script>
+<script src="trade_ui.js"></script>
 <script src="sicherung.js"></script>
 <script src="spiel.js"></script>
 <script src="app.js"></script>

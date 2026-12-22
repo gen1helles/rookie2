@@ -202,5 +202,5 @@ function bewertungNeu(K){ for(const q of K.spiele||[]) q.note=alteNote(q.note); 
 /* Ältere Formate hier hochziehen. Neuere (App noch alt) nicht anfassen. Format 2 (0.8): K.liga und K.chronik kommen dazu, beides entsteht erst beim Schritt in die NBA (nba.js). Stände aus 0.7 laufen deshalb ohne Umbau weiter. */
 function lade(txt){ if(!txt) return {K:null}; let d; try{ d=JSON.parse(txt); }catch(e){ return {K:null,kaputt:1}; } if(!d||!d.v) return {K:null,kaputt:1}; if(d.v>FORMAT) return {K:null,zuNeu:1}; if(d.v<3){ bewertungNeu(d); d.v=3; } if(d.liga) X.nba.lade(d); return {K:d}; }
 Object.assign(X,{FORMAT,SPIELE,WERTE,START,PLAN,KW,gesamt,plan,gegner,miloPick,uhrKurz,neu,szene,antwort,weiter,start,vor,uhr,rest,params,OHNE,ohneAnteil,live,ereignis,verloren,abschnitt,los,minuten,rolle,siege,schnitt,prognose,lade,NOTE,ich,folgen,plusWert,box0});
-G.KARRIERE=X; if(node){ module.exports=X; require('./nba.js'); require('./liga.js'); require('./umfeld.js'); require('./geld.js'); require('./ruhm.js'); }
+G.KARRIERE=X; if(node){ module.exports=X; require('./nba.js'); require('./liga.js'); require('./umfeld.js'); require('./geld.js'); require('./ruhm.js'); require('./trade.js'); }
 })(typeof window!=='undefined'?window:globalThis);

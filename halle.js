@@ -16,7 +16,9 @@ function parkettTex(){
  for(const [x,z] of [[-4.4,1.5],[4.4,1.5],[-4.4,7],[4.4,7],[0,10.5]]){ const q=g.createRadialGradient(x,z,.1,x,z,2.6); q.addColorStop(0,'rgba(255,240,214,.17)'); q.addColorStop(1,'rgba(255,240,214,0)'); g.fillStyle=q; g.fillRect(x-3,z-3,6,6); }
  const t=new THREE.CanvasTexture(c); t.colorSpace=THREE.SRGBColorSpace; t.anisotropy=4; return {t,W,D,Z0};
 }
-function bandeTex(){ const c=document.createElement('canvas'); c.width=1024; c.height=64; const g=c.getContext('2d'); g.fillStyle='#1f1c4d'; g.fillRect(0,0,1024,64); g.font='italic 800 44px Kanit,sans-serif'; g.textBaseline='middle'; g.textAlign='center'; ['ROOKIE','DEFENSE!','ROOKIE','TIP-OFF'].forEach((t,i)=>{ g.fillStyle=['#ffd23f','#ff6f59','#ffd23f','#35d0ba'][i]; g.fillText(t,128+i*256,35); }); const t=new THREE.CanvasTexture(c); t.colorSpace=THREE.SRGBColorSpace; return t; }
+/* Bande: ohne Verein neutral, sonst in den Farben des Vereins (t aus nba.js) */
+function bandeMal(c,t){ const g=c.getContext('2d'); g.fillStyle=t?'#'+t.jersey.toString(16).padStart(6,'0'):'#1f1c4d'; g.fillRect(0,0,1024,64); g.font='italic 800 44px Kanit,sans-serif'; g.textBaseline='middle'; g.textAlign='center'; if(t){ g.fillStyle=t.num; g.fillText(t.name.toUpperCase(),235,35,410); g.fillText('DEFENSE!',800,35,300); } else ['ROOKIE','DEFENSE!','ROOKIE','TIP-OFF'].forEach((t,i)=>{ g.fillStyle=['#ffd23f','#ff6f59','#ffd23f','#35d0ba'][i]; g.fillText(t,128+i*256,35); }); }
+function bandeTex(){ const c=document.createElement('canvas'); c.width=1024; c.height=64; bandeMal(c); const t=new THREE.CanvasTexture(c); t.colorSpace=THREE.SRGBColorSpace; return t; }
 class Halle{
  constructor(){
   const G=this.g=new THREE.Group(), add=(geo,mat,x,y,z,o,p=G)=>{ const m=new THREE.Mesh(geo,mat); m.position.set(x,y,z); if(o) m.add(new THREE.Mesh(o,OUTM)); p.add(m); return m; }, box=(a,b,c,e=0)=>new THREE.BoxGeometry(a+e,b+e,c+e);
@@ -29,15 +31,17 @@ class Halle{
   for(let i=0;i<4;i++){ add(box(24,.5*(i+1),.95),stufe[i%2],0,.25*(i+1),-6-i*.95); reihe(-11,11,.5*(i+1),-6.05-i*.95,0); }
   for(const s of[-1,1]) for(let i=0;i<2;i++){ add(box(.95,.5*(i+1),19),stufe[i%2],s*(10.6+i*.95),.25*(i+1),5); reihe(-3,11,.5*(i+1),0,-s*Math.PI/2,s*(10.65+i*.95)); }
   // Banden
-  const bt=bandeTex(), bm=new THREE.MeshBasicMaterial({map:bt}), dk=toon(0x1f1c4d); add(box(16,.62,.14),[dk,dk,dk,dk,bm,dk],0,.31,-5.1); for(const s of[-1,1]) add(box(.14,.62,16),s>0?[dk,bm,dk,dk,dk,dk]:[bm,dk,dk,dk,dk,dk],s*9.7,.31,4.4);
+  const bt=this.bt=bandeTex(), bm=new THREE.MeshBasicMaterial({map:bt}), dk=toon(0x1f1c4d); add(box(16,.62,.14),[dk,dk,dk,dk,bm,dk],0,.31,-5.1); for(const s of[-1,1]) add(box(.14,.62,16),s>0?[dk,bm,dk,dk,dk,dk]:[bm,dk,dk,dk,dk,dk],s*9.7,.31,4.4);
   add(new THREE.PlaneGeometry(60,24),new THREE.MeshBasicMaterial({color:0x1a1842}),0,4,-10.8);
   // Zuschauer: ein Mesh je Körperteil für alle, das hält die Halle flüssig
   const n=plaetze.length, IM=(geo,mat)=>{ const m=new THREE.InstancedMesh(geo,mat,n); m.frustumCulled=false; G.add(m); return m; }, kap=new THREE.CapsuleGeometry(.2,.36,2,7).translate(0,.56,0), kopf=new THREE.SphereGeometry(.22,9,6).translate(0,1.1,0), haar=new THREE.SphereGeometry(.24,9,4,0,TAU,0,1.45).translate(0,1.12,0);
   const kapO=new THREE.CapsuleGeometry(.226,.36,2,7).translate(0,.56,0), kopfO=new THREE.SphereGeometry(.246,9,6).translate(0,1.1,0);
   this.teile=[IM(kapO,OUTM),IM(kopfO,OUTM),IM(kap,toon(0xffffff)),IM(kopf,toon(0xffffff)),IM(haar,toon(0xffffff))]; const F=[[0xff6f59,0xffd23f,0x35d0ba,0xf7f0df,0x9b6bff,0xff9f43],[0xf0c19a,0xc98658,0x8a5638,0xe3aa7d],[0x2a1c1c,0x7a3b20,0x1c1a2b,0xd9a441]], k=new THREE.Color();
   // Ränge im Halbdunkel, damit das Feld heraussticht
-  plaetze.forEach((p,i)=>{ for(let j=0;j<3;j++) this.teile[j+2].setColorAt(i,k.set(pick(F[j])).multiplyScalar(.62)); }); this.fans=plaetze.map(p=>({p,s:Math.random()*9})); this.m=new THREE.Matrix4(); this.alt=-1; this.setze(0,0);
+  plaetze.forEach((p,i)=>{ for(let j=0;j<3;j++) this.teile[j+2].setColorAt(i,k.set(pick(F[j])).multiplyScalar(.62)); }); this.fans=plaetze.map(p=>({p,s:Math.random()*9})); this.m=new THREE.Matrix4(); this.alt=-1; this.setze(0,0); this.kenn='';
  }
+ /* Wem gehört die Halle? Bande und gut die Hälfte der Fans tragen die Farben. Ohne t wie im freien Spiel */
+ verein(t){ const id=t?t.kurz:''; if(id===this.kenn) return; this.kenn=id; bandeMal(this.bt.image,t); this.bt.needsUpdate=true; const k=new THREE.Color(),T=this.teile[2]; this.fans.forEach((f,i)=>{ T.setColorAt(i,k.set(t&&Math.random()<.6?t.jersey:pick([0xff6f59,0xffd23f,0x35d0ba,0xf7f0df,0x9b6bff,0xff9f43])).multiplyScalar(.62)); }); T.instanceColor.needsUpdate=true; }
  setze(t,h){ const M=this.m; this.fans.forEach((f,i)=>{ const j=h>0?Math.abs(Math.sin(t*8+f.s))*.3*Math.min(1,h*2):0,[x,y,z,r]=f.p; M.makeRotationY(r); M.setPosition(x,y+j,z); for(const T of this.teile) T.setMatrixAt(i,M); }); for(const T of this.teile) T.instanceMatrix.needsUpdate=true; }
  update(t,h){ if(h>0||this.alt>0) this.setze(t,h); this.alt=h; } // nur bewegen, wenn gejubelt wird
 }

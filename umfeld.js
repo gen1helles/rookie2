@@ -53,8 +53,9 @@ function nachSpiel(K,S,r,p,o){ const R=[],b=S.box,L=K.liga,bank=L.rolle==='Bank'
  const [wenig,gut]=UM.pass[L.rolle]; if(b.a>=gut) aender(K,R,'team',K.team<60?2:K.team<85?1:0,'gute Pässe'); else if(b.a<wenig) aender(K,R,'team',-2,'kaum gepasst'); if((S.eng||0)>=Math.max(3,S.anz.off)) aender(K,R,'team',-2,'zu viele schwere Würfe');
  if(r.sieg){ if(K.team<65) aender(K,R,'team',1,'Sieg'); } else if(K.team>35) aender(K,R,'team',-1,'Niederlage');
  // Image: was die Leute sehen
- if(o.sw) aender(K,R,'image',2,'Siegwurf'); const top=p.top&&!p.milo; let i=n>=8.5?2:n>=7.5?1:n<=4?-2:n<=5&&(top||K.image>=50)?-1:0; if(top&&i>0) i++; if(i>0&&bank) i--; if(i>0&&K.image>=65) i--; if(i>0&&K.image>=80) i--; aender(K,R,'image',i,(i>0?'starkes Spiel':'schwaches Spiel')+(top?' vor großem Publikum':'')); if(o.rek&&K.image<65) aender(K,R,'image',1,'Karrierebestwert');
+ if(o.sw) aender(K,R,'image',2,'Siegwurf'); const top=p.top&&!p.milo&&!p.ex; let i=n>=8.5?2:n>=7.5?1:n<=4?-2:n<=5&&(top||K.image>=50)?-1:0; if(top&&i>0) i++; if(i>0&&bank) i--; if(i>0&&K.image>=65) i--; if(i>0&&K.image>=80) i--; aender(K,R,'image',i,(i>0?'starkes Spiel':'schwaches Spiel')+(top?' vor großem Publikum':'')); if(o.rek&&K.image<65) aender(K,R,'image',1,'Karrierebestwert');
  if(p.milo){ aender(K,R,'image',r.sieg?feind?3:2:feind?-2:-1,(r.sieg?'Sieg':'Niederlage')+' gegen '+N.RIVALE.kurz); if(d<=UM.rivale.eng) aender(K,R,'milo',2,'enges Duell'); else if(d>=UM.rivale.klar) aender(K,R,'milo',-2,'klare Sache'); }
+ if(p.ex) aender(K,R,'image',X.trade.TW.ex[r.sieg?'sieg':'nieder'],(r.sieg?'Sieg':'Niederlage')+' gegen dein altes Team');
  loese(K,R,r.sieg,b); return R.sort((x,y)=>Object.keys(NAME).indexOf(x[0])-Object.keys(NAME).indexOf(y[0])); }
 /* Versprechen: gilt für das nächste Spiel. Ohne dich (b fehlt) zählt nur das Ergebnis, ein Punkteversprechen verfällt. */
 function loese(K,R,sieg,b){ const v=K.vers; if(!v) return; K.vers=null; if(!b&&v.art!=='sieg') return; const ok=v.art==='sieg'?sieg:b.pkt>=v.n; aender(K,R,'image',ok?UM.versprechen:-UM.versprechen,ok?'Versprechen gehalten':'Versprechen gebrochen',1); }

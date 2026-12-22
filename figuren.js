@@ -37,6 +37,7 @@ class Figur{
   this.ph=Math.random()*6; this.amp=0; this.lean=V(); this.pv={x:0,z:0}; this.crouch=0; this.fall=0; this.hand=[V(-.3,.8,.1),V(.3,.8,.1)]; this.db=0; this.side=1; this.hw=[V(),V()]; this.t=Math.random()*9; this.wide=0; this.sq=0; this.cheer=0;
   this.J={hip:V(),chest:V(),head:V(),k:V(),e:V(),f:V(),h:V(),s:V()}; this.ballP=V(); this.R=V();this.F=V();
  }
+ muetze(an){ if(an&&!this.hut){ const H=this.hut=new THREE.Group(),rot=toon(0xd8263a),w=toon(0xffffff); part(new THREE.ConeGeometry(.22,.36,18),rot,null,H).position.y=.2; part(new THREE.TorusGeometry(.225,.055,8,22),w,null,H).rotation.x=Math.PI/2; part(sph(.075),w,null,H).position.y=.4; H.position.set(0,.15,-.03); H.rotation.x=-.2; this.head.add(H); } if(this.hut) this.hut.visible=!!an; }
  /* Trikotfarben wechseln (Gegnerteam) */
  trikot(jersey,shorts,numCol){ this.mat.jer.color.set(jersey); this.mat.sho.color.set(shorts); this.mat.band.color.set(shorts); for(const m of this.nums){ m.material.map.dispose(); m.material.map=numTex(this.o.num,numCol); } }
  hairs(k,hair,band){ const h=this.head,add=(geo,p,s,m=hair)=>{ const q=part(geo,m,null,h,s); q.position.set(...p); return q; };
