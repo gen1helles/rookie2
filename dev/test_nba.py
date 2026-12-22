@@ -7,7 +7,7 @@ BR=int(os.environ.get('BREITE','412')); D=sys.argv[1] if len(sys.argv)>1 and sys
 RUHM='allstar:drin,allstar:knapp,dreier:vor,ehrung:mvp,ehrung:fmvp,vitrine:jung,vitrine:ruhm,vitrine:alt,vorsaison:alt,nba:tour,nba:rennen,bericht:gabe,szene:s_tour,szene:s_ende,szene:s_rede,keins,schluss,legende' # Teil r: Auszeichnungen und Karriereende. Die fünf Enden entstehen aus demselben Stand
 TRADE='trade:weg,trade:bleibt,trade:ja,trade:nein,geruecht:siege,geruecht:vertr,nba:droht,nba:mitte,nba:ex,szene:t_weg,szene:t_weg2,szene:t_wunsch,szene:t_neu,szene:t_neu2,szene:n_ex,rueckblick:meister' # Teil t: Trades und das Startbild
 NEU='schuh,nba:extra,szene:hund1,szene:hund2,szene:hund3,geld:spaeter' # Teil x: Markenzeichen, eigener Schuh, Extras
-BLOCK='ziel:b1,ziel:b3,nba:schonbar,nba:hf,nba:f,bericht:einzug,ehrung:pokal,pause:geschont,block:geschafft,block:vorPo,geld:saison' # Teil k: Blockziel, Pokal, Schonen, Einkaufen nach dem Block, Schuhkarton
+BLOCK='ziel:b1,ziel:b3,nba:schonbar,pokal:hfg,pokal:fg,nba:hf,nba:f,nba:wartet,bericht:einzug,bericht:verloren,ehrung:pokal,pause:geschont,block:geschafft,block:vorPo,geld:saison' # Teil k: Blockziel, Pokal, Schonen, Einkaufen nach dem Block, Schuhkarton
 if TEIL: W='' if TEIL=='ablauf' else NEU if TEIL=='x' else BLOCK if TEIL=='k' else RUHM if TEIL=='r' else TRADE if TEIL=='t' else TEIL if ':' in TEIL or TEIL in RUHM.split(',') or TEIL[0]=='v' else ','.join(W.split(',')[TEIL=='b'::2])
 SCHWACH='allstar:knapp,vitrine:jung,szene:s_ende,szene:s_rede,schluss,legende'.split(',')
 def start(w,art,jahre,wo='spaet',alter='36',**env): return subprocess.Popen(['node',os.path.join(ROOT,'dev/nba_test.js'),'1',art,jahre,wo,'schnell'],env={**os.environ,'STAND':','.join(w),'ALTER':alter,**env},stdout=subprocess.PIPE,text=True) if w else None
@@ -65,12 +65,11 @@ with sync_playwright() as p:
             else: pg.click('#kW')
             pg.wait_for_timeout(30)
         print('nach zwei Spielen',ph(),pg.evaluate("[KAR.K.liga.spiele,KAR.K.liga.en,KAR.K.coach]"))
-        for k in ['tab','rang','stat','bez','spons','vertrag','chronik','haus']:
+        for k in ['tab','rang','stat','bez','vertrag','platz','vitrine','chronik','haus']:
             pg.click('[data-s=%s]'%k); bild(k,grenze=99 if k=='stat' else 20)
             for i in range(1,pg.evaluate("document.querySelectorAll('#kTabs button').length")): pg.click('#kTabs button:nth-child(%d)'%(i+1)); bild(k+str(i))
             if k=='rang': pg.click('.rang button:not(.ich)'); bild('vergleich'); pg.click('#kW'); assert pg.query_selector('.rang')
-            if k!='stat': pg.click('#kW'); assert pg.query_selector('.dreier' if k in('tab','rang') else '.felder'),k
-        pg.click('#kW'); assert pg.query_selector('.dreier')
+            pg.click('#kW'); assert pg.query_selector('.leben') and not pg.query_selector('.k_%s.neu'%k),k
         # Symbole oben rechts: Einstellungen und zurück, Hauptmenü und zurück
         pg.click('#eEin'); bild('einstellungen'); assert pg.query_selector('#ecke[hidden]'); pg.click('#einZu'); assert pg.query_selector('.dreier'); pg.click('#eHeim'); assert not pg.query_selector('#heim[hidden]'); pg.click('#kLos'); assert pg.query_selector('.dreier')
         # Stand von vor 0.9.4: Werte steigen, Saison darf einmal neu beginnen
@@ -80,7 +79,7 @@ with sync_playwright() as p:
         assert len(json.loads(pg.evaluate("localStorage.rookie2_karriere_alt")))==1
     assert not [w for w in W.split(',') if w and w not in ST and w not in ('legende','szene:s_rede')],('Stand fehlt',W,list(ST))
     if TR: # Trade fordern über Meine Stats, dann das Startbild je Karrierestand
-        K=json.loads(json.dumps(ST['nba:droht'])); K['liga'].pop('tr'); lade(K); c=pg.evaluate('KAR.K.coach'); pg.click('[data-s=stat]'); pg.click('[data-s=vertrag]'); bild('trade_vertrag'); pg.click('#kar button:has-text("Trade fordern")'); bild('trade_wunsch')
+        K=json.loads(json.dumps(ST['nba:droht'])); K['liga'].pop('tr'); lade(K); c=pg.evaluate('KAR.K.coach'); pg.click('[data-s=vertrag]'); bild('trade_vertrag'); pg.click('#kar button:has-text("Trade fordern")'); bild('trade_wunsch')
         for i in (0,1): pg.click('#kar .wuensche button:not(.an) >> nth=%d'%(3*i+1)); pg.wait_for_timeout(50)
         bild('trade_wunsch2'); pg.click('#kW'); assert pg.evaluate('KAR.K.liga.tr.art==="forderung"&&KAR.K.coach')==c-12; bild('trade_gefordert')
         K=json.loads(json.dumps(ST['nba:mitte'])); E=json.loads(json.dumps(K)); E['ende']={'art':'hof','team':K['liga']['team'],'redner':'milo','titel':2}; E['phase']='legende'; S=json.loads(json.dumps(K)); S['sommer']={}
@@ -88,7 +87,7 @@ with sync_playwright() as p:
             pg.set_viewport_size({'width':BR,'height':860}); pg.evaluate("k=>{ KAR.S; k?localStorage.setItem('rookie2_karriere',k):localStorage.clear(); }",json.dumps(k) if k else None); pg.goto(pg.url); pg.wait_for_function('window.__G'); t=pg.evaluate('(t=>[t.ort,t.ich&&t.ich.id||null,+!!t.feier])(KAR.titel())'); assert t==soll,(n,t,soll); bild('start_'+n)
     for w,K in ST.items():
         lade(K); assert ph()[0]==re.split('[: ]',w)[0],(w,ph()); bild(w); pg.evaluate(AUF); bild(w+'_mehr',True); t=pg.inner_text('#kar'); assert 'undefined' not in t and 'NaN' not in t,(w,t)
-        if w=='nba:sponsoren': pg.set_viewport_size({'width':BR,'height':860}); pg.click('[data-s=stat]'); pg.click('[data-s=spons]'); bild('sponsoren'); pg.click('#kW'); pg.click('[data-s=bez]'); bild('beziehungen'); pg.click('#kW'); pg.click('#kW')
+        if w=='nba:sponsoren': pg.set_viewport_size({'width':BR,'height':860}); pg.click('[data-s=vertrag]'); pg.click('#kTabs button:nth-child(2)'); bild('sponsoren'); pg.click('#kW'); pg.click('[data-s=bez]'); bild('beziehungen'); pg.click('#kW')
         if w=='block': pg.set_viewport_size({'width':BR,'height':860}); pg.click('#kW'); bild('block_tage'); pg.click('#wK button:first-child'); bild('block_tage2')
         if w=='block:geschafft':
             pg.set_viewport_size({'width':BR,'height':860}); pg.click('#kW'); bild('tage'); pg.click('#kE'); bild('laden'); assert ph()[0]=='geld'; pg.click('#kW'); assert ph()[0]=='block'; v=pg.evaluate("()=>{ const K=KAR.K; K.geld+=20000; return K.stab.physio; }"); pg.click('#kE'); pg.click('[data-o]:not([disabled])'); bild('laden_gewaehlt')
@@ -116,10 +115,10 @@ with sync_playwright() as p:
             for d in ['stab','team','wohnen','auto','klein','extra']: pg.evaluate("d=>{ const e=document.querySelector('.fach[data-f='+d+']'); e.open=true; }",d); pg.wait_for_timeout(40); bild('geld_'+d,True,99)
             pg.set_viewport_size({'width':BR,'height':860})
         if w=='nba:extra':
-            pg.click('[data-s=stat]'); bild('extra_stats',grenze=99); pg.click('[data-s=spons]'); bild('extra_sponsoren'); pg.click('#kW'); pg.click('[data-s=haus]'); bild('extra_haus')
+            pg.click('[data-s=stat]'); bild('extra_stats',grenze=99); pg.click('#kW'); pg.click('[data-s=vertrag]'); pg.click('#kTabs button:nth-child(2)'); bild('extra_sponsoren'); pg.click('#kW'); pg.click('[data-s=haus]'); bild('extra_haus')
             for i in (3,4): pg.click('#kTabs button:nth-child(%d)'%i); bild('extra_haus%d'%i,grenze=40)
             for h in ('wg','wohnung','loft','villa','anwesen'): pg.evaluate("h=>{ const B=KAR.K.besitz; if(!B.wohnen.includes(h)) B.wohnen.push(h); B.an.wohnen=h; B.extra=['hund','spiel','uhren','meer','yacht','jet']; document.getElementById('kTabs').children[0].click(); }",h); bild('extra_'+h,grenze=99)
-            pg.click('#kTabs button:nth-child(4)'); v=pg.evaluate('KAR.K.geld'); pg.click('.vk'); pg.click('.vk'); assert pg.evaluate('KAR.K.geld')>v; bild('extra_verkauft',grenze=99); pg.click('#kW'); pg.click('#kW'); continue
+            pg.click('#kTabs button:nth-child(4)'); v=pg.evaluate('KAR.K.geld'); pg.click('.vk'); pg.click('.vk'); assert pg.evaluate('KAR.K.geld')>v; bild('extra_verkauft',grenze=99); pg.click('#kW'); continue
         if w=='schuh': pg.click('[data-w=farbe] button:nth-child(4)'); pg.click('[data-w=sohle] button:nth-child(3)'); bild('schuh_wahl'); pg.click('#kW'); assert pg.evaluate('KAR.K.schuh.farbe===0x2f62e0&&KAR.K.spieler.sohle===0xffd23f'); bild('schuh_danach'); continue
         if w=='nba:reich': pg.evaluate("document.getElementById('hausK').click()"); bild('zuhause'); v=pg.evaluate('KAR.K.geld'); pg.click('.vk'); pg.click('.vk'); assert pg.evaluate('KAR.K.geld')>v; pg.click('#kW')
         if w=='verletzt:leicht': pg.click('#vS'); bild('angeschlagen'); continue

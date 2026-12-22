@@ -28,5 +28,5 @@ with sync_playwright() as p:
             if f in ('vertrag','schuh','mz','ausbau') or 'wort' in was: pg.wait_for_timeout(20)
             if tot>=4 or errs: pg.screenshot(path='/tmp/haengt.png'); raise SystemExit('HÄNGT bei %s: Phase %s, Jahr %d, Spiel %d, Knopf „%s“, Fehler %s, Weg %s'%(name,f,j,n,was,errs,weg[-12:]))
         else: raise SystemExit('kommt nicht voran: '+name+' '+' '.join(weg[-30:]))
-        print(name,'bis Jahr',j,'| Playoff-Runden',sorted({w for w in weg if w.startswith('po') and len(w)>2}),'| Bildschirme',' '.join(sorted({w for w in weg if w!='s' and not w[-1].isdigit()})))
+        print(name,'bis Jahr',j,'| Playoff-Runden',sorted({w for w in weg if w[:2]=='po' and w[2:].isdigit()}),'| Bildschirme',' '.join(sorted({w for w in weg if w!='s' and not w[-1].isdigit()})))
     print('Schritte',schritte,'alles gut',errs); b.close()

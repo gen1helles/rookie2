@@ -19,9 +19,12 @@ function dreier(K){ const L=K.liga,D=L.drei,C=A.chronik(K),ziel=Math.max(...D.ge
  zeige(`<h2>Dreierwettbewerb</h2><p class="mitte"><span class="chip">${D.platz===1?'Gewonnen!':'Platz '+D.platz}</span>${D.rek?' <span class="chip">Dein Rekord</span>':''}</p><div class="tab nah">`+T.map((q,i)=>`<div class="${q.id==='ich'?'ich':q.id==='milo'?'milo':''}"><span>${i+1}</span><i style="background:${farbe(q.team)}"></i><span>${esc(q.name)}</span><b>${q.n}</b></div>`).join('')+'</div>'+G('Weiter','kW'),0,BILDER.bild(...D.platz===1?['trophaee',K,'drei']:['dreier',K])); if(D.platz===1) feiern('drei'+L.jahr,'Dreierkönig!'); weg('kW',()=>A.geehrt(K)); }
 const werte=K=>{ const w=K.werte; return {lay:w.nah/100,mid:w.mid/100,drei:w.drei/100,drib:w.ball/100,speed:Math.min(.99,(w.ath+(K.altAth||0))/100)}; };
 
+/* Pokalsieg: Übergabe in der eigenen Halle, sofort nach dem Finale */
+function pokalsieg(K){ const L=K.liga,n=H.pokale(K).pokal; SPIEL.platz({...KAR.titel(),feier:1,pokal:1}); zeige(`<h2 class="mitte">Pokalsieger!</h2>${n>1?`<p class="unter mitte">Zum ${n}. Mal</p>`:''}<div class="konto mitte"><b>+${R.gd.dollar(R.bl.BW.pokal[1])}</b></div>`+G('Weiter','kW'),1); if(gerufen!=='pokal'+L.jahr){ gerufen='pokal'+L.jahr; Ton.jubel(1.4); Ton.perfekt(); } klick('kW',()=>{ A.geehrt(K); sichern(); SPIEL.menue(); weiter(); }); }
+
 /* ---------- Eine Auszeichnung ---------- */
-function ehrung(K){ const L=K.liga,k=L.ehrNeu[0],s=k==='fmvp'?L.fin:L.sum,d=q=>s.sp?k1(s.box[q]/s.sp):'–',n=H.pokale(K)[k];
- zeige(`<h2>${H.name(k)}</h2>${n>1?`<p class="unter">Zum ${n}. Mal</p>`:''}`+(k==='pokal'?`<div class="konto mitte"><b>+${R.gd.dollar(R.bl.BW.pokal[1])}</b></div>`:'')+zahlen(k==='dpoy'?[[d('s'),'Steals'],[d('b'),'Blocks'],[d('r'),'Rebounds']]:[[d('pkt'),'Punkte'],[d('a'),'Assists'],[d('r'),'Rebounds']])+G('Weiter','kW'),0,BILDER.bild('trophaee',K,k)); feiern(k+L.jahr,k==='mvp'||k==='fmvp'?'MVP!':k==='roy'?'Bester Rookie!':'Geschafft!'); weg('kW',()=>A.geehrt(K)); }
+function ehrung(K){ if(K.liga.ehrNeu[0]==='pokal') return pokalsieg(K); const L=K.liga,k=L.ehrNeu[0],s=k==='fmvp'?L.fin:L.sum,d=q=>s.sp?k1(s.box[q]/s.sp):'–',n=H.pokale(K)[k];
+ zeige(`<h2>${H.name(k)}</h2>${n>1?`<p class="unter">Zum ${n}. Mal</p>`:''}`+zahlen(k==='dpoy'?[[d('s'),'Steals'],[d('b'),'Blocks'],[d('r'),'Rebounds']]:[[d('pkt'),'Punkte'],[d('a'),'Assists'],[d('r'),'Rebounds']])+G('Weiter','kW'),0,BILDER.bild('trophaee',K,k)); feiern(k+L.jahr,k==='mvp'||k==='fmvp'?'MVP!':k==='roy'?'Bester Rookie!':'Geschafft!'); weg('kW',()=>A.geehrt(K)); }
 
 /* ---------- Vitrine ---------- */
 const leiste=p=>`<div class="ruhm"><div class="bahn"><i class="${p>=RW.hof?'gelb':''}" style="width:${Math.min(100,p/RW.unsterblich*100)}%"></i><u style="left:${RW.hof/RW.unsterblich*100}%"></u></div><div><span class="${p>=RW.hof?'an':''}">Hall of Fame<b>${RW.hof}</b></span><span class="${p>=RW.unsterblich?'an':''}">Unsterblich<b>${RW.unsterblich}</b></span></div></div>`;
