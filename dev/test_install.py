@@ -8,7 +8,10 @@ FR="()=>{ const e=new Event('beforeinstallprompt'); e.prompt=()=>{ window.__gefr
 with sync_playwright() as p:
     b=p.chromium.launch(executable_path='/opt/pw-browsers/chromium' if os.path.exists('/opt/pw-browsers/chromium') else None,args=['--use-gl=angle','--use-angle=swiftshader','--enable-unsafe-swiftshader','--ignore-gpu-blocklist']); U='http://127.0.0.1:%d/index.html'%srv.server_port
     for name,ua,init,da in FALL:
-        c=b.new_context(viewport={'width':390,'height':780},user_agent=ua,has_touch=True,service_workers='block',device_scale_factor=1); g=c.new_page(); errs=[]; g.on('pageerror',lambda e:errs.append(str(e))); g.add_init_script('window.__test=true;'+init); g.goto(U); g.wait_for_function('window.__G',timeout=60000)
+        c=b.new_context(viewport={'width':390,'height':780},user_agent=ua,has_touch=True,service_workers='block',device_scale_factor=1); g=c.new_page(); errs=[]; g.on('pageerror',lambda e:errs.append(str(e))); g.add_init_script('window.__test=true;window.__neu=1;'+init); g.goto(U); g.wait_for_function('window.__G',timeout=60000)
+        # Neue Spieler sind sofort auf dem Feld, die Anleitung kommt danach
+        assert not g.is_visible('#inst'); neu=g.is_visible('#skip'); assert neu==(name!='stand'),name
+        if neu: g.click('#skip')
         an=g.is_visible('#inst'); print(name,'sichtbar',an,'|',g.inner_text('#instI').replace('\n',' / ') if an else '','| breit',g.evaluate("document.querySelector('#instI').scrollWidth>innerWidth")); assert an==bool(da),name
         if an:
             assert len(g.inner_text('#instI').split())<=20
@@ -19,6 +22,7 @@ with sync_playwright() as p:
             if g.locator('#instL').count(): g.click('#instL'); g.wait_for_timeout(200); print('  Knopf:',g.inner_text('#instL'))
             g.click('#instZ')
         g.goto(U); g.wait_for_function('window.__G',timeout=60000); assert not g.is_visible('#inst'),name+' kommt wieder'
+        if neu: assert g.is_visible('#kName'),name; g.click('#kZu')
         g.click('#zuEinH'); v=g.is_visible('#instB'); print('  Einstellungen:',v); assert v==(name not in('app','desktop'))
         if v:
             if D and name=='iphone': g.screenshot(path=f'{D}/inst_einstellungen.png')

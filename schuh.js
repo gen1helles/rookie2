@@ -24,7 +24,8 @@ function zahltag(K){ const s=K.schuh,P=SH.paare; if(!s) return; const n=Math.max
  const m=SH.meilen.filter(q=>v<q&&s.paare>=q).pop(); if(m) A.moment(K,'schuh',(m<1000?m+'.000':String(m/1000).replace('.',',')+(m===1000?' Million':' Millionen'))+' Paar '+s.name+' verkauft'); }
 const paare=K=>{ const n=K.schuh.paare; return n>=1000?(n/1000).toFixed(1).replace('.',',')+' Mio.':n?n+'.000':'0'; };
 function traeger(K){ const s=K.schuh,F={A:{},B:{}}; if(!s) return F; const n=SH.trage.filter(q=>s.paare>=q).length,L=K.liga,t=L.nr*3+L.jahr,look={shoe:s.farbe,sohle:s.sohle}; for(let i=0;i<n;i++) F[i%2?'B':'A'][1+(t+i*2)%4]=look; if(n>2&&K.milo>=10) F.B[0]=look; return F; }
-function lade(K){ if(!K.mz) K.mz={}; if(K.schuh===undefined) K.schuh=null; }
-X.sh={SH,MARKEN,AKTION,aktionen,neue,FARBEN,SOHLEN,kann,neu,gezeigt,bereit,stern,marke,vor,baue,zahltag,paare,traeger,lade};
+/* Stände bis 0.14: Was schon freigeschaltet ist, wird nicht mehr geübt (K.ueb fehlt dort) */
+function lade(K){ if(!K.mz) K.mz={}; else if(!K.ueb) for(const k of [...aktionen(K),...Object.keys(MARKEN).filter(k=>kann(K,k))]) K.mz[k]=K.mz[k]||1; K.ueb=1; if(K.schuh===undefined) K.schuh=null; }
+X.sh={SH,ab:k=>k in AKTION?Math.round(MA[k]*100):Math.round(AB),MARKEN,AKTION,aktionen,neue,FARBEN,SOHLEN,kann,neu,gezeigt,bereit,stern,marke,vor,baue,zahltag,paare,traeger,lade};
 if(node) module.exports=X;
 })(typeof window!=='undefined'?window:globalThis);

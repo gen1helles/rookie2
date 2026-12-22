@@ -6,7 +6,21 @@
 <meta name="robots" content="noindex">
 <link rel="manifest" href="manifest.json">
 <link rel="icon" type="image/png" sizes="192x192" href="icon/icon-192.png">
-<link rel="apple-touch-icon" href="icon/icon-192.png">
+<link rel="apple-touch-icon" sizes="180x180" href="icon/apple-180.png">
+<meta name="apple-mobile-web-app-title" content="Rookie">
+<!-- Vorschau beim Teilen (WhatsApp …): Bild mit voller Adresse, gebaut mit dev/vorschau.py -->
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="Rookie: Legacy">
+<meta property="og:title" content="Rookie: Legacy">
+<meta property="og:description" content="Vom Freiplatz in die NBA. Spiel los, direkt im Browser.">
+<meta property="og:url" content="https://gen1helles.github.io/rookie2/">
+<meta property="og:locale" content="de_DE">
+<meta property="og:image" content="https://gen1helles.github.io/rookie2/icon/vorschau.jpg">
+<meta property="og:image:type" content="image/jpeg">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="Basketball auf dem Freiplatz: Dunk von oben gesehen">
+<meta name="twitter:card" content="summary_large_image">
 <meta name="theme-color" content="#2a1650">
 <meta name="description" content="Basketballspiel fürs Handy im Hochformat: Karriere vom College bis in die NBA-Playoffs, dazu freies Spielen 3 gegen 3 auf dem Freiplatz und 5 gegen 5 in der Halle.">
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
@@ -36,6 +50,11 @@ button:focus-visible,input:focus-visible{outline:3px solid #fff;outline-offset:3
 .links #wurf{right:auto;left:18px}.links #block{right:auto;left:134px}
 #tipp{position:fixed;z-index:3;left:14px;right:14px;bottom:166px;text-align:center;pointer-events:none;font-weight:700;font-size:17px;line-height:1.25;color:#2a1650;text-wrap:balance}
 #tipp span{display:inline-block;background:var(--creme);border-radius:12px;padding:7px 14px;max-width:360px}
+/* Einstieg und Übungen: zeigende Hand (Fingerspitze im Nullpunkt), Überspringen, Ton immer erreichbar */
+#hand{position:fixed;z-index:4;left:0;top:0;pointer-events:none;filter:drop-shadow(0 4px 0 #0004)}#hand svg{display:block;margin:2px 0 0 -23px;transform-origin:23px 6px;transition:transform .1s}#hand.druck svg{transform:scale(.86)}#hand::before{content:"";position:absolute;left:-30px;top:-22px;width:60px;height:60px;border-radius:50%;border:5px solid #fff;opacity:0;transform:scale(.5);transition:opacity .12s,transform .16s}#hand.druck::before{opacity:.9;transform:none}
+#skip{position:fixed;z-index:3;right:68px;top:calc(66px + env(safe-area-inset-top));min-height:44px;padding:0 14px;border-radius:14px;background:#1f1c4dcc;font-weight:700;font-size:15px}
+#stumm{position:fixed;z-index:5;right:12px;top:calc(10px + env(safe-area-inset-top));width:48px;height:48px;border-radius:14px;background:var(--nacht);display:grid;place-items:center;box-shadow:0 4px 0 #0003}#stumm .aus,.stumm #stumm .an{display:none}.stumm #stumm .aus{display:inline}body:has(#oben:not([hidden])) #stumm{top:calc(66px + env(safe-area-inset-top));height:44px;background:#1f1c4dcc;box-shadow:none}body:has(#ecke:not([hidden])) #stumm{right:124px}
+#lade{position:fixed;inset:0;z-index:20;background:#2a1650;display:grid;place-content:center;justify-items:center;gap:18px;transition:opacity .4s}#lade b{font:italic 800 38px/1 Kanit,"Trebuchet MS",sans-serif;color:var(--gelb)}#lade.weg{opacity:0;pointer-events:none}
 #ruf{position:fixed;z-index:3;left:0;right:0;top:15%;text-align:center;pointer-events:none;font:italic 800 46px/1 Kanit,sans-serif;color:#fff;-webkit-text-stroke:9px var(--nacht);paint-order:stroke fill;opacity:0}
 #ruf small{display:block;font:700 18px/1.3 Kanit,sans-serif;-webkit-text-stroke:5px var(--nacht);paint-order:stroke fill;margin-top:4px}
 #ruf.los{animation:ruf 1.5s both}@keyframes ruf{0%{opacity:0;transform:scale(.4) rotate(-5deg)}13%{opacity:1;transform:scale(1.12) rotate(-3deg)}22%,80%{opacity:1;transform:scale(1) rotate(-3deg)}100%{opacity:0;transform:scale(1) translateY(-18px) rotate(-3deg)}}
@@ -135,12 +154,15 @@ input[type=text]{width:100%;min-height:48px;border:0;border-radius:14px;backgrou
 .kurve{flex:1;min-width:0;height:80px}.dazu{margin:-2px 0 10px}.dazu .chip{margin:0;font-size:17px;padding:4px 12px}
 .raffer{cursor:pointer;touch-action:manipulation}.raffer .bahn{height:8px;margin:12px 0 4px}.raffer .stand b i{font-style:inherit;display:inline-block}.raffer .zahl>div{position:relative}.raffer .zahl b{transform-origin:50% 60%}.raffer .zahl em{position:absolute;left:50%;top:-6px;margin-left:18px;font:italic 800 20px/1 Kanit,sans-serif;color:#5dff9b;animation:plus .9s ease-out both}@keyframes plus{0%{opacity:0;transform:translateY(8px)}20%{opacity:1}100%{opacity:0;transform:translateY(-16px)}}.hupf{animation:hupf .32s}@keyframes hupf{35%{transform:scale(1.22)}}
 #bew{position:fixed;z-index:3;left:14px;top:calc(68px + env(safe-area-inset-top));display:flex;align-items:center;gap:8px;background:var(--gelb);color:var(--nacht);border-radius:12px;padding:5px 12px 6px;font:italic 800 24px/1 Kanit,sans-serif;pointer-events:none;opacity:0}#bew.los{animation:bew 1.7s both}#bew.auf .pf{color:#1f7a58}#bew.ab .pf{color:#b3261e}@keyframes bew{0%{opacity:0;transform:translateY(-10px)}12%,80%{opacity:1;transform:none}100%{opacity:0;transform:none}}
-.leben{margin-top:8px}.leben button{position:relative;min-height:70px;background:#2b2866;align-content:space-between;justify-items:center;padding:8px 4px 7px}.leben b{display:flex;align-items:center;justify-content:center;gap:5px;height:32px;font-size:20px;white-space:nowrap}.leben b svg{color:var(--gelb);flex:none}.leben small{white-space:nowrap}.leben .dreiB{height:28px}.leben .neu::after{content:"";position:absolute;top:7px;right:8px;width:12px;height:12px;border-radius:50%;background:var(--rot);box-shadow:0 0 0 2px #2b2866}.heimB{display:block;width:62px;height:32px;border-radius:7px;overflow:hidden}.leben .heimB svg{display:block;width:100%;height:100%}.leben .k_haus small{color:var(--gelb);font-weight:700}.spB i{display:inline-block;width:8px;height:8px;border-radius:50%;background:#ffffff3a;margin-left:3px}.spB i.an{background:var(--gelb)}
+.leben{margin-top:8px;display:flex;flex-wrap:wrap}.leben button{flex:1 1 30%}.leben.n4 button{flex-basis:40%}.leben .glanz{animation:glanz 1.2s ease-in-out 2}@keyframes glanz{0%,100%{box-shadow:0 0 0 0 #ffd23f00}45%{box-shadow:0 0 0 3px #ffd23f,0 0 22px 2px #ffd23f99;background:#4b4596}}
+.moves i{color:var(--gelb)}.zuM{display:flex;justify-content:space-between;gap:12px;padding:12px;border-radius:14px;background:#2b286699;color:#a9a3d8;line-height:1.2}.zuM span{white-space:nowrap}.leben button{position:relative;min-height:70px;background:#2b2866;align-content:space-between;justify-items:center;padding:8px 4px 7px}.leben b{display:flex;align-items:center;justify-content:center;gap:5px;height:32px;font-size:20px;white-space:nowrap}.leben b svg{color:var(--gelb);flex:none}.leben small{white-space:nowrap}.leben .dreiB{height:28px}.leben .neu::after{content:"";position:absolute;top:7px;right:8px;width:12px;height:12px;border-radius:50%;background:var(--rot);box-shadow:0 0 0 2px #2b2866}.heimB{display:block;width:62px;height:32px;border-radius:7px;overflow:hidden}.leben .heimB svg{display:block;width:100%;height:100%}.leben .k_haus small{color:var(--gelb);font-weight:700}.spB i{display:inline-block;width:8px;height:8px;border-radius:50%;background:#ffffff3a;margin-left:3px}.spB i.an{background:var(--gelb)}
 .pokz{display:flex;align-items:center;gap:8px;background:linear-gradient(90deg,#ffd23f,#f2b01e);color:#2a1650;border-radius:12px;padding:5px 12px 5px 9px;margin-bottom:12px;font-weight:700;line-height:1.2}.pokz b{flex:1;font:italic 800 19px/1.1 Kanit,sans-serif}.pokc{display:inline-flex;align-items:center;gap:6px}.pokc svg{width:19px;height:19px}.pokB{display:grid;place-items:center;background:var(--gelb);color:#2a1650;min-width:0!important;padding:0 9px!important}.pokS{color:var(--gelb);margin-right:7px;font-style:normal}.pokS svg{width:22px;height:22px;vertical-align:-3px}
 #kar:has(.pgold){background:linear-gradient(#ffd23f,#f2b01e);color:#2a1650}#kar .pgold{color:#2a1650;text-align:center;margin-bottom:12px!important}#kar:has(.pgold) .stand *{color:#2a1650}#kar:has(.pgold) .gross{background:var(--nacht);color:var(--gelb);box-shadow:0 5px 0 #0f0d2b}.preis{display:flex;justify-content:center;align-items:center;gap:10px;margin:4px auto 14px}.preis b{font:italic 800 38px/1 Kanit,sans-serif}.preis svg{width:36px;height:36px}
 </style>
 </head>
 <body>
+<div id="lade"><img src="icon/icon-512.png" alt="" width="148" height="148"><b>Rookie: Legacy</b></div>
+<script>setTimeout(()=>{const l=document.getElementById("lade");l&&l.remove()},15000)</script>
 <canvas id="buehne"></canvas>
 <canvas id="hud"></canvas>
 <div class="top" id="oben" hidden>
@@ -152,7 +174,10 @@ input[type=text]{width:100%;min-height:48px;border:0;border-radius:14px;backgrou
 <div id="tipp" hidden><span></span></div>
 <button class="akt" id="wurf" hidden>Wurf</button>
 <button class="akt" id="block" hidden>Screen</button>
+<button id="skip" hidden>Überspringen</button>
 <div id="schleier"></div>
+<div id="hand" hidden aria-hidden="true"><svg viewBox="0 0 48 60" width="58" height="72"><path d="M17 5.500c3-1.500 6.500.3 6.900 3.700l1.400 14 9.500 1.800c4.700.9 7.700 5 7.200 9.700l-1.200 11C40.200 52 36 56 30.500 56h-6c-3.700 0-7-1.700-9.200-4.600L5.700 38.800c-1.500-2-1.200-4.800.7-6.400 1.800-1.500 4.400-1.400 6 .3l2.900 3-1.900-25.300C13.200 8.300 15 6.300 17 5.500z" fill="#fff4dc" stroke="#1f1c4d" stroke-width="3.500" stroke-linejoin="round"/></svg></div>
+<button id="stumm" aria-label="Ton aus"><svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 9.500v5h3.500L12 18.500v-13L7.500 9.500z" fill="currentColor"/><path class="an" d="M15.500 9a4 4 0 0 1 0 6M18 6.500a8 8 0 0 1 0 11"/><path class="aus" d="m16 9.500 5 5M21 9.500l-5 5"/></svg></button>
 <section class="blatt" id="heim">
  <h1 id="titel">Rookie: Legacy</h1>
  <div id="kKarte"></div>
@@ -225,6 +250,7 @@ input[type=text]{width:100%;min-height:48px;border:0;border-radius:14px;backgrou
 <script src="schnapp.js"></script>
 <script src="gegner.js"></script>
 <script src="moves.js"></script>
+<script src="lehre.js"></script>
 <script src="zusammen.js"></script>
 <script src="ohneball.js"></script>
 <script src="zuege.js"></script>
@@ -273,6 +299,8 @@ input[type=text]{width:100%;min-height:48px;border:0;border-radius:14px;backgrou
 <script src="trade_ui.js"></script>
 <script src="platz_ui.js"></script>
 <script src="sicherung.js"></script>
+<script src="einstieg.js"></script>
+<script src="moves_ui.js"></script>
 <script src="spiel.js"></script>
 <script src="app.js"></script>
 <script src="zurueck.js"></script>

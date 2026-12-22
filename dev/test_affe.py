@@ -20,7 +20,7 @@ STAND="()=>{ const K=KAR.K; if(!K) return null; const S=K.spiel,Q=K.liga; return
 PUNKT="i=>{ const e=document.querySelector('[data-affe=\"'+i+'\"]'); if(!e||!e.isConnected) return null; for(const block of['nearest','center']){ e.scrollIntoView({block}); const r=e.getBoundingClientRect(),x=r.x+r.width/2,y=r.y+r.height/2,o=document.elementFromPoint(x,y),da=!!o&&(e===o||e.contains(o)||o.contains(e)); if(da||block==='center') return [x,y,da,o&&o.outerHTML.slice(0,90)+' '+[x,y]]; } }"
 if __name__=='__main__':
   with sync_playwright() as p:
-    b,pg,errs=open_page(p,412,860,1,init='window.__finger=60;'); pg.set_default_timeout(15000); ev=pg.evaluate; ende=time.time()+DAUER; Z=dict(tipp=0,doppelt=0,zurueck=0,weg=0,neu=0,absturz=0,spiele=0,karrieren=0); spur=[]; bildschirme=set(); knoepfe=set()
+    b,pg,errs=open_page(p,412,860,1,init='window.__finger=60;window.__neu=1;'); pg.set_default_timeout(15000); ev=pg.evaluate; ende=time.time()+DAUER; Z=dict(tipp=0,doppelt=0,zurueck=0,weg=0,neu=0,absturz=0,spiele=0,karrieren=0); spur=[]; bildschirme=set(); knoepfe=set()
     def laden(): pg.goto(pg.url); pg.wait_for_function('window.__G',timeout=60000); ev("()=>{ __G.B.r.render=()=>{}; }")
     def aus(warum): pg.screenshot(path='/tmp/affe_%d.png'%SEED); open('/tmp/affe_%d.json'%SEED,'w').write(ev("()=>JSON.stringify(KAR.K)") or ''); raise SystemExit('FEHLER (Zufallszahl %d): %s\n  Fehler %s\n  Weg %s'%(SEED,warum,errs,' > '.join(spur[-14:])))
     def beginn():

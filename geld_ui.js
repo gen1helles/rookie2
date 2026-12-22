@@ -67,11 +67,8 @@ function seiteVertrag(K,zu,kopf=''){ const V=K.vertrag,S=Object.entries(K.stab).
   +(S.length?'<h3>Betreuer</h3>'+S.map(([k,n])=>tip(`<div class="en"><span>${M.STAB[k][0]}</span></div>`,n>1&&['trainer','berater','analyst'].includes(k)?M.STAB[k][1]+'. '+M.STAB[k][2]+'.':M.STAB[k][n]+'.')).join(''):'')+(M.ladbar(K)?G(S.length?'Betreuer ändern':'Betreuer holen','kB','leise'):'')+(H.offen(K)&&K.liga.tr.w?`<p class="mitte">Trade gefordert: ${K.liga.tr.w.map(t=>T(t).name).join(' oder ')}</p>`:'')+(H.darf(K)?G('Trade fordern','kF','leise'):''),zu); if($('kF')) klick('kF',()=>NBAUI.tradeFordern(K,weiter)); if($('kB')) weg('kB',einkauf(K,'stab')); }
 /* Mit Trainer Stufe 2: Schwerpunkte auch in der Saison ändern */
 function schwerpunkte(K,zu){ zeige('<h2>Trainingsschwerpunkte</h2>'+fokusWahl(A.fokusse(K))+G('Fertig','kW'),1,haus(K)); fokusKlick(k=>{ A.fokus(K,k); return A.fokusse(K); }); klick('kW',zu||weiter); }
-/* ---------- Markenzeichen und eigener Schuh ---------- Regeln in schuh.js */
+/* ---------- Eigener Schuh ---------- Regeln in schuh.js */
 const SH=R.sh;
-function mz(K){ const k=SH.neu(K),Q=k in SH.AKTION?SH.neue(K):null;
- if(Q){ const A=SH.AKTION,eine=Q.length<2; zeige(`<h2>${eine?A[k][0]:'Neue Aktionen'}</h2>`+(eine?`<p class="mitte"><span class="chip">Neue Aktion</span></p><p class="mitte">${A[k][1]}</p>`:Q.map(q=>tip(`<div class="en mz"><span>★ ${A[q][0]}</span></div>`,A[q][1])).join(''))+G('Weiter','kW'),0,BILDER.bild('mz',K,A[k][3])); weg('kW',()=>SH.gezeigt(K)); return; }
- const [n,t]=SH.MARKEN[k]; zeige(`<h2>${n}</h2><p class="mitte"><span class="chip">Neues Markenzeichen</span></p><p class="mitte">${t}</p>`+G('Weiter','kW'),0,BILDER.bild('mz',K,k)); weg('kW',()=>SH.gezeigt(K)); }
 let wahlS=null;
 function schuh(K){ const m=SH.marke(K); wahlS=wahlS||{farbe:SH.FARBEN[0],sohle:SH.SOHLEN[0]}; const q=wahlS,F=(k,L,n)=>`<div class="zeile"><span>${n}</span><div class="farben" data-w="${k}" role="group" aria-label="${n}">${L.map((c,i)=>`<button value="${c}" aria-label="${n} ${i+1}" aria-pressed="${c===q[k]}" style="background:${hex(c)}"></button>`).join('')}</div></div>`;
  zeige(`<h2>Dein eigener Schuh</h2><p class="mitte">${m} baut ihn. Du gestaltest.</p>`+F('farbe',SH.FARBEN,'Farbe')+F('sohle',SH.SOHLEN,'Sohle')+G('Verkaufsstart','kW'),0,BILDER.bild('eigenschuh',K,{...q,name:SH.vor(K)}));
@@ -79,5 +76,5 @@ function schuh(K){ const m=SH.marke(K); wahlS=wahlS||{farbe:SH.FARBEN[0],sohle:S
 /* Unter den Sponsoren: der eigene Schuh oder was noch fehlt */
 const schuhKarte=K=>K.schuh?tip(`<div class="karte" style="border-color:${hex(K.schuh.farbe)}"><b>${esc(K.schuh.name)}<i>${D(K.schuh.verdient)}</i></b><span>${SH.paare(K)} Paar verkauft</span></div>`,'Du bekommst '+SH.SH.jePaar+' $ je Paar. Je höher dein Image, desto mehr wird verkauft.')
  :`<div class="karte ziel"><b>Eigener Schuh</b><span class="${K.image>=SH.SH.image?'da':''}">Image ${Math.round(K.image)}/${SH.SH.image}</span><span class="${SH.stern(K)?'da':''}">All-Star</span></div>`;
-Object.assign(NBAUI,{sparBalken,mio,mz,schuh,schuhKarte,vertrag,verlaengern,geld,seiteZuhause:zuhause,seiteVertrag,seiteFokus:schwerpunkte});
+Object.assign(NBAUI,{sparBalken,mio,schuh,schuhKarte,vertrag,verlaengern,geld,seiteZuhause:zuhause,seiteVertrag,seiteFokus:schwerpunkte});
 }
