@@ -11,6 +11,7 @@ SPIELEN="""async(max)=>{ const G=__G,ren=G.B.r.render; G.B.r.render=()=>{}; G.SV
   if(s.def&&!s.ft&&!s.over&&cd<0){ const kn=s.knopf; if((kn==='block'&&s.shooter().y>.1)||(kn==='reb'&&s.ball.vy<0)){ s.press(); s.release(); cd=.5; } }
   G.schritt(1/60); if(s.over){ tot++; if(tot>125) await new Promise(r=>setTimeout(r,25)); if(tot>500) throw 'haengt nach '+s.over.why; } }
  G.B.r.render=ren; return k; }"""
+SZENE="()=>{ const s=__G.sim; return [s.def,!!s.ohne,s.all.map(p=>[p.team,+p.x.toFixed(2),+p.z.toFixed(2)]),s.all.indexOf(s.ball.holder)]; }"; szenen={}
 def lies(pg): return pg.evaluate("()=>{const K=JSON.parse(localStorage.getItem('rookie2_karriere')||'null'); return K&&{phase:K.phase,nr:K.nr,m:K.spiel&&K.spiel.m,g:K.spiel&&K.spiel.g,sp:K.spiel&&K.spiel.phase,offen:K.spiel&&K.spiel.offen,side:K.spiel&&K.spiel.side,k:K.spiel&&K.spiel.k,ab:K.spiel&&K.spiel.ab,echo:!!K.echo}}")
 def laeuft(pg): return pg.evaluate("()=>__G.state")=='play'
 if __name__=='__main__':
@@ -35,6 +36,8 @@ if __name__=='__main__':
             pg.wait_for_timeout(200); continue
         t=k['phase']+('echo' if k['echo'] else '')+(k['sp'] or '')
         if t not in gesehen or k['phase']=='szene': bild(t)
+        if k['sp']=='karte' and pg.evaluate("!KAR.S.aus&&!!KAR.S.karte"): # Das Bild hinter der Karte ist genau die Szene, mit der es losgeht
+            gesehen.add(t); pg.evaluate("window.__vor=__G.sim"); a=pg.evaluate(SZENE); pg.click('#kW'); assert a==pg.evaluate(SZENE) and pg.evaluate("__G.sim===__vor&&__G.sim.def===(KAR.S.side==='def')"),(a,pg.evaluate(SZENE)); szenen[('ohne' if a[1] else 'Defense' if a[0] else 'Ball')]=szenen.get('ohne' if a[1] else 'Defense' if a[0] else 'Ball',0)+1; continue
         if t=='saison' and (t not in gesehen or k['nr']==3):
             pg.click('#kSp'); bild('spieler')
             for s in ['werte','coach','draft','spiele']: pg.click('[data-s=%s]'%s); bild(s); pg.click('#kW')
@@ -46,4 +49,4 @@ if __name__=='__main__':
         else: pg.click('#kW')
         pg.wait_for_timeout(30)
     bild('ende'); pg.click('#kar .mehr summary'); e=pg.evaluate("()=>{const K=KAR.K;return [K.spiele.map(s=>s.m+':'+s.gg+' N'+s.note+' '+s.box.pkt+'P'),K.nba,K.coach,K.team,K.milo,KARRIERE.gesamt(K.werte)]}"); print(e)
-    pg.click('#eHeim'); bild('heimende'); pg.click('#zuFrei'); bild('frei'); pg.click('#zuEin'); bild('einstellungen'); pg.click('#einZu'); pg.click('#zuUb'); bild('ueben'); pg.click('#ubZu'); pg.click('#los'); print('frei',pg.evaluate("()=>[__G.state,__G.art,__G.figs.length]")); print('Schritte',i,'Fehler',errs); b.close()
+    pg.click('#eHeim'); bild('heimende'); pg.click('#zuFrei'); bild('frei'); pg.click('#zuEin'); bild('einstellungen'); pg.click('#einZu'); pg.click('#zuUb'); bild('ueben'); pg.click('#ubZu'); pg.click('#los'); print('frei',pg.evaluate("()=>[__G.state,__G.art,__G.figs.length]")); print('Szenen vor dem Abschnitt',szenen,'Schritte',i,'Fehler',errs); b.close()

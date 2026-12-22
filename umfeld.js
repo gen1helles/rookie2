@@ -111,6 +111,6 @@ function abrechnung(K){ const R=[],L=K.liga; K.spons=K.spons.filter(s=>{ const o
 /* Stände aus 0.8: neue Werte mit Vorgabe */
 function lade(K){ if(K.image==null) K.image=50; if(K.geld==null) K.geld=0; if(!K.spons) K.spons=[]; if(K.vers===undefined) K.vers=null; if(K.angebot===undefined) K.angebot=null; K.milo=clamp(K.milo||0,...GRENZE.milo); K.coach=Math.round(K.coach); K.team=Math.round(K.team); }
 function sommer(K){ K.image=Math.round(lerp(K.image,50,UM.sommer)); }
-X.um={abend,UM,NAME,BED,wir,uebersehen,haerte,auftrag,aufStand,nachSpiel,loese,versText,saisonende,fakten,interview,angebot,antwortSponsor,zahltag,abrechnung,bedText,bedStand,bedOk,marke,dollar,lade,sommer,GRENZE};
+X.um={aender,abend,UM,NAME,BED,wir,uebersehen,haerte,auftrag,aufStand,nachSpiel,loese,versText,saisonende,fakten,interview,angebot,antwortSponsor,zahltag,abrechnung,bedText,bedStand,bedOk,marke,dollar,lade,sommer,GRENZE};
 if(node){ module.exports=X; require('./interviews.js'); }
 })(typeof window!=='undefined'?window:globalThis);

@@ -105,13 +105,13 @@ const VOR=Object.keys(Z).filter(k=>k.startsWith('v_'));
 const LISTE=[
  {id:['n_ankunft','n_coach'],an:'start',wenn:(K,L)=>L.jahr===1},
  {id:['n_jahr2'],an:'start',wenn:(K,L)=>L.jahr===2},
- {id:['n_exLieb'],an:'spiel',wenn:(K,L)=>!!K.ex&&K.ex.lieb&&K.ex.n===1&&!!letztes(L)&&letztes(L)[0]===K.ex.t},
+ {id:['n_exLieb'],an:'spiel',immer:1,wenn:(K,L)=>!!K.ex&&K.ex.lieb&&K.ex.n===1&&!!letztes(L)&&letztes(L)[0]===K.ex.t},
  {id:['n_ex'],an:'spiel',jedes:1,wenn:(K,L)=>!!L.ex&&!K.ex.n&&naechster(L)===L.ex&&!L.po},
  {id:['n_vorDuell'],an:'spiel',jedes:1,wenn:(K,L)=>naechster(L)===L.milo.team&&!L.po},
- {id:['n_nachDuell'],an:'spiel',wenn:(K,L)=>gegenMilo(L)&&!L.po},
+ {id:['n_nachDuell'],an:'spiel',immer:1,wenn:(K,L)=>gegenMilo(L)&&!L.po},
  {id:['n_flug'],an:'spiel',wenn:(K,L)=>L.jahr===1&&L.nr>=2},
  {id:['n_milo1'],an:'spiel',wenn:(K,L)=>L.jahr===1&&L.nr>=5},
- {id:['n_weihnacht'],an:'spiel',wenn:(K,L)=>L.jahr===1&&L.nr===8},
+ {id:['n_weihnacht'],an:'spiel',wenn:(K,L)=>L.jahr===1&&(L.plan[L.nr-1]||{}).top==='Weihnachten'},
  {id:['n_knie'],an:'spiel',wenn:(K,L)=>L.jahr===1&&L.nr>=10&&naechster(L)!==L.milo.team},
  {id:['n_netz','n_netz2'],an:'spiel',wenn:(K,L)=>L.jahr===1&&L.nr>=18},
  {id:['n_milo2'],an:'spiel',wenn:(K,L)=>L.jahr===2&&L.nr>=7&&!gegenMilo(L)},
@@ -127,11 +127,11 @@ const LISTE=[
  {id:['n_titel2'],an:'ende',jedes:1,wenn:(K,L)=>L.po.meister===L.team&&titelVorher(K)>1},
  {id:['n_leer'],an:'ende',jedes:1,wenn:(K,L)=>L.jahr>1&&L.po.meister!==L.team}
 ];
-/* mit:1 = danach darf noch eine weitere Szene kommen */
+/* mit:1 = danach darf noch eine weitere Szene kommen. Nach dem letzten Spiel eines Blocks kommt die Pause, da gibt es nur Szenen mit immer:1. */
 /* Nach einem Trade: der Anruf und der erste Tag. Beim zweiten Mal sind es andere Szenen. */
 const trade=K=>{ const n=K.merk.trades||1; return [K.ex.art==='forderung'?'t_wunsch':n%2?'t_weg':'t_weg2',n===1&&K.gesehen.n_jahr2?'t_neu':'t_neu2'].filter(i=>{ const m=K.gesehen[i]; K.gesehen[i]=K.liga.jahr; return m==null||K.liga.jahr-m>=3; }); };
-function szenen(K,an){ if(an==='trade') return trade(K); const L=K.liga,R=[],da=K.gesehen; for(const q of LISTE){ const m=da[q.id[0]]; if(q.an!==an||(q.jedes?m===L.jahr:m)||!q.wenn(K,L)) continue; for(const i of q.id) da[i]=L.jahr; R.push(...q.id); if(!q.mit) return R; }
- if(an==='spiel'&&!L.po&&!R.length&&L.nr<20&&L.nr>2&&Math.random()<.24){ const v=VOR.filter(i=>!da[i]||L.jahr-da[i]>=2); if(v.length&&(L.vor||0)<3){ const i=v[Math.floor(Math.random()*v.length)]; da[i]=L.jahr; L.vor=(L.vor||0)+1; R.push(i); } }
+function szenen(K,an){ if(an==='trade') return trade(K); const L=K.liga,R=[],da=K.gesehen,pause=an==='spiel'&&!L.po&&L.nr%5===0; for(const q of LISTE){ const m=da[q.id[0]]; if(pause&&!q.immer||q.an!==an||(q.jedes?m===L.jahr:m)||!q.wenn(K,L)) continue; for(const i of q.id) da[i]=L.jahr; R.push(...q.id); if(!q.mit) return R; }
+ if(an==='spiel'&&!L.po&&!pause&&!R.length&&L.nr<20&&L.nr>2&&Math.random()<.24){ const v=VOR.filter(i=>!da[i]||L.jahr-da[i]>=2); if(v.length&&(L.vor||0)<3){ const i=v[Math.floor(Math.random()*v.length)]; da[i]=L.jahr; L.vor=(L.vor||0)+1; R.push(i); } }
  return R; }
 Object.assign(S0.SZENEN,Z);
 G.STORYNBA={szenen,LISTE};

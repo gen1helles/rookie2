@@ -64,7 +64,11 @@ const NAHE=[3.4,-3.05]; // Zoom und Kameraversatz, damit die Figur über dem Bla
 function tausche(F,i,o){ const k=JSON.stringify(o); if(!F[i]||F[i].kenn===k||(!F[i].kenn&&o===F[i].std)) return; const a=F[i],n=new Figur(B.scene,o); n.kenn=k; n.std=a.std||a.o; n.g.visible=a.g.visible; B.scene.remove(a.g); a.g.traverse(m=>{ if(m.material&&m.material!==OUTM){ m.material.map&&m.material.map.dispose(); m.material.dispose(); } }); F[i]=n; }
 function aussehen(){ const h=ich(),r=KA()?KAR.koepfe():TU()?tur.koepfe():TI()?titel.k:{A:{},B:{}}; for(let i=0;i<sim.n;i++){ const a=i?r.A[i]:h,b=r.B[i]; const fa=i&&r.F&&r.F.A[i],fb=r.F&&r.F.B[i],mit=(o,f)=>f?{...o,...f}:o; tausche(FA,i,mit(a?{...LOOK.a,...a,...(i?{}:{sleeve:h&&h.sleeve!=null?h.sleeve:0x2a1650}),team:'a'}:FA[i].std||FA[i].o,fa)); tausche(FB,i,mit(b?{...LOOK.b,...b,team:'b'}:FB[i].std||FB[i].o,fb)); } figs=[...FA.slice(0,sim.n),...FB.slice(0,sim.n)]; kleide(); }
 const BRK=7.2; // So weit vor Lukas liegt beim Fastbreak die Bildmitte
-function angriff(){ if(!ftN&&!fb&&side==='off') lagePlus(); if(schaerfe){ B.dpr=schaerfe; schaerfe=0; B.size(W,H); } const p=params(),D=side==='def'; sim=new Sim({...p,def:D,ft:ftN}); platzBau(); if(B.hl) B.hl.lang(!!sim.brk); if(sim.brk){ B.cx=0; B.cz=sim.hero.z-BRK; } $('oben').firstElementChild.hidden=!!WT()&&wett.art!=='dreier'; if(WT()) figs.forEach((f,i)=>{ f.g.visible=!i; }); B.staender(WT()&&wett.art==='dreier'?WETT:null); meter=null; ballOff=null; lastBall=null; next=0; slow=1; slowT=0; figs.forEach(f=>{ f.pv.x=f.pv.z=0; f.cheer=0; f.fall=0; f.lean.set(0,0,0); f.amp=0; });
+/* bau stellt die Szene auf, los gibt sie frei. In der Karriere steht sie schon hinter der Karte vor dem Abschnitt (pauseFeld) und läuft danach genau so weiter. */
+function angriff(){ bau(); los(); }
+function bau(){ if(!ftN&&!fb&&side==='off') lagePlus(); if(schaerfe){ B.dpr=schaerfe; schaerfe=0; B.size(W,H); } const p=params(),D=side==='def'; vor=null; sim=new Sim({...p,def:D,ft:ftN}); platzBau(); if(B.hl) B.hl.lang(!!sim.brk); if(sim.brk){ B.cx=0; B.cz=sim.hero.z-BRK; } $('oben').firstElementChild.hidden=!!WT()&&wett.art!=='dreier'; if(WT()) figs.forEach((f,i)=>{ f.g.visible=!i; }); B.staender(WT()&&wett.art==='dreier'?WETT:null); meter=null; ballOff=null; lastBall=null; next=0; slow=1; slowT=0; figs.forEach(f=>{ f.pv.x=f.pv.z=0; f.cheer=0; f.fall=0; f.lean.set(0,0,0); f.amp=0; }); }
+let vor=null; // Spiel, dessen nächste Szene schon steht
+function los(){ const D=side==='def';
  const [L,k]=tippS(),t=!ftN&&!WT()&&SV[k]<L.length&&state==='play'?L[SV[k]]:''; $('tipp').hidden=!t; $('tipp').firstElementChild.textContent=t; if(D&&t) sim.wait=3.2; $('block').hidden=state!=='play'||D||!!ftN||!!WT()||!!sim.brk; wb.hidden=state!=='play'||(D&&!!ftN); Kulisse.angriff(hoerbar()); if(state==='play'&&KA()){ const s=KAR.stimmung(),S=KAR.S; if(s===1&&!D) Ton.pfiffe(); if(s===2&&!S.k&&!S.ab&&!S.min){ Ton.applaus(); B.hype=3.2; } } if(state==='play'){ tafel(); if(ftN) rufe(ftN>1?'Freiwürfe':'Freiwurf','',D?'#ff8a7a':'#fff'); } }
 function serie(a){ art=a||art; zeigt=null; state='play'; paused=false; n=0; mein=geg=0; gt=SV.dauer*60; foul={off:0,def:0}; ftN=0; ot=aus=false; fb=null; LA={}; Kulisse.neu(); side=art==='def'?'def':'off'; st={w:0,t:0,w3:0,t3:0,pkt:0,a:0,p:0,k:0,d:0,s:0,b:0,r:0,f:0}; for(const i of['heim','kar','start','fazit','ein','stats']) $(i).hidden=true; $('oben').hidden=false; angriff(); }
 /* Was die Kulisse über das Spiel wissen muss. spaet: 0 bis 1, wie weit das Spiel ist. letzter: Danach ist Schluss */
@@ -104,12 +108,12 @@ window.SPIEL={ /* Einstellungen und Statistik des freien Spiels für die Sicheru
  turnier(o){ art='turnier'; tur=o; state='play'; paused=false; zeigt=null; n=0; gt=1; ot=aus=false; st={w:0,t:0,w3:0,t3:0,pkt:0,a:0,p:0,k:0,d:0,s:0,b:0,r:0,f:0}; $('oben').hidden=false; runde(); },
  /* Figur beim Erstellen von vorn und nah zeigen */
  zeigeHeld(o){ state='neu'; zeigt={...o,num:o.num||'0'}; aussehen(); figs.forEach((f,i)=>{ f.g.visible=!i; }); },
- /* zwischen zwei Abschnitten: Halle im Hintergrund */
- pauseFeld(){ state='sum'; art='karriere'; zeigt=null; side='off'; ftN=0; hudWeg(); angriff(); },
+ /* Zwischen zwei Abschnitten: Halle im Hintergrund. Geht es gleich weiter, steht dort schon die nächste Szene mit dem richtigen Ballbesitz. */
+ pauseFeld(){ const S=KAR.S,da=S&&S.phase==='karte'&&!S.aus; state='sum'; art='karriere'; zeigt=null; side=da?S.side:'off'; ftN=0; hudWeg(); angriff(); vor=da?S:null; },
  /* Dreierwettbewerb und freies Werfen (dreier.js). o: {art, st, ruf, fertig(Punkte), ball(Punkte, Station), weg} */
  wett(o){ art='wett'; wett=o; state='play'; paused=false; zeigt=null; side='off'; ftN=n=mein=geg=0; gt=1; ot=aus=false; st={w:0,t:0,w3:0,t3:0,pkt:0,p:0,a:0}; $('oben').hidden=false; angriff(); if(o.ruf) rufe(...o.ruf); },
- karriere(){ art='karriere'; state='play'; paused=false; zeigt=null; ot=aus=false; $('oben').hidden=false; SPIEL.angriff(); },
- angriff(){ const S=KAR.S; state='play'; side=S.side; ftN=S.ft; foul={...S.foul}; st={}; angriff(); } };
+ karriere(){ art='karriere'; state='play'; paused=false; zeigt=null; ot=aus=false; $('oben').hidden=false; SPIEL.angriff(vor&&vor===KAR.S); },
+ angriff(steht){ const S=KAR.S; state='play'; side=S.side; ftN=S.ft; foul={...S.foul}; st={}; vor=null; steht===true?los():angriff(); } };
 /* ---------- Gegnerwahl und Statistik ---------- */
 /* Zählt eine beendete Partie. ges = Summen über alle Spiele, max = Bestwerte, spiele = die letzten 10 */
 const SP=[['pkt','Punkte'],['a','Assists'],['r','Rebounds'],['s','Steals'],['b','Blocks'],['d','Dunks'],['k','Ankle Breaker']];

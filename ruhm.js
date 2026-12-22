@@ -11,13 +11,13 @@ const RW={
  allstar:{von:18,bis:52,n:12,knapp:16,star:[20,6],duo:75,andere:[20,20],milo:[45,3,75]}, // halb Statistik, halb Image; Image der anderen: Star (Grundwert, je Klasse), übrige Spieler, Rivale (Grundwert, je Jahr, höchstens)
  dpoy:{s:3,b:3,r:.35,def:.12,ab:60}, block:{g:.35,f:.9,c:1.75},              // bester Verteidiger; Blocks der anderen je Position
  fmvp:1.08,                                                               // Finals-MVP: so viel besser als der eigene Star und der des Gegners muss man im Finale sein
- image:{mvp:4,fmvp:3,as:2,roy:2,top:2,dpoy:2,drei:3},
- punkte:{titel:12,bank:5,mvp:12,fmvp:8,as:3,roy:4,top:4,dpoy:4,meilen:3,treue:5}, hof:50, unsterblich:100,
+ image:{mvp:4,fmvp:3,as:2,roy:2,top:2,dpoy:2,drei:3,pokal:1},
+ punkte:{titel:12,bank:5,mvp:12,fmvp:8,as:3,roy:4,top:4,dpoy:4,pokal:1,meilen:3,treue:5}, hof:50, unsterblich:100,
  meilen:{pkt:[3000,6000,9000,12000],a:[1000,2000,3000,4000],s:[300,600,900,1200]}, treue:5,
  alter:{ab:31,ath:3,alt:34,ath2:5,def:2,lern:1,spiel:.04,training:.1}, erfahrung:[32,1.1], // Abzug je Saison; so viel lernt man noch dazu; ab diesem Alter größeres grünes Feld in der Crunch Time
  ende:{frei:33,max:40}, legende:{lang:8,treue:5,liebling:70,titel:1,image:60},
  dreier:{stationen:5,baelle:5,zeit:60,n:7}};
-const EHREN=[['mvp','MVP'],['fmvp','Finals-MVP'],['as','All-Star'],['roy','Rookie des Jahres'],['top','Topscorer'],['dpoy','Bester Verteidiger'],['drei','Dreierwettbewerb']], name=k=>EHREN.find(q=>q[0]===k)[1];
+const EHREN=[['mvp','MVP'],['fmvp','Finals-MVP'],['as','All-Star'],['roy','Rookie des Jahres'],['top','Topscorer'],['dpoy','Bester Verteidiger'],['drei','Dreierwettbewerb'],['pokal','Pokalsieger']], name=k=>EHREN.find(q=>q[0]===k)[1];
 const MEIL=[['pkt','Punkte'],['a','Assists'],['s','Steals']];
 const ENDEN={unsterblich:'Unsterblich',hof:'Hall of Fame',verein:'Vereinslegende',liebling:'Publikumsliebling',platz:'Freiplatz-Legende',profi:'Echter Profi'};
 
@@ -46,7 +46,7 @@ function feld(K){ const L=K.liga,z=(id,p)=>({id,name:LG.person(K,id).name,team:L
 function dreierFertig(K,n){ const L=K.liga,D=L.drei,C=A.chronik(K); if(!D||D.ich!=null) return; D.ich=n; D.platz=1+D.geg.filter(q=>q.n>n).length; D.rek=!C.wurf3||n>C.wurf3.v?1:0; if(D.rek) C.wurf3={v:n,j:L.jahr}; if(D.platz===1) gewinne(K,'drei',1); }
 
 /* ---------- Auszeichnungen ---------- */
-function gewinne(K,k,still){ const L=K.liga; L.ehren=L.ehren||{}; if(L.ehren[k]) return; L.ehren[k]=1; K.image=clamp(K.image+RW.image[k],0,100); A.moment(K,'ehre',k==='as'?'Ins All-Star-Team gewählt':k==='drei'?'Dreierwettbewerb gewonnen':name(k)+' der Saison'.repeat(k==='mvp'?1:0),null,null); if(!still&&k!=='as') (L.ehrNeu=L.ehrNeu||[]).push(k); }
+function gewinne(K,k,still){ const L=K.liga; L.ehren=L.ehren||{}; if(L.ehren[k]) return; L.ehren[k]=1; K.image=clamp(K.image+RW.image[k],0,100); A.moment(K,'ehre',k==='as'?'Ins All-Star-Team gewählt':k==='drei'?'Dreierwettbewerb gewonnen':k==='pokal'?'Pokal gewonnen':name(k)+' der Saison'.repeat(k==='mvp'?1:0),null,null); if(!still&&k!=='as') (L.ehrNeu=L.ehrNeu||[]).push(k); }
 const defWert=(s,b,r,def)=>{ const D=RW.dpoy; return D.s*s+D.b*b+D.r*r+Math.max(0,def-D.ab)*D.def; };
 function defVon(K,id){ const L=K.liga; if(id==='ich'){ const m=meine(K); return defWert(m[3],(je(L.sum,'b')+RW.block.f*.5)/2,m[2],K.werte.def)-RW.muede/4*schon(K,'dpoy'); } const w=LG.werte(K,id),p=LG.person(K,id); return defWert(w[3],RW.block[p.pos]*p.k,w[2],50+45*p.k); }
 /* Kandidaten für den Rookie des Jahres im ersten Jahr: du, der Rivale und je ein junger Spieler der schwächsten Teams */

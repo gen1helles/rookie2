@@ -21,7 +21,7 @@ Lies zuerst ENTWICKLUNG.md. Mehr ist zum Einstieg nicht nötig.
 - Balancing ohne Bild prüfen: `node dev/bots.js 300 | cut -c1-140` (ca. 15–30 s), einzeln: `node dev/bots.js Anzahl Gegner Korbleger` (0..1), Defense: `node dev/bots_def.js 300 0.6`, ohne Ball: `node dev/bots_ohne.js 300 0.3`. Gegnerteam mit `TEAM=rain` davor (ids in `TEAMS`), Halle mit `N=5` davor (eigene Screens: Bots `pick,pop,spaet`). Ganze Partien auf dem Freiplatz mit Weiterspielen: `node dev/bots_fluss.js 40 0.3`. Stufen parallel starten. Screenshots nur bei Optik-Änderungen.
 - Trefferquoten je Wert: `node dev/wurf_test.js` (dahinter die Streuung des Daumens in ms, sonst 15).
 - Karriere: `node dev/karriere_test.js 10 mittel` (gut, mittel, schwach; mit `abbruch` dahinter wird mitten im Angriff geschlossen).
-- NBA: `node dev/nba_test.js 4 mittel 2 echt` (Anzahl, Spielstärke, Jahre, Start; `schnell` dahinter = nur Regeln, ohne gespielte Angriffe), Bildschirme `python3 dev/test_nba.py Ordner`, schneller in sechs Teilen gleichzeitig (`ablauf`, `a`, `b`, `r`, `t`, `x` dahinter, je eigener `PORT` und Ordner).
+- NBA: `node dev/nba_test.js 4 mittel 2 echt` (Anzahl, Spielstärke, Jahre, Start; `schnell` dahinter = nur Regeln, ohne gespielte Angriffe), Bildschirme `python3 dev/test_nba.py Ordner`, schneller in sieben Teilen gleichzeitig (`ablauf`, `a`, `b`, `r`, `t`, `x`, `k` dahinter, je eigener `PORT` und Ordner).
 - Lagen im Spiel als Bildfolge: `python3 dev/test_lagen.py Ordner [fb|vari|mz]` (Fastbreak, Varianten der Defense, Markenzeichen).
 - Turnier: `node dev/turnier_test.js 40 3 70` (Partien je Runde, Ausbaustufe, Gesamtwert), Bildschirme `python3 dev/test_platz.py Ordner` (Teile `bau`, `turnier`, `szene`, `ende`).
 - Ton: `python3 dev/test_ton.py Ordner` (schneidet mit und misst Pegel, 45 s).
@@ -52,6 +52,8 @@ Lies zuerst ENTWICKLUNG.md. Mehr ist zum Einstieg nicht nötig.
 | `geld.js` | Verträge, Verhandlung, Gehalt, Betreuer, Besitz, geförderte Rookies ohne Grafik, Stellwerte `GW` |
 | `platz.js`, `story_platz.js` | Freiplatz-Ausbau, Sommerturnier, Kind, nächste Karriere ohne Grafik, Stellwerte `PW`; Szenen dazu (Spoiler) |
 | `platz_ui.js`, `hof.js` | Bildschirme dazu; der ausgebaute Freiplatz in 3D (Boden, Flutlicht, Tribüne, Jugendzentrum, Denkmal, Regen) |
+| `block.js`, `angebote.js` | Topspiele, Pokal, Blockziel, Schonen, Rhythmus, Stellwerte `BW`; Angebote und Schuhkarton, Stellwerte `AW` (Spoiler); beide ohne Grafik |
+| `block_ui.js` | Bildschirme dazu |
 | `schuh.js` | Markenzeichen (Texte, Freischalten) und eigener Schuh ohne Grafik, Stellwerte `SH` |
 | `ruhm.js`, `abschied.js` | Auszeichnungen, MVP-Rennen, Vermächtnis, Alter, Karriereende ohne Grafik, Stellwerte `RW`; Texte des Abschieds (Spoiler) |
 | `ruhm_ui.js`, `sicherung.js` | Bildschirme dazu; Spielstände als Datei sichern und laden |

@@ -25,9 +25,9 @@ const Kulisse=(()=>{ let L={},lauf=0,welle=0,uhr=0,ruf=null,rufBis=0,seitRuf=9,h
  /* Alles andere, was die Halle bewegt: v>0 gut für Lukas, v<0 schlecht */
  function regung(v){ v*=fans(); v>0?Ton.jubel(v*(1+.5*spannung())):Ton.raunen(-v*(1+.6*spannung())); }
  const neu=()=>{ lauf=0; welle=0; seitRuf=9; schluss=''; }, ende=(sieg,id='')=>{ if(schluss===id&&id) return; schluss=id; schweig(); lauf=0; if((sieg?1:-1)*fans()>0){ Ton.jubel(1.5); if(L.halle) Ton.applaus(.7); welle=1.6; } else Ton.raunen(.7); };
- /* Schritte und Quietschen: Wer hart die Richtung wechselt, den hört man */
+ /* Schritte. Auf Asphalt knirscht es, wenn jemand hart die Richtung wechselt. In der Halle quietscht nichts (Wunsch von Lukas). */
  function schuhe(dt,sim,figs){ qt-=dt; const f=figs[0],h=sim.hero; if(f){ const n=Math.floor(f.ph/Math.PI+.5),sp=Math.hypot(h.vx,h.vz); if(n!==fuss){ fuss=n; if(sp>1.4&&!(h.y>.02)) Ton.tritt(Math.min(.26,.05+.03*sp),h.x*.05); } }
-  for(const p of sim.all){ let a=alt.get(p); if(!a){ alt.set(p,a={x:p.vx,z:p.vz,t:0}); continue; } a.t+=dt; if(a.t<.1) continue; const d=Math.hypot(p.vx-a.x,p.vz-a.z)*.1/a.t,vor=Math.hypot(a.x,a.z); a.x=p.vx; a.z=p.vz; a.t=0; if(qt<=0&&d>(p===h?2.1:2.4)&&vor>1.8&&!(p.y>.02)&&!(p.fall>0)&&zufall(p===h?.6:.35)){ qt=.28+Math.random()*.5; Ton.quietsch(p===h?.42:.2); } } }
+  if(L.halle) return; for(const p of sim.all){ let a=alt.get(p); if(!a){ alt.set(p,a={x:p.vx,z:p.vz,t:0}); continue; } a.t+=dt; if(a.t<.1) continue; const d=Math.hypot(p.vx-a.x,p.vz-a.z)*.1/a.t,vor=Math.hypot(a.x,a.z); a.x=p.vx; a.z=p.vz; a.t=0; if(qt<=0&&d>(p===h?2.1:2.4)&&vor>1.8&&!(p.y>.02)&&!(p.fall>0)&&zufall(p===h?.6:.35)){ qt=.28+Math.random()*.5; Ton.kies(p===h?.42:.2); } } }
  function takt(dt,l,sim,figs){ L=l; if(!Ton.ac) return; Ton.klein=!L.halle&&!L.rang; Ton.frei=!L.halle; welle=Math.max(0,welle-dt*KL.ablauf*(.5+welle)); if(L.spiel&&!L.pause) schuhe(dt,sim,figs); if(ruf&&performance.now()>rufBis) ruf=null;
   if((uhr-=dt)>0) return; uhr=.12; const b=sim.ball,s=spannung(),a=imLauf()*(lauf*fans()>0?1:-.6),im=L.spiel||L.zwischen; let menge=0,laut=0,t=.9;
   if(L.halle){ menge=im?KL.menge[0]+KL.menge[1]*s+KL.menge[2]*a:KL.menue.halle; laut=im&&L.wertung?kl(KL.laut[1]*s+KL.laut[2]*Math.max(0,a)+KL.laut[3]*Math.min(1,welle),0,1):0; if(L.spiel&&L.ft&&L.def) laut=Math.max(laut,.4); if(!L.wertung&&im) menge*=.75;

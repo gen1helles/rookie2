@@ -21,7 +21,7 @@ const werte=K=>{ const w=K.werte; return {lay:w.nah/100,mid:w.mid/100,drei:w.dre
 
 /* ---------- Eine Auszeichnung ---------- */
 function ehrung(K){ const L=K.liga,k=L.ehrNeu[0],s=k==='fmvp'?L.fin:L.sum,d=q=>s.sp?k1(s.box[q]/s.sp):'–',n=H.pokale(K)[k];
- zeige(`<h2>${H.name(k)}</h2>${n>1?`<p class="unter">Zum ${n}. Mal</p>`:''}`+zahlen(k==='dpoy'?[[d('s'),'Steals'],[d('b'),'Blocks'],[d('r'),'Rebounds']]:[[d('pkt'),'Punkte'],[d('a'),'Assists'],[d('r'),'Rebounds']])+G('Weiter','kW'),0,BILDER.bild('trophaee',K,k)); feiern(k+L.jahr,k==='mvp'||k==='fmvp'?'MVP!':k==='roy'?'Bester Rookie!':'Geschafft!'); weg('kW',()=>A.geehrt(K)); }
+ zeige(`<h2>${H.name(k)}</h2>${n>1?`<p class="unter">Zum ${n}. Mal</p>`:''}`+(k==='pokal'?`<div class="konto mitte"><b>+${R.gd.dollar(R.bl.BW.pokal[1])}</b></div>`:'')+zahlen(k==='dpoy'?[[d('s'),'Steals'],[d('b'),'Blocks'],[d('r'),'Rebounds']]:[[d('pkt'),'Punkte'],[d('a'),'Assists'],[d('r'),'Rebounds']])+G('Weiter','kW'),0,BILDER.bild('trophaee',K,k)); feiern(k+L.jahr,k==='mvp'||k==='fmvp'?'MVP!':k==='roy'?'Bester Rookie!':'Geschafft!'); weg('kW',()=>A.geehrt(K)); }
 
 /* ---------- Vitrine ---------- */
 const leiste=p=>`<div class="ruhm"><div class="bahn"><i class="${p>=RW.hof?'gelb':''}" style="width:${Math.min(100,p/RW.unsterblich*100)}%"></i><u style="left:${RW.hof/RW.unsterblich*100}%"></u></div><div><span class="${p>=RW.hof?'an':''}">Hall of Fame<b>${RW.hof}</b></span><span class="${p>=RW.unsterblich?'an':''}">Unsterblich<b>${RW.unsterblich}</b></span></div></div>`;

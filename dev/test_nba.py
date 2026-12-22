@@ -1,13 +1,14 @@
 # Prüft die Bildschirme der NBA im Browser: Schritt vom alten 0.7-Stand in die NBA, zwei echte Spiele mit Abbruch mittendrin, danach jeder Bildschirm mit einem erzeugten Spielstand.
-# Aufruf: test_nba.py [Ordner für Bilder] [ablauf|a|b|r|t|einzelne Bildschirme wie vertrag,verlaengern]. Mit dem zweiten Wort läuft nur ein Teil, dann lassen sich fünf Teile gleichzeitig starten (jeder mit eigenem PORT und Ordner). Achtung: Die Bilder zeigen die Story.
+# Aufruf: test_nba.py [Ordner für Bilder] [ablauf|a|b|r|t|x|k|einzelne Bildschirme wie vertrag,verlaengern]. Mit dem zweiten Wort läuft nur ein Teil, dann lassen sich fünf Teile gleichzeitig starten (jeder mit eigenem PORT und Ordner). Achtung: Die Bilder zeigen die Story.
 import os,sys,re,json,subprocess; sys.path.insert(0,os.path.dirname(os.path.abspath(__file__)))
 from seite import *
-from test_karriere import SPIELEN
+from test_karriere import SPIELEN,SZENE
 BR=int(os.environ.get('BREITE','412')); D=sys.argv[1] if len(sys.argv)>1 and sys.argv[1]!='-' else None; TEIL=sys.argv[2] if len(sys.argv)>2 else ''; W='vertrag,verlaengern,geld:jahr1,geld:spaeter,nba:analyst,nba:reich,angebot,szene:interview,nba:vers,nba:sponsoren,nba:mitte,block,verletzt:leicht,verletzt:schwer,pause,po,po:anp,serie,serie:titel,rueckblick,rueckblick:meister'
 RUHM='allstar:drin,allstar:knapp,dreier:vor,ehrung:mvp,ehrung:fmvp,vitrine:jung,vitrine:ruhm,vitrine:alt,vorsaison:alt,nba:tour,nba:rennen,bericht:gabe,szene:s_tour,szene:s_ende,szene:s_rede,keins,schluss,legende' # Teil r: Auszeichnungen und Karriereende. Die fünf Enden entstehen aus demselben Stand
 TRADE='trade:weg,trade:bleibt,trade:ja,trade:nein,geruecht:siege,geruecht:vertr,nba:droht,nba:mitte,nba:ex,szene:t_weg,szene:t_weg2,szene:t_wunsch,szene:t_neu,szene:t_neu2,szene:n_ex,rueckblick:meister' # Teil t: Trades und das Startbild
 NEU='schuh,nba:extra,szene:hund1,szene:hund2,szene:hund3,geld:spaeter' # Teil x: Markenzeichen, eigener Schuh, Extras
-if TEIL: W='' if TEIL=='ablauf' else NEU if TEIL=='x' else RUHM if TEIL=='r' else TRADE if TEIL=='t' else TEIL if ':' in TEIL or TEIL in RUHM.split(',') or TEIL[0]=='v' else ','.join(W.split(',')[TEIL=='b'::2])
+BLOCK='ziel:b1,ziel:b3,nba:schonbar,nba:hf,nba:f,bericht:einzug,ehrung:pokal,pause:geschont,block:geschafft,geld:saison' # Teil k: Blockziel, Pokal, Schonen, Einkaufen nach dem Block, Schuhkarton
+if TEIL: W='' if TEIL=='ablauf' else NEU if TEIL=='x' else BLOCK if TEIL=='k' else RUHM if TEIL=='r' else TRADE if TEIL=='t' else TEIL if ':' in TEIL or TEIL in RUHM.split(',') or TEIL[0]=='v' else ','.join(W.split(',')[TEIL=='b'::2])
 SCHWACH='allstar:knapp,vitrine:jung,szene:s_ende,szene:s_rede,schluss,legende'.split(',')
 def start(w,art,jahre,wo='spaet',alter='36',**env): return subprocess.Popen(['node',os.path.join(ROOT,'dev/nba_test.js'),'1',art,jahre,wo,'schnell'],env={**os.environ,'STAND':','.join(w),'ALTER':alter,**env},stdout=subprocess.PIPE,text=True) if w else None
 L=[w for w in W.split(',') if w]; r=[w for w in L if w in RUHM.split(',')]; ST={} # welche Karriere welchen Zustand schnell liefert
@@ -31,7 +32,7 @@ if TR: # seltene Fälle aus häufigen ableiten
     kop('trade:bleibt','trade:frist')['liga']['tr'].update(stand='sommer'); k=kop('szene:n_ex','szene:n_exLieb'); k['szenen'][0]='n_exLieb'; k['ex']['lieb']=1
 ALT={'v':1,'id':'x','spieler':{'name':'Test','num':'5','skin':0xc98658,'hair':'afro','hairCol':0x241a1a,'shoe':0xff5a36},'werte':dict(nah=52,mid=48,drei=50,ball=51,**{'pass':50},**{'def':47},reb=42,ath=52),'start':{},'coach':60,'team':55,'milo':12,'hype':3,'nr':8,'spiele':[{'g':'dook','m':60,'gg':50,'ot':0,'note':3,'min':25,'box':dict(pkt=14,w=10,t=6,w3=3,t3=2,fw=0,ft=0,a=4,r=3,s=1,b=0,to=2,f=1,k=0,d=0),'milo':20}]*8,'training':'drei','merk':{'pike':'privat'},'phase':'ende','szenen':[],'echo':None,'spiel':None,'bericht':None,'miloP':8,'neues':'','draft':{'mein':9,'milo':8,'liste':[],'gesehen':0},'nba':{'team':'Sacramento Kinglets','farbe':0x6b3fb0,'rang':9,'pick':9,'rolle':'Starter','milo':'San Antonio Spurts'}}
 with sync_playwright() as p:
-    b,pg,errs=open_page(p,BR,860,1); nr=0
+    b,pg,errs=open_page(p,BR,860,1); pg.set_default_timeout(8000); nr=0
     def bild(n,ganz=False,grenze=20):
         global nr
         nr+=1; worte(pg,n,140 if '_mehr' in n else grenze)
@@ -57,8 +58,10 @@ with sync_playwright() as p:
             if pg.query_selector('#kar [data-i]'): pg.click('#kar [data-i="0"]')
             elif pg.query_selector('#wK'): pg.click('#wK button:first-child')
             elif f=='geld':
-                for d in ['stab','team','wohnen','auto','klein']: pg.click('.fach[data-f=%s] summary'%d); pg.wait_for_timeout(60); d=='stab' and pg.click('[data-a=stab][value="physio:1"]'); d=='wohnen' and pg.click('[data-a=kauf]:not([disabled])'); bild('geld_'+d,grenze=99)
+                for d in ['stab','team','wohnen','auto','klein']: pg.click('.fach[data-f=%s] summary'%d); pg.wait_for_timeout(60); d=='stab' and pg.click('[data-a=stab][value="physio:1"]'); d=='auto' and pg.click('.fach[data-f=auto] [data-a=kauf]:not([disabled])'); bild('geld_'+d,grenze=99)
                 assert pg.evaluate('KAR.K.kasse.kauf&&KAR.K.kasse.stab.physio===1'); pg.click('#kW')
+            elif f=='ziel': pg.click('#z0')
+            elif s=='karte' and pg.evaluate("!KAR.S.aus&&!!KAR.S.karte"): a=pg.evaluate(SZENE); pg.click('#kW'); assert a==pg.evaluate(SZENE) and a[0]==pg.evaluate("KAR.S.side==='def'"),'Szene hinter der Karte passt nicht'
             else: pg.click('#kW')
             pg.wait_for_timeout(30)
         print('nach zwei Spielen',ph(),pg.evaluate("[KAR.K.liga.spiele,KAR.K.liga.en,KAR.K.coach]"))
@@ -87,6 +90,15 @@ with sync_playwright() as p:
         lade(K); assert ph()[0]==re.split('[: ]',w)[0],(w,ph()); bild(w); pg.evaluate(AUF); bild(w+'_mehr',True); t=pg.inner_text('#kar'); assert 'undefined' not in t and 'NaN' not in t,(w,t)
         if w=='nba:sponsoren': pg.set_viewport_size({'width':BR,'height':860}); pg.click('[data-s=stat]'); pg.click('[data-s=spons]'); bild('sponsoren'); pg.click('#kW'); pg.click('[data-s=bez]'); bild('beziehungen'); pg.click('#kW'); pg.click('#kW')
         if w=='block': pg.set_viewport_size({'width':BR,'height':860}); pg.click('#kW'); bild('block_tage'); pg.click('#wK button:first-child'); bild('block_tage2')
+        if w=='block:geschafft':
+            pg.set_viewport_size({'width':BR,'height':860}); pg.click('#kW'); bild('tage'); pg.click('#kE'); bild('laden'); assert ph()[0]=='geld'; pg.click('#kW'); assert ph()[0]=='block'; v=pg.evaluate("()=>{ const K=KAR.K; K.geld+=20000; return K.stab.physio; }"); pg.click('#kE'); pg.click('[data-o]:not([disabled])'); bild('laden_gewaehlt')
+            pg.click('.fach[data-f=stab] summary'); pg.click('[data-a=stab][value="physio:%d"]'%(0 if v else 1)); bild('laden_stab',grenze=99); pg.click('.fach[data-f=wohnen] summary'); pg.wait_for_timeout(50); bild('laden_wohnen',grenze=99)
+            pg.evaluate("KAR.K.liga.karton=null"); n=pg.evaluate('KAR.K.besitz.karton.length'); pg.click('#kK'); bild('karton_zu'); pg.click('#kW'); bild('karton_auf'); pg.click('#kW'); assert pg.evaluate('KAR.K.besitz.karton.length')==n+1 and not pg.query_selector('#kK'); pg.click('#kW'); assert ph()[0]=='block'; bild('tage_danach'); assert pg.evaluate('!!KAR.K.stab.physio')!=bool(v)
+            for i in range(3): pg.click('#wK button:first-child')
+            bild('bereit'); pg.click('#kW'); assert ph()[0]!='block'; continue
+        if w=='ziel:b1': pg.set_viewport_size({'width':BR,'height':860}); pg.click('#z1'); assert ph()[0]!='ziel'; bild('ziel_danach'); continue
+        if w=='nba:schonbar': pg.set_viewport_size({'width':BR,'height':860}); n=pg.evaluate('KAR.K.liga.nr'); pg.click('#kS'); assert ph()[0]=='pause' and pg.evaluate('KAR.K.liga.nr')==n+1; bild('geschont'); pg.click('#kW'); continue
+        if w=='ziel:b3': continue
         if w=='nba:mitte': pg.set_viewport_size({'width':BR,'height':860}); pg.click('#wK button:first-child'); bild('nba_entschieden')
         if w=='szene:interview':
             while not pg.query_selector('#kar [data-i]'): pg.click('#kW')
