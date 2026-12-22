@@ -3,8 +3,9 @@ Bis 0.6 „Rookie 2“. Repo, Webadresse und Speicherschlüssel heißen weiter r
 Basketball fürs Handy (Hochformat, Android). Vorbilder: New Star Soccer (Karriere), NBA 2K (Shot-Meter), Sprössling (Joystick).
 Artifact „Rookie 2: Freiplatz“: https://claude.ai/artifact/C5nJLnTnkmKnosQZP1rNZN (öffentlich geteilt: keine privaten Notizen darin ablegen)
 
-## Stand: Prototyp 0.15.0 (22.12.2026), TEST 1 läuft nebenher
-Neu in 0.15.0: **Einstieg für neue Spieler** (Punkte 1, 8, 9, 10 aus dem Auftrag „Freunde-Version“). Erstes Spiel ohne Menü, Vorschau beim Teilen, Startbild, Ton-Knopf, Kacheln nach und nach, Übungsszenen und Seite „Moves“. Abschnitt „Einstieg und Übungen“. `FORMAT` bleibt 4 (257 alte Stände geprüft), die Spiellogik ist bei gleichem Zufall Schritt für Schritt dieselbe wie in 0.14.
+## Stand: Prototyp 0.16.0 (23.12.2026), TEST 1 läuft nebenher
+Neu in 0.16.0: **Teilen-Karte und große Momente** (Punkte 7 und 11 aus dem Auftrag „Freunde-Version“). Abschnitt „Teilen-Karte und große Momente“. `FORMAT` bleibt 4, Spiellogik unverändert.
+0.15.0: **Einstieg für neue Spieler** (Punkte 1, 8, 9, 10 aus dem Auftrag „Freunde-Version“). Erstes Spiel ohne Menü, Vorschau beim Teilen, Startbild, Ton-Knopf, Kacheln nach und nach, Übungsszenen und Seite „Moves“. Abschnitt „Einstieg und Übungen“. `FORMAT` bleibt 4 (257 alte Stände geprüft), die Spiellogik ist bei gleichem Zufall Schritt für Schritt dieselbe wie in 0.14.
 0.14.0: **Nichts geht verloren, Fehlersuche** (Punkte 3 und 4 aus dem Auftrag „Freunde-Version“). Pause bei Anruf und App-Wechsel, Zurück-Geste, Neustart mitten in der Szene, Affentest. Abschnitt „Nichts geht verloren“. `FORMAT` bleibt 4, Stände seit 0.7 laufen weiter (412 Stände aus 23 Versionen geprüft).
 0.13.1: **Geld zwischen den Spielen** (Lukas: „jetzt“). Vor jedem Spiel einkaufen und Betreuer ändern (Kachel „Zuhause“), jederzeit in den Freiplatz einzahlen, ein Sparziel, keine Grenze für große Käufe. Abschnitte „Verträge, Geld, Zuhause“ und „Freiplatz und Sommer“. `FORMAT` bleibt 4, alte Stände laufen weiter.
 0.13.0: **Look und Atmosphäre.** Jede Halle sieht anders aus, das Publikum wächst mit der Bekanntheit, Playoffs und Finale wirken größer, Freiplatz und Zuhause folgen Tages- und Jahreszeit, Bildschirme gleiten ineinander. Abschnitt „Look und Atmosphäre“. Regeln, Schwierigkeit und `FORMAT` 4 unverändert, laufende Spiele gehen weiter.
@@ -239,6 +240,15 @@ Lukas' Auftrag „Lebendigere Saison“, Teil 2. Regeln in `ereignisse.js` (Stel
 - **Erster Eindruck**: og-Angaben in index.html, Bild `icon/vorschau.jpg` (`dev/vorschau.py`). Der Ton blendet nach dem ersten Tippen in 2,5 s ein (`SANFT` in ton.js), `#stumm` ist immer da, im Spiel unter dem Pause-Knopf.
 - Tests: `node dev/lehre_test.js`, `python3 dev/test_einstieg.py Ordner [ablauf|geraet|moves]`. In Browser-Tests kommt der Einstieg nur mit `window.__neu`.
 
+## Teilen-Karte und große Momente (seit 0.16)
+- **Karte** (`karte.js` Daten, `karte_ui.js` Bild): 1080 × 1440, JPEG. Figur im Trikot, Name, Team, Jahr, Schnitt, bestes Spiel, 3 größte Erfolge (Reihenfolge in `erfolge`), davor die beste Platzierung, im College die Draft-Prognose. Vom Karriereende steht nur „Hall of Fame“ darauf, sonst nichts aus der Story.
+- **Wo:** „Karte teilen“ in Meine Stats, am College unter „Spieler“, dazu das Symbol oben rechts nach Draft, Titel, Saison und am Karriereende. Kein eigenes Pop-up.
+- **Teilen** nur auf Antippen über das Menü des Handys, Link aus `og:url`. Kann der Browser keine Bilder teilen, bleibt „Als Bild speichern“. Es wird nichts hochgeladen.
+- **Figur als Bild** (`portraet`): zeichnet mit dem Renderer des Spiels in ein Zwischenbild. `internalFormat='RGBA8'` muss bleiben, sonst ist das Bild leer.
+- **Große Momente** (`auftritt.js`, `K.gross`): Draft, erster Siegwurf (eigener Korb, höchstens 3 Punkte Vorsprung, liegt über der Wiederholung), erste Meisterschaft (über der Pokalszene), Hall of Fame. Rund 5 s, Antippen oder Zurück überspringt. Verpasstes kommt nicht nach, der nächste passende Moment zählt als erster; „Dein erster“ steht nur da, wenn es stimmt.
+- **Klang:** `MELODIE` in ton.js, selbst erzeugt, kein Horn.
+- Test: `python3 dev/test_momente.py Ordner [karte|draft|sieg|titel|hof|ton]`. Andere Browser-Tests zeigen die Momente nur mit `window.__auftritt`.
+
 ## Nichts geht verloren (seit 0.14)
 - **Pause von selbst** (`weggeschaut` in spiel.js): App verdeckt, Anruf, anderes Fenster. Nach „Weiter“ steht die Szene noch 1,5 s (`HALT`), dabei zählt es herunter. Liegt der Finger dabei auf dem Wurf-Knopf (`pointercancel`), geht der Wurf nicht los (`absetzen` in sim.js). Zeitraffer und Draft warten im Hintergrund.
 - **Schnappschuss** (`schnapp.js`): Beim Weglegen und bei jedem Speichern im Spiel landet die ganze Szene in `rookie2_szene_1` bis `_3` (freie Partie: `rookie2_szene_frei`), höchstens 18 KB. Er gilt nur, wenn Version und Spielstand dazu passen, sonst beginnt die Szene ohne Strafe neu (`ansetzen` in karriere.js; nach einem gefallenen Korb zählt sie als beendet). Deshalb: **Im Sim-Objekt keine Funktionen ablegen und Dinge nach Werten vergleichen, nicht nach Identität.** Prüfen: `node dev/schnapp_test.js 2600`.
@@ -365,7 +375,7 @@ Lukas' Auftrag vom 22.12.2026. Alles in `ohneball.js`, Stellwerte `OB`, Aufstell
    ~~0.9.1 Verträge, Geld, Stab, Zuhause~~, ~~0.9.2 drei Spielstände~~, ~~0.9.3 aufgeräumte Oberfläche~~, ~~0.9.4 leichterer Einstieg~~, ~~0.9.5 Weiterspielen auf dem Freiplatz~~, ~~0.9.6 mehr Pässe nach draußen~~ fertig, Lukas testet.
    ~~0.10.0 Sicherung, Karriereende, Hall of Fame, Auszeichnungen, MVP-Rennen, Dreierwettbewerb~~ fertig.
    ~~0.10.1 Trades, Startbild nach Karrierestand~~, ~~0.10.2 Freiplatz, Turnier, Kind, nächste Karriere~~, ~~0.10.3 Markenzeichen, Defense, Fastbreak, Extras, eigener Schuh~~ fertig.
-   ~~0.10.4 Klang~~ fertig. Danach laut Dauerauftrag ohne Freigabe: ~~0.10.5 Blöcke, Pokal, Geld~~ fertig, ~~0.10.6 Meine Leistung zählt sichtbar~~ fertig, ~~0.10.7 Ereignisse, besondere Lagen, Testdaten~~ fertig, ~~0.11 Spielgefühl~~ fertig, ~~0.11.1 Startbildschirm und Pokal~~ fertig, ~~0.12 Abwechslung, Spielzüge, Zusammenspiel~~ fertig, **TEST 1 und 2 laufen nebenher**, Siegquote erst mit mehr Testdaten anpassen, ~~0.13 Look und Atmosphäre~~, ~~0.13.1 Geld zwischen den Spielen~~ fertig. Danach Lukas' Auftrag „1.0 Freunde-Version“, ohne Nachfragen: ~~0.14 nichts geht verloren und Fehlersuche~~ fertig, ~~0.15 Einstieg~~ fertig, 0.16 Teilen-Karte und große Momente, 1.0 Geräte, Texte, Balance.
+   ~~0.10.4 Klang~~ fertig. Danach laut Dauerauftrag ohne Freigabe: ~~0.10.5 Blöcke, Pokal, Geld~~ fertig, ~~0.10.6 Meine Leistung zählt sichtbar~~ fertig, ~~0.10.7 Ereignisse, besondere Lagen, Testdaten~~ fertig, ~~0.11 Spielgefühl~~ fertig, ~~0.11.1 Startbildschirm und Pokal~~ fertig, ~~0.12 Abwechslung, Spielzüge, Zusammenspiel~~ fertig, **TEST 1 und 2 laufen nebenher**, Siegquote erst mit mehr Testdaten anpassen, ~~0.13 Look und Atmosphäre~~, ~~0.13.1 Geld zwischen den Spielen~~ fertig. Danach Lukas' Auftrag „1.0 Freunde-Version“, ohne Nachfragen: ~~0.14 nichts geht verloren und Fehlersuche~~ fertig, ~~0.15 Einstieg~~ fertig, ~~0.16 Teilen-Karte und große Momente~~ fertig, 1.0 Geräte, Texte, Balance.
 7. ~~Fastbreak in der Halle~~ fertig (0.10.3).
 8. **1.0 Karriere** (Entscheidungen von Lukas, 22.12.2026):
    - Einzelspieler-Karriere bis in die NBA, dort bis Titel und Hall of Fame. Reiner 3-gegen-3-Streetball werde schnell langweilig.
@@ -377,6 +387,9 @@ Lukas' Auftrag vom 22.12.2026. Alles in `ohneball.js`, Stellwerte `OB`, Aufstell
 Langfristige Ideen von Lukas: eigener Rebound-Wert als Stat; Mitspieler mit eigenen Werten (auch Defense) traden und verpflichten, eigenes Team aufstellen.
 
 ## Offen
+- Fragen zu 0.16: Gefällt dir die Karte so, wie sie ankommt? Sind die großen Momente lang genug oder zu lang? Fehlt eine Stelle zum Teilen?
+- Annahmen in 0.16, die Lukas ändern kann: Der Pokalsieg zählt nicht als erster Titel (nur die Meisterschaft); wer schon Meister war, bekommt den Auftritt beim nächsten Titel; beendete Karrieren bekommen ihn nicht nachträglich.
+- Ungeprüft auf echten Geräten: Teilen mit Bild in WhatsApp, vor allem ob der Text mit dem Link dabei bleibt. Die Klänge sind nur gemessen, nicht gehört.
 - Fragen zu 0.15: Kommen Freunde ohne Hilfe durch das erste Spiel? Sind die Übungsszenen kurz genug? Erscheinen die Kacheln zum richtigen Zeitpunkt?
 - Annahmen in 0.15, die Lukas ändern kann: Punkte 1 und 2 wie beim Turnier; „Überspringen“ überspringt auch die Szene am Zaun; mehrere neue Aktionen werden nacheinander geübt; im ersten Jahr zeigt der Freiplatz keine Kachel (einzahlen geht über „Zuhause“).
 - Ungeprüft auf echten Geräten: Vorschau in WhatsApp, Cookie für die App auf dem iPhone.

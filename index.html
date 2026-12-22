@@ -158,6 +158,18 @@ input[type=text]{width:100%;min-height:48px;border:0;border-radius:14px;backgrou
 .moves i{color:var(--gelb)}.zuM{display:flex;justify-content:space-between;gap:12px;padding:12px;border-radius:14px;background:#2b286699;color:#a9a3d8;line-height:1.2}.zuM span{white-space:nowrap}.leben button{position:relative;min-height:70px;background:#2b2866;align-content:space-between;justify-items:center;padding:8px 4px 7px}.leben b{display:flex;align-items:center;justify-content:center;gap:5px;height:32px;font-size:20px;white-space:nowrap}.leben b svg{color:var(--gelb);flex:none}.leben small{white-space:nowrap}.leben .dreiB{height:28px}.leben .neu::after{content:"";position:absolute;top:7px;right:8px;width:12px;height:12px;border-radius:50%;background:var(--rot);box-shadow:0 0 0 2px #2b2866}.heimB{display:block;width:62px;height:32px;border-radius:7px;overflow:hidden}.leben .heimB svg{display:block;width:100%;height:100%}.leben .k_haus small{color:var(--gelb);font-weight:700}.spB i{display:inline-block;width:8px;height:8px;border-radius:50%;background:#ffffff3a;margin-left:3px}.spB i.an{background:var(--gelb)}
 .pokz{display:flex;align-items:center;gap:8px;background:linear-gradient(90deg,#ffd23f,#f2b01e);color:#2a1650;border-radius:12px;padding:5px 12px 5px 9px;margin-bottom:12px;font-weight:700;line-height:1.2}.pokz b{flex:1;font:italic 800 19px/1.1 Kanit,sans-serif}.pokc{display:inline-flex;align-items:center;gap:6px}.pokc svg{width:19px;height:19px}.pokB{display:grid;place-items:center;background:var(--gelb);color:#2a1650;min-width:0!important;padding:0 9px!important}.pokS{color:var(--gelb);margin-right:7px;font-style:normal}.pokS svg{width:22px;height:22px;vertical-align:-3px}
 #kar:has(.pgold){background:linear-gradient(#ffd23f,#f2b01e);color:#2a1650}#kar .pgold{color:#2a1650;text-align:center;margin-bottom:12px!important}#kar:has(.pgold) .stand *{color:#2a1650}#kar:has(.pgold) .gross{background:var(--nacht);color:var(--gelb);box-shadow:0 5px 0 #0f0d2b}.preis{display:flex;justify-content:center;align-items:center;gap:10px;margin:4px auto 14px}.preis b{font:italic 800 38px/1 Kanit,sans-serif}.preis svg{width:36px;height:36px}
+/* Große Momente (auftritt.js) und Teilen-Karte (karte_ui.js) */
+#auftritt{--farbe:#5b3fd0;position:fixed;inset:0;z-index:8;overflow:hidden;background:radial-gradient(circle at 50% 40%,var(--farbe),#1f1c4d 78%);cursor:pointer;touch-action:manipulation}#auftritt.offen,#auftritt.film{background:none}#auftritt.hof{background:radial-gradient(circle at 50% 38%,#8a6416,#2a1650 62%,#140f33)}body:has(#ein:not([hidden])) #auftritt{visibility:hidden}body:has(#auftritt:not([hidden])) #stumm{z-index:9;right:12px;top:calc(10px + env(safe-area-inset-top))}
+#auftritt .strahl{position:absolute;left:50%;top:42%;width:240vmax;height:240vmax;margin:-120vmax;background:repeating-conic-gradient(#ffffff1c 0 9deg,#0000 9deg 24deg);animation:strahl 40s linear infinite}#auftritt.hof .strahl{background:repeating-conic-gradient(#ffd23f24 0 9deg,#0000 9deg 24deg)}@keyframes strahl{to{transform:rotate(1turn)}}
+#auftritt .aufB{position:absolute;left:0;right:0;top:5%;height:70%;display:flex;justify-content:center;animation:hebe .8s .25s cubic-bezier(.2,.9,.3,1.1) both}#auftritt .aufB canvas{position:static;width:auto;height:100%;touch-action:manipulation}@keyframes hebe{from{transform:translateY(60%);opacity:0}}
+#auftritt .rahmen{left:50%;right:auto;top:12%;height:min(52%,calc(74vw*1.25));aspect-ratio:4/5;transform:translateX(-50%);animation-name:rahmen;animation-duration:1.4s;border:14px solid #ffd23f;border-radius:8px;background:radial-gradient(circle at 50% 35%,#5a4bb8,#1f1c4d);box-shadow:inset 0 0 0 5px #a8730c,0 0 0 5px #a8730c,0 0 70px #ffd23f88;overflow:hidden}#auftritt .rahmen canvas{height:112%;align-self:flex-start}@keyframes rahmen{from{transform:translateX(-50%) translateY(40px) scale(.86);opacity:0}}
+#auftritt .aufT{position:absolute;left:12px;right:12px;bottom:calc(84px + env(safe-area-inset-bottom));text-align:center;font:italic 800 20px/1 Kanit,sans-serif;color:#fff;-webkit-text-stroke:9px var(--nacht);paint-order:stroke fill}#auftritt .aufT small{display:block;font-size:26px;animation:auf .4s .3s both}#auftritt .aufT b{display:block;font-size:min(104px,calc(150vw/var(--n)));line-height:1.08;color:var(--gelb);-webkit-text-stroke-width:14px;animation:stempel .45s .95s both}#auftritt .aufT span{display:block;font-size:clamp(22px,7vw,30px);line-height:1.15;animation:auf .4s 1.5s both}#auftritt.film .aufT small{animation-delay:0s}#auftritt.film .aufT b{animation-delay:.05s}#auftritt.film .aufT span{animation-delay:.6s}#auftritt.film .aufT{bottom:calc(13% + 10px)}
+@keyframes auf{from{opacity:0;transform:translateY(16px)}}@keyframes stempel{0%{opacity:0;transform:scale(2.4) rotate(-6deg)}60%{opacity:1;transform:scale(.94) rotate(-3deg)}100%{transform:rotate(-3deg)}}#auftritt .aufT b{transform:rotate(-3deg)}
+#auftritt em{position:absolute;left:0;right:0;bottom:calc(28px + env(safe-area-inset-bottom));text-align:center;font:700 15px/1 Kanit,sans-serif;color:#fff;-webkit-text-stroke:6px var(--nacht);paint-order:stroke fill;animation:auf .4s 1.2s both}
+.flit{position:absolute;inset:0;pointer-events:none}.flit i{position:absolute;top:-24px;width:10px;height:16px;border-radius:2px;animation:flit 2.4s linear infinite both}@keyframes flit{from{transform:translateY(0) rotate(0)}to{transform:translateY(calc(100vh + 40px)) rotate(700deg)}}
+@media(prefers-reduced-motion:reduce){#auftritt *{animation:none!important}.flit{display:none}}
+.kartB{aspect-ratio:3/4;max-height:calc(86vh - 268px);margin:8px auto 4px;display:grid;place-items:center}.kartB img{height:100%;max-width:100%;border-radius:14px;box-shadow:0 0 0 3px #ffffff30;pointer-events:auto;-webkit-touch-callout:default;-webkit-user-select:auto;user-select:auto}
+.teil{position:absolute;top:14px;right:16px;width:48px;height:48px;border-radius:14px;background:#343180;color:var(--gelb);display:grid;place-items:center}#kar:has(>.teil) h2{padding-right:56px}#kar:has(>.teil) h2.mitte{padding-left:56px}#kar>.teil+h2:not(.mitte):not(:has(+p)){margin-bottom:20px}
 </style>
 </head>
 <body>
@@ -234,6 +246,7 @@ input[type=text]{width:100%;min-height:48px;border:0;border-radius:14px;backgrou
  <button class="gross" id="einZu">Fertig</button>
  <button class="leise" id="ende" hidden>Spiel abbrechen</button>
 </section>
+<div id="auftritt" role="button" aria-label="Überspringen" hidden></div>
 <div id="inst" role="dialog" aria-label="Als App installieren" hidden><div id="instI"></div></div>
 <section class="blatt" id="fazit" hidden>
  <h2 id="fTitel"></h2><p id="fText"></p><div class="zahl" id="fZahl"></div>
@@ -276,6 +289,7 @@ input[type=text]{width:100%;min-height:48px;border:0;border-radius:14px;backgrou
 <script src="story_ereignisse.js"></script>
 <script src="ereignisse.js"></script>
 <script src="atmo.js"></script>
+<script src="karte.js"></script>
 <script src="story_platz.js"></script>
 <script src="abschied.js"></script>
 <script src="figuren.js"></script>
@@ -289,6 +303,8 @@ input[type=text]{width:100%;min-height:48px;border:0;border-radius:14px;backgrou
 <script src="kulisse.js"></script>
 <script src="daten.js"></script>
 <script src="karriere_ui.js"></script>
+<script src="auftritt.js"></script>
+<script src="karte_ui.js"></script>
 <script src="zuhause.js"></script>
 <script src="bilder.js"></script>
 <script src="nba_ui.js"></script>

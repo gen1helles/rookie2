@@ -44,7 +44,7 @@ const fern=(a,b)=>Math.hypot((a>>16)-(b>>16),(a>>8&255)-(b>>8&255),(a&255)-(b&25
 function gegTrikot(t=geg(),m=K.liga&&R.ich(K)){ if(!m) return t; if(fern(t.jersey,m.jersey)>120) return t; const hell=fern(0xf2f4ff,m.jersey)>150; return {...t,jersey:hell?0xf2f4ff:0x26242e,shorts:hell?t.jersey:t.shorts,num:hell?'#26242e':'#ffffff'}; }
 
 /* ---------- Hauptmenü ---------- */
-function heim(){ clearTimeout(uhrId); clearInterval(raffT); SPIEL.menue(); frisch=Date.now(); hausZu(); kar.hidden=true; $('start').hidden=true; $('heim').hidden=false; weg=false; karten(); }
+function heim(){ AUFTRITT.weg(); clearTimeout(uhrId); clearInterval(raffT); SPIEL.menue(); frisch=Date.now(); hausZu(); kar.hidden=true; $('start').hidden=true; $('heim').hidden=false; weg=false; karten(); }
 const wo=k=>k.liga?NBAUI.kurz(k):k.phase==='ende'?k.nba.team:'College · '+Math.min(k.nr+1,R.SPIELE)+'/'+R.SPIELE;
 /* Die drei Spielstände: Antippen wählt, der große Knopf spielt. Vor der allerersten Karriere bleiben sie weg. */
 function karten(){ const b=$('kLos'),k=$('kKarte'),leer=!PL.some(p=>p.K||p.sperre); b.hidden=!!sperre||weg; b.disabled=false; b.textContent=window.EINSTIEG&&EINSTIEG.offen?EINSTIEG.knopf():!K?'Karriere starten':fremd?'Hier weiterspielen':K.ende?'Karriere ansehen':K.phase==='ende'?'Weiter in die NBA':'Karriere fortsetzen';
@@ -106,8 +106,8 @@ const fokusKlick=nimm=>{ $('fW').onclick=e=>{ const b=e.target.closest('button')
 const wertN=k=>R.WERTE.find(q=>q[0]===k)[1];
 const werteTafel=()=>'<div class="werte">'+kacheln('',(k,t)=>{ const d=K.werte[k]-(K.start[k]==null?K.werte[k]:K.start[k]); return `<div><b>${Math.floor(K.werte[k])}</b>${t}${Math.abs(d)>=.05?`<small class="${d<0?'ab':''}">${d<0?'−':'+'}${punkt(Math.abs(d))}</small>`:''}</div>`; })+'</div>';
 /* Bereich „Spieler“: L = Kacheln [Kennung, Anzeige, Name, Seite] */
-function spielerSeite(team,L){ zeige(`<div class="kopf"><div><h2>${esc(K.spieler.name)}</h2><p>${team}</p></div></div><div class="felder">${L.map(z=>`<button data-s="${z[0]}"><b>${z[1]}</b>${z[2]}</button>`).join('')}</div>`+G('Zurück','kW'),0,hintergrund());
- for(const b of kar.querySelectorAll('[data-s]')) b.onclick=()=>{ Ton.init(); Ton.klick(); L.find(z=>z[0]===b.dataset.s)[3](); }; klick('kW',weiter); }
+function spielerSeite(team,L){ zeige(KARTE.knopf()+`<div class="kopf"><div><h2>${esc(K.spieler.name)}</h2><p>${team}</p></div></div><div class="felder">${L.map(z=>`<button data-s="${z[0]}"><b>${z[1]}</b>${z[2]}</button>`).join('')}</div>`+G('Zurück','kW'),0,hintergrund());
+ for(const b of kar.querySelectorAll('[data-s]')) b.onclick=()=>{ Ton.init(); Ton.klick(); L.find(z=>z[0]===b.dataset.s)[3](); }; KARTE.hoer(K,spieler); klick('kW',weiter); }
 /* Eine Seite daraus, zurück geht es zum Bereich */
 const seite=(html,zu)=>{ zeige(html+G('Zurück','kW'),0,hintergrund()); klick('kW',zu); };
 /* Unterseiten behalten das Bild, das gerade zu sehen ist */
@@ -157,6 +157,8 @@ function spiel(){ clearInterval(raffT); const S=K.spiel; if(S.phase==='abEnde'){
 const KARUI={ params(){ const o=K.spiel&&K.spiel.ob,p=R.params(K); if(K.spiel&&K.spiel.ob!==o) sichern(); return p; }, team:gegTrikot, get S(){ return K&&K.spiel; }, get K(){ return K; }, held:()=>K&&K.spieler, koepfe:()=>!K||K.phase!=='spiel'?{A:{},B:{}}:K.liga?R.nba.koepfe(K):{A:{},B:R.plan(K).g==='dook'?{0:N.RIVALE.look}:{}}, trikot:()=>K&&K.liga?R.nba.team(K.liga.team):null,
  live(s){ if(R.live(K,s)) sichern(); }, ereignis(e,s){ const S=K.spiel,n=S.nz,v=S.note; DATEN.vorher(K); const neu=R.ereignis(K,e,s); DATEN.ereignis(K,e,s); if(neu){ sichern(); SPIEL.tafel(); if(S.nz!==n) SPIEL.bewertung(R.NOTE(S.note),S.note-v); } }, weiter(){ if(K.spiel.phase==='feld') SPIEL.angriff(); else weiter(); },
  tafel(){ const S=K.spiel,s=SPIEL.sim; return {pkt:S.m+':'+S.g,name:'Du : '+geg().kurz,ang:R.uhrKurz(S,s&&s.lz,s&&s.zeit),pokal:pokalS(S)}; },
+ /* Erster Siegwurf der Karriere? Liefert den Text für den großen Moment oder null, war=1 merkt ihn sich. Knapp heißt wie in nba.js: höchstens 3 Punkte. */
+ siegwurf(war){ if(war){ AUFTRITT.war(K,'sieg'); return null; } const S=K&&K.spiel; return S&&AUFTRITT.neu(K,'sieg')&&S.m-S.g<=3?{oben:S.m+':'+S.g,titel:'Siegwurf!',unter:K.gross&&K.gross.neu?'Dein erster':'gegen '+geg().name}:null; },
  /* Brett zerspringt: höchstens einmal je Saison */
  brett(){ const L=K&&K.liga; if(!L||L.brett) return 0; L.brett=1; sichern(); return 1; },
  schuhWeg(){ const L=K&&K.liga; if(!L||L.barfuss) return 0; L.barfuss=1; sichern(); return 1; },
@@ -181,18 +183,19 @@ function bericht(){ const b=K.bericht;
 
 /* ---------- Draft Night ---------- */
 function draft(){
- const d=K.draft,L=d.liste; let i=0; zeige('<h2>Draft Night</h2><p class="unter" id="dT">Runde 1</p><div class="picks" id="dL"></div>'+G('Schneller','kW','leise'),0,BILDER.bild('draft',K)); let schnell=0;
+ const d=K.draft,L=d.liste; let i=0; zeige('<h2>Draft Night</h2><p class="unter" id="dT">Runde 1</p><div class="picks" id="dL"></div>'+G('Schneller','kW','leise'),0,BILDER.bild('draft',K)); let schnell=0,anruf=0;
  const zeile=q=>`<div class="${q.ich?'ich':q.milo?'milo':''}"><b>${q.n}</b><i style="background:${hex(q.f)}"></i><span>${q.ich?esc(K.spieler.name):q.wer}<small>${q.t}, ${q.ich?'Millbrook':q.von}</small></span></div>`;
  const naechster=()=>{ if(document.hidden||kar.hidden){ uhrId=setTimeout(naechster,300); return; } if(i>=L.length){ fertig(); return; } const q=L[i++]; $('dL').insertAdjacentHTML('beforeend',zeile(q)); while($('dL').children.length>14) $('dL').firstChild.remove(); $('dT').textContent=(q.n>30?'Runde 2':'Runde 1');
-  let t=schnell?90:q.n<4?800:420; if(q.ich||q.milo){ Ton.jubel(q.ich?1.4:.6); if(q.ich){ Ton.perfekt(); SPIEL.rufe('Pick '+q.n+'!',q.t,'#ffd23f'); } t=2400; } else Ton.klick(); const v=L[i]; if(v&&(v.ich||v.milo)&&!(q.ich||q.milo)) t=Math.max(t,1500); uhrId=setTimeout(naechster,t); };
- const fertig=()=>{ const n=K.nba; $('dT').textContent=n.pick?'Pick '+n.pick+': '+n.team:'Kein Pick. Aber '+n.team+' ruft an.'; const b=$('kW'); b.className='gross'; b.textContent='Weiter'; klick('kW',()=>{ R.weiter(K); sichern(); weiter(); }); };
+  let t=schnell?90:q.n<4?800:420; if(q.ich||q.milo){ if(!q.ich) Ton.jubel(.6); t=q.ich?1200:2400; } else Ton.klick(); const v=L[i]; if(v&&(v.ich||v.milo)&&!(q.ich||q.milo)) t=Math.max(t,1500); if(q.ich){ gross('Draft Night','Pick '+q.n,()=>{ uhrId=setTimeout(naechster,t); }); return; } uhrId=setTimeout(naechster,t); };
+ const gross=(oben,titel,dann)=>AUFTRITT.an({art:'draft',oben,titel,unter:K.nba.team,farbe:hex(K.nba.farbe),bild:KARTE.figur(K,{geste:'arme'}),jubel:1.4},dann);
+ const fertig=()=>{ if(!K.nba.pick&&!anruf){ anruf=1; gross('Kein Pick','NBA!',fertig); return; } const n=K.nba; $('dT').textContent=n.pick?'Pick '+n.pick+': '+n.team:'Kein Pick. Aber '+n.team+' ruft an.'; const b=$('kW'); b.className='gross'; b.textContent='Weiter'; klick('kW',()=>{ R.weiter(K); sichern(); weiter(); }); };
  klick('kW',()=>{ schnell=1; }); uhrId=setTimeout(naechster,900);
 }
 function ende(){
  const n=K.nba,s=K.spiele,d=k=>(s.reduce((a,q)=>a+q.box[k],0)/s.length).toFixed(1).replace('.',',');
- zeige(`<h2>${esc(K.spieler.name)}</h2>`+tip(`<div class="karte" style="border-color:${hex(n.farbe)}"><b>${n.team}<i>${n.pick?'Pick '+n.pick:'ungedraftet'}</i></b></div>`,`Rolle: ${n.rolle}. ${N.RIVALE.name}: ${n.milo}.`)+zahlen([[d('pkt'),'Punkte'],[d('a'),'Assists'],[d('r'),'Rebounds']])
+ zeige(KARTE.knopf()+`<h2>${esc(K.spieler.name)}</h2>`+tip(`<div class="karte" style="border-color:${hex(n.farbe)}"><b>${n.team}<i>${n.pick?'Pick '+n.pick:'ungedraftet'}</i></b></div>`,`Rolle: ${n.rolle}. ${N.RIVALE.name}: ${n.milo}.`)+zahlen([[d('pkt'),'Punkte'],[d('a'),'Assists'],[d('r'),'Rebounds']])
   +G('In die NBA','kW')+`<details class="mehr"><summary>Details</summary>${zahlen([[bilanz(),'Bilanz'],[R.NOTE(R.schnitt(K)),'Bewertung'],[Math.floor(R.gesamt(K.werte)),'Gesamt']])}<h3>Werte</h3>${werteTafel()}</details>`,0,BILDER.bild('draft',K));
- klick('kW',()=>{ R.nba.antritt(K); sichern(); weiter(); });
+ KARTE.hoer(K); klick('kW',()=>{ R.nba.antritt(K); sichern(); weiter(); });
 }
 window.KARH={rede,erstellen,tip,pfeil,punkt,zahlen,tabs,tabKlick,fokusWahl,fokusKlick,wertN,werteTafel,seite,hintergrund,ergebnis,zeige,hausZu,erben,wo:k=>wo(k),heim:()=>heim(),PL,KEYS,archiv,setze,G,klick,esc,hex,kar,weiter,sichern};
 // Das Haus endet dort, wo das Blatt beginnt

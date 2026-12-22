@@ -10,6 +10,7 @@ const GESTEN={
  schulter:{blick:1,h(g,t,by){ g[1].set(-.24+.12*Math.sin(t*13),1.4+by,.26); g[0].set(-.36,.86+by,.1); }},
  ohr:{blick:1,tief:()=>.07,neig:()=>-.14,h(g,t,by){ g[1].set(.33,1.6+by,.1); g[0].set(-.6,1.05+.06*Math.sin(t*7)+by,.2); }},
  leise:{blick:1,h(g,t,by){ g[1].set(.03,1.5+by,.36); g[0].set(-.36,.86+by,.08); }},
+ karte:{blick:1,h(g,t,by){ g[1].set(.4,.98+by,.14); g[0].set(-.33,.84+by,.1); }}, // nur für Bilder der eigenen Figur (karte_ui.js): Ball unter dem Arm
  klein:{blick:1,tief:()=>.16,h(g,t,by){ g[1].set(.46,.5+.05*Math.sin(t*9),.38); g[0].set(-.36,.92+by,.1); }} };
 /* Was zu welcher Aktion passt. w: {dunk, pts, poster, sieg, ankle, fremd (Halle ist gegen ihn)} */
 const jubelArt=w=>w.sieg?'fluegel':w.fremd?'leise':w.poster?'klein':w.dunk?'muskeln':w.pts>=3?'bogen':w.ankle?'schulter':'faust';

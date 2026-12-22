@@ -44,7 +44,7 @@ const W={zwei:.9,drei:1.3,fehlFrei:-.35,fehl:-.55,fehlEng:-.95,assist:.8,guterPa
 const X={nba:null}, MASS={ende:40,tempo:KW.tempo,basis:1,staerke:KW.staerke,streu:KW.streu}, mass=S=>S.nba?X.nba.MASS:MASS;
 const gesamt=w=>WERTE.reduce((s,[k])=>s+w[k],0)/WERTE.length;
 const plan=K=>K.liga?X.nba.plan(K):PLAN[K.nr], gegner=p=>p.nba?X.nba.team(p.g):{id:p.g,...N.COLLEGES[p.g]}, ich=K=>K.liga?X.nba.team(K.liga.team):{name:N.TEAM.name,kurz:N.TEAM.kurz};
-function neu(sp){ return {v:FORMAT,id:Date.now().toString(36)+Math.floor(Math.random()*1e6).toString(36),spieler:sp,werte:{...START},start:{...START},coach:45,team:50,milo:0,hype:0,nr:0,spiele:[],training:'drei',merk:{},phase:'szene',szenen:[...STORY.PROLOG],echo:null,spiel:null,bericht:null,miloP:8,draft:null,nba:null,kach:[]}; }
+function neu(sp){ return {v:FORMAT,id:Date.now().toString(36)+Math.floor(Math.random()*1e6).toString(36),spieler:sp,werte:{...START},start:{...START},coach:45,team:50,milo:0,hype:0,nr:0,spiele:[],training:'drei',merk:{},phase:'szene',szenen:[...STORY.PROLOG],echo:null,spiel:null,bericht:null,miloP:8,draft:null,nba:null,kach:[],gross:{neu:1}}; }
 
 /* ---------- Szenen ---------- */
 const auf=(v,K)=>typeof v==='function'?v(K):v;
