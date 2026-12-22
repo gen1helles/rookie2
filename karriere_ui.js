@@ -2,16 +2,19 @@
 /* Bildschirme der Karriere. Die Regeln stehen in karriere.js, das Spielfeld in spiel.js (SPIEL).
    KAR.* wird von spiel.js aufgerufen, solange ein Karrierespiel läuft. Die Bildschirme der NBA stehen in nba_ui.js (NBAUI) und bekommen ihre Bausteine über KARH. */
 {
-const $=i=>document.getElementById(i), R=KARRIERE, N=NAMEN, KEY='rookie2_karriere', ALT='rookie2_karriere_alt', esc=t=>String(t).replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';'), hex=c=>'#'+c.toString(16).padStart(6,'0'), kar=$('kar');
-let K=null, sperre='', hinweis='', bearb=null, uhrId=0;
+const $=i=>document.getElementById(i), R=KARRIERE, N=NAMEN, KEYS=['rookie2_karriere','rookie2_karriere_2','rookie2_karriere_3'], PLATZ='rookie2_karriere_platz', ALT='rookie2_karriere_alt', esc=t=>String(t).replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';'), hex=c=>'#'+c.toString(16).padStart(6,'0'), kar=$('kar');
+let K=null, sperre='', hinweis='', bearb=null, uhrId=0, platz=0, weg=false; // weg: Rückfrage vor dem Löschen ist offen
 /* ---------- Speicher ---------- */
-let roh=null; try{ roh=localStorage.getItem(KEY); }catch(e){}
-{ const d=R.lade(roh); K=d.K; if(d.zuNeu) sperre='Dein Spielstand ist neuer als diese Version. Öffne die App noch einmal mit Internet, dann lädt sie sich neu.'; else if(d.kaputt){ try{ localStorage.setItem(KEY+'_defekt',roh); }catch(e){} } }
-const sichern=()=>{ if(sperre||!K) return; try{ localStorage.setItem(KEY,JSON.stringify(K)); }catch(e){} };
-// App mitten im Angriff geschlossen: Der Angriff ist weg
-if(K&&K.spiel&&K.spiel.offen){ hinweis=R.verloren(K); sichern(); }
-// Läuft die Karriere in einem zweiten Fenster weiter, darf dieses den Stand nicht überschreiben
-addEventListener('storage',e=>{ if(e.key===KEY||e.key===null){ sperre='Die Karriere läuft in einem anderen Fenster.'; location.reload(); } });
+/* Drei getrennte Karrieren. Platz 1 behält den Schlüssel von früher, K ist immer die gewählte Karriere und PL[platz].K dasselbe Objekt. */
+const lies=k=>{ try{ return localStorage.getItem(k); }catch(e){ return null; } };
+const laden=k=>{ const roh=lies(k),d=R.lade(roh); if(d.kaputt) try{ localStorage.setItem(k+'_defekt',roh); }catch(e){} return {K:d.K,sperre:d.zuNeu?'Dieser Spielstand ist neuer als diese Version. Öffne die App noch einmal mit Internet, dann lädt sie sich neu.':''}; };
+const PL=KEYS.map(laden);
+const sichern=()=>{ if(sperre||!K) return; try{ localStorage.setItem(KEYS[platz],JSON.stringify(K)); }catch(e){} };
+function waehle(i){ platz=i; weg=false; K=PL[i].K; sperre=PL[i].sperre; hinweis=''; bearb=null; if(window.NBAUI) NBAUI.leer(); try{ localStorage.setItem(PLATZ,i); }catch(e){}
+ if(K&&K.spiel&&K.spiel.offen){ hinweis=R.verloren(K); sichern(); } } // App mitten im Angriff geschlossen: Der Angriff ist weg
+waehle(KEYS[+lies(PLATZ)]?+lies(PLATZ):0);
+// Läuft die gewählte Karriere in einem zweiten Fenster weiter, darf dieses den Stand nicht überschreiben. Die anderen Plätze werden nur neu gelesen.
+addEventListener('storage',e=>{ const i=KEYS.indexOf(e.key); if(e.key===null||i===platz){ sperre='Die Karriere läuft in einem anderen Fenster.'; location.reload(); } else if(i>=0){ PL[i]=laden(KEYS[i]); if(!$('heim').hidden) karten(); } });
 
 /* ---------- Bausteine ---------- */
 const HAUT=[0xf0c19a,0xe0aa7d,0xc98658,0x8a5638,0x7d4c31], HAAR=[0x241a1a,0x7a3b20,0xb5532a,0xd9a441], SCHUH=[0xff5a36,0xffffff,0x1cbcab,0xffd23f], FRISUR=[['band','Stirnband'],['zopf','Zopf'],['afro','Afro'],['iro','Iro'],['dutt','Dutt'],['glatze','Glatze']];
@@ -19,18 +22,26 @@ const G=(t,id,k='gross')=>`<button class="${k}" id="${id}">${t}</button>`, klick
 /* haus: Zeichnung über dem Blatt (zuhause.js), sonst sieht man den Platz */
 const hausZu=()=>{ $('haus').hidden=true; };
 const zeige=(html,klein,haus)=>{ clearTimeout(uhrId); const hz=$('haus'); hz.hidden=!haus; if(haus&&hz.stand!==haus){ hz.stand=haus; $('hausB').innerHTML=haus; } for(const i of['heim','start','ein','stats','fazit']) $(i).hidden=true; kar.innerHTML=html; kar.classList.toggle('klein',!!klein); kar.hidden=false; kar.scrollTop=0; };
-const stand=q=>(q.m>q.gg?'S ':'N ')+q.m+':'+q.gg+(q.ot?' OT':''), pickT=p=>p?'Pick '+p:'nicht gelistet', bilanz=()=>{ const s=R.siege(K); return s+'–'+(K.spiele.length-s); };
+const stand=q=>(q.m>q.gg?'S ':'N ')+q.m+':'+q.gg+(q.ot?' OT':''), pickT=p=>p?'Pick '+p:'nicht gelistet', bilanz=(k=K)=>{ const s=R.siege(k); return s+'–'+(k.spiele.length-s); };
 const col=c=>N.COLLEGES[c]||R.nba.team(c), geg=()=>R.gegner(R.plan(K));
 /* Trikot des Gegners: Sind sich die Farben zu ähnlich, spielt er in Weiß oder Dunkel */
 const fern=(a,b)=>Math.hypot((a>>16)-(b>>16),(a>>8&255)-(b>>8&255),(a&255)-(b&255));
 function gegTrikot(){ const t=geg(); if(!K.liga) return t; const m=R.ich(K); if(fern(t.jersey,m.jersey)>120) return t; const hell=fern(0xf2f4ff,m.jersey)>150; return {...t,jersey:hell?0xf2f4ff:0x26242e,shorts:hell?t.jersey:t.shorts,num:hell?'#26242e':'#ffffff'}; }
 
 /* ---------- Hauptmenü ---------- */
-function heim(){ SPIEL.menue(); hausZu(); kar.hidden=true; $('start').hidden=true; $('heim').hidden=false; const b=$('kLos'), k=$('kKarte');
- if(sperre){ k.innerHTML='<p>'+sperre+'</p>'; b.hidden=true; return; }
- b.disabled=false; if(!K){ k.innerHTML='<p>Vom Freiplatz in die NBA. Jeder Wurf zählt.</p>'; b.textContent='Karriere starten'; return; }
- const i=K.liga?NBAUI.kurz(K):K.phase==='ende'?'Draft: '+(K.nba.pick?'Pick '+K.nba.pick:'ungedraftet')+', '+K.nba.team:K.phase==='spiel'?'Mitten in Spiel '+(K.nr+1)+' gegen '+geg().name:'College, Spiel '+Math.min(K.nr+1,R.SPIELE)+' von '+R.SPIELE;
- k.innerHTML=(hinweis?'<div class="hinweis">'+hinweis+'</div>':'')+`<div class="karte" style="border-color:var(--gelb)"><b>${esc(K.spieler.name)} #${esc(K.spieler.num)}<i>${K.liga?NBAUI.bilanz(K):bilanz()}</i></b><span>${i}</span></div>`; b.textContent=K.phase==='ende'?'Weiter in die NBA':'Karriere fortsetzen'; }
+function heim(){ SPIEL.menue(); hausZu(); kar.hidden=true; $('start').hidden=true; $('heim').hidden=false; weg=false; karten(); }
+const wo=k=>k.liga?NBAUI.kurz(k):k.phase==='ende'?'Draft: '+(k.nba.pick?'Pick '+k.nba.pick:'ungedraftet')+', '+k.nba.team:k.phase==='spiel'?'Mitten in Spiel '+(k.nr+1)+' gegen '+R.gegner(R.plan(k)).name:'College, Spiel '+Math.min(k.nr+1,R.SPIELE)+' von '+R.SPIELE;
+/* Die drei Spielstände: Antippen wählt, der große Knopf spielt. Vor der allerersten Karriere bleiben sie weg. */
+function karten(){ const b=$('kLos'),k=$('kKarte'),leer=!PL.some(p=>p.K||p.sperre); b.hidden=!!sperre||weg; b.disabled=false; b.textContent=!K?'Karriere starten':K.phase==='ende'?'Weiter in die NBA':'Karriere fortsetzen';
+ if(leer){ k.innerHTML='<p>Vom Freiplatz in die NBA. Jeder Wurf zählt.</p>'; return; }
+ const karte=(p,i)=>`<div class="platz${i===platz?' an':''}"><button class="karte" data-p="${i}" aria-pressed="${i===platz}" aria-label="Spielstand ${i+1}">`+(p.K?`<b>${esc(p.K.spieler.name)} #${esc(p.K.spieler.num)}<i>${p.K.liga?NBAUI.bilanz(p.K):bilanz(p.K)}</i></b><span>${wo(p.K)}</span>`:`<span>${p.sperre||'Freier Spielstand'}</span>`)+'</button>'
+  +(i===platz&&p.K&&!sperre&&!weg?'<button class="tonne" id="kWeg" aria-label="Spielstand löschen"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 7h16M9 7V4h6v3M6 7l1 13h10l1-13M10 11v5M14 11v5"/></svg></button>':'')+'</div>';
+ k.innerHTML=(hinweis?'<div class="hinweis">'+hinweis+'</div>':'')+'<div class="plaetze" role="group" aria-label="Spielstände">'+PL.map(karte).join('')+'</div>'
+  +(weg?`<p class="mitte">${esc(K.spieler.name)} wirklich löschen? Die ganze Karriere ist dann weg.</p><div class="zwei"><button class="leise" id="kNein">Behalten</button><button class="leise rot" id="kJa">Löschen</button></div>`:'');
+ for(const q of k.querySelectorAll('[data-p]')) q.onclick=()=>{ Ton.init(); Ton.klick(); const i=+q.dataset.p; if(i!==platz){ waehle(i); heim(); } else if(weg){ weg=false; karten(); } };
+ if($('kWeg')) klick('kWeg',()=>{ weg=true; karten(); }); if(weg){ klick('kNein',()=>{ weg=false; karten(); }); klick('kJa',loesche); } }
+/* Der gelöschte Stand kommt ins Archiv (die letzten 5), im Spiel ist er weg */
+function loesche(){ try{ localStorage.removeItem(KEYS[platz]); const a=JSON.parse(lies(ALT)||'[]'); a.unshift(K); localStorage.setItem(ALT,JSON.stringify(a.slice(0,5))); }catch(e){} PL[platz].K=null; waehle(platz); heim(); }
 const COLLEGE={szene,saison,bericht,draft,ende,spiel};
 function weiter(){ hinweis=''; if(!K){ erstellen(); return; } if(K.phase!=='spiel'&&K.phase!=='bericht') SPIEL.raus(); if(K.liga&&NBAUI[K.phase]) NBAUI[K.phase](K); else COLLEGE[K.phase](); }
 
@@ -44,7 +55,7 @@ function erstellen(){
  for(const g of kar.querySelectorAll('[data-k]')) g.onclick=e=>{ const b=e.target.closest('button'); if(!b) return; Ton.klick(); s[g.dataset.k]=g.dataset.k==='hair'?b.value:+b.value; marke(); };
  $('kName').oninput=e=>{ s.name=e.target.value; }; $('kNum').oninput=e=>{ e.target.value=s.num=e.target.value.replace(/\D/g,''); if(s.num) SPIEL.zeigeHeld(s); }; marke();
  klick('kZu',heim); klick('kOk',()=>{ const n=s.name.trim(), num=s.num===''?'':String(+s.num), m=N.MITSPIELER.find(q=>q[0]===num); if(!n||!num||m){ $('kFehl').textContent=!n?'Du brauchst noch einen Namen.':m?'Die '+num+' trägt schon '+m[1]+'.':'Du brauchst noch eine Nummer.'; $('kFehl').scrollIntoView({block:'nearest'}); return; }
-  K=R.neu({name:n,num,skin:s.skin,hair:s.hair,hairCol:s.hairCol,shoe:s.shoe}); bearb=null; sichern(); try{ navigator.storage&&navigator.storage.persist&&navigator.storage.persist().catch(()=>{}); }catch(e){} SPIEL.menue(); weiter(); });
+  PL[platz].K=K=R.neu({name:n,num,skin:s.skin,hair:s.hair,hairCol:s.hairCol,shoe:s.shoe}); bearb=null; sichern(); try{ navigator.storage&&navigator.storage.persist&&navigator.storage.persist().catch(()=>{}); }catch(e){} SPIEL.menue(); weiter(); });
 }
 
 /* ---------- Szenen und Interviews ---------- */
@@ -114,14 +125,10 @@ function ende(){
  const n=K.nba,s=K.spiele,d=k=>(s.reduce((a,q)=>a+q.box[k],0)/s.length).toFixed(1).replace('.',',');
  zeige(`<h2>${esc(K.spieler.name)}</h2><p class="unter">College-Saison abgeschlossen</p><div class="karte" style="border-color:${hex(n.farbe)}"><b>${n.team}<i>${n.pick?'Pick '+n.pick:'ungedraftet'}</i></b><span>Rolle: ${n.rolle}. ${N.RIVALE.name} spielt bei den ${n.milo}.</span></div>`
   +`<div class="zahl">${[[bilanz(),'Bilanz'],[R.NOTE(R.schnitt(K)),'Bewertung'],[Math.floor(R.gesamt(K.werte)),'Gesamt'],[d('pkt'),'Punkte'],[d('a'),'Assists'],[d('r'),'Rebounds']].map(z=>`<div><b>${z[0]}</b><span>${z[1]}</span></div>`).join('')}</div>`
-  +`<h3>Deine Werte</h3><div class="werte">${kacheln('',(k,t)=>`<div><b>${Math.floor(K.werte[k])}</b>${t}</div>`)}</div>`+G('In die NBA','kW')+G('Hauptmenü','kZu','leise')+G('Neue Karriere beginnen','kN','leise'));
- klick('kW',()=>{ R.nba.antritt(K); sichern(); weiter(); }); klick('kZu',heim); neuKnopf();
+  +`<h3>Deine Werte</h3><div class="werte">${kacheln('',(k,t)=>`<div><b>${Math.floor(K.werte[k])}</b>${t}</div>`)}</div>`+G('In die NBA','kW')+G('Hauptmenü','kZu','leise'));
+ klick('kW',()=>{ R.nba.antritt(K); sichern(); weiter(); }); klick('kZu',heim);
 }
-/* Karriere aufgeben, mit Rückfrage. Der alte Stand kommt ins Archiv. */
-function neuKnopf(){ let sicher=0; klick('kN',()=>{ if(!sicher){ sicher=1; $('kN').textContent='Wirklich? Dann geht es mit einem neuen Spieler weiter'; return; }
-  try{ const a=JSON.parse(localStorage.getItem(ALT)||'[]'); a.unshift(K); localStorage.setItem(ALT,JSON.stringify(a.slice(0,5))); localStorage.removeItem(KEY); }catch(e){} K=null; SPIEL.menue(); erstellen(); });
-}
-window.KARH={mehr,fokusWahl,fokusKlick,urteil,zahlen6,hoch,besser,vertrauen,zeige,G,klick,esc,hex,kar,kacheln,weiter,sichern,heim,neuKnopf};
+window.KARH={mehr,fokusWahl,fokusKlick,urteil,zahlen6,hoch,besser,vertrauen,zeige,G,klick,esc,hex,kar,kacheln,weiter,sichern,heim};
 // Das Haus endet dort, wo das Blatt beginnt
 const hausMass=()=>{ $('haus').style.bottom=Math.max(0,innerHeight-kar.getBoundingClientRect().top-28)+'px'; }; new ResizeObserver(hausMass).observe(kar); addEventListener('resize',hausMass);
 $('hausK').onclick=()=>{ if(!K||!K.liga||K.kasse||K.sommer) return; Ton.init(); Ton.klick(); NBAUI.seiteZuhause(K); };

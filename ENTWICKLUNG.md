@@ -3,8 +3,9 @@ Bis 0.6 „Rookie 2“. Repo, Webadresse und Speicherschlüssel heißen weiter r
 Basketball fürs Handy (Hochformat, Android). Vorbilder: New Star Soccer (Karriere), NBA 2K (Shot-Meter), Sprössling (Joystick).
 Artifact „Rookie 2: Freiplatz“: https://claude.ai/artifact/C5nJLnTnkmKnosQZP1rNZN (öffentlich geteilt: keine privaten Notizen darin ablegen)
 
-## Stand: Prototyp 0.9.1 (22.12.2026)
-Neu in 0.9.1: **Verträge mit Verhandlung, Gehalt, Betreuer, Wohnungen, Autos, Schuhe, geförderte Rookies, Zuhause als Hauptbildschirm.** Beschreibung unter „Verträge, Geld, Zuhause“. Stände seit 0.7 laufen weiter (`FORMAT` bleibt 3): Das Gehalt aller bisherigen Saisons wird nachgezahlt und darf einmal sofort verteilt werden.
+## Stand: Prototyp 0.9.2 (22.12.2026)
+Neu in 0.9.2: **drei Spielstände** im Hauptmenü (Lukas will NBA und College nebeneinander testen).
+0.9.1: **Verträge mit Verhandlung, Gehalt, Betreuer, Wohnungen, Autos, Schuhe, geförderte Rookies, Zuhause als Hauptbildschirm.** Beschreibung unter „Verträge, Geld, Zuhause“. Stände seit 0.7 laufen weiter (`FORMAT` bleibt 3): Das Gehalt aller bisherigen Saisons wird nachgezahlt und darf einmal sofort verteilt werden.
 0.9.0: Beziehungen, Coach-Auftrag, Interviews, Sponsoren. 0.8.2: Werfen schwerer, Spielzüge der Gegner, weniger Text, Bewertung 1 bis 10. 0.8.1: Szenen ohne Ball. 0.8: NBA. 0.7: College, installierbare App, Name „Rookie: Legacy“ (kurz „Rookie“, Lukas will die „2“ nicht mehr).
 
 ### Freies Spiel
@@ -56,7 +57,8 @@ Seit 22.12.2026 online über GitHub Pages: https://gen1helles.github.io/rookie2/
 **Achtung, Spoiler: Die Geschichte steht in `story.js`. Lukas will überrascht werden. Wendungen nie in Antworten, PR-Texten oder hier verraten.**
 - Entscheidungen von Lukas: kein Zurück, Rivalen-Story wie in NBA 2K, Inhalt überlässt er uns. Fortschritt, Heldengeschichte, echte Folgen.
 - Dateien: `karriere.js` (Regeln, auch in Node), `karriere_ui.js` (Bildschirme), `story.js` (Szenen), `namen.js` (alle Namen). `spiel.js` ruft bei `art==='karriere'` das Objekt `KAR` auf, umgekehrt steuert die Oberfläche das Feld über `SPIEL`.
-- Spielstand: `localStorage` `rookie2_karriere`, reines JSON mit Formatnummer `v`. Ändert sich das Format, `FORMAT` erhöhen und in `lade()` umwandeln. Ein neuerer Stand wird von einer alten Version nie überschrieben. Beendete Karrieren liegen in `rookie2_karriere_alt` (letzte 5). `K.nba` (Team, Pick, Rolle) ist der Startpunkt für die NBA.
+- Drei Spielstände (seit 0.9.2): getrennte Karrieren ohne Kopieren, damit „kein Zurück“ gilt. Schlüssel `rookie2_karriere` (Platz 1, wie früher), `_2`, `_3`, gewählter Platz in `rookie2_karriere_platz`. `waehle(i)` in karriere_ui.js wechselt. Was sich ein Bildschirm nur merkt, muss `NBAUI.leer()` beim Wechsel löschen. Der Knopf „Neue Karriere beginnen“ ist weg, dafür freier Platz oder Papierkorb mit Rückfrage. Vor der ersten Karriere sieht man keine Plätze. Test: `python3 dev/test_plaetze.py`.
+- Spielstand: reines JSON mit Formatnummer `v`. Ändert sich das Format, `FORMAT` erhöhen und in `lade()` umwandeln. Ein neuerer Stand wird von einer alten Version nie überschrieben. Gelöschte Karrieren liegen in `rookie2_karriere_alt` (letzte 5). `K.nba` (Team, Pick, Rolle) ist der Startpunkt für die NBA.
 - Kein Zurück: `S.offen` steht im Spielstand, sobald ein Angriff läuft. App zu, neu geladen oder ins Menü = Angriff verloren (Offense: Ballverlust, Defense: 2 Punkte, bei einem Dreier in der Luft 3, Freiwürfe entsprechend). Solange noch keiner sich bewegt hat, kostet Schließen nichts. Pause ist jederzeit erlaubt.
 - Ablauf eines Spiels: 3 Abschnitte (ab Vertrauen 58: 4) mit je 4 Angriffen (unter 30 oder nach einem schlechten Abschnitt: 3). Dazwischen rechnet `vor()` beide Teams und die eigene Statistik hoch, abhängig von Teamstärke (`PLAN`), eigener Form im Spiel und Werten. Höchstens 6 Punkte Abstand kurz vor Schluss: Crunch Time mit 4 Angriffen. Wer zurückliegt, hat den letzten Ball. Bei Gleichstand Overtime. Fünf eigene Fouls = raus.
 - Bewertung 1,0 bis 10,0 (6,0 = Erwartung erfüllt, Saison unter 5,0 schwach, ab 7,5 überragend) aus den selbst gespielten Angriffen (`W`). Entscheidungen zählen: bedrängter Fehlwurf kostet mehr als ein freier, ein guter Pass zählt auch ohne Treffer.
@@ -175,7 +177,7 @@ Lukas' Auftrag vom 22.12.2026. Alles in `ohneball.js`, Stellwerte `OB`, Aufstell
    ~~0.8 NBA~~ fertig, Lukas testet.
    ~~0.8.1 Szenen ohne Ball~~, ~~0.8.2 College-Feedback~~ fertig, Lukas testet.
    ~~0.9 Beziehungen, Interviews, Sponsoren~~ fertig, Lukas testet.
-   ~~0.9.1 Verträge, Geld, Stab, Zuhause~~ fertig, Lukas testet.
+   ~~0.9.1 Verträge, Geld, Stab, Zuhause~~, ~~0.9.2 drei Spielstände~~ fertig, Lukas testet.
    Danach: 0.10 Extras (Hund bis Privatjet), Karriereende, Trades, Auszeichnungen, Hall of Fame, Markenzeichen ab Wert 90, Varianten der Gegner-Defense.
 7. Vorgemerkt: Nach Defensiv-Rebound oder Steal manchmal direkt weiterspielen (Idee Lukas). Freiplatz: Ball erst hinter die Dreierlinie, dann neuer Angriff. Halle: ab und zu ein Fastbreak in Überzahl.
 8. **1.0 Karriere** (Entscheidungen von Lukas, 22.12.2026):
@@ -188,6 +190,7 @@ Lukas' Auftrag vom 22.12.2026. Alles in `ohneball.js`, Stellwerte `OB`, Aufstell
 Langfristige Ideen von Lukas: eigener Rebound-Wert als Stat; Mitspieler mit eigenen Werten (auch Defense) traden und verpflichten, eigenes Team aufstellen.
 
 ## Offen
+- Zu 0.9.2: Findest du dich im Hauptmenü mit den drei Spielständen sofort zurecht?
 - Fragen an Lukas zu 0.9.1:
   1. Fällt dir die Wahl zwischen den Angeboten schwer, oder ist eines immer klar das beste?
   2. Ist das Geld knapp genug, dass du dich im Sommer entscheiden musst?
