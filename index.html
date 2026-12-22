@@ -101,7 +101,7 @@ input[type=text]{width:100%;min-height:48px;border:0;border-radius:14px;backgrou
 .tip{margin-bottom:12px}.tip summary{display:flex;min-height:0;gap:10px;font-weight:inherit;list-style:none}.tip summary::-webkit-details-marker{display:none}.tip summary>*:first-child{flex:1;min-width:0}.tip summary::after{content:"";flex:none;width:9px;height:9px;margin:-5px 4px 0 0;border:solid #a9a3d8;border-width:0 3px 3px 0;transform:rotate(45deg);border-radius:1px}.tip[open] summary::after{margin-top:5px;transform:rotate(225deg)}.tip .karte,.tip .neues,.tip h2,.tip .konto,.tip .stand{margin-bottom:0}.tipT{padding:9px 4px 2px;font-size:15.5px;line-height:1.35;color:#d9d3f5;text-align:left}
 .pf{display:inline-block;width:0;height:0;border:6px solid transparent;border-top:0;border-bottom:9px solid;margin-left:2px;vertical-align:1px}.pf.ab{border-top:9px solid;border-bottom:0}
 .blitz{width:12px;height:17px;vertical-align:-2px;margin-right:2px}.en{display:flex;align-items:center;gap:10px;min-height:32px}.en .blitz{color:var(--gelb);width:16px;height:22px;flex:none}.en .bahn{flex:1}.en b{font:italic 800 23px/1 Kanit,sans-serif;color:#fff;min-width:38px;text-align:right}.en>span{min-width:62px;font-weight:700}
-.chip.rot,.folgen .rot{background:var(--rot);color:#fff}.lauf{display:flex;align-items:center;gap:10px;margin-bottom:8px!important}.lauf .chip{margin:0}.zeit{text-align:center;font:italic 800 24px/1 Kanit,sans-serif;color:#d9d3f5}.zeit.heiss{color:#ff8a7a}
+.chip.rot,.folgen .rot{background:var(--rot);color:#fff}.lauf{display:flex;align-items:center;gap:10px;margin-bottom:8px!important}.lauf .chip{margin:0}.lauf>*{white-space:nowrap}#datT{display:block;width:100%;height:120px;box-sizing:border-box;border-radius:12px;padding:10px;font:500 13px/1.3 Kanit,sans-serif;user-select:text;-webkit-user-select:text}#datT[hidden]{display:none}.zeit{text-align:center;font:italic 800 24px/1 Kanit,sans-serif;color:#d9d3f5}.zeit.heiss{color:#ff8a7a}
 .wahlk.kurz button,.wahlk.wunsch b{display:flex;align-items:center;gap:14px}.wahlk.kurz span:first-child{flex:1;min-width:0}.wahlk.kurz .unterein{display:grid;justify-items:end;gap:1px;font-size:16.5px}.wahlk em{font-style:normal;color:#0a6b46;white-space:nowrap}.wahlk em.minus{color:#b3261e}.wahlk.wunsch b{justify-content:space-between}.wahlk.wunsch small{display:none}.wahlk.wunsch button[aria-pressed=true] small{display:block;margin-top:4px}.wahlk.wunsch button{min-height:50px}
 .risiko,.staerke{display:inline-flex;gap:4px;align-items:center}.risiko i,.staerke i{width:12px;height:12px;border-radius:50%;background:#2a165026}.risiko.r0 .an{background:#1f7a58}.risiko.r1 .an{background:#b87400}.risiko.r2 .an{background:#b3261e}.staerke{min-height:30px}.staerke i{background:#ffffff2e}.staerke i.an{background:var(--gelb)}.karte .reihe{display:flex;align-items:center;gap:12px;margin-top:0}.karte .reihe .staerke{display:inline-flex;margin:0 0 0 auto;min-height:20px}
 .zahl.klein b{font-size:23px;min-height:30px;display:grid;place-items:center}.echo{margin-bottom:12px}#kar .zahl+.folgen{margin-top:14px;justify-content:center}.folgen .blitz{height:15px}
@@ -123,6 +123,7 @@ input[type=text]{width:100%;min-height:48px;border:0;border-radius:14px;backgrou
 .ruhm.marke{margin-bottom:0}.ruhm.marke .bahn{display:block;margin:0}.ruhm.marke .bahn u{background:var(--gelb);box-shadow:0 0 0 2px var(--nacht)}.zahl.zweier{grid-template-columns:1fr 1fr;margin:8px auto 12px}.tab.wuensche{margin-bottom:0}.tab.wuensche button{grid-template-columns:24px 12px 1fr auto;border-radius:10px}.tab.wuensche b{font:700 15px/1 Kanit,sans-serif;color:#d9d3f5}.tab.wuensche button[aria-pressed=true]{background:var(--creme);color:#2a1650}.tab.wuensche button[aria-pressed=true] b{color:#2a1650}.fest{position:sticky;bottom:calc(-24px - env(safe-area-inset-bottom));background:var(--nacht);padding:12px 0 calc(24px + env(safe-area-inset-bottom));margin-bottom:calc(-24px - env(safe-area-inset-bottom))}.gross:disabled{opacity:.5}
 .stand small{font:700 22px/1 Kanit,sans-serif;color:#5dff9b;margin-left:8px}.liste.posten div{grid-template-columns:34px 1fr auto}.liste.gaben div{grid-template-columns:14px 1fr}.reiter.fuenfer{gap:5px}.reiter.fuenfer button{font-size:14px}.werte button:disabled{opacity:.35}#kar .felder+.gross{margin-top:14px}
 .sich{display:grid;gap:8px;margin-bottom:4px}.sich .karte{margin:0}.sich .karte em{font-style:normal;color:#ffb3a8}
+#kar .etext{font-size:22px;line-height:1.28;color:#fff;margin:0 0 14px;text-wrap:balance}.eteil{display:flex;align-items:center;gap:8px;margin-bottom:8px}.eteil .chip{margin:0}.eteil i{width:9px;height:9px;border-radius:50%;background:#ffffff3a}.eteil i.an{background:var(--gelb)}.wahlk.ereig button{min-height:62px}.wahlk.ereig .oder{display:flex;gap:8px;align-items:center}.wahlk.ereig .oder b{font:700 14px/1 Kanit,sans-serif;opacity:.75}.sp{display:inline-flex;gap:3px;margin-left:5px;vertical-align:2px}.sp i{width:7px;height:7px;border-radius:50%;background:currentColor}.chips{display:flex;flex-wrap:wrap;gap:6px;margin-top:8px}.chips .chip{margin:0;background:#1f5f4d;color:#8dffc0}.chips .chip.minus{background:#6b2b3c;color:#ffb3a8}
 .kurve{flex:1;min-width:0;height:80px}.dazu{margin:-2px 0 10px}.dazu .chip{margin:0;font-size:17px;padding:4px 12px}
 .raffer{cursor:pointer;touch-action:manipulation}.raffer .bahn{height:8px;margin:12px 0 4px}.raffer .stand b i{font-style:inherit;display:inline-block}.raffer .zahl>div{position:relative}.raffer .zahl b{transform-origin:50% 60%}.raffer .zahl em{position:absolute;left:50%;top:-6px;margin-left:18px;font:italic 800 20px/1 Kanit,sans-serif;color:#5dff9b;animation:plus .9s ease-out both}@keyframes plus{0%{opacity:0;transform:translateY(8px)}20%{opacity:1}100%{opacity:0;transform:translateY(-16px)}}.hupf{animation:hupf .32s}@keyframes hupf{35%{transform:scale(1.22)}}
 #bew{position:fixed;z-index:3;left:14px;top:calc(68px + env(safe-area-inset-top));display:flex;align-items:center;gap:8px;background:var(--gelb);color:var(--nacht);border-radius:12px;padding:5px 12px 6px;font:italic 800 24px/1 Kanit,sans-serif;pointer-events:none;opacity:0}#bew.los{animation:bew 1.7s both}#bew.auf .pf{color:#1f7a58}#bew.ab .pf{color:#b3261e}@keyframes bew{0%{opacity:0;transform:translateY(-10px)}12%,80%{opacity:1;transform:none}100%{opacity:0;transform:none}}
@@ -177,6 +178,8 @@ input[type=text]{width:100%;min-height:48px;border:0;border-radius:14px;backgrou
  <button class="leise" id="handB">Wurf-Knopf: rechts</button>
  <button class="leise" id="timB">Timing</button>
  <button class="leise" id="sichB">Spielstände sichern</button>
+ <button class="leise" id="datB">Testdaten kopieren</button>
+ <textarea id="datT" readonly hidden aria-label="Testdaten"></textarea>
  <details id="hilfe"><summary>Steuerung</summary>
  <dl class="steu">
   <dt>Daumen ziehen</dt><dd>laufen und dribbeln</dd>
@@ -226,6 +229,8 @@ input[type=text]{width:100%;min-height:48px;border:0;border-radius:14px;backgrou
 <script src="schuh.js"></script>
 <script src="angebote.js"></script>
 <script src="block.js"></script>
+<script src="story_ereignisse.js"></script>
+<script src="ereignisse.js"></script>
 <script src="story_platz.js"></script>
 <script src="abschied.js"></script>
 <script src="figuren.js"></script>
@@ -234,12 +239,14 @@ input[type=text]{width:100%;min-height:48px;border:0;border-radius:14px;backgrou
 <script src="hof.js"></script>
 <script src="ton.js"></script>
 <script src="kulisse.js"></script>
+<script src="daten.js"></script>
 <script src="karriere_ui.js"></script>
 <script src="zuhause.js"></script>
 <script src="bilder.js"></script>
 <script src="nba_ui.js"></script>
 <script src="geld_ui.js"></script>
 <script src="block_ui.js"></script>
+<script src="ereignis_ui.js"></script>
 <script src="ruhm_ui.js"></script>
 <script src="trade_ui.js"></script>
 <script src="platz_ui.js"></script>

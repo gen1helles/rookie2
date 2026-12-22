@@ -3,9 +3,10 @@ Bis 0.6 „Rookie 2“. Repo, Webadresse und Speicherschlüssel heißen weiter r
 Basketball fürs Handy (Hochformat, Android). Vorbilder: New Star Soccer (Karriere), NBA 2K (Shot-Meter), Sprössling (Joystick).
 Artifact „Rookie 2: Freiplatz“: https://claude.ai/artifact/C5nJLnTnkmKnosQZP1rNZN (öffentlich geteilt: keine privaten Notizen darin ablegen)
 
-## Stand: Prototyp 0.10.6 (22.12.2026)
-Neu in 0.10.6: **Die eigene Leistung zählt sichtbar.** Abschnitt „Form, Zeitraffer, Bewertung“. Dazu deutlichere Haltungen der Gegner-Defense, Überschriften, die allein verraten, worum es geht (All-Star-Wahl mit beiden Conferences), und ein MVP-Rennen, das zu Ranglisten und All-Stars passt. `FORMAT` ist jetzt 4: Bisherige Bewertungen werden einmal umgerechnet (`NOTEN.um`), laufende Spiele gehen weiter.
-0.10.5.1: „Weiter“ vor den Playoffs reagiert wieder. Nach Block 4 fehlte der Bildschirm mit den drei freien Tagen, ohne sie ging es nicht weiter. Festhängende Stände laufen weiter. Neuer Test: `python3 dev/test_klick.py gut 3` tippt sich durch ganze Saisons und findet Knöpfe ohne Wirkung.
+## Stand: Prototyp 0.10.7 (22.12.2026), danach TEST 1
+Neu in 0.10.7: **Ereignisse, eine Geschichte pro Saison und Spiele mit besonderer Lage**, Abschnitt „Lebendige Saison“. Der Fastbreak beginnt in fünf Lagen, und die Verteidiger verhalten sich verschieden. Das Horn kommt nur noch am Spielende und leiser (Lukas: „zu oft, nervt“). Neu in den Einstellungen: **„Testdaten kopieren“** (`daten.js`), Lukas fügt den Text im Chat ein. Alte Stände laufen weiter, `FORMAT` bleibt 4.
+0.10.6: **Die eigene Leistung zählt sichtbar.** Abschnitt „Form, Zeitraffer, Bewertung“. Dazu deutlichere Haltungen der Gegner-Defense, Überschriften, die allein verraten, worum es geht (All-Star-Wahl mit beiden Conferences), und ein MVP-Rennen, das zu Ranglisten und All-Stars passt. `FORMAT` ist jetzt 4: Bisherige Bewertungen werden einmal umgerechnet (`NOTEN.um`), laufende Spiele gehen weiter.
+0.10.5.1: „Weiter“ vor den Playoffs reagiert wieder. Seitdem gibt es `dev/test_klick.py`.
 Neu in 0.10.5: **Geld und Einkaufen nach jedem Block, Pokal, Blockziel, Schonen.** Abschnitt „Blöcke und Pokal“. Das Bild hinter der Karte vor einem Abschnitt ist genau die Szene, mit der es losgeht. Das Quietschen der Schuhe ist weg (Lukas: „schrecklich“, übriger Klang „alles super“). Alte Stände laufen weiter, `FORMAT` bleibt 3.
 0.10.4: Publikum, Jubel, neue Ballgeräusche, Menümusik. Abschnitt „Klang“.
 0.10.3.1: Die App lädt nicht mehr im Kreis. Zwei offene Fenster mit derselben Karriere laden sich nicht mehr neu und werfen sich nicht hinaus: Das ältere geht ins Hauptmenü („Hier weiterspielen“), der Stand wird nur gelesen (`storage` in `karriere_ui.js`). Ein Update lädt die Seite von selbst höchstens alle 10 Minuten neu (`selten` in `app.js`), weil GitHub kurz nach dem Hochladen mal die alte, mal die neue Version liefern kann. Test: `python3 dev/test_fenster.py`.
@@ -153,8 +154,8 @@ Regeln und Stellwerte (`PW`) in `platz.js`, Bildschirme in `platz_ui.js`, Ausseh
 - **Markenzeichen** (`MZ` in sim.js, Texte in `schuh.js`): Ein Wert ab 90 schaltet eine Aktion frei. Dreier: Logo-Dreier, 1,2 m hinter der Linie ohne Abzug für die Entfernung, nach dem ersten Treffer rückt der Gegenspieler auf. Ballhandling: zweiter Crossover direkt nach dem ersten, hinter dem Rücken. Korbleger & Dunk: Dunk auch über einen Verteidiger im Weg. Einmaliger Bildschirm (Phase `mz`), danach mit ★ unter den Werten.
 - Der Schwerpunkt zieht seitdem auch im Spiel Zuwachs zu sich (`LW.fokus`), die Summe bleibt gleich. Bots, die immer dasselbe trainieren, erreichen 90 etwa in Saison 5 bis 7.
 - **Defense** (`varianten.js`, Stellwerte `VAR`, `new Sim({vari})`): eng, absinken, doppeln, Doppeln antäuschen. Nur an der Haltung erkennbar (`d.hal`), seit 0.10.6 übertrieben gezeichnet: eng sehr tief, absinken Arme waagerecht, doppeln Sprinter-Start, antäuschen ein Arm weit vor. 45 % Lieblingsvariante des Teams (`TEAMS[].lieb`), echtes Doppeln höchstens in jedem 5. Angriff, freier Mann wechselt (`zuletzt`), gegen Stars etwas öfter.
-- **Fastbreak** (`fastbreak.js`, Stellwerte `FB`, `new Sim({brk:{art}})`): nur nach eigenem Steal oder eigenem Block, zusätzlicher Angriff (`S.fb`). Drei Lagen: allein, 2 gegen 1, Verfolger im Nacken. Danach spielt man normal weiter, wenn nichts daraus wird. Die zweite Hälfte der Halle entsteht erst dann (`Halle.lang`).
-- **Bots, Punkte je Angriff:** eng 1,2, absinken 1,0 bis 1,2, doppeln 1,2, Finte 1,15, im Mittel wie vorher. Fastbreak allein 2,0, Verfolger 1,5, 2 gegen 1 1,4.
+- **Fastbreak** (`fastbreak.js`, Stellwerte `FB`, `new Sim({brk:{art,typ}})`): nur nach eigenem Steal oder eigenem Block, zusätzlicher Angriff (`S.fb`). Seit 0.10.7 fünf Lagen (`art`): allein, Verfolger im Nacken, einer davor, 2 gegen 1, 3 gegen 2, dazu verschiedene Startplätze. `typ` ist das Verhalten des wichtigsten Verteidigers, nur an Haltung und Weg erkennbar: Mal ist der Pass am besten, mal der Pump Fake, mal der Sprint. Danach spielt man normal weiter, wenn nichts daraus wird. Prüfen: `node dev/bots_brk.js` (Lage und Verhalten gegen jede Antwort).
+- **Bots, Punkte je Angriff:** eng 1,2, absinken 1,0 bis 1,2, doppeln 1,2, Finte 1,15, im Mittel wie vorher.
 - Tests: `python3 dev/test_lagen.py Ordner [fb|vari|mz] [Art]` (Bildfolgen), `VAR=eng N=5 node dev/bots.js 300`, `BRK=jagd`, Werte mit `ST`. Bildschirme: Teil `x` in dev/test_nba.py, `BREITE=390` davor prüft eine andere Handybreite.
 
 ## Form, Zeitraffer, Bewertung (seit 0.10.6)
@@ -176,8 +177,18 @@ Lukas' Auftrag „Lebendigere Saison“, Teil 1. `block.js` (Topspiele, Pokal, R
 - **Blockziel** (`L.bz`, Phase `ziel`): vor jedem Block eins von dreien, leicht bis schwer, Belohnung verschieden. Neue Art: ein Eintrag in `ART` und in `ziel()`. Coach-Aufträge gibt es nur noch in Topspielen und Playoffs.
 - **Schonen:** Alltagsspiele unter Energie 80, höchstens 3 je Saison, Coach −3 / −5 / −7.
 - **Einkaufen** nach Block 1 bis 3: `X.gd.laden` öffnet `K.kasse` mit `saison:1`. Gehalt, Unterhalt und Betreuer laufen in vier Teilen (`oeffne` im Sommer, `zahltag` nach dem Block). Höchstens 2 große Käufe je Jahr (`L.gross`). Zwei Angebote je Pause (`L.ang`), ein Schuhkarton je Pause (`N.KARTON`, nur Optik).
-- Anschluss für die Ereignisse (0.10.7): eigene Phase in `weiter()` neben `mz` und `angebot`, nur wenn `frei`. Gewöhnlich ist ein Spiel ohne `plan[].top`.
 - Bots (25 Jahre, gut / mittel / schwach): Ziele leicht 80 bis 90 %, mittel 50 bis 70 %, schwer 30 bis 45 %; Pokalsieg in 50 / 45 / 25 % der Saisons; MVP 3 / 2 / 0. Test der Bildschirme: `python3 dev/test_nba.py Ordner k`.
+
+## Lebendige Saison (seit 0.10.7, nur NBA)
+Lukas' Auftrag „Lebendigere Saison“, Teil 2. Regeln in `ereignisse.js` (Stellwerte `ZW`), Texte in `story_ereignisse.js` (**Spoiler**), Bildschirm in `ereignis_ui.js`.
+- **Ereignis** (Phase `ereignis`, `K.er`): ein Bild, höchstens 20 Wörter, zwei Möglichkeiten mit je Vor- und Nachteil. 62 Ereignisse, keins doppelt innerhalb von 3 Saisons, passende kommen eher. Im Schnitt 6 je Saison, dazu die Geschichte in 3 Teilen: Mehr lässt „höchstens eine Unterbrechung zwischen zwei Spielen“ nicht zu.
+- **Wirkung** (`L.mods`): Wurf, Mitspieler, Gegner oder Minuten für 1 bis 3 Spiele, steht als Plättchen unter der Energie. Energie, Coach, Team, Image und Geld ändern sich sofort.
+- **Besondere Lage** (`plan[].lage`, `LAGEN`): etwa jedes zweite gewöhnliche Spiel, ein gelbes Plättchen statt der Spielnummer, Erklärung beim Antippen.
+- Neues Ereignis: Eintrag in `LISTE`, dann `node dev/nba_test.js 12 mittel 6 echt schnell` (prüft Länge, Vor- und Nachteil, Wiederholung, Rhythmus) und `python3 dev/test_ereignis.py Ordner [karten|lagen]` (alle Karten als Bild).
+- Bots, Siege je Saison (gut / mittel / schwach): 16,5 / 15 / 12,5, wie vorher.
+
+## Testdaten (seit 0.10.7)
+`daten.js` zählt still in `rookie2_testdaten`, nur auf dem Gerät, nur Summen, je Versionsreihe neu. Text mit höchstens 2.000 Zeichen: Saisons, Gegner, Ziele, Würfe, Defense-Varianten, Fastbreak, Zeitraffer, Bilder je Sekunde, Fehler, Tippen ohne Wirkung, Verweildauer. Nie Story hineinschreiben. Prüfen: `python3 dev/test_daten.py Ordner 2`.
 
 ## Klang (seit 0.10.4)
 `ton.js` spielt ab, `kulisse.js` entscheidet, was Publikum, Umgebung und Musik tun (Stellwerte `KL`; **der Code enthält Überraschungen, Lukas nichts davon verraten**). 17 Dateien in `klang/` (1,7 MB), nur CC0, gemeinfrei oder selbst erzeugt, Herkunft in `klang/LIZENZEN.txt`.
@@ -288,7 +299,7 @@ Lukas' Auftrag vom 22.12.2026. Alles in `ohneball.js`, Stellwerte `OB`, Aufstell
    ~~0.9.1 Verträge, Geld, Stab, Zuhause~~, ~~0.9.2 drei Spielstände~~, ~~0.9.3 aufgeräumte Oberfläche~~, ~~0.9.4 leichterer Einstieg~~, ~~0.9.5 Weiterspielen auf dem Freiplatz~~, ~~0.9.6 mehr Pässe nach draußen~~ fertig, Lukas testet.
    ~~0.10.0 Sicherung, Karriereende, Hall of Fame, Auszeichnungen, MVP-Rennen, Dreierwettbewerb~~ fertig.
    ~~0.10.1 Trades, Startbild nach Karrierestand~~, ~~0.10.2 Freiplatz, Turnier, Kind, nächste Karriere~~, ~~0.10.3 Markenzeichen, Defense, Fastbreak, Extras, eigener Schuh~~ fertig.
-   ~~0.10.4 Klang~~ fertig. Danach laut Dauerauftrag ohne Freigabe: ~~0.10.5 Blöcke, Pokal, Geld~~ fertig, ~~0.10.6 Meine Leistung zählt sichtbar~~ fertig, 0.10.7 Ereignisse und besondere Lagen, TEST 1, 0.11 Spielgefühl (Vibration, Netz/Ring/Brett, Zeitlupe, Jubelgesten), 0.12 Abwechslung, TEST 2, 0.13 Look und Atmosphäre, 1.0 Feinschliff.
+   ~~0.10.4 Klang~~ fertig. Danach laut Dauerauftrag ohne Freigabe: ~~0.10.5 Blöcke, Pokal, Geld~~ fertig, ~~0.10.6 Meine Leistung zählt sichtbar~~ fertig, ~~0.10.7 Ereignisse, besondere Lagen, Testdaten~~ fertig, **TEST 1 (Lukas spielt etwa 10 Minuten)**, danach Siegquote bei nur guten Szenen anpassen, 0.11 Spielgefühl (Vibration, Netz/Ring/Brett, Zeitlupe, Jubelgesten), 0.12 Abwechslung, TEST 2, 0.13 Look und Atmosphäre, 1.0 Feinschliff.
 7. ~~Fastbreak in der Halle~~ fertig (0.10.3).
 8. **1.0 Karriere** (Entscheidungen von Lukas, 22.12.2026):
    - Einzelspieler-Karriere bis in die NBA, dort bis Titel und Hall of Fame. Reiner 3-gegen-3-Streetball werde schnell langweilig.
@@ -300,6 +311,8 @@ Lukas' Auftrag vom 22.12.2026. Alles in `ohneball.js`, Stellwerte `OB`, Aufstell
 Langfristige Ideen von Lukas: eigener Rebound-Wert als Stat; Mitspieler mit eigenen Werten (auch Defense) traden und verpflichten, eigenes Team aufstellen.
 
 ## Offen
+- Fragen zu 0.10.7: Kommen die Ereignisse oft genug, ohne zu stören? Spürst du ihre Wirkung im nächsten Spiel? Entscheidest du im Fastbreak jetzt wirklich, oder reicht immer derselbe Weg?
+- Annahmen in 0.10.7, die Lukas ändern kann: 6 statt 8 Ereignisse je Saison plus 3 Teile der Geschichte; kein Ereignis in den Playoffs; die Lage ersetzt die Spielnummer in der Kopfzeile.
 - Fragen zu 0.10.6: Merkst du ohne Text, ob du heiß oder kalt bist? Erkennst du jetzt, wie die Defense steht? Gewinnst du mit guten Szenen zu sicher?
 - Annahmen in 0.10.6, die Lukas ändern kann: 6 bis 8 eigene Angriffe in Topspielen gelten für das ganze Spiel; Hall of Fame ab 75 statt 50 Punkten, Unsterblich ab 200 statt 100.
 - Offen aus 0.10.6: Als Bankspieler kommen etwa 65 % der Punkte aus gespielten Szenen, als Starter etwa 40 %, als Star etwa 30 % (Lukas will rund die Hälfte). Mehr geht nur mit mehr eigenen Angriffen oder weniger Punkten im Zeitraffer.

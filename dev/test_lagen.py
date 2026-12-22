@@ -1,4 +1,4 @@
-# Bilder zu Fastbreak, Defense-Varianten und Markenzeichen: python3 dev/test_lagen.py Ordner [fb|vari|mz]
+# Bilder zu Fastbreak, Defense-Varianten und Markenzeichen: python3 dev/test_lagen.py Ordner [fb|vari|mz|licht]
 import sys; sys.path.insert(0,__import__('os').path.dirname(__import__('os').path.abspath(__file__)))
 from seite import *
 from PIL import Image
@@ -24,7 +24,7 @@ def los(pg,ort='h5'): pg.evaluate("o=>{ __G.SV.ort=o; __G.SV.tipps=9; __G.SV.tip
 with sync_playwright() as p:
     b,pg,errs=open_page(p,dpr=1)
     if TEIL=='fb':
-        for art in sys.argv[3:] or ['allein','zwei','jagd']:
+        for art in sys.argv[3:] or ['allein','jagd','eins','zwei','drei']:
             pg.evaluate("a=>{window.brkWahl=()=>a}",art); los(pg); pg.evaluate("()=>{const s=__G.sim; s.phase='live'; s.end('miss');}"); warte(pg,'__G.sim.def'); pg.evaluate("()=>{const s=__G.sim; s.phase='live'; s.steal(s.hero);}"); warte(pg,'__G.sim.brk')
             assert pg.evaluate("!!__G.sim.brk&&!__G.sim.def"),'kein Fastbreak'
             pg.evaluate("()=>{ window.__ctl=s=>{ const h=s.hero,d=Math.hypot(h.x,h.z); if(s.mine&&!s.over){ if(d<2.6&&!h.shot) s.press(); if(h.shot&&!h.shot.done&&h.shot.mp>=.79) s.release(); } window.__k=s.phase==='live'?{x:-h.x*.05,z:-1,m:1}:null; } }")
@@ -48,4 +48,8 @@ with sync_playwright() as p:
         los(pg); pg.evaluate("()=>{ const s=__G.sim,h=s.hero; h.x=.5; h.z=8.6; s.phase='live'; let r=0,t=0; window.__ctl=s=>{ t++; window.__k=null; const h=s.hero; if(!r&&t>20){ s.press(); r=1; } if(h.shot&&!h.shot.done&&h.shot.mp>=.795) s.release(); } }"); B=[]
         for i in range(12): pg.evaluate(LAUF,14); B.append(bild(pg))
         folge(pg,'mz_logo',B); print('Logo',pg.evaluate("[__G.sim.last&&__G.sim.last.logo,__G.pts]"))
+    if TEIL=='licht': # kurzer Stromausfall
+        los(pg); pg.evaluate(LAUF,30); pg.evaluate("__G.B.finster()"); B=[]
+        for n in [6,30,60,60,60,60,60,20]: pg.evaluate(LAUF,n); B.append(bild(pg))
+        folge(pg,'licht',B,4)
     print('Fehler',errs); b.close()

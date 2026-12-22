@@ -52,7 +52,7 @@ const COLLEGE={szene,saison,bericht,draft,ende,spiel};
 /* Einmal nach dem Update auf 0.9.4: Wer mitten in einer NBA-Saison steckt, darf sie neu beginnen. Der alte Stand kommt ins Archiv. */
 function neustart(){ const L=K.liga,n=Math.floor(R.gesamt(K.werte)); zeige(`<h2>Saison neu starten?</h2><div class="stand plus"><b>${n-K.schub}</b><u class="pf"></u><b>${n}</b></div><p class="mitte">Dein Gesamtwert steigt so oder so</p>`+G('Weiterspielen','kW')+G('Saison neu starten','kN','leise'),0,ZUHAUSE.bild(K));
  klick('kW',()=>{ delete K.neustart; sichern(); weiter(); }); klick('kN',()=>{ archiv(); R.nba.neustart(K); NBAUI.leer(); sichern(); weiter(); }); }
-function weiter(){ hinweis=''; if(!K){ erstellen(); return; } if(K.neustart){ SPIEL.raus(); neustart(); return; } if(K.phase!=='spiel'&&K.phase!=='bericht') SPIEL.raus(); if(K.liga&&NBAUI[K.phase]) NBAUI[K.phase](K); else COLLEGE[K.phase](); }
+function weiter(){ hinweis=''; if(!K){ erstellen(); return; } DATEN.schirm(K); if(K.neustart){ SPIEL.raus(); neustart(); return; } if(K.phase!=='spiel'&&K.phase!=='bericht') SPIEL.raus(); if(K.liga&&NBAUI[K.phase]) NBAUI[K.phase](K); else COLLEGE[K.phase](); }
 
 /* ---------- Spieler erstellen ---------- */
 function erstellen(){
@@ -131,11 +131,11 @@ function zeitraffer(S,q,fertig){ const r=S.raffer,E=r.ev,ab=r.von[2],bis=Math.ma
  const L=K.liga; if(L&&S.ab&&!L.tier&&Math.random()<.04){ L.tier=1; sichern(); SPIEL.tier(); }
  const T0=Date.now(),B=[...kar.querySelectorAll('.zahl>div')],[mE,gE]=$('rS').children, puls=e=>{ e.classList.remove('hupf'); void e.offsetWidth; e.classList.add('hupf'); };
  const zeig=t=>{ $('rZ').textContent=R.zeitText(S,t); $('rB').style.width=100*Math.min(1,(t-ab)/Math.max(.1,bis-ab))+'%'; for(;i<E.length&&E[i][0]<=t+1e-6;i++){ const [,sie,p,art]=E[i]; if(sie) g+=p; else m+=p; if(p) puls(sie?gE:mE); if(!art) continue; const k=art-1,d=B[k]; z[k]+=k?1:p; d.firstChild.textContent=z[k]; puls(d.firstChild); const s=document.createElement('em'); s.textContent='+'+(k?1:p); d.append(s); } mE.textContent=m; gE.textContent=g; };
- let zu=0; const ende=()=>{ if(zu) return; zu=1; clearInterval(raffT); fertig(); };
- $('raf').onclick=()=>{ Ton.klick(); ende(); }; if(window.__test&&!window.__raffer){ ende(); return; }
+ let zu=0; const ende=weg=>{ if(zu) return; zu=1; DATEN.raffer(weg,(Date.now()-T0)/1000); clearInterval(raffT); fertig(); };
+ $('raf').onclick=()=>{ Ton.klick(); ende(1); }; if(window.__test&&!window.__raffer){ ende(); return; }
  zeig(ab); raffT=setInterval(()=>{ if(!$('raf')){ clearInterval(raffT); return; } const v=(Date.now()-T0)/RAFFER; if(v<1) zeig(ab+(bis-ab)*v); else if(i<E.length) zeig(bis); else if(v>1.16) ende(); },50); zeig(ab); }
 /* Zwischen zwei Abschnitten nur Spielstand und Restzeit. Ohne neue Info geht es gleich weiter. Der Auftrag steht hinter dem Spielstand. */
-function spiel(){ clearInterval(raffT); const S=K.spiel; if(S.phase==='abEnde'){ SPIEL.pauseFeld(); R.abschnitt(K); if(K.phase==='spiel') SPIEL.pauseFeld(); sichern(); return weiter(); } if(S.phase==='feld'){ hausZu(); kar.hidden=true; $('heim').hidden=true; SPIEL.karriere(); return; }
+function spiel(){ clearInterval(raffT); const S=K.spiel; if(S.phase==='abEnde'){ SPIEL.pauseFeld(); const p=R.plan(K),r=K.liga?K.liga.rolle:'Spiele'; R.abschnitt(K); if(K.phase!=='spiel') DATEN.partie(K,p,r); if(K.phase==='spiel') SPIEL.pauseFeld(); sichern(); return weiter(); } if(S.phase==='feld'){ hausZu(); kar.hidden=true; $('heim').hidden=true; SPIEL.karriere(); return; }
  const c=S.karte||{},q=geg(),auf=R.um.aufStand(S),los=()=>{ R.los(K); sichern(); weiter(); },null0=!S.aus&&!S.m&&!S.g;
  if(S.raffer&&S.raffer.ev.length){ if(!SPIEL.pausiert) SPIEL.pauseFeld(); zeitraffer(S,q,()=>{ S.raffer=null; sichern(); spiel(); }); return; }
  if(!c.spruch&&(S.aus?!c.text:null0)){ los(); return; }
@@ -143,9 +143,10 @@ function spiel(){ clearInterval(raffT); const S=K.spiel; if(S.phase==='abEnde'){
  zeige((c.spruch?zeile([K.liga?R.nba.team(K.liga.team).coach:N.COACH,c.spruch.replace(/[„“]/g,'')]):'')+(null0?'':tip(`<div class="stand"><span>${R.ich(K).name}</span><b>${S.m}:${S.g}</b><span>${q.name}</span></div>`,auf&&!S.aus&&!c.spruch?'Auftrag: '+auf.text:'','mitte')+(S.aus?'':`<p class="zeit${S.crunch?' heiss':''}">${R.uhr(S)}</p>`)+(chip?`<p class="mitte"><span class="chip rot">${chip}</span></p>`:''))+G(S.aus?'Weiter':'Aufs Feld','kW'),1);
  klick('kW',los); }
 const KARUI={ params(){ const o=K.spiel&&K.spiel.ob,p=R.params(K); if(K.spiel&&K.spiel.ob!==o) sichern(); return p; }, team:gegTrikot, get S(){ return K&&K.spiel; }, get K(){ return K; }, held:()=>K&&K.spieler, koepfe:()=>!K||K.phase!=='spiel'?{A:{},B:{}}:K.liga?R.nba.koepfe(K):{A:{},B:R.plan(K).g==='dook'?{0:N.RIVALE.look}:{}}, trikot:()=>K&&K.liga?R.nba.team(K.liga.team):null,
- live(s){ if(R.live(K,s)) sichern(); }, ereignis(e,s){ const S=K.spiel,n=S.nz,v=S.note; if(R.ereignis(K,e,s)){ sichern(); SPIEL.tafel(); if(S.nz!==n) SPIEL.bewertung(R.NOTE(S.note),S.note-v); } }, weiter(){ if(K.spiel.phase==='feld') SPIEL.angriff(); else weiter(); },
+ live(s){ if(R.live(K,s)) sichern(); }, ereignis(e,s){ const S=K.spiel,n=S.nz,v=S.note; DATEN.vorher(K); const neu=R.ereignis(K,e,s); DATEN.ereignis(K,e,s); if(neu){ sichern(); SPIEL.tafel(); if(S.nz!==n) SPIEL.bewertung(R.NOTE(S.note),S.note-v); } }, weiter(){ if(K.spiel.phase==='feld') SPIEL.angriff(); else weiter(); },
  tafel(){ const S=K.spiel,s=SPIEL.sim; return {pkt:S.m+':'+S.g,name:'Du : '+geg().kurz,ang:R.uhrKurz(S,s&&s.lz,s&&s.zeit)}; },
- weg(){ hinweis=R.verloren(K); sichern(); heim(); }, verlassen(){ hinweis=R.platz.verlassen(K); sichern(); heim(); }, heim, zurueck:weiter, weiterMenue:weiter, get offen(){ return !!(K&&K.spiel&&K.spiel.offen); } };
+ licht(){ const L=K&&K.liga; if(!L||L.licht||K.spiel.crunch||Math.random()>.015) return 0; L.licht=1; sichern(); return 1; },
+ weg(){ if(K.spiel&&K.spiel.offen) DATEN.abbruch(); hinweis=R.verloren(K); sichern(); heim(); }, verlassen(){ hinweis=R.platz.verlassen(K); sichern(); heim(); }, heim, zurueck:weiter, weiterMenue:weiter, get offen(){ return !!(K&&K.spiel&&K.spiel.offen); } };
 /* ---------- Startbild ---------- Was hinter dem Hauptmenü zu sehen ist, folgt der gewählten Karriere: Freiplatz, College, eigenes Team gegen den nächsten Gegner, Sommer, Meisterfeier, danach allein bei Nacht.
    {ort, ich, geg: Trikots, halle: Team für Bande und Fans, k: Figuren mit eigenem Aussehen, solo, feier, winter} */
 function titel(){ const d=window.__datum?new Date(window.__datum):new Date(), o={ort:'frei',k:{A:{},B:{}},winter:d.getMonth()===11&&d.getDate()>=24&&d.getDate()<=26}, T=R.nba.team; if(!K) return o; o.hof=R.platz.bild(K);

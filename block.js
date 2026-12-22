@@ -33,7 +33,7 @@ const stelle=L=>L.po?'p'+L.spiele.length:L.nr, frei=K=>{ const L=K.liga; return 
 /* ---------- Schonen ---------- nur Alltagsspiele */
 const darfSchonen=K=>{ const L=K.liga; return !L.po&&!!L.los&&L.nr<LW.spiele&&!L.plan[L.nr].top&&L.wahl<=0&&(L.schon||0)<BW.schon.max&&L.en<BW.schon.ab; }, schonCoach=K=>BW.schon.coach[Math.min(K.liga.schon||0,2)];
 function schone(K){ const L=K.liga,W=[],v=L.verl; if(!darfSchonen(K)) return; const p=A.plan(K),[m,g]=A.simuliere(L,L.team,p.g),c=schonCoach(K); X.lg.merken(K); L.schon=(L.schon||0)+1; L.aus++; X.um.aender(K,W,'coach',c,'geschont'); X.um.loese(K,W,m>g,null); if(v&&v.hurt&&--v.rest<=0) L.verl=null;
- A.energie(L,BW.schon.en); A.runde(K,m,g,null); A.nachRunde(K); L.pause={spiele:[[p.g,m,g]],rest:0,schon:1,warum:W}; K.phase='pause'; K.szenen=[]; stoere(K); }
+ A.energie(L,BW.schon.en); A.runde(K,m,g,null); A.nachRunde(K); L.pause={spiele:[[p.g,m,g]],rest:0,schon:1,warum:W}; K.phase='pause'; L.pauseNr=L.nr; K.szenen=[]; stoere(K); }
 
 /* ---------- Blockziel ---------- */
 const box=(L,k)=>k==='def'?L.sum.box.s+L.sum.box.b:L.sum.box[k], seit=(L,k)=>box(L,k)-L.bz.start[k], imBlock=L=>L.spiele.slice(L.bz.start.sp).filter(q=>!q[10]), summe=(k,e,m)=>({summe:1,ist:K=>seit(K.liga,k),text:n=>n+' '+(n===1?e:m)});

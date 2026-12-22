@@ -1,4 +1,4 @@
-// Testspieler für die Simulation (nur Entwicklung). VAR=eng|sink|doppel|finte|mix: Defense-Variante, BRK=allein|zwei|jagd: Fastbreak (Bots lauf, laufpass), ST='{"drib":.92}': Werte, beides nur mit N=5. Gegnerteam wählen: TEAM=rain node dev/bots.js 300. Halle: N=5 davor
+// Testspieler für die Simulation (nur Entwicklung). VAR=eng|sink|doppel|finte|mix: Defense-Variante, BRK=allein|jagd|eins|zwei|drei: Fastbreak (Bots lauf, laufpass), ST='{"drib":.92}': Werte, beides nur mit N=5. Gegnerteam wählen: TEAM=rain node dev/bots.js 300. Halle: N=5 davor
 const {Sim,DT,rimD,dist,hyp,clamp,rand}=require('../gegner.js'), {TEAMS}=require('../gegner.js'), {variWahl}=require('../varianten.js'), STW=JSON.parse(process.env.ST||'{}'), TM=(TEAMS.find(t=>t.id===process.env.TEAM)||TEAMS[0]).tm, FELD=process.env.N>3?{ort:'halle',n:+process.env.N}:{};
 const g=()=>{let u=0;for(let i=0;i<6;i++)u+=Math.random();return (u-3)/.707};
 const go=(s,x,z)=>{const h=s.hero,dx=x-h.x,dz=z-h.z,l=hyp(dx,dz);s.inp=l<.1?{x:0,z:0,m:0}:{x:dx/l,z:dz/l,m:1}};
@@ -24,7 +24,7 @@ function mk(name,jit){ const m={T:0}, spring=name.endsWith('+'); if(spring) name
   pop(s){ P.pick(s,1); }, spaet(s){ P.pick(s,2); }, // spaet = bleibt länger stehen, bis beide Verteidiger am Ball sind
   // Fastbreak: allein zum Korb, laufpass gibt ab, wenn der Verteidiger auf ihn geht, lauffake täuscht vor dem Ring
   lauf(s){ const h=s.hero,d=rimD(h); if(!s.mine){ go(s,1,1.5); return; } if(d<2.7||(m.T+=DT)>7) return shootNow(s); go(s,h.x*.4,.7); },
-  laufpass(s){ const B=s.brk,h=s.hero; if(!s.mine){ go(s,h.x*.4,1.5); return; } if(B&&B.m&&!m.p&&B.sagt==='ball'&&(m.w=(m.w||0)+DT)>.18){ m.p=1; s.pass(B.m.i); return; } P.lauf(s); },
+  laufpass(s){ const B=s.brk,h=s.hero; if(!s.mine){ go(s,h.x*.4,1.5); return; } const Bm=B&&B.M&&B.M[0]; if(Bm&&!m.p&&B.V[0]&&B.V[0].wo==='ball'&&(m.w=(m.w||0)+DT)>.18){ m.p=1; s.pass(Bm.i); return; } P.lauf(s); },
   lauffake(s){ const h=s.hero,d=rimD(h); m.T+=DT; if(!m.f&&d<+(process.env.FD||3.3)){ m.f=1; s.press(); m.r=m.T+.14; return; } if(m.r&&m.T>m.r){ s.release(); m.r=0; m.g=m.T; } if(m.r) return; P.lauf(s); },
   // Doppeln: sofort zum freien Mann. frei wirft, sobald er frei ist, sonst Zug
   abgeber(s){ const d=s.dp&&s.dp.d,h=s.hero; if(s.mine&&d&&(m.w=(m.w||0)+DT)>+(process.env.W||.9)&&!m.p){ m.p=1; s.pass(d.man.i); return; } m.p?go(s,h.x>0?4:-4,5.4):s.inp=s.mine&&rimD(h)<6.4?{x:0,z:0,m:0}:{x:0,z:-.7,m:.7}; },
