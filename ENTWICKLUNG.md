@@ -2,19 +2,31 @@
 Basketball fürs Handy (Hochformat, Android). Vorbilder: New Star Soccer (Karriere), NBA 2K (Shot-Meter), Sprössling (Joystick).
 Artifact „Rookie 2: Freiplatz“: https://claude.ai/artifact/C5nJLnTnkmKnosQZP1rNZN (öffentlich geteilt: keine privaten Notizen darin ablegen)
 
-## Stand: Prototyp 0.5.1, Hallentest (22.12.2026)
+## Stand: Prototyp 0.6 (22.12.2026)
 Ganze Partien: Offense und Defense im Wechsel, Spielzeit 3 bis 5 Minuten (Regler „Minuten“, Start 4). Dazu „Offense üben“ und „Defense üben“ mit je 10 Angriffen. Lukas steuert immer nur den eigenen Spieler. Sechs Gegnerteams, vier Stufen (Rookie 10, Profi 30, All-Star 60, Legende 90, **vorläufig**), Statistik über mehrere Spiele.
-Steuerung: Joystick (mitlaufend, 6 px Totzone, voll ab 20 px). Offense: Wurf halten/loslassen, antippen = Pump Fake, Mitspieler antippen oder vom Wurf-Knopf wischen = Pass, Screen-Knopf. Defense: derselbe große Knopf ist je nach Lage Steal, Block oder Rebound.
+Steuerung: Joystick (mitlaufend, 6 px Totzone, voll ab 20 px). Offense: Wurf halten/loslassen, antippen = Pump Fake, Mitspieler antippen oder vom Wurf-Knopf wischen = Pass, Screen-Knopf (mit Ball: rufen, ohne Ball: selbst stellen). Defense: derselbe große Knopf ist je nach Lage Steal, Block oder Rebound.
 
-Neu in 0.5: **Test, ob das Spiel in der Halle mit mehr Spielern übersichtlich ist, flüssig läuft und Spaß macht.** Lukas will beide Varianten ausprobieren und sich dann für das endgültige Spiel entscheiden.
-- Auswahl oben im Startmenü: Freiplatz 3 gegen 3, Halle 4 gegen 4, Halle 5 gegen 5. Gleiche Teams, Stufen und Übungen überall.
-- Halle: ein Korb, Halbfeld mit echten FIBA-Maßen (15 m breit, Dreier 6,75 m), Shot Clock 14 statt 12 Sekunden. Kamera etwas weiter weg, damit fast immer alle Spieler im Bild sind.
-- Freiplatz unverändert: 500 Szenen mit gleichem Zufall liefen in 0.4 und 0.5 gleich ab (eine wich um Millimeter ab, Rundung).
+Neu in 0.6:
+- **Eigene Screens:** Hat ein Mitspieler den Ball (oder ist der Pass unterwegs), stellt der Screen-Knopf einen Screen für ihn. Er wartet, ein blauer Ring zeigt den Platz neben seinem Verteidiger, dort steht man automatisch. Danach entscheidet der Mitspieler selbst.
+- Freiwurf aus dem Stand, nur die Fersen heben sich.
+- Wurfwerte Nah am Korb, Midrange (auch Freiwürfe) und Dreier statt Layup und Wurf. Alte Spielstände werden übernommen.
+- Halle nur noch 5 gegen 5.
+- Ruckler: gleichmäßige Bewegung bei jeder Bildrate, weniger Speichermüll, die Schärfe wird nur noch zwischen zwei Angriffen angepasst.
+- Titel „Rookie 2: Legacy“, Kurztitel „Rookie 2“, App-Icon und Manifest.
+
+Seit 22.12.2026 online über GitHub Pages: https://gen1helles.github.io/rookie2/ (jeder Merge in `main` erscheint dort automatisch).
 
 ## Sprachregel (Lukas, 22.12.2026)
 **Die Oberfläche ist deutsch. Englisch sind nur gängige, coole Basketballbegriffe, wo sie passen:** Offense, Defense, Steal, Block, Rebound, Assist, Dunk, Layup, Crossover, Ankle Breaker, Pump Fake, Screen, And-One, Tip-Off, Check Ball, Reach-In Foul, Shot Clock. Nicht: „You : Opp“, „Win/Loss“, „Practice“, „Stats“, „open“, „Early/Late“.
 
-## Feedback Lukas zu 0.5 (22.12.2026, ausführliches folgt)
+## Feedback Lukas zu 0.5 (22.12.2026)
+- **Entschieden: 5 gegen 5.** „Fühlt sich toll realistisch an“, nicht zu eng. „Ansonsten fühlt sich alles super an.“
+- Ein paar kleine Ruckler in der Halle, nicht reproduzierbar: umgesetzt in 0.6, siehe unten „Bild und Takt“.
+- Mitspielern selbst Screens stellen, sie sollen schlau reagieren: umgesetzt in 0.6.
+- Freiwurf ohne Sprung, Shooting in drei Werte teilen: umgesetzt in 0.6.
+- **Entschieden: Name „Rookie 2: Legacy“, Kurztitel „Rookie 2“.** Der Platz heißt weiter Freiplatz.
+- **Als Nächstes die Karriere:** Das Spielen allein könnte auf Dauer öde werden. Es braucht Fortschritt, eine eigene Heldengeschichte und echte Folgen guter und schlechter Entscheidungen.
+- Drive mit Pass nach außen testet er noch.
 - „Wenn der Ball ins Aus geht, sollte es schneller weitergehen, gerade stehen alle eine ganze Zeit doof rum“: umgesetzt in 0.5.1. Vorher lief der Angriff nach einem Ball im Aus bis zu 4 Sekunden weiter, dazu 1,35 s Pause.
 
 ## Feedback Lukas zu 0.3 (22.12.2026)
@@ -62,8 +74,21 @@ Neu in 0.5: **Test, ob das Spiel in der Halle mit mehr Spielern übersichtlich i
 - Richtwerte Defense, zugelassene Punkte je Angriff (Gegner 30 / 60 / 90): nur stehen 1,1 / 1,25 / 1,3, sauber mitlaufen 0,7 / 1,0 / 1,3, gezielte Steals 0,8 / 0,9 / 1,0, Steal spammen 1,0 / 0,9 / 1,1, Blocks gut getimt 0,5 / 0,6 / 0,85.
 - Richtwerte Offense, Punkte je Angriff (Gegner 30 / 60 / 90): durchziehen 0,9 / 0,75 / 0,7, durchziehen mit Rebound-Knopf 1,3 / 1,1 / 0,85, kluges Spiel 1,3 / 0,9 / 0,6. Bots mit „+“ nutzen den Rebound-Knopf. Gut getimt holt man direkt unter dem Korb etwa jeden zweiten eigenen Fehlwurf.
 
+### Eigene Screens (seit 0.6)
+- Ablauf in sim.js: `screen()` ruft ohne Ball `pick()` auf, `this.pk` ist der laufende Screen (Platz, Zeit), `pickStep` stellt Lukas hin (`hero.act='screen'`). Der Mitspieler zieht dann mit `mateZug` los, `m.dr` ist sein Zug, `this.zug` der Mitspieler, der gerade zieht. Stellwerte in `PICK`.
+- Er schätzt alle 0,09 s die erwarteten Punkte von Zug, Wurf, Pass zu Lukas und Pass zu einem anderen und nimmt das Beste. „Ball!“ geht jederzeit. Kommt er nicht durch, spielt er zurück.
+- Sein Verteidiger läuft entweder unten durch (40 %, dann ist der Wurf frei) oder hinterher (dann ist der Weg frei). Lukas' eigener Verteidiger tritt dem Ballführer entgegen (`stoppt`, dann ist Lukas frei) oder bleibt bei Lukas. Manchmal tauschen beide.
+- Timing zählt, wird aber nicht erklärt: Früh abrollen bringt eher Pässe, lange stehen eher freie Dreier des Mitspielers.
+- Trifft der Mitspieler danach selbst, steht „Screen-Assist“ da, gezählt wird es als Assist.
+- Bot-Test Halle, Punkte je Angriff Profi / All-Star: Screen und Abrollen 1,2 / 1,1, Screen und nach außen 1,2 / 1,1, lange stehen 1,1 / 1,0. Kluges Spiel ohne eigene Screens 1,1 / 0,9. Auf dem Freiplatz ist „nach außen“ mit 1,4 / 1,3 am stärksten.
+- Ohne eigenen Screen ist die Logik unverändert: je 400 Szenen Offense und Defense, Freiplatz und Halle, liefen mit gleichem Zufall in 0.5.1 und 0.6 gleich ab.
+
+### Bild und Takt (seit 0.6)
+- Die Logik rechnet 120 Schritte je Sekunde. Vorher fielen auf ein Bild mal ein, mal zwei, mal drei Schritte. Gemessen bei gleichmäßigem Lauf mit 5,2 m/s: im Bild 2,6 bis 7,8 m/s bei 60 Hz und 3,9 bis 7,8 bei 90 Hz, jetzt 5,15 bis 5,20. `zwischen()` und `zurueck()` in spiel.js zeichnen die Lage zwischen zwei Schritten, die Logik merkt davon nichts.
+- `tv()` in figuren.js liefert kurzlebige Vektoren aus einem Vorrat. Nur innerhalb von `Figur.update` benutzen und nichts davon aufheben.
+
 ### Halle und Spielerzahl (seit 0.5)
-- `new Sim({ort:'halle',n:5})`, ohne Angabe Freiplatz mit 3. Maße, freie Plätze und Aufstellungen je Ort stehen in `ORTE` (sim.js), `this.C` ist der aktuelle Ort, `this.n` die Spieler je Team. O[1], O[3], O[4] stehen außen, O[2] ist immer der Center und stellt den Screen. Auswahl im Menü: `FELDER` (spiel.js). Licht und Kamera je Ort: `ANSICHT` (buehne.js).
+- Nur 5 gegen 5, die Aufstellungen für 4 gegen 4 sind entfernt. `new Sim({ort:'halle',n:5})`, ohne Angabe Freiplatz mit 3. Maße, freie Plätze und Aufstellungen je Ort stehen in `ORTE` (sim.js), `this.C` ist der aktuelle Ort, `this.n` die Spieler je Team. O[1], O[3], O[4] stehen außen, O[2] ist immer der Center und stellt den Screen. Auswahl im Menü: `FELDER` (spiel.js). Licht und Kamera je Ort: `ANSICHT` (buehne.js).
 - Alles, was nur ab 4 gegen 4 gilt, hängt an `n>3` (`viele`). Der Freiplatz bleibt davon unberührt.
 - Verteidiger ohne Ball stehen auf der Ballseite eng und sinken auf der Gegenseite ab (`ABST`). Beim Drive helfen sie öfter als im 3 gegen 3 (`MEHR`), dadurch wird außen jemand frei: Zug zum Korb und Pass nach außen ist der wichtigste Spielzug.
 - Ringfarbe ab 4 gegen 4 rechnet die Flugzeit des Passes mit (`openness`, `NAH`). Grün ist selten, stimmt dafür: Rund drei Viertel dieser Pässe führen sofort zu einem freien Wurf.
@@ -75,9 +100,11 @@ Neu in 0.5: **Test, ob das Spiel in der Halle mit mehr Spielern übersichtlich i
 1. ~~0.2 Angriff rund machen~~ fertig (Rebound-Knopf, vier Dunks, Korblegerwert).
 2. ~~0.3 Gegner greift an, ganze Partie~~ fertig (Defense, Fouls, Free Throws, Spieluhr).
 3. ~~0.4 Partie fertig~~ fertig (Gegnerteams, Stufen, Statistik).
-4. ~~0.5 Hallentest~~ gebaut, Lukas testet. **Danach entscheidet er: 4 gegen 4 oder 5 gegen 5** (oder doch Freiplatz) als Grundlage für das endgültige Spiel.
-5. 0.6: Feedback zu 0.3, 0.4 und 0.5 umsetzen, gewählte Variante nachstellen.
-6. **1.0 Karriere** (Entscheidungen von Lukas, 22.12.2026):
+4. ~~0.5 Hallentest~~ fertig, entschieden: 5 gegen 5.
+5. ~~0.6 Eigene Screens, Wurfwerte, Freiwurf, Ruckler, Icon~~ fertig, Lukas testet.
+6. **0.7 Grundgerüst der Karriere** und App-Installation (Offline-Betrieb, `three` und Schrift als lokale Dateien).
+7. Vorgemerkt: Nach Defensiv-Rebound oder Steal manchmal direkt weiterspielen (Idee Lukas). Freiplatz: Ball erst hinter die Dreierlinie, dann neuer Angriff. Halle: ab und zu ein Fastbreak in Überzahl.
+8. **1.0 Karriere** (Entscheidungen von Lukas, 22.12.2026):
    - Einzelspieler-Karriere bis in die NBA, dort bis Titel und Hall of Fame. Reiner 3-gegen-3-Streetball werde schnell langweilig.
    - Rund 20 Spiele pro Saison. Gespielt werden Ausschnitte mit mehreren Angriffen, Offense und Defense, immer nur auf einen Korb. Eigene Leistung, Entscheidungen und Timing bestimmen die Statistik und teilweise den Ausgang. Es darf schiefgehen.
    - Hochspielen, besser werden, mehr Respekt.
@@ -87,11 +114,11 @@ Neu in 0.5: **Test, ob das Spiel in der Halle mit mehr Spielern übersichtlich i
 Langfristige Ideen von Lukas: eigener Rebound-Wert als Stat; Mitspieler mit eigenen Werten (auch Defense) traden und verpflichten, eigenes Team aufstellen.
 
 ## Offen
-- Läuft es auf dem Handy dauerhaft flüssig, auch nach 15 Minuten? Besonders die Halle mit 5 gegen 5.
-- Fragen an Lukas zu 0.5:
-  1. 4 gegen 4 oder 5 gegen 5: Bei welcher Variante behältst du den Überblick, und findest du deinen Spieler sofort?
-  2. Läuft die Halle auf deinem Handy so flüssig wie der Freiplatz?
-  3. Macht der Zug zum Korb mit Pass nach außen Spaß, oder ist es dir unter dem Korb zu eng?
+- Auf Lukas' Handy noch nicht geprüft: Sind die Ruckler weg, und bleibt es auch nach 15 Minuten flüssig?
+- Fragen an Lukas zu 0.6:
+  1. Findest du nach dem Pass rechtzeitig zum blauen Ring, oder geht es dir zu schnell?
+  2. Entscheidet dein Mitspieler nach dem Screen so, wie du es erwartest? Kommt der Ball oft genug zu dir zurück?
+  3. Läuft die Halle jetzt ruhiger?
 - Die Bots reagieren gleichmäßiger als ein Mensch. Ob sich der Gegner auf 30 zu leicht oder zu schwer anfühlt, kann nur Lukas sagen.
 - Fragen an Lukas zu 0.4:
   1. Welche Stufe ergibt für dich ein enges Spiel, und ist der Abstand zwischen den Stufen richtig?

@@ -1,4 +1,4 @@
-// Testspieler für die eigene Defense (Gegnerteam: TEAM=rain davor, Halle: N=4 oder N=5): node dev/bots_def.js Anzahl [Gegner 0..1] [nur diese, z. B. folgt,wild]
+// Testspieler für die eigene Defense (Gegnerteam: TEAM=rain davor, Halle: N=5): node dev/bots_def.js Anzahl [Gegner 0..1] [nur diese, z. B. folgt,wild]
 const {Sim,DT,rimD,dist,hyp,clamp,rand}=require('../gegner.js'), {TEAMS}=require('../gegner.js'), TM=(TEAMS.find(t=>t.id===process.env.TEAM)||TEAMS[0]).tm, FELD=process.env.N>3?{ort:'halle',n:+process.env.N}:{};
 const REAKT=.27; // Reaktionszeit eines Menschen in Sekunden
 function mk(name){ const m={q:[],p:0};
