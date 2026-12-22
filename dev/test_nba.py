@@ -7,7 +7,7 @@ BR=int(os.environ.get('BREITE','412')); D=sys.argv[1] if len(sys.argv)>1 and sys
 RUHM='allstar:drin,allstar:knapp,dreier:vor,ehrung:mvp,ehrung:fmvp,vitrine:jung,vitrine:ruhm,vitrine:alt,vorsaison:alt,nba:tour,nba:rennen,bericht:gabe,szene:s_tour,szene:s_ende,szene:s_rede,keins,schluss,legende' # Teil r: Auszeichnungen und Karriereende. Die fünf Enden entstehen aus demselben Stand
 TRADE='trade:weg,trade:bleibt,trade:ja,trade:nein,geruecht:siege,geruecht:vertr,nba:droht,nba:mitte,nba:ex,szene:t_weg,szene:t_weg2,szene:t_wunsch,szene:t_neu,szene:t_neu2,szene:n_ex,rueckblick:meister' # Teil t: Trades und das Startbild
 NEU='schuh,nba:extra,szene:hund1,szene:hund2,szene:hund3,geld:spaeter' # Teil x: Markenzeichen, eigener Schuh, Extras
-BLOCK='ziel:b1,ziel:b3,nba:schonbar,nba:hf,nba:f,bericht:einzug,ehrung:pokal,pause:geschont,block:geschafft,geld:saison' # Teil k: Blockziel, Pokal, Schonen, Einkaufen nach dem Block, Schuhkarton
+BLOCK='ziel:b1,ziel:b3,nba:schonbar,nba:hf,nba:f,bericht:einzug,ehrung:pokal,pause:geschont,block:geschafft,block:vorPo,geld:saison' # Teil k: Blockziel, Pokal, Schonen, Einkaufen nach dem Block, Schuhkarton
 if TEIL: W='' if TEIL=='ablauf' else NEU if TEIL=='x' else BLOCK if TEIL=='k' else RUHM if TEIL=='r' else TRADE if TEIL=='t' else TEIL if ':' in TEIL or TEIL in RUHM.split(',') or TEIL[0]=='v' else ','.join(W.split(',')[TEIL=='b'::2])
 SCHWACH='allstar:knapp,vitrine:jung,szene:s_ende,szene:s_rede,schluss,legende'.split(',')
 def start(w,art,jahre,wo='spaet',alter='36',**env): return subprocess.Popen(['node',os.path.join(ROOT,'dev/nba_test.js'),'1',art,jahre,wo,'schnell'],env={**os.environ,'STAND':','.join(w),'ALTER':alter,**env},stdout=subprocess.PIPE,text=True) if w else None
@@ -96,6 +96,10 @@ with sync_playwright() as p:
             pg.evaluate("KAR.K.liga.karton=null"); n=pg.evaluate('KAR.K.besitz.karton.length'); pg.click('#kK'); bild('karton_zu'); pg.click('#kW'); bild('karton_auf'); pg.click('#kW'); assert pg.evaluate('KAR.K.besitz.karton.length')==n+1 and not pg.query_selector('#kK'); pg.click('#kW'); assert ph()[0]=='block'; bild('tage_danach'); assert pg.evaluate('!!KAR.K.stab.physio')!=bool(v)
             for i in range(3): pg.click('#wK button:first-child')
             bild('bereit'); pg.click('#kW'); assert ph()[0]!='block'; continue
+        if w=='block:vorPo': # auch vor den Playoffs drei freie Tage, danach geht es weiter
+            pg.set_viewport_size({'width':BR,'height':860}); pg.click('#kW'); bild('vorPo_tage'); assert not pg.query_selector('#kE')
+            for i in range(3): pg.click('#wK button:nth-child(2)')
+            bild('vorPo_bereit'); pg.click('#kW'); assert ph()[0]!='block'; continue
         if w=='ziel:b1': pg.set_viewport_size({'width':BR,'height':860}); pg.click('#z1'); assert ph()[0]!='ziel'; bild('ziel_danach'); continue
         if w=='nba:schonbar': pg.set_viewport_size({'width':BR,'height':860}); n=pg.evaluate('KAR.K.liga.nr'); pg.click('#kS'); assert ph()[0]=='pause' and pg.evaluate('KAR.K.liga.nr')==n+1; bild('geschont'); pg.click('#kW'); continue
         if w=='ziel:b3': continue

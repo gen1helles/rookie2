@@ -91,12 +91,12 @@ function pause(K){ const p=K.liga.pause,s=p.spiele.filter(q=>q[1]>q[2]).length; 
 
 /* ---------- Nach jedem Block: erst die Tabelle, dann die freien Tage ---------- */
 function block(K){ const L=K.liga,c=L.check,zu=L.nr>=LW.spiele,pl=A.platz(L),teil='b'+L.jahr+'.'+L.nr;
- if(gesehen===teil&&!zu){ const not=(L.zahl||[]).find(e=>/zu teuer|pleite/.test(e[0])),neu=L.wirkt&&L.wirkt.length?'<div class="folgen echo">'+L.wirkt.map(t=>`<span class="${/−/.test(t)?'minus':''}">${t.replace('Energie',BLITZ)}</span>`).join('')+'</div>':'';
-  zeige(`<h2>${L.wahl>0?L.wahl+(L.wahl>1?' freie Tage':' freier Tag'):'Bereit'}</h2>`+energie(K)+(neu||'')+wahl(K)+(not?`<p class="mitte"><span class="chip rot">${not[0].replace(', Unterhalt zu teuer','').replace(', zu teuer','')}</span></p>`:'')+(L.wahl>0?'':G('Weiter','kW'))+`<button class="leise schk" id="kE"><span>Einkaufen</span><i>${U.dollar(K.geld)}</i></button>`,0,ZUHAUSE.bild(K));
-  wahlKlick(K,k=>{ k.liga.wirkt=null; block(k); }); if($('kW')) weg('kW',()=>{ echo=null; A.blockFertig(K); }); weg('kE',()=>{ echo=null; L.wirkt=null; R.gd.laden(K); }); return; }
+ if(gesehen===teil){ const not=(L.zahl||[]).find(e=>/zu teuer|pleite/.test(e[0])),neu=L.wirkt&&L.wirkt.length?'<div class="folgen echo">'+L.wirkt.map(t=>`<span class="${/−/.test(t)?'minus':''}">${t.replace('Energie',BLITZ)}</span>`).join('')+'</div>':'';
+  zeige(`<h2>${L.wahl>0?L.wahl+(L.wahl>1?' freie Tage':' freier Tag'):'Bereit'}</h2>`+energie(K)+(neu||'')+wahl(K)+(not?`<p class="mitte"><span class="chip rot">${not[0].replace(', Unterhalt zu teuer','').replace(', zu teuer','')}</span></p>`:'')+(L.wahl>0?'':G('Weiter','kW'))+(zu?drei(K):`<button class="leise schk" id="kE"><span>Einkaufen</span><i>${U.dollar(K.geld)}</i></button>`),0,ZUHAUSE.bild(K));
+  wahlKlick(K,k=>{ k.liga.wirkt=null; block(k); }); if($('kW')) weg('kW',()=>{ echo=null; A.blockFertig(K); }); if(zu) dreiKlick(K); else weg('kE',()=>{ echo=null; L.wirkt=null; R.gd.laden(K); }); return; }
  zeige(`<h2>${zu?pl<=8?'Playoffs!':'Saison vorbei':'Platz '+pl}</h2>`+tabelle(K,T(L.team).conf,1)
   +(c.von!==c.nach?tip(`<div class="karte" style="border-color:${LW.form[c.nach]>LW.form[c.von]?'#5dff9b':'#ff5a4a'}"><b><span>${c.nach} ${pfeil(LW.form[c.nach]-LW.form[c.von])}</span></b></div>`,c.text):'')+NBAUI.zielErgebnis(K)+G('Weiter','kW')+drei(K),0,BILDER.bild('ansprache',K));
- klick('kW',()=>{ if(!zu){ gesehen=teil; block(K); } else { echo=null; A.blockFertig(K); sichern(); weiter(); } }); dreiKlick(K); }
+ klick('kW',()=>{ if(!zu||L.wahl>0){ gesehen=teil; block(K); } else { echo=null; A.blockFertig(K); sichern(); weiter(); } }); dreiKlick(K); }
 
 /* ---------- Playoffs ---------- */
 const punkte=(I,z)=>'<div class="pkte">'+Array.from({length:z},(_,i)=>`<i class="${i<I.s?'s':''}"></i>`).join('')+'<span style="width:14px"></span>'+Array.from({length:z},(_,i)=>`<i class="${i<I.n?'n':''}"></i>`).join('')+'</div>';
