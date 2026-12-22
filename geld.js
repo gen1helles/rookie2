@@ -1,0 +1,112 @@
+'use strict';
+/* Geld (NBA), ohne Grafik: Verträge, Verhandlung, Gehalt, Betreuerstab, Zuhause, Autos, Schuhe, geförderte Rookies. Alle Beträge in Tausend Dollar.
+   K.geld: Konto. K.vertrag: laufender Vertrag, folge = schon unterschriebene Verlängerung. K.stab: bezahlte Betreuer der laufenden Saison. K.besitz: was Lukas gehört. K.talente: geförderte Rookies.
+   K.sommer gibt es nur zwischen zwei Saisons (Vertrag), K.kasse nur, solange das Geld verteilt wird: Alles darin ist ein Entwurf und zählt erst mit kasseFertig(). Bildschirme: geld_ui.js, Zeichnungen: zuhause.js. */
+(function(G){
+const node=typeof module!=='undefined', X=node?require('./karriere.js'):G.KARRIERE, N=node?require('./namen.js'):G.NAMEN, A=X.nba, LW=A.LW;
+const clamp=(v,a,b)=>v<a?a:v>b?b:v, lerp=(a,b,t)=>a+(b-a)*t, pick=a=>a[Math.floor(Math.random()*a.length)], ORD=['Bank','Starter','Star'], MIO=1000;
+/* ---------- Stellwerte ---------- */
+const GW={
+ rookie:[2000,8000], gehalt:{Bank:5000,Starter:15000,Star:30000,Superstar:45000}, superstar:[72,84], // Rookie-Gehalt letzter / erster Pick; zwischen diesen Gesamtwerten wird aus dem Star ein Superstar
+ form:.1, image:.002, max:55000, mindest:2000,                       // Einfluss der letzten Saison und des Image auf das Gehalt
+ art:{treue:1,geld:1.25,titel:.8,mitte:1.1,verl:.9},                // Gehalt je Art des Angebots
+ jahre:{treue:[2,3],geld:[3,4],titel:[1,2],mitte:[2,3],verl:[2,3]}, alt:[32,2], // ab 32 höchstens 2 Jahre
+ huerde:5, coachMin:25, neu:[50,45],                                 // kleinere Rolle beim Titelkandidaten: so viel mehr Gesamtwert bis zum Aufstieg; darunter will dich der eigene Coach nicht behalten; Coach und Team beim neuen Verein
+ fragen:2, risiko:{gehalt:.3,laenger:.15,kuerzer:.12,rolle:.42,mit:.18}, stufe:[.22,.45], // Nachforderungen je Sommer; Grundrisiko; ab hier mittel / hoch
+ mehr:1.15, runter:.9, weg:.4, bluff:{basis:.5,echt:-.25,leer:.1,mehr:1.2,runter:.85,weg:.5}, mit:[.8,3], // Folgen; Mitspieler: Gehalt und Teamstärke
+ physio:[0,3,6], analyst:[1,1,.75], schwach:{drei:.45,fake:.4,cross:.17}, essen:5, talent:[2,3], talentTeam:4, verkauf:.5, unterhalt:.1};
+/* Betreuer: Name, was Stufe 1 und 2 bringen */
+const STAB={physio:['Physio','Erholung bringt +3 Energie','Erholung bringt +6 Energie'],trainer:['Trainer','Zwei Schwerpunkte statt einem','Dazu Schwerpunkte in der Saison wechseln'],berater:['Berater','Ein Vertragsangebot mehr','Dazu ein Wunsch mehr beim Verhandeln'],analyst:['Analyst','Verrät vor Topspielen eine Schwäche deines Gegners','Dazu stellen sie sich in den Playoffs weniger auf dich ein']}, STUFE=[0,2000,8000];
+/* Große Anschaffungen: [Kennung, Name, Preis, Image, Coach, Satz]. Höchstens eine je Sommer. */
+const WOHNEN=[['wg','WG-Zimmer',0,0,0,'Drei Mitbewohner, ein Bad.'],['wohnung','Wohnung',2000,1,0,'Endlich ein eigenes Bad.'],['loft','Loft',8000,2,0,'Ganz oben, mit Blick über die Stadt.'],['villa','Villa',20000,3,0,'Pool, Palmen, Kamin.'],['anwesen','Anwesen',45000,4,0,'Mit eigenem Court: ein Training je Block kostet keine Energie. Unterhalt 4,5 Mio. $ im Jahr.']];
+const AUTO=[['rost','Rostlaube vom Onkel',0,0,0,'Springt meistens an.'],['flitzer','Gebrauchter Sportflitzer',1000,1,0,'Die Tür ist von einem anderen Auto.'],['gelaende','Geländewagen',3000,1,0,'Das ganze Team passt rein. Fast.'],['limo','Luxuslimousine',6000,2,0,'So leise, dass du einschläfst.'],['super','Supersportwagen',12000,5,-5,'Alle drehen sich um. Der Coach auch.']];
+const GROSS={wohnen:WOHNEN,auto:AUTO}, UNTERHALT=['anwesen'], sache=(art,id)=>GROSS[art].find(q=>q[0]===id), klein=id=>N.KLEIN.find(q=>q[0]===id);
+
+/* ---------- Gehalt ---------- */
+const rund=v=>Math.round(v/500)*500, rookie=p=>rund(p?GW.rookie[0]+(GW.rookie[1]-GW.rookie[0])*Math.pow(1-(p-1)/59,1.5):GW.rookie[0]);
+const form=K=>{ const C=K.chronik.saisons; return C.length?C[C.length-1].form:0; };
+const need=(rolle,r)=>LW.rolle[rolle][0]+(r-LW.teams[0])*LW.rolleTeam;
+const rolleBei=(K,r)=>{ const g=X.gesamt(K.werte); return g>=need('Star',r)?'Star':g>=need('Starter',r)?'Starter':'Bank'; };
+function markt(K,rolle,f=1){ const g=X.gesamt(K.werte),B=GW.gehalt, b=rolle==='Star'?lerp(B.Star,B.Superstar,clamp((g-GW.superstar[0])/(GW.superstar[1]-GW.superstar[0]),0,1)):B[rolle]; return clamp(rund(b*f*(1+form(K)*GW.form+(K.image-50)*GW.image)),GW.mindest,GW.max); }
+const rang=(r,id,plus=0)=>1+A.IDS.filter(i=>i!==id&&r[i]>r[id]+plus).length, klasse=n=>n<=6?'Titelkandidat':n<=13?'Stark':n<=21?'Mittelfeld':'Schwach';
+const staerke=(K,o)=>{ const n=rang(K.sommer.r,o.t,o.mit?GW.mit[1]:0); return {n,text:klasse(n)}; };
+const maxJ=K=>K.liga.alter+1>=GW.alt[0]?GW.alt[1]:4;
+const dauer=(K,art)=>Math.min(maxJ(K),pick(GW.jahre[art]));
+
+/* ---------- Angebote ----------
+   Drei Richtungen: Geld beim schwachen Team, kleinere Rolle beim Titelkandidaten, Treue zum alten Verein. Mit Berater ein viertes aus dem oberen Mittelfeld. Milos Team ruft nie an. */
+function angebote(K){ const L=K.liga,r=K.sommer.r,f=form(K)+(K.image-50)/60,R=A.IDS.filter(i=>i!==L.team&&i!==K.miloTeam).sort((a,b)=>r[b]-r[a]),O=[], neu=(typ,t,rolle,huerde=0)=>O.push({typ,t,rolle,huerde,gehalt:markt(K,rolle,GW.art[typ]),jahre:dauer(K,typ),mit:0,fragen:0,zu:0});
+ if(K.coach>=GW.coachMin){ const n=rolleBei(K,r[L.team]); neu('treue',L.team,K.coach>=55&&ORD.indexOf(n)>ORD.indexOf(L.rolle)?n:L.rolle); }
+ if(f>-1||Math.random()<.4){ const t=pick(R.slice(-9)); neu('geld',t,rolleBei(K,r[t])); }
+ { const t=pick(R.slice(0,6)),n=rolleBei(K,r[t]),i=ORD.indexOf(n); if(i>0||f>-.2) neu('titel',t,ORD[Math.max(0,i-1)],i>0?GW.huerde:0); if(i>0){ const o=O[O.length-1]; o.gehalt=rund((markt(K,n)+markt(K,o.rolle))/2*GW.art.titel); } }
+ if(K.stab.berater){ const t=pick(R.slice(7,15)); neu('mitte',t,rolleBei(K,r[t])); }
+ return O.length?O:[mindest(K)]; }
+/* Will dich keiner mehr: ein Jahr Mindestgehalt beim schwächsten Team. Gilt vorerst in jedem Alter, das Karriereende kommt mit 0.10. */
+const mindest=K=>{ const r=K.sommer.r,t=A.IDS.filter(i=>i!==K.miloTeam).sort((a,b)=>r[a]-r[b])[0]; return {typ:'mindest',t,rolle:'Bank',huerde:0,gehalt:GW.mindest,jahre:1,mit:0,fragen:0,zu:1}; };
+/* Risiko einer Forderung (art aus GW.risiko oder 'bluff'): Wahrscheinlichkeit, Stufe 0 bis 2 und der wichtigste Grund */
+function risiko(K,o,art){ const S=K.sommer,n=rang(S.r,o.t),F=[],bl=art==='bluff'; let p=bl?GW.bluff.basis:GW.risiko[art]; const q=(d,rauf,runter)=>{ if(Math.abs(d)<.02) return; p+=d; F.push([d,d>0?rauf:runter]); };
+ q(n<=6?.1:n>=20?-.1:0,'Sie haben schon viele gute Spieler.','Sie brauchen dich dringend.'); q(-form(K)*.12,'Deine letzte Saison war schwach.','Deine letzte Saison war stark.'); q(-(K.image-50)*.003,'Dein Image ist nicht gut.','Die Fans wollen dich sehen.');
+ if(o.typ==='treue') q(-(K.coach-50)*.004,'Der Coach zweifelt an dir.','Der Coach will dich behalten.'); q(o.fragen*.15,'Du hast hier schon mehr verlangt.');
+ if(bl){ const e=S.angebote.some(z=>z!==o&&z.gehalt>o.gehalt); q(e?GW.bluff.echt:GW.bluff.leer,'Kein anderes Team zahlt dir mehr.','Ein anderes Team zahlt wirklich mehr.'); }
+ if(art==='rolle') q(clamp((need(ORD[ORD.indexOf(o.rolle)+1],S.r[o.t])-X.gesamt(K.werte))*.03,-.2,.3),'Dafür bist du ihnen noch nicht gut genug.','Gut genug dafür bist du.'); if(art==='laenger'&&K.liga.alter>=30) q(.15,'Du bist nicht mehr der Jüngste.');
+ p=clamp(p,.05,.8); const stufe=p<GW.stufe[0]?0:p<GW.stufe[1]?1:2, g=F.filter(z=>stufe?z[0]>0:z[0]<0).sort((a,b)=>Math.abs(b[0])-Math.abs(a[0]))[0]; return {p,stufe,name:['niedrig','mittel','hoch'][stufe],grund:g?g[1]:stufe===2?'Das ist viel verlangt.':stufe?'Das kostet sie etwas.':'Das ist ein kleiner Wunsch.'}; }
+/* Was man bei diesem Angebot verlangen kann */
+function wuensche(K,o){ const S=K.sommer,R=[]; if(o.zu) return R; if(S.fragen>0){ if(o.gehalt<GW.max) R.push(['gehalt','Mehr Gehalt',dollar(hoeher(o,GW.mehr))+' statt '+dollar(o.gehalt)]); if(o.jahre<maxJ(K)) R.push(['laenger','Ein Jahr länger',jahreT(o.jahre+1)]); if(o.jahre>1) R.push(['kuerzer','Ein Jahr kürzer',jahreT(o.jahre-1)]); if(o.rolle!=='Star') R.push(['rolle','Bessere Rolle',ORD[ORD.indexOf(o.rolle)+1]+' statt '+o.rolle]); if(!o.mit) R.push(['mit','Starker Mitspieler','Das Team wird stärker, du bekommst nur '+dollar(rund(o.gehalt*GW.mit[0]))]); }
+ if(S.bluff) R.push(['bluff','Bluffen','„Ich habe ein besseres Angebot.“ Klappt es: '+dollar(hoeher(o,GW.bluff.mehr))]); return R; }
+const hoeher=(o,f)=>Math.min(GW.max,Math.max(o.gehalt+500,rund(o.gehalt*f))), jahreT=n=>n+(n===1?' Jahr':' Jahre'), dollar=t=>X.um.dollar(t);
+/* Forderung stellen. Gibt {ok,text} zurück. Geht es schief, sinkt das Gehalt oder das Angebot ist weg. */
+function fordere(K,o,art){ const S=K.sommer,bl=art==='bluff',z=risiko(K,o,art); if(o.zu||(bl?!S.bluff:S.fragen<1)) return null; if(bl) S.bluff=0; else { S.fragen--; o.fragen++; } const nm=A.team(o.t).name;
+ if(Math.random()>=z.p){ if(art==='gehalt') o.gehalt=hoeher(o,GW.mehr); else if(bl) o.gehalt=hoeher(o,GW.bluff.mehr); else if(art==='laenger') o.jahre++; else if(art==='kuerzer') o.jahre--; else if(art==='rolle'){ o.rolle=ORD[ORD.indexOf(o.rolle)+1]; o.huerde=0; } else { o.mit=1; o.gehalt=rund(o.gehalt*GW.mit[0]); }
+  return S.echo={ok:1,t:o.t,text:bl?'Sie glauben dir und legen etwas drauf.':'Sie sind einverstanden.'}; }
+ if(Math.random()<(bl?GW.bluff.weg:z.stufe===2?GW.weg:0)){ S.angebote=S.angebote.filter(q=>q!==o); if(!S.angebote.length) S.angebote=[mindest(K)]; return S.echo={ok:0,weg:1,t:o.t,text:(bl?'Der Bluff fliegt auf. ':'Das war zu viel. ')+'Die '+nm+' sind raus.'}; }
+ o.zu=1; o.gehalt=Math.max(GW.mindest,rund(o.gehalt*(bl?GW.bluff.runter:GW.runter))); return S.echo={ok:0,t:o.t,text:(bl?'Der Bluff fliegt auf. ':'Sie lehnen ab. ')+'Jetzt bieten sie nur noch '+dollar(o.gehalt)+', und das ist ihr letztes Wort.'}; }
+
+/* ---------- Sommer ----------
+   Nach dem Rückblick: erst der Vertrag (Phase vertrag oder verlaengern), dann beginnt die neue Saison, und das Geld wird verteilt (Phase geld). */
+function sommer(K,r){ const V=K.vertrag,jahr=K.liga.jahr+1; K.sommer={r,angebote:null,verl:null,neu:null,echo:null,fragen:GW.fragen+(K.stab.berater>1?1:0),bluff:1};
+ if(jahr>V.bis){ if(V.folge){ const f=V.folge; K.vertrag={...V,von:jahr,bis:jahr+f.jahre-1,gehalt:f.gehalt,typ:'verl',folge:null,huerde:0}; if(ORD.indexOf(f.rolle)>ORD.indexOf(K.liga.rolle)) K.sommer.rolle=f.rolle; } else K.sommer.angebote=angebote(K); }
+ else if(jahr===V.bis&&!V.folge&&K.coach>=GW.coachMin) K.sommer.verl={typ:'verl',t:K.liga.team,rolle:K.liga.rolle,gehalt:markt(K,K.liga.rolle,GW.art.verl),jahre:dauer(K,'verl'),mit:0}; }
+function verlaengere(K,ja){ const o=K.sommer.verl; K.sommer.verl=null; if(ja&&o){ K.vertrag.folge={gehalt:o.gehalt,jahre:o.jahre,rolle:o.rolle}; K.sommer.unterschrift='Verlängert bei den '+A.team(o.t).name+': '+jahreT(o.jahre)+', '+dollar(o.gehalt)+' pro Saison'; } }
+function unterschreibe(K,o){ const S=K.sommer,jahr=K.liga.jahr+1; if(!S||!S.angebote||!S.angebote.includes(o)) return; S.neu=o.t!==K.liga.team; S.team=o.t; S.rolle=o.rolle; if(o.mit) S.r[o.t]=Math.min(62,S.r[o.t]+GW.mit[1]); K.vertrag={von:jahr,bis:jahr+o.jahre-1,gehalt:o.gehalt,rolle:o.rolle,typ:o.typ,huerde:o.huerde,mit:o.mit,folge:null,auto:K.vertrag.auto,pick:K.vertrag.pick};
+ S.angebote=null; S.unterschrift=(S.neu?'Neuer Vertrag bei den ':'Neuer Vertrag, weiter bei den ')+A.team(o.t).name+': '+jahreT(o.jahre)+', '+dollar(o.gehalt)+' pro Saison'; if(S.neu) [K.coach,K.team]=GW.neu; }
+/* Geförderte Rookies werden nach 2 bis 3 bezahlten Jahren stark. Wer bei einem alten Team zurückbleibt, entwickelt sich dort allein weiter. */
+function talente(K,r,team,notiz,momente){ for(const t of K.talente){ if(t.reif) continue; const hier=t.team===K.liga.team; if(hier?t.bez:t.n) t.n++; t.bez=0; if(t.n>=t.ziel){ t.reif=1; r[t.team]=Math.min(62,r[t.team]+GW.talentTeam); const m=t.team===team; notiz.push(m?t.name+' ist jetzt ein starker Mitspieler. Du hast an ihn geglaubt.':t.name+' ist jetzt richtig gut. Leider spielt er bei den '+A.team(t.team).name+', also gegen dich.'); momente.push(['talent',t.name+(m?' wird ein starker Mitspieler':' wird stark, aber bei den '+A.team(t.team).name),t.team]); } }
+ K.talente=K.talente.filter(t=>t.n); }
+const talentVon=(K,team,reif)=>K.talente.find(t=>t.team===team&&!!t.reif===!!reif);
+/* Name, Aussehen und Nummer eines neuen Rookies */
+function neuerRookie(K){ const L=K.liga,da=K.talente.map(t=>t.name); let n; do n=pick(N.VOR)+' '+pick(N.NACH); while(da.includes(n)); let num; do num=String(3+Math.floor(Math.random()*90)); while(num===K.spieler.num||num===A.team(L.team).star.num); return {name:n,team:L.team,n:0,ziel:pick(GW.talent),bez:0,reif:0,look:{skin:pick([0xf0c19a,0xe0aa7d,0xc98658,0x8a5638,0x7d4c31]),hair:pick(['band','zopf','afro','iro','dutt','glatze']),hairCol:0x241a1a,shoe:0xffffff,num}}; }
+
+/* ---------- Das Geld verteilen ---------- */
+const hat=(K,art,id)=>K.besitz[art].includes(id), pflicht=K=>K.besitz.wohnen.filter(i=>UNTERHALT.includes(i)).reduce((s,i)=>s+sache('wohnen',i)[2]*GW.unterhalt,0);
+/* Gehalt für die ganze Saison kommt im Voraus. Dann der Unterhalt: Reicht das Geld nicht, wird verkauft. */
+function oeffne(K,gehalt=K.vertrag.gehalt,text){ const E=[[text||'Gehalt',gehalt]],alt=K.stab; K.geld+=gehalt; let u=pflicht(K); while(u>K.geld){ const id=K.besitz.wohnen.find(i=>UNTERHALT.includes(i)),v=verkaufe(K,'wohnen',id); E.push([sache('wohnen',id)[1]+' verkauft, Unterhalt zu teuer',v]); u=pflicht(K); } if(u){ K.geld-=u; E.push(['Unterhalt',-u]); }
+ K.kasse={ein:E,stab:{physio:0,trainer:0,berater:0,analyst:0},essen:0,rookie:0,kauf:null,klein:[],kand:K.liga.jahr>1&&!talentVon(K,K.liga.team,0)?neuerRookie(K):null}; for(const k in alt) if(alt[k]&&STUFE[alt[k]]<=frei(K)) K.kasse.stab[k]=alt[k]; }
+const kosten=q=>Object.values(q.stab).reduce((s,n)=>s+STUFE[n],0)+(q.essen+q.rookie)*MIO+(q.kauf?sache(...q.kauf)[2]:0)+q.klein.reduce((s,i)=>s+klein(i)[3],0), frei=K=>K.geld-kosten(K.kasse);
+/* Auswahl ändern: f bekommt eine Kopie. Reicht das Geld nicht, bleibt alles, wie es war. */
+function waehle(K,f){ const q=JSON.parse(JSON.stringify(K.kasse)); f(q); if(kosten(q)>K.geld) return false; K.kasse=q; return true; }
+function kasseFertig(K){ const q=K.kasse,L=K.liga,B=K.besitz,F=[]; if(!q||frei(K)<0) return; K.geld-=kosten(q); K.stab=q.stab; if(!q.stab.trainer) L.fokus2=null; const plus=(k,d,n)=>{ const a=K[k]; K[k]=clamp(a+d,0,100); if(K[k]!==a) F.push(n+(K[k]>a?' +':' −')+Math.abs(K[k]-a)); };
+ if(q.essen) plus('team',GW.essen,'Team'); if(q.rookie){ let t=talentVon(K,L.team,0); if(!t&&q.kand) K.talente.push(t=q.kand); if(t) t.bez=1; }
+ if(q.kauf){ const [art,id]=q.kauf,s=sache(art,id); B[art].push(id); B.an[art]=id; if(!B.war.includes(id)){ B.war.push(id); if(s[3]) plus('image',s[3],'Image'); if(s[4]) plus('coach',s[4],'Coach'); if(art==='wohnen') A.moment(K,'besitz','Umzug: '+s[1]); } }
+ for(const id of q.klein){ B.klein.push(id); trage(K,id); } K.kasse=null; if(F.length&&!L.los) (L.notiz=L.notiz||[]).push('Dein Geld wirkt: '+F.join(', ')+'.'); }
+/* Schuhe und Ärmel anziehen. Kennung 'schuh0' und 'arm0' sind die Sachen vom Anfang, 'arm1' ist ohne Ärmel. */
+function trage(K,id){ const B=K.besitz,s=klein(id); if(id==='schuh0'){ B.an.schuh=id; K.spieler.shoe=B.shoe0; } else if(id==='arm0'||id==='arm1'){ B.an.arm=id; if(id==='arm1') K.spieler.sleeve=0; else delete K.spieler.sleeve; } else if(s&&B.klein.includes(id)){ B.an[s[1]]=id; K.spieler[s[1]==='schuh'?'shoe':'sleeve']=s[4]; } }
+function nutze(K,art,id){ if(hat(K,art,id)) K.besitz.an[art]=id; }
+const erloes=(art,id)=>sache(art,id)[2]*GW.verkauf;
+function verkaufe(K,art,id){ const B=K.besitz; if(!hat(K,art,id)||!sache(art,id)[2]) return 0; B[art]=B[art].filter(i=>i!==id); if(B.an[art]===id) B.an[art]=GROSS[art].filter(q=>B[art].includes(q[0])).pop()[0]; const e=erloes(art,id); K.geld+=e; return e; }
+
+/* ---------- Wirkung in der Saison ---------- */
+const physio=K=>GW.physio[K.stab.physio];
+/* Eigener Court: ein Training je Block ohne Energie */
+const gratis=K=>hat(K,'wohnen','anwesen')&&K.liga.court!==K.liga.block;
+/* Schwäche des direkten Gegenspielers in Topspielen der Saison. Sie gilt immer, auch ohne Analyst, er verrät sie nur. */
+const SCHWACH={drei:'Dein Gegner lässt dir an der Dreierlinie viel Platz.',cross:'Dein Gegner kommt bei Crossovern nicht gut mit.',fake:'Dein Gegner springt auf fast jeden Pump Fake.'};
+function schwaeche(K){ const L=K.liga; if(L.po||!L.plan[L.nr]||!L.plan[L.nr].top) return null; const art=Object.keys(SCHWACH)[(L.nr*5+L.jahr*3+L.plan[L.nr].g.charCodeAt(1))%3]; return {art,text:SCHWACH[art]}; }
+
+/* ---------- Speicher: Stände bis 0.9.0 ----------
+   Das Gehalt aller bisherigen Saisons wird nachgezahlt, und das Geld darf einmal sofort verteilt werden. */
+function lade(K){ if(!K.stab) K.stab={physio:0,trainer:0,berater:0,analyst:0}; if(!K.talente) K.talente=[]; if(!K.besitz) K.besitz={wohnen:['wg'],auto:['rost'],klein:[],war:['wg','rost'],shoe0:K.spieler.shoe,an:{wohnen:'wg',auto:'rost',schuh:'schuh0',arm:'arm0'}}; if(K.sommer===undefined) K.sommer=null; if(K.kasse===undefined) K.kasse=null;
+ const V=K.vertrag; if(V.gehalt==null){ V.gehalt=rookie(V.pick); V.typ='rookie'; V.huerde=0; V.folge=null; const L=K.liga; if(L){ if(L.notiz) L.notiz=L.notiz.filter(t=>!/verlängert/.test(t)); oeffne(K,V.gehalt*L.jahr,L.jahr>1?'Gehalt aus '+L.jahr+' Saisons':'Gehalt'); if(['nba','vorsaison'].includes(K.phase)&&!K.spiel) K.phase='geld'; } } }
+
+X.gd={GW,STAB,STUFE,GROSS,SCHWACH,ORD,rookie,markt,rolleBei,rang,klasse,staerke,angebote,risiko,wuensche,fordere,sommer,verlaengere,unterschreibe,talente,talentVon,hat,pflicht,oeffne,kosten,frei,waehle,kasseFertig,trage,nutze,verkaufe,erloes,sache,klein,physio,gratis,schwaeche,jahreT,dollar,lade};
+if(node) module.exports=X;
+})(typeof window!=='undefined'?window:globalThis);

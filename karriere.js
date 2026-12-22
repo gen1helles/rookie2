@@ -40,7 +40,7 @@ function szene(K){ const s=STORY.SZENEN[K.szenen[0]]; return s?{wer:s.wer,text:a
 function folgen(K,e){ const L=[]; for(const [k,n] of [['coach','Coach'],['team','Team'],['milo',N.RIVALE.kurz],['image','Image'],['hype','Draft'],['en','Energie']]) if(e&&e[k]){ if(k==='en') K.liga.en=clamp(K.liga.en+e.en,0,100); else if(k==='hype') K.hype+=e.hype; else K[k]=clamp((K[k]??50)+e[k],...X.um.GRENZE[k]); L.push([n,e[k]]); } return L; }
 /* Antwort i geben (oder ohne Wahl weiter). Danach steht in K.echo, was passiert ist. */
 function antwort(K,i){ const s=STORY.SZENEN[K.szenen[0]]; if(!s){ K.szenen.shift(); return weiter(K); } const w=s.wahl?s.wahl[i]:s; if(!w) return; const echo=s.wahl?auf(w.echo,K):null, L=folgen(K,auf(w.e,K)); Object.assign(K.merk,w.merk); if(w.vers) K.vers=w.vers(K); K.szenen.shift(); if(echo) K.echo={wer:w.wer||s.wer,text:echo,folgen:L}; else weiter(K); }
-function weiter(K){ K.echo=null; if(K.szenen.length) K.phase='szene'; else if(K.liga) X.nba.weiter(K); else if(K.nr<SPIELE) K.phase='saison'; else if(!K.draft){ draft(K); K.phase='draft'; } else K.phase='ende'; }
+function weiter(K){ K.echo=null; if(K.liga) X.nba.weiter(K); else if(K.szenen.length) K.phase='szene'; else if(K.nr<SPIELE) K.phase='saison'; else if(!K.draft){ draft(K); K.phase='draft'; } else K.phase='ende'; }
 
 /* ---------- Spiel ---------- */
 const minuten=K=>Math.round(lerp(KW.minuten[0],KW.minuten[1],K.coach/100));
@@ -190,5 +190,5 @@ function bewertungNeu(K){ for(const q of K.spiele||[]) q.note=alteNote(q.note); 
 /* Ältere Formate hier hochziehen. Neuere (App noch alt) nicht anfassen. Format 2 (0.8): K.liga und K.chronik kommen dazu, beides entsteht erst beim Schritt in die NBA (nba.js). Stände aus 0.7 laufen deshalb ohne Umbau weiter. */
 function lade(txt){ if(!txt) return {K:null}; let d; try{ d=JSON.parse(txt); }catch(e){ return {K:null,kaputt:1}; } if(!d||!d.v) return {K:null,kaputt:1}; if(d.v>FORMAT) return {K:null,zuNeu:1}; if(d.v<3){ bewertungNeu(d); d.v=3; } if(d.liga) X.nba.lade(d); return {K:d}; }
 Object.assign(X,{FORMAT,SPIELE,WERTE,START,PLAN,KW,gesamt,plan,gegner,miloPick,uhrKurz,neu,szene,antwort,weiter,start,vor,uhr,rest,params,OHNE,ohneAnteil,live,ereignis,verloren,abschnitt,los,minuten,rolle,siege,schnitt,prognose,lade,NOTE,ich,folgen,plusWert,box0});
-G.KARRIERE=X; if(node){ module.exports=X; require('./nba.js'); require('./umfeld.js'); }
+G.KARRIERE=X; if(node){ module.exports=X; require('./nba.js'); require('./umfeld.js'); require('./geld.js'); }
 })(typeof window!=='undefined'?window:globalThis);

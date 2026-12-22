@@ -3,9 +3,9 @@ Bis 0.6 „Rookie 2“. Repo, Webadresse und Speicherschlüssel heißen weiter r
 Basketball fürs Handy (Hochformat, Android). Vorbilder: New Star Soccer (Karriere), NBA 2K (Shot-Meter), Sprössling (Joystick).
 Artifact „Rookie 2: Freiplatz“: https://claude.ai/artifact/C5nJLnTnkmKnosQZP1rNZN (öffentlich geteilt: keine privaten Notizen darin ablegen)
 
-## Stand: Prototyp 0.9.0 (22.12.2026)
-Neu in 0.9.0: **Beziehungen (Coach, Team, Image), Coach-Auftrag, Interviews in der NBA, Versprechen, Sponsoren, Leiste für den Rivalen.** Beschreibung unter „Neben dem Feld“. Stände aus 0.7 und 0.8 laufen weiter (neue Werte mit Vorgabe, `FORMAT` bleibt 3).
-0.8.2: Werfen schwerer, Spielzüge der Gegner, weniger Text, Bewertung 1 bis 10. 0.8.1: Szenen ohne Ball. 0.8: NBA. 0.7: College, installierbare App, Name „Rookie: Legacy“ (kurz „Rookie“, Lukas will die „2“ nicht mehr).
+## Stand: Prototyp 0.9.1 (22.12.2026)
+Neu in 0.9.1: **Verträge mit Verhandlung, Gehalt, Betreuer, Wohnungen, Autos, Schuhe, geförderte Rookies, Zuhause als Hauptbildschirm.** Beschreibung unter „Verträge, Geld, Zuhause“. Stände seit 0.7 laufen weiter (`FORMAT` bleibt 3): Das Gehalt aller bisherigen Saisons wird nachgezahlt und darf einmal sofort verteilt werden.
+0.9.0: Beziehungen, Coach-Auftrag, Interviews, Sponsoren. 0.8.2: Werfen schwerer, Spielzüge der Gegner, weniger Text, Bewertung 1 bis 10. 0.8.1: Szenen ohne Ball. 0.8: NBA. 0.7: College, installierbare App, Name „Rookie: Legacy“ (kurz „Rookie“, Lukas will die „2“ nicht mehr).
 
 ### Freies Spiel
 Ganze Partien: Offense und Defense im Wechsel, Spielzeit 3 bis 5 Minuten (Regler „Minuten“, Start 4). Dazu „Offense üben“ und „Defense üben“ mit je 10 Angriffen. Lukas steuert immer nur den eigenen Spieler. Sechs Gegnerteams, vier Stufen (Rookie 10, Profi 30, All-Star 60, Legende 90, **vorläufig**), Statistik über mehrere Spiele.
@@ -74,7 +74,7 @@ Lukas' Bauaufträge vom 22.12.2026 sind umgesetzt, alle Zahlen stehen in `LW` (n
 - **Zuwachs** (`wachse`): Wie viel, bestimmt die Bewertung gegenüber der Erwartung für Rolle und Gesamtwert, wo, bestimmt die Spielweise. Bis 22 Jahre 4 / 6 / 7, bis 26 Jahre 2 / 3 / 3, bis 30 Jahre 0 / 1 / 1 (schwach, normal, überragend). Läuft zwischen Gesamt 84 und 89,5 aus, höchstens 3 Werte über 90. Ab 85 wächst das grüne Feld kaum noch (`knick`). Training ist ein Teil davon, kein Extra obendrauf.
 - **Playoffs:** Best of 3, Finale Best of 5. Nach jedem Spiel stellt sich der Gegner auf die häufigste Aktion ein (Zug zum Korb, Midrange, Dreier, Pässe; `anp` und `ANP` in sim.js, drei Stufen): Dort steht der Verteidiger enger und reagiert schneller, anderswo lässt er mehr Platz. Testspieler: Zug zum Korb 1,15 → 0,85 Punkte je Angriff, Midrange 1,1 → 0,9, Dreier 0,8 → 0,7. Wer wechselt, punktet wie vorher oder besser.
 - **Chronik** `K.chronik`: `saisons` (alles für nachträgliche Auszeichnungen, auch Topscorer und Finalwerte), `momente`, `rekorde`, `summe`. Bleibt für immer. Neue Felder immer mit Vorgabe in `lade()` nachziehen.
-- Vertrag: 3 Jahre, danach verlängert er sich bis 0.9 von selbst um je 1 Jahr. Alter wirkt bisher nur auf den Zuwachs und die Erholung.
+- Alter wirkt bisher auf Zuwachs, Erholung und Vertragslänge. Ein Karriereende gibt es noch nicht (0.10).
 - Trikots: Das eigene Team trägt seine Farben, bei zu ähnlichen Farben spielt der Gegner in Weiß oder Dunkel. Stars haben eigenes Aussehen.
 - Tests: `node dev/nba_test.js 4 mittel 2 echt` (Bots, prüft auch Spielplan und Tabelle; `schnell` als 5. Wort würfelt die Angriffe, für viele Jahre), `python3 dev/test_nba.py [Bilderordner]` (alle Bildschirme).
 - Richtwerte je Saison: guter Bot 10 bis 13 Siege beim schwachen Team, 15 beim starken, Bewertung 6,7 bis 7,5. Mittlerer Bot 7 bzw. 13 bis 15, Bewertung 5,4 bis 6,1. Rund 180 bis 220 gespielte Angriffe mit Playoffs. Mit gutem Spiel beim Topteam ist ein Titel schon im ersten Jahr möglich.
@@ -86,10 +86,22 @@ Lukas' Auftrag vom 22.12.2026. Regeln und Stellwerte (`UM`) in `umfeld.js`, 76 F
 - **Coach-Auftrag** (`AUF`, `S.auf`): +3 / −2. Er steht auf der ersten Karte des Spiels, der Stand auf den nächsten. Was die Statistik zeigt (Assists, Rebounds, Steals), zählt übers ganze Spiel, der Rest nur in den eigenen Angriffen. Ein Alltagsspiel hat nur rund 3 eigene Angriffe je Seite, die Ziele sind darauf abgestimmt.
 - **Interviews:** nur mit Anlass (`anlass`), höchstens 5 je Saison und 2 in den Playoffs, 2 Spiele Abstand, jede Frage 2 Saisons gesperrt. Eine Szene der Story geht vor. Alle Zahlen und Namen kommen aus `fakten()`. Jede Antwort bringt etwas und kostet woanders, höchstens 3 Punkte. `dev/nba_test.js` prüft diese Regeln und ob die Frage zum Ergebnis passt.
 - **Versprechen** (`K.vers`): Sieg oder Punktezahl im nächsten Spiel, ±8 Image.
-- **Sponsoren** (`K.spons`, höchstens 2): Angebote (`K.angebot`, Phase `angebot`) nach Spiel 5 und 10 und vor der Saison, ab Image 35, drei Klassen (ab 0 / 55 / 70). Die Bedingung gilt für den Saisonschnitt, wie ihn die Statistik zeigt. Geschafft = läuft weiter, zahlt 20 % mehr und verlangt mehr. Verfehlt = Ende nach der Saison. Gezahlt wird je Block ein Viertel auf `K.geld` (Tausend Dollar). **Damit kann man noch nichts kaufen, das kommt in 0.9.1.**
+- **Sponsoren** (`K.spons`, höchstens 2): Angebote (`K.angebot`, Phase `angebot`) nach Spiel 5 und 10 und vor der Saison, ab Image 35, drei Klassen (ab 0 / 55 / 70). Die Bedingung gilt für den Saisonschnitt, wie ihn die Statistik zeigt. Geschafft = läuft weiter, zahlt 20 % mehr und verlangt mehr. Verfehlt = Ende nach der Saison. Gezahlt wird je Block ein Viertel auf `K.geld` (Tausend Dollar). Zwei Verträge zusammen bringen 1 bis 10 Mio. je Saison.
 - **Rivale:** `K.milo` von −50 (Feindschaft, er spielt stärker, Duelle bringen mehr Image) bis 50 (Respekt). Knappes Duell +2, klares −2.
 - Für später gespeichert: `saisons[].bez` und `saisons[].spons`. **0.10:** Trade-Risiko am Coach-Wert, All-Star-Wahl am Image, Signature Shoe ab Image 80 und einer All-Star-Wahl, der Rivale als Mitspieler oder Redner.
 - Bot-Richtwerte nach dem ersten Jahr, Coach / Team / Image: gut 67 / 74 / 58, mittel 60 / 66 / 51, schwach 29 / 53 / 30. Aufträge erfüllen die Bots zu gut der Hälfte, ohne sie zu kennen.
+
+## Verträge, Geld, Zuhause (seit 0.9.1, nur NBA)
+Lukas' Aufträge vom 22.12.2026. Regeln und Stellwerte (`GW`) in `geld.js`, Bildschirme in `geld_ui.js`, Zeichnungen in `zuhause.js`. Beträge in Tausend Dollar.
+- **Ablauf im Sommer:** Rückblick, `K.sommer` (Phase `vertrag` oder `verlaengern`), `neueSaison`, `K.kasse` (Phase `geld`), Szenen, Vorsaison. Im ersten Jahr kommt das Geld nach den Ankunftsszenen.
+- **Vertrag** `K.vertrag`: Rookie 3 Jahre, 2 bis 8 Mio. nach Pick. Danach Angebote: eigenes Team (`treue`, ab Coach 25), Geld beim schwachen Team, kleinere Rolle beim Titelkandidaten (`huerde`: Aufstieg verlangt 5 Punkte mehr Gesamtwert), mit Berater ein viertes. Milos Team fragt nie an. Beim neuen Verein stehen Coach und Team auf 50 und 45. Ein Jahr vor Ende gibt es eine Verlängerung mit 10 % weniger Gehalt (`folge`, gilt nach dem laufenden Vertrag).
+- **Verhandeln:** 2 Wünsche je Sommer (nicht je Team), 1 Bluff. `risiko()` liefert Wahrscheinlichkeit, Stufe (ab 22 / 45 %) und den stärksten Grund, der zur Stufe passt. Nein = 10 % weniger Gehalt und letztes Wort, bei hohem Risiko in 40 % ist das Angebot weg. Aufgeflogener Bluff: halb weg, halb 15 % weniger. Sind alle weg: 1 Jahr Mindestgehalt beim schwächsten Team, vorerst in jedem Alter.
+- **Geld:** Gehalt kommt im Sommer im Voraus, dann der Unterhalt (reicht es nicht, wird das Anwesen verkauft). `K.kasse` ist ein Entwurf, erst „Fertig“ bucht. Betreuer gelten eine Saison (`K.stab`), der Berater wirkt beim Vertrag am Ende dieser Saison.
+- **Analyst:** Die Schwäche des direkten Gegenspielers in Topspielen (`schwaeche`: Dreier, Pump Fake, Crossover) gilt immer, er verrät sie nur. Mit Testspielern gemessen, alle drei wirken. Nur Topspiele der Saison, in den Playoffs hilft Stufe 2 gegen die Anpassung (25 % schwächer).
+- **Geförderter Rookie** (`K.talente`): nach 2 bis 3 bezahlten Jahren Teamstärke +4 und eigene Figur auf dem Feld. Wer den Verein wechselt, trifft ihn dort später als Gegner. Ab dem zweiten Jahr.
+- **Besitz** `K.besitz`: Image und Coach ändern sich nur beim ersten Kauf. Verkauf jederzeit zum halben Preis. Neue Sachen: ein Eintrag in `WOHNEN`, `AUTO` oder `KLEIN` (namen.js), dazu eine Zeichnung in `HAUS` oder `AUTOS`.
+- **Zuhause** liegt vor jedem Saisonspiel, in der Vorsaison und im Sommer über dem Blatt (dritter Wert von `zeige`), Antippen öffnet die Übersicht. Playoffs und Berichte zeigen weiter den Platz.
+- Bots nach 10 Jahren: Gehalt meist 30 bis 55 Mio., viele sparen über 80 Mio. an. Dafür sind die Extras in 0.10 gedacht.
 
 ## Szenen ohne Ball (seit 0.8.1)
 Lukas' Auftrag vom 22.12.2026. Alles in `ohneball.js`, Stellwerte `OB`, Aufstellungen `SZ`. `new Sim({ohne:{art,blind}})`, nur Halle. `sim.ohne` = Lukas hatte den Ball noch nicht, `sim.blind` = er wird übersehen, `sim.kontaktH` = er hatte ihn.
@@ -163,7 +175,8 @@ Lukas' Auftrag vom 22.12.2026. Alles in `ohneball.js`, Stellwerte `OB`, Aufstell
    ~~0.8 NBA~~ fertig, Lukas testet.
    ~~0.8.1 Szenen ohne Ball~~, ~~0.8.2 College-Feedback~~ fertig, Lukas testet.
    ~~0.9 Beziehungen, Interviews, Sponsoren~~ fertig, Lukas testet.
-   Danach: 0.9.1 Verträge, Geld, Stab, Zuhause; 0.10 Trades, Auszeichnungen, Hall of Fame, Markenzeichen ab Wert 90, Varianten der Gegner-Defense.
+   ~~0.9.1 Verträge, Geld, Stab, Zuhause~~ fertig, Lukas testet.
+   Danach: 0.10 Extras (Hund bis Privatjet), Karriereende, Trades, Auszeichnungen, Hall of Fame, Markenzeichen ab Wert 90, Varianten der Gegner-Defense.
 7. Vorgemerkt: Nach Defensiv-Rebound oder Steal manchmal direkt weiterspielen (Idee Lukas). Freiplatz: Ball erst hinter die Dreierlinie, dann neuer Angriff. Halle: ab und zu ein Fastbreak in Überzahl.
 8. **1.0 Karriere** (Entscheidungen von Lukas, 22.12.2026):
    - Einzelspieler-Karriere bis in die NBA, dort bis Titel und Hall of Fame. Reiner 3-gegen-3-Streetball werde schnell langweilig.
@@ -175,7 +188,11 @@ Lukas' Auftrag vom 22.12.2026. Alles in `ohneball.js`, Stellwerte `OB`, Aufstell
 Langfristige Ideen von Lukas: eigener Rebound-Wert als Stat; Mitspieler mit eigenen Werten (auch Defense) traden und verpflichten, eigenes Team aufstellen.
 
 ## Offen
-- Fragen an Lukas zu 0.9:
+- Fragen an Lukas zu 0.9.1:
+  1. Fällt dir die Wahl zwischen den Angeboten schwer, oder ist eines immer klar das beste?
+  2. Ist das Geld knapp genug, dass du dich im Sommer entscheiden musst?
+  3. Fühlt sich das Zuhause als Hauptbildschirm aufgeräumt an?
+- Fragen zu 0.9:
   1. Verändert der Coach-Auftrag, wie du spielst, oder ignorierst du ihn?
   2. Fallen dir die Antworten im Interview schwer, und sind es genug oder zu viele?
   3. Merkst du auf dem Feld, ob das Team dich mag?
