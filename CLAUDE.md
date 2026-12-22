@@ -62,6 +62,7 @@ Lies zuerst ENTWICKLUNG.md. Mehr ist zum Einstieg nicht nötig.
 | `block.js`, `angebote.js` | Topspiele, Pokal, Blockziel, Schonen, Rhythmus, Stellwerte `BW`; Angebote und Schuhkarton, Stellwerte `AW` (Spoiler); beide ohne Grafik |
 | `block_ui.js` | Bildschirme dazu |
 | `ereignisse.js`, `story_ereignisse.js`, `ereignis_ui.js` | Ereignisse, Geschichte der Saison, besondere Lagen ohne Grafik, Stellwerte `ZW`; Texte (Spoiler); Bildschirm |
+| `atmo.js` | Hallen, Publikum, Schilder, Heim und auswärts, Tages- und Jahreszeit ohne Grafik, Stellwerte `AT` (Überraschungen, nicht verraten) |
 | `daten.js` | Testdaten zählen und kopieren (nur auf dem Gerät) |
 | `schuh.js` | Markenzeichen (Texte, Freischalten) und eigener Schuh ohne Grafik, Stellwerte `SH` |
 | `ruhm.js`, `abschied.js` | Auszeichnungen, MVP-Rennen, Vermächtnis, Alter, Karriereende ohne Grafik, Stellwerte `RW`; Texte des Abschieds (Spoiler) |

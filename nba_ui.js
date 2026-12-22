@@ -121,7 +121,7 @@ function po(K){ const L=K.liga,P=L.po,I=P.ich,t=T(I.g),z=LW.siege[P.runde-1],a=A
   +(a?tip(`<div class="karte" style="border-color:var(--rot)"><b>Sie erwarten ${a.name}<i>${'●'.repeat(a.stufe)+'○'.repeat(3-a.stufe)}</i></b></div>`,a.text+(a.stud?' Du hast sie studiert, es trifft dich nur halb so hart.':'')):'')
   +energie(K)+wahl(K)+(L.wahl>0?'':G('Tip-Off','kW'))+beide(K),0,BILDER.bild('halle',K,P.runde===4?'finale':'')); wahlKlick(K,po); if($('kW')) weg('kW',()=>{ echo=null; R.start(K); }); dreiKlick(K); }
 function serie(K){ const L=K.liga,P=L.po,I=P.ich,s=P.vorbei==='sieg',titel=s&&P.runde===4;
- zeige(`<h2>${titel?'Meister!':s?'Playoff-Serie gewonnen':'Playoffs vorbei'}</h2>`+serienStand(L,I)+G('Weiter','kW'),0,BILDER.bild(s?'feier':'aus',K,titel?'':'sieg')); if(titel&&ruf!==L.jahr){ ruf=L.jahr; Ton.jubel(1.4); Ton.perfekt(); SPIEL.rufe('Meister!',T(L.team).name,'#ffd23f'); } weg('kW',()=>A.serieFertig(K)); }
+ if(titel) SPIEL.platz({...KAR.titel(),halle:R.atmo.halle(K,{feier:1}),feier:1,pokal:2}); zeige(`<h2${titel?' class="mitte"':''}>${titel?'Meister!':s?'Playoff-Serie gewonnen':'Playoffs vorbei'}</h2>`+serienStand(L,I)+G('Weiter','kW'),titel,titel?'':BILDER.bild(s?'feier':'aus',K,'sieg')); if(titel&&ruf!==L.jahr){ ruf=L.jahr; Ton.jubel(1.4); Ton.perfekt(); SPIEL.rufe('Meister!',T(L.team).name,'#ffd23f'); } weg('kW',()=>{ if(titel) SPIEL.menue(); A.serieFertig(K); }); }
 
 /* ---------- Saisonende ---------- */
 function rueckblick(K){ const L=K.liga,C=A.chronik(K),s=C.saisons[C.saisons.length-1],best=s.liga.scorer[0],raus=(s.spons||[]).filter(q=>!q.ok);

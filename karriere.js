@@ -247,5 +247,5 @@ function lade(txt){ if(!txt) return {K:null}; let d; try{ d=JSON.parse(txt); }ca
 /* Stände von vor 0.10.6: Ein laufendes Spiel bekommt Form, Bewertung und Verlauf, die Crunch Time die Uhr der Schlussphase */
 function spielNeu(K){ const S=K.spiel; delete K.wuerfe; if(!S||S.form!=null) return; Object.assign(S,leistung0()); if(S.crunch) S.uhr=S.ot?SCHLUSS.overtime:Math.max(20,58-S.k*18); }
 Object.assign(X,{FORMAT,SPIELE,WERTE,START,PLAN,KW,gesamt,plan,gegner,miloPick,uhrKurz,neu,szene,antwort,weiter,start,vor,uhr,params,OHNE,EIN,ohneAnteil,live,ereignis,verloren,abschnitt,los,minuten,rolle,rolleS,zeitText,FORM,SCHLUSS,leistung0,siege,schnitt,prognose,lade,NOTE,ich,folgen,plusWert,box0});
-G.KARRIERE=X; if(node){ module.exports=X; require('./nba.js'); require('./liga.js'); require('./umfeld.js'); require('./geld.js'); require('./ruhm.js'); require('./trade.js'); require('./platz.js'); require('./schuh.js'); require('./angebote.js'); require('./block.js'); require('./ereignisse.js'); }
+G.KARRIERE=X; if(node){ module.exports=X; require('./nba.js'); require('./liga.js'); require('./umfeld.js'); require('./geld.js'); require('./ruhm.js'); require('./trade.js'); require('./platz.js'); require('./schuh.js'); require('./angebote.js'); require('./block.js'); require('./ereignisse.js'); require('./atmo.js'); }
 })(typeof window!=='undefined'?window:globalThis);
