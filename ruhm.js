@@ -19,7 +19,7 @@ const RW={
  dreier:{stationen:5,baelle:5,zeit:60,n:7}};
 const EHREN=[['mvp','MVP'],['fmvp','Finals-MVP'],['as','All-Star'],['roy','Rookie des Jahres'],['top','Topscorer'],['dpoy','Bester Verteidiger'],['drei','Dreierwettbewerb']], name=k=>EHREN.find(q=>q[0]===k)[1];
 const MEIL=[['pkt','Punkte'],['a','Assists'],['s','Steals']];
-const ENDEN={unsterblich:'Unsterblich',hof:'Hall of Fame',verein:'Vereinslegende',liebling:'Publikumsliebling',platz:'Freiplatz-Legende'};
+const ENDEN={unsterblich:'Unsterblich',hof:'Hall of Fame',verein:'Vereinslegende',liebling:'Publikumsliebling',platz:'Freiplatz-Legende',profi:'Echter Profi'};
 
 /* ---------- Statistikwert und MVP-Rennen ---------- */
 const wertVon=W=>W.reduce((s,v,i)=>s+v*RW.wert[i],0);
@@ -82,8 +82,8 @@ const erfahrung=K=>K.liga.alter>=RW.erfahrung[0]&&K.spiel&&K.spiel.crunch?RW.erf
 const darf=K=>K.liga.alter>=RW.ende.frei, letzte=K=>!!K.liga.tour;
 /* Abschiedstour ankündigen (vor der Saison, gilt) */
 function ankuendigen(K){ const L=K.liga; if(!darf(K)||L.los||L.tour) return; L.tour=1; A.moment(K,'abschied','Abschiedstour angekündigt'); if(X.abschied) K.szenen=X.abschied.szenen(K,'tour'); A.weiter(K); }
-/* Welches Ende? Der erste passende Eintrag gilt. Neue Enden (0.10.2: Freiplatz-Legende nach Turniersiegen) hier einfügen. */
-function artVon(K){ const p=vermaechtnis(K).punkte,t=treue(K).n,Z=pokale(K),Q=RW.legende,S=A.chronik(K).saisons.slice(-3),im=S.reduce((s,e)=>s+(e.bez?e.bez.image:50),0)/(S.length||1); return p>=RW.unsterblich?'unsterblich':p>=RW.hof?'hof':t>=Q.lang?'verein':im>=Q.liebling&&Z.titel<=Q.titel?'liebling':t>=Q.treue?'verein':im>=Q.image?'liebling':'platz'; }
+/* Welches Ende? Der erste passende Eintrag gilt. Freiplatz-Legende: Turniersiege und Ausbau, siehe platz.js. */
+function artVon(K){ const p=vermaechtnis(K).punkte,t=treue(K).n,Z=pokale(K),Q=RW.legende,S=A.chronik(K).saisons.slice(-3),im=S.reduce((s,e)=>s+(e.bez?e.bez.image:50),0)/(S.length||1); return p>=RW.unsterblich?'unsterblich':p>=RW.hof?'hof':X.platz.legende(K)?'platz':t>=Q.lang?'verein':im>=Q.liebling&&Z.titel<=Q.titel?'liebling':t>=Q.treue?'verein':im>=Q.image?'liebling':'profi'; }
 function beende(K){ const L=K.liga,t=treue(K); if(K.ende||!L.fertig) return; K.merk.keins=K.sommer?1:0; K.sommer=K.angebot=K.kasse=null; A.moment(K,'abschied','Karriereende nach '+L.jahr+' Saisons'); K.ende={j:L.jahr,alter:L.alter,art:artVon(K),punkte:vermaechtnis(K).punkte,titel:pokale(K).titel,team:t.team||L.team,trikot:t.n>=RW.treue?1:0,redner:X.abschied.redner(K),stufe:0}; K.szenen=X.abschied.szenen(K,'ende'); weiter(K); }
 /* Ablauf danach: Szene, letzter Wurf (Phase schluss), Rede, und dann bleibt für immer der Bildschirm legende */
 function weiter(K){ const E=K.ende; if(K.szenen.length){ K.phase='szene'; return; } if(E.stufe===0){ E.stufe=1; } if(E.stufe===1){ K.phase='schluss'; return; } K.phase='legende'; }

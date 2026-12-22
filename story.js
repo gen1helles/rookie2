@@ -8,7 +8,7 @@
 const N=G.NAMEN||require('./namen.js'), letztes=K=>K.spiele[K.spiele.length-1], gew=K=>letztes(K).m>letztes(K).gg, stark=K=>letztes(K).note>=6.9;
 const MI=N.RIVALE.kurz, PI=N.COACH, LE='Lena Storm', BEN='Big Ben', RI='Rico';
 const SZENEN={
- prolog1:{wer:'Letzter Sommer',text:()=>['Du und Milo Vance. Jeden Abend auf dem Freiplatz, bis das Licht ausgeht.',[MI,'Alter, der Korb hat seit Jahren kein Netz.'],[MI,'Wer von uns zuerst in die NBA kommt, hängt ein neues auf. Deal?'],'Ihr schlagt ein.']},
+ prolog1:{wer:'Letzter Sommer',text:()=>['Du und Milo Vance. Jeden Abend auf dem Freiplatz, bis das Licht ausgeht.',[MI,'Alter, am Korb hängt seit Jahren nur eine rostige Kette.'],[MI,'Wer von uns zuerst in die NBA kommt, hängt ein echtes Netz auf. Deal?'],'Ihr schlagt ein.']},
  prolog2:{wer:'Ein paar Wochen später',text:()=>['Dook ruft an, das beste College-Team im Land. Sie haben noch einen Platz frei.','Milo bekommt ihn. Du gratulierst ihm, aber er dreht sich um und geht.','Du landest in Millbrook. In der Halle tropft es durchs Dach.']},
  prolog3:{wer:'Erstes Training',text:()=>[[PI,'Pike. Ich bin hier der Coach.'],[PI,'Spielst du gut, spielst du viel. Spielst du schlecht, sitzt du neben mir.'],[PI,'So. Warum bist du hier?']],wahl:[
   {t:'Ich will gewinnen.',e:{coach:4},echo:[[PI,'Gut. Dann lauf.'],[BEN,'Hey, er mag dich! Zu mir hat er eine Woche lang gar nichts gesagt.']]},

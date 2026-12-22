@@ -90,6 +90,7 @@ input[type=text]{width:100%;min-height:48px;border:0;border-radius:14px;backgrou
 .konto{margin-bottom:10px}.konto b{display:block;font:italic 800 42px/1 Kanit,sans-serif;color:var(--gelb)}.konto span{display:block;margin-top:5px;font-size:15.5px;line-height:1.3;color:#d9d3f5}
 .fach{background:#2b2866;border-radius:14px;margin-bottom:8px;padding:0 12px}.fach summary{justify-content:space-between;gap:12px;min-height:52px}.fach summary b{font-size:18px}.fach summary span{font-weight:500;font-size:15.5px;color:#d9d3f5;text-align:right}.fach[open]{padding-bottom:12px}.fach .unter{font-size:15px;margin-bottom:10px!important}
 .stab{display:grid;grid-template-columns:78px 1fr;gap:4px 8px;align-items:center;margin-bottom:12px}.stab div{display:grid;grid-template-columns:repeat(3,1fr);gap:6px}.stab button{min-height:44px;border-radius:12px;background:#3f3b96;font-weight:700;font-size:15px}.stab small{grid-column:1/-1;font-size:14.5px;line-height:1.25;color:#d9d3f5}
+.wer{display:grid;grid-template-columns:1fr 1fr;gap:8px;max-height:min(34vh,252px);overflow-y:auto;margin-bottom:14px}.wer button{min-height:56px;border-radius:14px;background:#343180;text-align:left;padding:6px 12px;line-height:1.15}.wer b{display:block;font-size:17px}.wer small{font-size:14.5px;color:#d9d3f5}.wer button[aria-pressed=true]{background:var(--creme);color:#2a1650}.wer button[aria-pressed=true] small{color:#2a1650}.regel{text-align:center;margin:4px 0 10px}.folgen.mittig{justify-content:center;margin-bottom:6px}.farben .motiv{background:#343180;display:grid;place-items:center;font:italic 800 20px/1 Kanit,sans-serif}.farben .motiv[aria-pressed=true]{background:var(--creme);color:#2a1650}
 .tasten{display:grid;gap:8px}.tasten button{min-height:52px;border-radius:14px;background:#3f3b96;padding:8px 12px;text-align:left}.tasten b{display:flex;justify-content:space-between;gap:10px;align-items:center;line-height:1.2}.tasten i{font-style:normal;white-space:nowrap}.tasten small{display:block;font-size:14.5px;line-height:1.3;color:#d9d3f5;margin-top:2px}.eng b{justify-content:flex-start}.eng i{margin-left:auto}
 .tasten u,.tragen u{width:18px;height:18px;border-radius:6px;box-shadow:inset 0 0 0 2px #ffffff80;flex:none}
 .stab button[aria-pressed=true],.tasten button[aria-pressed=true],.habe button[aria-pressed=true],.tragen button[aria-pressed=true]{background:var(--creme);color:#2a1650}.tasten button[aria-pressed=true] small{color:#2a1650}.stab button:disabled,.tasten button:disabled{opacity:.42}
@@ -213,10 +214,13 @@ input[type=text]{width:100%;min-height:48px;border:0;border-radius:14px;backgrou
 <script src="geld.js"></script>
 <script src="ruhm.js"></script>
 <script src="trade.js"></script>
+<script src="platz.js"></script>
+<script src="story_platz.js"></script>
 <script src="abschied.js"></script>
 <script src="figuren.js"></script>
 <script src="halle.js"></script>
 <script src="buehne.js"></script>
+<script src="hof.js"></script>
 <script src="ton.js"></script>
 <script src="karriere_ui.js"></script>
 <script src="zuhause.js"></script>
@@ -225,6 +229,7 @@ input[type=text]{width:100%;min-height:48px;border:0;border-radius:14px;backgrou
 <script src="geld_ui.js"></script>
 <script src="ruhm_ui.js"></script>
 <script src="trade_ui.js"></script>
+<script src="platz_ui.js"></script>
 <script src="sicherung.js"></script>
 <script src="spiel.js"></script>
 <script src="app.js"></script>

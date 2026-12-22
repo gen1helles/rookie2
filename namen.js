@@ -63,6 +63,12 @@ const GUS='Gus Pfister';
 /* Andere Talente der Draft Night */
 const VOR=['Andre','Tyrell','Kofi','Darius','Emeka','Isaiah','Viktor','Theo','Dario','Marcus','Jamal','Pavel','Quincy','Leon','Omar','Terrence','Nico','Cedric','Hugo','Malik','Bogdan','Curtis','Elias','Rashad','Sven','Dwight'];
 const NACH=['Airball','Halfcourt','Timeout','Crossmann','Buckets','Overtime','Bankshot','Tipoff','Benchley','Rimsby','Backdoor','Traveller','Swishkowski','Dribblanovic','Alleyoop','Pumpfake','Hookshot','Jumpman-Meier','Pickett-Roll','Sixthman','Boxout','Freethrow','Fastbreak','Zonenberg','Layupsen','Stealwell'];
-G.NAMEN={COLLEGES,TEAM,COACH,REPORTER,RIVALE,MITSPIELER,NBA,DUO,SPONSOREN,KLEIN,GUS,VOR,NACH};
+/* Typen vom Freiplatz fürs Turnier (platz.js): Name, was sie können, Aussehen. sunny und ben sind die Kumpel vom Anfang */
+const S=(name,kann,skin,hair,hairCol,shoe,num)=>({name,kann,look:{skin,hair,hairCol,shoe,num}});
+const STRASSE={sunny:S('Sunny','Kumpel',0xf0c19a,'zopf',0xb5532a,0xffffff,'7'),ben:S('Big Ben','Kumpel',0x7d4c31,'afro',0x241a1a,0x1cbcab,'23'),
+ opa:S('Opa Horst','Dreier',0xf0c19a,'band',0xe8e8ee,0xffffff,'61'),tina:S('Turbo Tina','Tempo',0xc98658,'zopf',0xd8263a,0xffd23f,'99'),schrank:S('Der Schrank','Rebounds',0x8a5638,'glatze',0x241a1a,0x26242e,'50'),krake:S('Die Krake','Steals',0xe0aa7d,'dutt',0x7a3fc0,0x1cbcab,'8'),
+ dj:S('DJ Airball','Würfe',0x7d4c31,'afro',0xff8a3c,0xff5a36,'0'),doktor:S('Frau Doktor','Pässe',0xc98658,'dutt',0x241a1a,0xffffff,'42'),wand:S('Die Wand','Blocks',0x7d4c31,'iro',0x241a1a,0xd8263a,'77'),kalle:S('Känguru-Kalle','Dunks',0xf0c19a,'iro',0xd9a441,0x3fc96a,'13')};
+const KINDER=['Juno','Mika','Toni','Robin','Nuri','Sascha','Kim','Charlie'];
+G.NAMEN={STRASSE,KINDER,COLLEGES,TEAM,COACH,REPORTER,RIVALE,MITSPIELER,NBA,DUO,SPONSOREN,KLEIN,GUS,VOR,NACH};
 if(typeof module!=='undefined') module.exports=G.NAMEN;
 })(typeof window!=='undefined'?window:globalThis);
