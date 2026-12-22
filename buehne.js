@@ -3,6 +3,8 @@
 /* Licht und Kamera je Ort: b/h sichtbare Breite und Höhe in Metern (Hochformat), q Höhe im Querformat, z Blickpunkt */
 const ANSICHT={
  frei:{grund:0xe8a765,oben:0xffe6c8,unten:0x6a5aa8,hemi:1.75,sonne:0xffdca8,sk:2.5,pos:[-9,13,5],rand:10,b:10.9,h:20.6,q:17.5,z:5.4,zq:4.3},
+ nacht:{grund:0x2b2350,oben:0x6f78d8,unten:0x1c1746,hemi:.8,sonne:0xffd79a,sk:.95,pos:[4,12,3],rand:10,b:10.9,h:20.6,q:17.5,z:5.4,zq:4.3}, // Freiplatz bei Nacht, das Licht kommt von der Laterne
+
  halle:{grund:0x1a1842,oben:0xfff4e6,unten:0x6a62a8,hemi:1.8,sonne:0xfff2dc,sk:2.3,pos:[-4,16,6],rand:11,b:13.2,h:22,q:19,z:6.2,zq:4.8}};
 function bodenTex(){
  const PX=72,W=20,D=19,c=document.createElement('canvas'); c.width=W*PX; c.height=D*PX; const g=c.getContext('2d'); g.scale(PX,PX); g.translate(W/2,5.2); // Ursprung = Ring
@@ -46,7 +48,7 @@ class Buehne{
   this.fans=[]; const fc=[0xff6f59,0xffd23f,0x35d0ba,0xf7f0df,0x9b6bff,0xff9f43],sk=[0xf0c19a,0xc98658,0x8a5638,0xe3aa7d]; const fan=(x,z,i,sit)=>{ const G=new THREE.Group(); G.position.set(x,sit?.28:0,z); const b=part(cap(.2,.36),toon(fc[i%6]),cap(.226,.36),G); b.position.y=.68; const h=ball3(.22,toon(sk[(i*3)%4]),G); h.position.y=1.22; const ha=part(GEO.dome??=new THREE.SphereGeometry(.25,18,10,0,TAU,0,1.45),toon([0x2a1c1c,0x7a3b20,0x1c1a2b,0xd9a441][(i*5)%4]),null,G); ha.position.y=1.24; ha.scale.setScalar(.95); for(const s of[-1,1]){ const e=new THREE.Mesh(sph(.036),OUT2); e.position.set(s*.08,1.24,.2); G.add(e); const l=part(cap(.085,.4),toon(0x2b2d6e),null,G); l.position.set(s*.11,.3,.02); } F.add(G); this.fans.push({G,y:G.position.y,s:i*1.7}); };
   const OUT2=new THREE.MeshBasicMaterial({color:0x1a1530}); [[-5.6,-3.4,1],[-4.7,-3.4,1],[-3.6,-3.4,1],[3.7,-3.4,1],[4.8,-3.4,1],[5.7,-3.4,1],[-2.2,-3.7,0],[2.3,-3.8,0],[-7.1,-3,0]].forEach((f,i)=>fan(f[0],f[1],i,f[2])); this.hype=0;
   // Ball
-  const bc=document.createElement('canvas'); bc.width=128; bc.height=64; { const g=bc.getContext('2d'); g.fillStyle='#ff8a2a'; g.fillRect(0,0,128,64); g.strokeStyle='#3b1a12'; g.lineWidth=4; g.beginPath(); g.moveTo(0,32); g.lineTo(128,32); for(const x of[0,32,64,96,128]){ g.moveTo(x,0); g.lineTo(x,64); } g.stroke(); } const bt=new THREE.CanvasTexture(bc); bt.colorSpace=THREE.SRGBColorSpace;
+  const ballT=(f,s)=>{ const c=document.createElement('canvas'); c.width=128; c.height=64; const g=c.getContext('2d'); g.fillStyle=f; g.fillRect(0,0,128,64); g.strokeStyle=s; g.lineWidth=4; g.beginPath(); g.moveTo(0,32); g.lineTo(128,32); for(const x of[0,32,64,96,128]){ g.moveTo(x,0); g.lineTo(x,64); } g.stroke(); const t=new THREE.CanvasTexture(c); t.colorSpace=THREE.SRGBColorSpace; return t; }, bt=ballT('#ff8a2a','#3b1a12'); this.maps=[bt,ballT('#ffd91f','#7a3fb0')]; // zweite: der goldene Ball im Dreierwettbewerb
   this.ball=new THREE.Mesh(new THREE.SphereGeometry(.15,20,14),new THREE.MeshToonMaterial({map:bt,gradientMap:GRAD})); this.ball.castShadow=true; const bo=new THREE.Mesh(new THREE.SphereGeometry(.176,16,12),OUTM); this.ball.add(bo); S.add(this.ball);
   this.trail=Array.from({length:12},()=>{ const m=new THREE.Mesh(sph(.12),new THREE.MeshBasicMaterial({color:0xffe27a,transparent:true,opacity:0,depthWrite:false})); S.add(m); return m; }); this.tp=[]; this.hot=0;
   // Ringe unter Figuren
@@ -64,8 +66,14 @@ class Buehne{
   this.A=ANSICHT.frei; this.cx=0; this.cz=0; this.zoom=1; this.shake=0; this.tz=1; this._m=new THREE.Matrix4(); this._q=new THREE.Quaternion(); this._e=new THREE.Euler();
  }
  /* Spielort wechseln: 'frei' oder 'halle' */
- ort(o){ const A=ANSICHT[o]; if(this.A===A) return; this.A=A; if(o==='halle'&&!this.hl){ this.hl=new Halle(); this.scene.add(this.hl.g); } this.frei.visible=o==='frei'; if(this.hl) this.hl.g.visible=o==='halle';
+ ort(o){ const A=ANSICHT[o]; if(this.A===A) return; this.A=A; if(o==='halle'&&!this.hl){ this.hl=new Halle(); this.scene.add(this.hl.g); } this.frei.visible=o!=='halle'; for(const f of this.fans) f.G.visible=o!=='nacht'; if(this.hl) this.hl.g.visible=o==='halle';
   this.scene.background.set(A.grund); this.hemi.color.set(A.oben); this.hemi.groundColor.set(A.unten); this.hemi.intensity=A.hemi; this.sun.color.set(A.sonne); this.sun.intensity=A.sk; this.sun.position.set(...A.pos); const c=this.sun.shadow.camera; c.left=-A.rand; c.right=A.rand; c.updateProjectionMatrix(); }
+ gold(an){ this.ball.material.map=this.maps[+an]; }
+ /* Ballständer im Dreierwettbewerb: neben jeder Station, die Bälle verschwinden der Reihe nach. W = WETT aus dreier.js, null räumt ab */
+ staender(W){ if(!W){ if(this.st) this.st.g.visible=false; return; } if(!this.st){ const box=(a,b,c)=>new THREE.BoxGeometry(a,b,c),g=new THREE.Group(),bb=[],holz=toon(0xd7dcf0),m=[0,1].map(i=>new THREE.MeshToonMaterial({map:this.maps[i],gradientMap:GRAD})),geo=new THREE.SphereGeometry(.15,16,12); this.scene.add(g); this.st={g,bb};
+   for(const [x,z] of W.orte){ const r=Math.hypot(x,z),q=new THREE.Group(); q.position.set(x/r*(r+.6)+z/r*1.3,0,z/r*(r+.6)-x/r*1.3); q.rotation.y=Math.atan2(x,z); g.add(q); for(const y of[.62,.3]) part(box(1.75,.07,.3),holz,null,q).position.y=y; for(const s of[-.84,.84]) part(box(.07,.8,.34),holz,null,q).position.set(s,.4,0); bb.push([0,1,2,3,4].map(i=>{ const b=part(geo,m[+(i===4)],null,q); b.position.set(.68-i*.34,.82,0); return b; })); } }
+  this.st.g.visible=true; this.st.bb.flat().forEach(b=>{ b.visible=true; }); this.staenderBall(0,0); }
+ staenderBall(s,n){ this.st.bb[s].forEach((b,i)=>{ b.visible=i>n; }); }
  size(w,h){ this.w=w; this.h=h; this.r.setPixelRatio(this.dpr); this.r.setSize(w,h,false); this.cam.aspect=w/h; this.cam.updateProjectionMatrix(); }
  burst(x,y,z,n,cols,f=3){ const c=new THREE.Color(); for(let i=0;i<n;i++){ const q=this.ps[this.pi]; c.set(pick(cols)); this.pm.setColorAt(this.pi,c); this.pi=(this.pi+1)%this.pn; q.l=rand(.5,1); q.p.set(x,y,z); q.v.set(rand(-1,1)*f,rand(.2,1.2)*f,rand(-1,1)*f); q.r=rand(0,6); } this.pm.instanceColor.needsUpdate=true; }
  ring(x,z,col){ this.wt=0; this.wave.position.x=x; this.wave.position.z=z; this.wave.material.color.set(col); }

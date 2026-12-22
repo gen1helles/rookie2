@@ -14,6 +14,7 @@ const GW={
  huerde:5, coachMin:25, neu:[50,45],                                 // kleinere Rolle beim Titelkandidaten: so viel mehr Gesamtwert bis zum Aufstieg; darunter will dich der eigene Coach nicht behalten; Coach und Team beim neuen Verein
  fragen:2, risiko:{gehalt:.3,laenger:.15,kuerzer:.12,rolle:.42,mit:.18}, stufe:[.22,.45], // Nachforderungen je Sommer; Grundrisiko; ab hier mittel / hoch
  mehr:1.15, runter:.9, weg:.4, bluff:{basis:.5,echt:-.25,leer:.1,mehr:1.2,runter:.85,weg:.5}, mit:[.8,3], // Folgen; Mitspieler: Gehalt und Teamstärke
+ absage:{ab:33,p:1.05,jahr:.13,Bank:0,Starter:.15,Star:.35,form:.1},   // Ab diesem Alter bleibt jedes Angebot nur mit dieser Wahrscheinlichkeit, je Jahr weniger
  physio:[0,3,6], analyst:[1,1,.75], schwach:{drei:.45,fake:.4,cross:.17}, essen:5, talent:[2,3], talentTeam:4, verkauf:.5, unterhalt:.1};
 /* Betreuer: Name, was Stufe 1 und 2 bringen */
 const STAB={physio:['Physio','Erholung bringt +3 Energie','Erholung bringt +6 Energie'],trainer:['Trainer','Zwei Schwerpunkte statt einem','Dazu Schwerpunkte in der Saison wechseln'],berater:['Berater','Ein Vertragsangebot mehr','Dazu ein Wunsch mehr beim Verhandeln'],analyst:['Analyst','Verrät vor Topspielen eine Schwäche deines Gegners','Dazu stellen sie sich in den Playoffs weniger auf dich ein']}, STUFE=[0,2000,8000];
@@ -30,7 +31,7 @@ const rolleBei=(K,r)=>{ const g=X.gesamt(K.werte); return g>=need('Star',r)?'Sta
 function markt(K,rolle,f=1){ const g=X.gesamt(K.werte),B=GW.gehalt, b=rolle==='Star'?lerp(B.Star,B.Superstar,clamp((g-GW.superstar[0])/(GW.superstar[1]-GW.superstar[0]),0,1)):B[rolle]; return clamp(rund(b*f*(1+form(K)*GW.form+(K.image-50)*GW.image)),GW.mindest,GW.max); }
 const rang=(r,id,plus=0)=>1+A.IDS.filter(i=>i!==id&&r[i]>r[id]+plus).length, klasse=n=>n<=6?'Titelkandidat':n<=13?'Stark':n<=21?'Mittelfeld':'Schwach';
 const staerke=(K,o)=>{ const n=rang(K.sommer.r,o.t,o.mit?GW.mit[1]:0); return {n,text:klasse(n)}; };
-const maxJ=K=>K.liga.alter+1>=GW.alt[0]?GW.alt[1]:4;
+const maxJ=K=>Math.min(K.liga.alter+1>=GW.alt[0]?GW.alt[1]:4,X.ruhm.RW.ende.max-K.liga.alter); // mit 40 ist Schluss
 const dauer=(K,art)=>Math.min(maxJ(K),pick(GW.jahre[art]));
 
 /* ---------- Angebote ----------
@@ -40,8 +41,9 @@ function angebote(K){ const L=K.liga,r=K.sommer.r,f=form(K)+(K.image-50)/60,R=A.
  if(f>-1||Math.random()<.4){ const t=pick(R.slice(-9)); neu('geld',t,rolleBei(K,r[t])); }
  { const t=pick(R.slice(0,6)),n=rolleBei(K,r[t]),i=ORD.indexOf(n); if(i>0||f>-.2) neu('titel',t,ORD[Math.max(0,i-1)],i>0?GW.huerde:0); if(i>0){ const o=O[O.length-1]; o.gehalt=rund((markt(K,n)+markt(K,o.rolle))/2*GW.art.titel); } }
  if(K.stab.berater){ const t=pick(R.slice(7,15)); neu('mitte',t,rolleBei(K,r[t])); }
- return O.length?O:[mindest(K)]; }
-/* Will dich keiner mehr: ein Jahr Mindestgehalt beim schwächsten Team. Gilt vorerst in jedem Alter, das Karriereende kommt mit 0.10. */
+ const a=L.alter+1; if(a>=GW.absage.ab){ const Q=O.filter(o=>Math.random()<clamp(GW.absage.p-(a-GW.absage.ab)*GW.absage.jahr+GW.absage[o.rolle]+f*GW.absage.form,.05,1)); return Q; }
+ return O.length?O:a>=X.ruhm.RW.ende.frei?[]:[mindest(K)]; }
+/* Will dich keiner mehr: ein Jahr Mindestgehalt beim schwächsten Team. Ab 33 ist die Karriere dann vorbei (S.keins). */
 const mindest=K=>{ const r=K.sommer.r,t=A.IDS.filter(i=>i!==K.miloTeam).sort((a,b)=>r[a]-r[b])[0]; return {typ:'mindest',t,rolle:'Bank',huerde:0,gehalt:GW.mindest,jahre:1,mit:0,fragen:0,zu:1}; };
 /* Risiko einer Forderung (art aus GW.risiko oder 'bluff'): Wahrscheinlichkeit, Stufe 0 bis 2 und der wichtigste Grund */
 function risiko(K,o,art){ const S=K.sommer,n=rang(S.r,o.t),F=[],bl=art==='bluff'; let p=bl?GW.bluff.basis:GW.risiko[art]; const q=(d,rauf,runter)=>{ if(Math.abs(d)<.02) return; p+=d; F.push([d,d>0?rauf:runter]); };
@@ -64,8 +66,8 @@ function fordere(K,o,art){ const S=K.sommer,bl=art==='bluff',z=risiko(K,o,art); 
 /* ---------- Sommer ----------
    Nach dem Rückblick: erst der Vertrag (Phase vertrag oder verlaengern), dann beginnt die neue Saison, und das Geld wird verteilt (Phase geld). */
 function sommer(K,r){ const V=K.vertrag,jahr=K.liga.jahr+1; K.sommer={r,angebote:null,verl:null,neu:null,echo:null,fragen:GW.fragen+(K.stab.berater>1?1:0),bluff:1};
- if(jahr>V.bis){ if(V.folge){ const f=V.folge; K.vertrag={...V,von:jahr,bis:jahr+f.jahre-1,gehalt:f.gehalt,typ:'verl',folge:null,huerde:0}; if(ORD.indexOf(f.rolle)>ORD.indexOf(K.liga.rolle)) K.sommer.rolle=f.rolle; } else K.sommer.angebote=angebote(K); }
- else if(jahr===V.bis&&!V.folge&&K.coach>=GW.coachMin) K.sommer.verl={typ:'verl',t:K.liga.team,rolle:K.liga.rolle,gehalt:markt(K,K.liga.rolle,GW.art.verl),jahre:dauer(K,'verl'),mit:0}; }
+ if(jahr>V.bis){ if(V.folge){ const f=V.folge; K.vertrag={...V,von:jahr,bis:jahr+f.jahre-1,gehalt:f.gehalt,typ:'verl',folge:null,huerde:0}; if(ORD.indexOf(f.rolle)>ORD.indexOf(K.liga.rolle)) K.sommer.rolle=f.rolle; } else { K.sommer.angebote=angebote(K); if(!K.sommer.angebote.length){ K.sommer.angebote=null; K.sommer.keins=1; } } }
+ else if(jahr===V.bis&&!V.folge&&K.coach>=GW.coachMin&&K.liga.alter+2<=X.ruhm.RW.ende.max) K.sommer.verl={typ:'verl',t:K.liga.team,rolle:K.liga.rolle,gehalt:markt(K,K.liga.rolle,GW.art.verl),jahre:Math.min(dauer(K,'verl'),X.ruhm.RW.ende.max-K.liga.alter-1),mit:0}; }
 function verlaengere(K,ja){ const o=K.sommer.verl; K.sommer.verl=null; if(ja&&o){ K.vertrag.folge={gehalt:o.gehalt,jahre:o.jahre,rolle:o.rolle}; K.sommer.unterschrift='Verlängert bei den '+A.team(o.t).name+': '+jahreT(o.jahre)+', '+dollar(o.gehalt)+' pro Saison'; } }
 function unterschreibe(K,o){ const S=K.sommer,jahr=K.liga.jahr+1; if(!S||!S.angebote||!S.angebote.includes(o)) return; S.neu=o.t!==K.liga.team; S.team=o.t; S.rolle=o.rolle; if(o.mit) S.r[o.t]=Math.min(62,S.r[o.t]+GW.mit[1]); K.vertrag={von:jahr,bis:jahr+o.jahre-1,gehalt:o.gehalt,rolle:o.rolle,typ:o.typ,huerde:o.huerde,mit:o.mit,folge:null,auto:K.vertrag.auto,pick:K.vertrag.pick};
  S.angebote=null; S.unterschrift=(S.neu?'Neuer Vertrag bei den ':'Neuer Vertrag, weiter bei den ')+A.team(o.t).name+': '+jahreT(o.jahre)+', '+dollar(o.gehalt)+' pro Saison'; if(S.neu) [K.coach,K.team]=GW.neu; }
