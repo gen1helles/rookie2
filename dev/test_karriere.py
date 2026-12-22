@@ -46,4 +46,4 @@ if __name__=='__main__':
         else: pg.click('#kW')
         pg.wait_for_timeout(30)
     bild('ende'); pg.click('#kar .mehr summary'); e=pg.evaluate("()=>{const K=KAR.K;return [K.spiele.map(s=>s.m+':'+s.gg+' N'+s.note+' '+s.box.pkt+'P'),K.nba,K.coach,K.team,K.milo,KARRIERE.gesamt(K.werte)]}"); print(e)
-    pg.click('#kZu'); bild('heimende'); pg.click('#zuFrei'); bild('frei'); pg.click('#zuEin'); bild('einstellungen'); pg.click('#einZu'); pg.click('#zuUb'); bild('ueben'); pg.click('#los'); print('frei',pg.evaluate("()=>[__G.state,__G.art,__G.figs.length]")); print('Schritte',i,'Fehler',errs); b.close()
+    pg.click('#kZu'); bild('heimende'); pg.click('#zuFrei'); bild('frei'); pg.click('#zuEin'); bild('einstellungen'); pg.click('#einZu'); pg.click('#zuUb'); bild('ueben'); pg.click('#ubZu'); pg.click('#los'); print('frei',pg.evaluate("()=>[__G.state,__G.art,__G.figs.length]")); print('Schritte',i,'Fehler',errs); b.close()
