@@ -1,7 +1,7 @@
 'use strict';
 /* Bildschirme für Vertrag, Geld und Zuhause. Regeln in geld.js, Zeichnungen in zuhause.js. Jede Funktion in NBAUI heißt wie ihre Phase. */
 {
-const $=i=>document.getElementById(i), {tip,zahlen,tabs,tabKlick,zeige,G,klick,hex,kar,weiter,sichern,seite,fokusWahl,fokusKlick}=KARH, R=KARRIERE, A=R.nba, M=R.gd, N=NAMEN, T=A.team, D=M.dollar;
+const $=i=>document.getElementById(i), {tip,zahlen,tabs,tabKlick,zeige,G,klick,hex,kar,weiter,sichern,seite,fokusWahl,fokusKlick}=KARH, R=KARRIERE, A=R.nba, M=R.gd, H=R.trade, N=NAMEN, T=A.team, D=M.dollar;
 const weg=(id,f)=>klick(id,()=>{ f(); sichern(); weiter(); }), jede=(sel,f)=>{ for(const b of kar.querySelectorAll(sel)) b.onclick=()=>{ if(b.disabled) return; Ton.init(); Ton.klick(); f(b.value,b); }; };
 const haus=(K,neu)=>ZUHAUSE.bild(K,neu);
 
@@ -53,7 +53,7 @@ function zuhause(K,halt,r,zu){ const B=K.besitz,y=halt?kar.scrollTop:0; r=r||'wo
 function seiteVertrag(K,zu){ const V=K.vertrag,S=Object.entries(K.stab).filter(z=>z[1]),n=V.bis-K.liga.jahr;
  seite(`<h2>Vertrag</h2><div class="karte" style="border-color:${hex(T(K.liga.team).jersey)}"><b>${T(K.liga.team).name}<i>${D(V.gehalt)}</i></b><span>${n>0?'Noch '+M.jahreT(n+1):'Letztes Jahr'}</span></div>`
   +(V.folge?`<div class="karte" style="border-color:#5dff9b"><b>Danach<i>${D(V.folge.gehalt)}</i></b><span>${M.jahreT(V.folge.jahre)}</span></div>`:'')
-  +(S.length?'<h3>Betreuer</h3>'+S.map(([k,n])=>tip(`<div class="en"><span>${M.STAB[k][0]}</span></div>`,n>1&&['trainer','berater','analyst'].includes(k)?M.STAB[k][1]+'. '+M.STAB[k][2]+'.':M.STAB[k][n]+'.')).join(''):''),zu); }
+  +(S.length?'<h3>Betreuer</h3>'+S.map(([k,n])=>tip(`<div class="en"><span>${M.STAB[k][0]}</span></div>`,n>1&&['trainer','berater','analyst'].includes(k)?M.STAB[k][1]+'. '+M.STAB[k][2]+'.':M.STAB[k][n]+'.')).join(''):'')+(H.offen(K)&&K.liga.tr.w?`<p class="mitte">Trade gefordert: ${K.liga.tr.w.map(t=>T(t).name).join(' oder ')}</p>`:'')+(H.darf(K)?G('Trade fordern','kF','leise'):''),zu); if($('kF')) klick('kF',()=>NBAUI.tradeFordern(K,()=>seiteVertrag(K,zu))); }
 /* Mit Trainer Stufe 2: Schwerpunkte auch in der Saison ändern */
 function schwerpunkte(K,zu){ zeige('<h2>Zwei Schwerpunkte</h2>'+fokusWahl(A.fokusse(K))+G('Fertig','kW'),1,haus(K)); fokusKlick(k=>{ A.fokus(K,k); return A.fokusse(K); }); klick('kW',zu||weiter); }
 Object.assign(NBAUI,{vertrag,verlaengern,geld,seiteZuhause:zuhause,seiteVertrag,seiteFokus:schwerpunkte});

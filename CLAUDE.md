@@ -21,7 +21,7 @@ Lies zuerst ENTWICKLUNG.md. Mehr ist zum Einstieg nicht nötig.
 - Balancing ohne Bild prüfen: `node dev/bots.js 300 | cut -c1-140` (ca. 15–30 s), einzeln: `node dev/bots.js Anzahl Gegner Korbleger` (0..1), Defense: `node dev/bots_def.js 300 0.6`, ohne Ball: `node dev/bots_ohne.js 300 0.3`. Gegnerteam mit `TEAM=rain` davor (ids in `TEAMS`), Halle mit `N=5` davor (eigene Screens: Bots `pick,pop,spaet`). Ganze Partien auf dem Freiplatz mit Weiterspielen: `node dev/bots_fluss.js 40 0.3`. Stufen parallel starten. Screenshots nur bei Optik-Änderungen.
 - Trefferquoten je Wert: `node dev/wurf_test.js` (dahinter die Streuung des Daumens in ms, sonst 15).
 - Karriere: `node dev/karriere_test.js 10 mittel` (gut, mittel, schwach; mit `abbruch` dahinter wird mitten im Angriff geschlossen).
-- NBA: `node dev/nba_test.js 4 mittel 2 echt` (Anzahl, Spielstärke, Jahre, Start; `schnell` dahinter = nur Regeln, ohne gespielte Angriffe), Bildschirme `python3 dev/test_nba.py Ordner`, schneller in vier Teilen gleichzeitig (`ablauf`, `a`, `b`, `r` dahinter, je eigener `PORT` und Ordner).
+- NBA: `node dev/nba_test.js 4 mittel 2 echt` (Anzahl, Spielstärke, Jahre, Start; `schnell` dahinter = nur Regeln, ohne gespielte Angriffe), Bildschirme `python3 dev/test_nba.py Ordner`, schneller in fünf Teilen gleichzeitig (`ablauf`, `a`, `b`, `r`, `t` dahinter, je eigener `PORT` und Ordner).
 - Browser-Tests: In der Cloud zuerst `pip install playwright pillow`; `PORT` ändern, um Tests parallel zu starten.
 
 ## Dateien (kein Build-Schritt, Ladereihenfolge wie in index.html)
@@ -43,6 +43,7 @@ Lies zuerst ENTWICKLUNG.md. Mehr ist zum Einstieg nicht nötig.
 | `nba.js`, `story_nba.js` | NBA ohne Grafik: Liga, Playoffs, Energie, Zuwachs, Chronik, Stellwerte `LW`; Szenen (Spoiler) |
 | `liga.js`, `bilder.js` | Spieler der Liga, Ranglisten und Vergleich ohne Grafik; gezeichnete Bilder je Ereignis (SVG) |
 | `umfeld.js`, `interviews.js` | Beziehungen, Coach-Auftrag, Sponsoren, Versprechen ohne Grafik, Stellwerte `UM`; Fragen der Interviews (Spoiler) |
+| `trade.js`, `trade_ui.js` | Trades, Forderung, Veto, Ex-Verein, Stellwerte `TW`; Bildschirme dazu |
 | `geld.js` | Verträge, Verhandlung, Gehalt, Betreuer, Besitz, geförderte Rookies ohne Grafik, Stellwerte `GW` |
 | `ruhm.js`, `abschied.js` | Auszeichnungen, MVP-Rennen, Vermächtnis, Alter, Karriereende ohne Grafik, Stellwerte `RW`; Texte des Abschieds (Spoiler) |
 | `ruhm_ui.js`, `sicherung.js` | Bildschirme dazu; Spielstände als Datei sichern und laden |

@@ -68,6 +68,8 @@ class Buehne{
  /* Spielort wechseln: 'frei' oder 'halle' */
  ort(o){ const A=ANSICHT[o]; if(this.A===A) return; this.A=A; if(o==='halle'&&!this.hl){ this.hl=new Halle(); this.scene.add(this.hl.g); } this.frei.visible=o!=='halle'; for(const f of this.fans) f.G.visible=o!=='nacht'; if(this.hl) this.hl.g.visible=o==='halle';
   this.scene.background.set(A.grund); this.hemi.color.set(A.oben); this.hemi.groundColor.set(A.unten); this.hemi.intensity=A.hemi; this.sun.color.set(A.sonne); this.sun.intensity=A.sk; this.sun.position.set(...A.pos); const c=this.sun.shadow.camera; c.left=-A.rand; c.right=A.rand; c.updateProjectionMatrix(); }
+ /* Schnee über dem Freiplatz */
+ schnee(an){ if(an&&!this.sn){ const n=220,P=new Float32Array(n*3); for(let i=0;i<n;i++){ P[i*3]=rand(-9,9); P[i*3+1]=rand(0,9); P[i*3+2]=rand(-6,11); } const G=new THREE.BufferGeometry(); G.setAttribute('position',new THREE.BufferAttribute(P,3)); this.sn=new THREE.Points(G,new THREE.PointsMaterial({color:0xffffff,size:.13,transparent:true,opacity:.9,depthWrite:false})); this.sn.frustumCulled=false; this.scene.add(this.sn); } if(this.sn) this.sn.visible=!!an; }
  gold(an){ this.ball.material.map=this.maps[+an]; }
  /* Ballständer im Dreierwettbewerb: neben jeder Station, die Bälle verschwinden der Reihe nach. W = WETT aus dreier.js, null räumt ab */
  staender(W){ if(!W){ if(this.st) this.st.g.visible=false; return; } if(!this.st){ const box=(a,b,c)=>new THREE.BoxGeometry(a,b,c),g=new THREE.Group(),bb=[],holz=toon(0xd7dcf0),m=[0,1].map(i=>new THREE.MeshToonMaterial({map:this.maps[i],gradientMap:GRAD})),geo=new THREE.SphereGeometry(.15,16,12); this.scene.add(g); this.st={g,bb};
@@ -83,10 +85,13 @@ class Buehne{
   const land=this.w>this.h, k=1-Math.exp(-dt*3.2); this.cx+=(foc.x-this.cx)*k; this.cz+=(foc.z-this.cz)*k; this.tz+=(foc.zoom-this.tz)*(1-Math.exp(-dt*2.6)); this.shake*=Math.exp(-dt*9);
   const phi=.98, A=this.A, vis=(land?A.q:Math.max(A.h,A.b/this.cam.aspect))/this.tz, d=vis/(2*Math.tan(this.cam.fov*Math.PI/360)), tz=(land?A.zq:A.z)+this.cz, sx=(Math.random()-.5)*this.shake, sy=(Math.random()-.5)*this.shake;
   this.cam.position.set(this.cx+sx,.8+Math.sin(phi)*d+sy,tz+Math.cos(phi)*d); this.cam.lookAt(this.cx+sx,.8+sy,tz);
+  // Hauptmenü: Bild so weit hochschieben, dass der eigene Spieler über der Menükarte steht (foc.frei = deren Oberkante)
+  const c=this.cam; if(c.view&&c.view.enabled) c.clearViewOffset(); if(foc.frei&&!land){ c.updateMatrixWorld(); const y=this.proj(foc.hx,0,foc.hz).y+16-foc.frei; if(y>0) c.setViewOffset(this.w,this.h,0,y,this.w,this.h); }
   // Netz
   this.nt+=dt; this.nk*=Math.exp(-dt*3.4); { const P=this.net.geometry.attributes.position; if(this.nk>.01||this.nd){ const w=Math.sin(this.nt*17)*this.nk; for(let i=0;i<P.count;i++){ const y=this.np[i*3+1],q=(.23-y)/.46; P.array[i*3]=this.np[i*3]*(1+q*w*.45)+q*q*w*.06; P.array[i*3+2]=this.np[i*3+2]*(1+q*w*.45); P.array[i*3+1]=y+q*w*.13; } P.needsUpdate=true; this.nd=this.nk>.01; } }
   this.rim.position.y=RIMY-(this.dunk>0?Math.sin(this.dunk*30)*this.dunk*.12:0); if(this.dunk>0) this.dunk-=dt;
   this.hype=Math.max(0,this.hype-dt); if(!this.frei.visible) this.hl.update(t,this.hype); else for(const f of this.fans){ const j=this.hype>0?Math.abs(Math.sin(t*8+f.s))*.3*Math.min(1,this.hype*2):0; f.G.position.y=f.y+j; f.G.rotation.y=clamp((this.ball.position.x-f.G.position.x)*.08,-.6,.6); f.G.rotation.z=Math.sin(t*1.7+f.s)*.03; }
+  if(this.sn&&this.sn.visible){ const q=this.sn.geometry.attributes.position,a=q.array; for(let i=0;i<a.length;i+=3){ a[i]+=Math.sin(t*.8+i)*dt*.3; a[i+1]-=dt*(.8+i%5*.12); if(a[i+1]<0) a[i+1]=9; } q.needsUpdate=true; }
   if(this.wt<1){ this.wt+=dt*2.2; const s=1+this.wt*2.6; this.wave.scale.set(s,s,1); this.wave.material.opacity=Math.max(0,.85*(1-this.wt)); }
   const M=this._m,Q=this._q,E=this._e,sc=V(); for(let i=0;i<this.pn;i++){ const q=this.ps[i]; if(q.l>0){ q.l-=dt; q.v.y-=9*dt; q.p.addScaledVector(q.v,dt); if(q.p.y<.05){ q.p.y=.05; q.v.multiplyScalar(.5); } q.r+=dt*9; } const s=clamp(q.l*3,0,1); Q.setFromEuler(E.set(q.r,q.r*.7,q.r*.4)); sc.setScalar(Math.max(s,.0001)); M.compose(q.p,Q,sc); this.pm.setMatrixAt(i,M); } this.pm.instanceMatrix.needsUpdate=true;
   this.tp.unshift(this.ball.position.clone()); if(this.tp.length>36) this.tp.pop(); this.hot+=((foc.hot?1:0)-this.hot)*(1-Math.exp(-dt*12)); this.trail.forEach((m,i)=>{ const p=this.tp[Math.min(this.tp.length-1,(i+1)*2)]; m.position.copy(p); m.material.opacity=this.hot*.5*(1-i/12); m.scale.setScalar(1-i/14); m.visible=this.hot>.02; });

@@ -6,7 +6,7 @@
 (function(G){
 const node=typeof module!=='undefined', S0=node?require('./story.js'):G.STORY, N=node?require('./namen.js'):G.NAMEN;
 const tm=id=>N.NBA.find(t=>t[2]===id), ich=K=>tm(K.liga.team), star=K=>ich(K)[8][0], coach=K=>ich(K)[7], freund=K=>K.milo>=10, feind=K=>K.milo<=-10, M=N.RIVALE, GU='Gus', MI=M.kurz, PI=N.COACH;
-const letztes=L=>L.spiele[L.spiele.length-1], sieg=L=>{ const q=letztes(L); return !!q&&q[1]>q[2]; }, titelVorher=K=>K.chronik.saisons.filter(s=>s.titel).length, gegenMilo=L=>!!letztes(L)&&letztes(L)[0]===L.milo.team;
+const letztes=L=>L.spiele[L.spiele.length-1], sieg=L=>{ const q=letztes(L); return !!q&&q[1]>q[2]; }, titelVorher=K=>K.chronik.saisons.filter(s=>s.titel).length, gegenMilo=L=>!!letztes(L)&&letztes(L)[0]===L.milo.team, alt=K=>tm(K.ex.t)[0];
 const naechster=L=>L.nr<20?L.plan[L.nr].g:null;
 const Z={
  /* ---------- Erstes Jahr ---------- */
@@ -66,6 +66,29 @@ const Z={
  n_finale:{wer:'Vor dem Finale',text:K=>['Das Finale. Vor der Halle schlafen Fans in Zelten.',[coach(K),'Ich hatte eine lange Rede vorbereitet. Ihr braucht sie nicht.'],[coach(K),'Geht schlafen. Morgen spielen wir.']],e:{en:5}},
  n_titel2:{wer:'Nach der Feier',text:()=>['Schon wieder Meister!',[GU,'Langsam wird mein Regal zu klein.'],'Auf dem Freiplatz spielen jetzt jeden Abend Kinder. Das alte Netz hängt noch.'],e:{team:3}},
  n_leer:{wer:'Sommer',text:K=>[K.liga.po.dabei?'Die Playoffs laufen ohne euch weiter. Du schaust trotzdem jedes Spiel.':'Die Saison ist vorbei, viel zu früh. Schon am nächsten Tag stehst du wieder in der Halle.',...(K.liga.po.meister===K.liga.milo.team?['Milo ist Meister. Du siehst im Fernsehen, wie er den Pokal hochhält.',freund(K)?[MI,'ALTER! Ich ruf dich gleich an!!!']:'Du schaltest aus und gehst werfen.']:['Nächstes Jahr. Ganz sicher.'])],e:{en:0}},
+ /* ---------- Trades ---------- (trade.js) K.ex ist der alte Verein, K.liga.team schon der neue */
+ t_weg:{wer:'3:12 Uhr nachts',text:K=>['Dein Handy klingelt. Es ist der Manager der '+alt(K)+'.',['Der Manager','Du spielst ab sofort für die '+ich(K)[0]+'. Danke für alles.'],'Du willst etwas sagen. Er hat schon aufgelegt.'],wahl:[
+  {t:'Dem alten Team Tschüss sagen',e:{image:2,en:-3},echo:['Um vier Uhr sitzen alle bei dir in der Küche. Keiner will als Erster gehen.']},
+  {t:'Packen und sofort losfahren',e:{coach:3,en:-4},echo:K=>['Du bist noch vor dem Hausmeister in der Halle.',[coach(K),'So früh war hier noch nie jemand. Ich auch nicht.']]},
+  {t:'Handy aus und weiterschlafen',e:{en:5},echo:['Um neun stehen dreißig Reporter vor deiner Tür. Du öffnest im Schlafanzug.']}]},
+ t_weg2:{wer:'Im Supermarkt',text:K=>['Über der Kasse hängt ein Fernseher. Darauf ist dein Gesicht.',['Die Kassiererin','Sie spielen jetzt für die '+ich(K)[0]+'?'],['Die Kassiererin','Dann gibt es hier leider keinen Rabatt mehr.']],wahl:[
+  {t:'Ihr das alte Trikot schenken',e:{image:3},echo:['Sie zieht es sofort an. Den Rabatt bekommst du trotzdem nicht.']},
+  {t:'Alles liegen lassen und den Coach anrufen',e:{coach:3},echo:K=>[[coach(K),'Willkommen! Hast du schon etwas gegessen?'],'Nein. Hast du nicht.']}]},
+ t_wunsch:{wer:'Büro des Managers',text:K=>['Der Manager der '+alt(K)+' schiebt dir ein Blatt Papier über den Tisch.',['Der Manager','Du wolltest weg. Jetzt bist du weg.'],'Oben steht: '+ich(K)[0]+'.'],wahl:[
+  {t:'„Danke für die Zeit hier.“',e:{image:3},echo:['Er steht auf und gibt dir die Hand. Damit hat keiner von euch gerechnet.']},
+  {t:'„Wurde auch Zeit.“',e:{image:-3,en:5},echo:['Am Abend steht der Satz in jeder Zeitung. Du schläfst trotzdem gut.']}]},
+ t_neu:{wer:'Neue Stadt, neue Kabine',text:K=>['Dein Name klebt schon am Spind. Auf der Bank daneben liegt ein Eisbeutel.',[GU,'Da bist du ja endlich, Kleiner.'],[GU,'Ich habe auch gekündigt. Ich lerne doch nicht noch mal neue Namen!']],wahl:[
+  {t:'„Und die Regel mit dem Spind?“',e:{team:3},echo:[[GU,'Die gilt. In jeder Stadt.']]},
+  {t:'Dich allen vorstellen',e:{team:4,en:-2},echo:['Du schüttelst vierzehn Hände. Danach weißt du noch drei Namen.']},
+  {t:'Zuerst zum Coach gehen',e:{coach:4},echo:K=>[[coach(K),'Bei mir fangen alle bei null an. Das ist ein Geschenk.']]}]},
+ t_neu2:{wer:'Erstes Training',text:K=>['Dein neues Trikot ist da. Dein Name ist falsch geschrieben.',[star(K),'Sieht doch gut aus. So nenne ich dich ab jetzt.']],wahl:[
+  {t:'Genau so spielen',e:{team:5,coach:-1},echo:['Drei Fans wollen es sofort kaufen. Mit dem Fehler.']},
+  {t:'Selbst neu beschriften',e:{team:2,en:-1},echo:['Jetzt ist es richtig. Aber schief.']}]},
+ n_ex:{wer:'Morgen gegen dein altes Team',text:K=>['Morgen spielst du gegen die '+alt(K)+'. Im Internet üben sie schon das Pfeifen.',[MI,'Nimm Ohrstöpsel mit. Ich spreche aus Erfahrung.']],wahl:[
+  {t:'„Sollen sie doch pfeifen.“',e:{team:3},echo:K=>[[star(K),'Lauter als mein Wecker kann es nicht sein.']]},
+  {t:'Früh schlafen gehen',e:{en:5},echo:['Du träumst von Trillerpfeifen. Sonst ist alles ruhig.']},
+  {t:'Dem alten Zeugwart Pizza schicken',e:{image:2,en:-1},echo:['Er schickt dir ein Foto. Die halbe Halle isst mit.']}]},
+ n_exLieb:{wer:'Nach dem Spiel',text:K=>['Du hattest dich auf Pfiffe eingestellt. Stattdessen sind alle aufgestanden.','Ein alter Mann wartet noch am Ausgang. Er trägt dein altes Trikot.',['Der alte Mann','Bei uns bleibst du einer von uns. Aber verlieren musst du trotzdem.']],e:{image:2,team:2}},
  /* ---------- Kleine Vorfälle, eine Auswahl je Saison ---------- */
  v_karaoke:{wer:'Teamabend',text:K=>['Karaoke. '+star(K)+' singt, und es klingt schrecklich.',[star(K),'So, jetzt du!']],wahl:[{t:'Singen',e:{team:5,en:-3},echo:['Bei dir klingt es noch schlimmer. Alle feiern dich.']},{t:'„Der Coach zuerst!“',e:{team:3,coach:-1},echo:['Der Coach singt. Er kann es richtig gut, und keiner weiß, was er sagen soll.']},{t:'Nach Hause fahren',e:{en:4,team:-3},echo:['Du schläfst gut. Am nächsten Tag lachen alle über etwas, das du verpasst hast.']}]},
  v_bus:{wer:'Auf der Autobahn',text:()=>['Der Bus ist kaputt. Es ist kalt, und zum Hotel sind es noch vier Kilometer.'],wahl:[{t:'Laufen',e:{team:4,en:-5},echo:['Sechs Mitspieler kommen mit. Ihr seid eine Minute vor dem Ersatzbus da.']},{t:'Auf den Ersatzbus warten',e:{en:1},echo:['Er kommt nach drei Stunden.']}]},
@@ -82,6 +105,8 @@ const VOR=Object.keys(Z).filter(k=>k.startsWith('v_'));
 const LISTE=[
  {id:['n_ankunft','n_coach'],an:'start',wenn:(K,L)=>L.jahr===1},
  {id:['n_jahr2'],an:'start',wenn:(K,L)=>L.jahr===2},
+ {id:['n_exLieb'],an:'spiel',wenn:(K,L)=>!!K.ex&&K.ex.lieb&&K.ex.n===1&&!!letztes(L)&&letztes(L)[0]===K.ex.t},
+ {id:['n_ex'],an:'spiel',jedes:1,wenn:(K,L)=>!!L.ex&&!K.ex.n&&naechster(L)===L.ex&&!L.po},
  {id:['n_vorDuell'],an:'spiel',jedes:1,wenn:(K,L)=>naechster(L)===L.milo.team&&!L.po},
  {id:['n_nachDuell'],an:'spiel',wenn:(K,L)=>gegenMilo(L)&&!L.po},
  {id:['n_flug'],an:'spiel',wenn:(K,L)=>L.jahr===1&&L.nr>=2},
@@ -101,7 +126,9 @@ const LISTE=[
  {id:['n_leer'],an:'ende',jedes:1,wenn:(K,L)=>L.jahr>1&&L.po.meister!==L.team}
 ];
 /* mit:1 = danach darf noch eine weitere Szene kommen */
-function szenen(K,an){ const L=K.liga,R=[],da=K.gesehen; for(const q of LISTE){ const m=da[q.id[0]]; if(q.an!==an||(q.jedes?m===L.jahr:m)||!q.wenn(K,L)) continue; for(const i of q.id) da[i]=L.jahr; R.push(...q.id); if(!q.mit) return R; }
+/* Nach einem Trade: der Anruf und der erste Tag. Beim zweiten Mal sind es andere Szenen. */
+const trade=K=>{ const n=K.merk.trades||1; return [K.ex.art==='forderung'?'t_wunsch':n%2?'t_weg':'t_weg2',n===1&&K.gesehen.n_jahr2?'t_neu':'t_neu2'].filter(i=>{ const m=K.gesehen[i]; K.gesehen[i]=K.liga.jahr; return m==null||K.liga.jahr-m>=3; }); };
+function szenen(K,an){ if(an==='trade') return trade(K); const L=K.liga,R=[],da=K.gesehen; for(const q of LISTE){ const m=da[q.id[0]]; if(q.an!==an||(q.jedes?m===L.jahr:m)||!q.wenn(K,L)) continue; for(const i of q.id) da[i]=L.jahr; R.push(...q.id); if(!q.mit) return R; }
  if(an==='spiel'&&!L.po&&!R.length&&L.nr<20&&L.nr>2&&Math.random()<.24){ const v=VOR.filter(i=>!da[i]||L.jahr-da[i]>=2); if(v.length&&(L.vor||0)<3){ const i=v[Math.floor(Math.random()*v.length)]; da[i]=L.jahr; L.vor=(L.vor||0)+1; R.push(i); } }
  return R; }
 Object.assign(S0.SZENEN,Z);
