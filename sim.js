@@ -133,6 +133,8 @@ class Sim{
   if(s.lay&&s.mp<.3){ s.auto=true; return; }
   this.shoot(s.mp+vor/s.fill);
  }
+ /* Pause oder das Handy nimmt den Finger weg: Der Wurf geht nicht los. Aus dem Stand wird er abgebrochen wie ein Pump Fake, am Korb legt er den Ball von selbst ab. */
+ absetzen(){ const h=this.hero,s=h.shot; this.call=0; this.fang=0; if(!s||s.done||s.pend) return; if(s.lay){ s.auto=true; return; } h.shot=null; if(h.y>0){ h.air=true; h.vy=0; } }
  /* Screen-Knopf: mit Ball einen rufen, ohne Ball selbst einen stellen */
  screen(selbst){
   if(!selbst&&this.pickMann) return this.pick(); if(this.scr&&this.scr.act==='toScreen'&&this.scr.selbst&&!selbst&&this.led){ this.scr.selbst=0; this.emit('call'); return true; } if(this.over||this.phase!=='live'||this.raus||!this.led||this.scr||this.scrCd>0) return false;
@@ -205,9 +207,10 @@ class Sim{
   const made=!blk&&Math.random()<p, dunk=!!s.dunk&&made; if(!blk) this.kontakt(h,s.lay,three);
   this.last={gr,r,w,c,three,d,lay:s.lay,made,dunk,art:s.dunk||null,poster:dunk&&!!s.poster,logo:three&&this.mz('drei')&&d>this.C.r3+MZ.drei.weit,sek:s.auto||s.frei||mp>=1.1?null:r*s.fill}; /* sek: so weit lag der Daumen daneben */ this.emit('shot',this.last);
   if(blk){ s.done=true; s.rel=this.t; this.swat(h,s,blk); return; }
-  const los=()=>{ s.done=true; s.rel=this.t; s.hang=s.dunk?(made?HANG[s.dunk]:.04):0; this.launch(h,made,this.ft?1:three?3:2,r,s.lay,s.dunk); const o=s.poster; if(o&&made&&dist(o,h)<1.9){ o.stun=1.5; o.fall=1.35; const l=dist(o,h)||1; o.vx=(o.x-h.x)/l*2.2; o.vz=(o.z-h.z)/l*2.2; this.emit('poster',{d:o}); } };
-  if(s.dunk&&s.mp<s.pt) s.pend=los; else los(); // beim Dunk erst am Ring ankommen
+  s.wurf={made,r,pts:this.ft?1:three?3:2}; if(s.dunk&&s.mp<s.pt) s.pend=1; else this.abwurf(h,s); // beim Dunk erst am Ring ankommen
  }
+ /* Der Ball verlässt die Hand. Daten statt einer Funktion am Wurf, damit sich die Szene festhalten lässt (schnapp.js) */
+ abwurf(h,s){ const {made,r,pts}=s.wurf; s.done=true; s.rel=this.t; s.hang=s.dunk?(made?HANG[s.dunk]:.04):0; this.launch(h,made,pts,r,s.lay,s.dunk); const o=s.poster; if(o&&made&&dist(o,h)<1.9){ o.stun=1.5; o.fall=1.35; const l=dist(o,h)||1; o.vx=(o.x-h.x)/l*2.2; o.vz=(o.z-h.z)/l*2.2; this.emit('poster',{d:o}); } }
  /* Foul beim Wurf: Verteidiger springt in den Werfer. Trifft er: And-One, sonst so viele Freiwürfe wie der Wurf wert war. */
  kontakt(p,lay,three){ if(this.sf||this.ft) return; const l=this.def?this.mlvl:this.lvl; for(const d of this.D){ if(d===this.hero||!d.air||dist(d,p)>FOUL.nah) continue; if(Math.random()<lerp(...(lay?FOUL.lay:FOUL.wurf),l)*this.dtm.foul){ this.shootFoul(d,three); return; } } }
  shootFoul(by,three){ this.sf={by,n:three?3:2}; this.emit('foul',{art:'shooting',by}); }
@@ -264,7 +267,7 @@ class Sim{
   if(h.reb&&h.air){ const f=1-Math.exp(-dt*1.6); h.vx+=(I.x*max*.5-h.vx)*f; h.vz+=(I.z*max*.5-h.vz)*f; const b=this.ball; this.turn(h,has?Math.atan2(-h.x,-h.z):Math.atan2(b.x-h.x,b.z-h.z),dt,12); return; }
   if(h.act==='screen'){ const k=this.pk,d=this.D.find(q=>q.man===k.m)||k.m; h.vx=(k.x-h.x)*9; h.vz=(k.z-h.z)*9; this.lv.x=this.lv.z=0; this.turn(h,Math.atan2(d.x-h.x,d.z-h.z),dt,12); return; }
   if(h.shot){ const s=h.shot; s.t+=dt; if(!s.done){ s.mp=s.t/s.fill;
-     if(s.lay){ const u=clamp(s.mp/s.pt,0,1); const e=u; const q=s.euro?this.euroWeg(s,u):0; h.vx=(lerp(s.sx,s.tx,e)+(q?q*s.px:0)-h.x)*22; h.vz=(lerp(s.sz,s.tz,e)+(q?q*s.pz:0)-h.z)*22; const t0=s.dunk?.2:.28; h.y=s.mp>t0?(s.dunk?1:.62)*Math.sin(clamp((s.mp-t0)/(s.pt-t0),0,s.dunk?1.1:1.2)*Math.PI/2):0; if(s.pend){ if(s.mp>=s.pt) s.pend(); } else if(s.auto&&s.mp>=.78){ this.shoot(s.mp); } }
+     if(s.lay){ const u=clamp(s.mp/s.pt,0,1); const e=u; const q=s.euro?this.euroWeg(s,u):0; h.vx=(lerp(s.sx,s.tx,e)+(q?q*s.px:0)-h.x)*22; h.vz=(lerp(s.sz,s.tz,e)+(q?q*s.pz:0)-h.z)*22; const t0=s.dunk?.2:.28; h.y=s.mp>t0?(s.dunk?1:.62)*Math.sin(clamp((s.mp-t0)/(s.pt-t0),0,s.dunk?1.1:1.2)*Math.PI/2):0; if(s.pend){ if(s.mp>=s.pt) this.abwurf(h,s); } else if(s.auto&&s.mp>=.78){ this.shoot(s.mp); } }
      else { const f=Math.exp(-dt*(s.float?3:7)); h.vx*=f; h.vz*=f; h.y=!this.ft&&s.mp>.36?.46*Math.sin(clamp((s.mp-.36)/(s.pt-.36),0,1.15)*Math.PI/2):0; }
      if(!s.done&&!s.pend&&s.mp>=1.1) this.shoot(1.1); s.y0=h.y; }
     else { const q=Math.max(0,this.t-s.rel-(s.hang||0)); h.y=Math.max(0,s.y0-q*q*5); const f=Math.exp(-dt*5); h.vx*=f; h.vz*=f; if(q>.42&&h.y<=0) h.shot=null; }

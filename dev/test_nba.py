@@ -1,4 +1,4 @@
-# Prüft die Bildschirme der NBA im Browser: Schritt vom alten 0.7-Stand in die NBA, zwei echte Spiele mit Abbruch mittendrin, danach jeder Bildschirm mit einem erzeugten Spielstand.
+# Prüft die Bildschirme der NBA im Browser: Schritt vom alten 0.7-Stand in die NBA, zwei echte Spiele, eins davon unterbrochen, danach jeder Bildschirm mit einem erzeugten Spielstand.
 # Aufruf: test_nba.py [Ordner für Bilder] [ablauf|a|b|r|t|x|k|einzelne Bildschirme wie vertrag,verlaengern]. Mit dem zweiten Wort läuft nur ein Teil, dann lassen sich fünf Teile gleichzeitig starten (jeder mit eigenem PORT und Ordner). Achtung: Die Bilder zeigen die Story.
 import os,sys,re,json,subprocess; sys.path.insert(0,os.path.dirname(os.path.abspath(__file__)))
 from seite import *
@@ -42,7 +42,7 @@ with sync_playwright() as p:
         if ganz: pg.add_style_tag(content='#kar{max-height:none!important;height:auto!important;position:absolute!important;inset:0 0 auto 0!important}html,body{height:auto!important;overflow:visible!important}'); pg.set_viewport_size({'width':BR,'height':min(3000,pg.evaluate("document.getElementById('kar').scrollHeight+10"))})
         pg.screenshot(path='%s/%02d_%s.png'%(D,nr,n.replace(':','_')))
         if ganz: pg.evaluate("()=>{ for(const s of document.querySelectorAll('style')) if(s.textContent.includes('max-height:none!important')) s.remove(); }"); pg.set_viewport_size({'width':BR,'height':860})
-    def lade(K): pg.set_viewport_size({'width':BR,'height':860}); pg.evaluate("k=>{ KAR.S; localStorage.setItem('rookie2_karriere',k); }",json.dumps(K)); pg.goto(pg.url); pg.wait_for_function('window.__G',timeout=60000); pg.click('#kLos')
+    def lade(K): pg.set_viewport_size({'width':BR,'height':860}); pg.evaluate("k=>{ KAR.heim(); localStorage.setItem('rookie2_karriere',k); }",json.dumps(K)); pg.goto(pg.url); pg.wait_for_function('window.__G',timeout=60000); pg.click('#kLos')
     ph=lambda: pg.evaluate("()=>[KAR.K.phase,!!KAR.K.echo,KAR.K.liga&&KAR.K.liga.nr,KAR.S&&KAR.S.phase]")
     if TEIL in ('','ablauf'):
         lade(ALT); bild('ende07'); pg.click('#kW'); gesehen=set(); brach=0
@@ -52,7 +52,7 @@ with sync_playwright() as p:
             if pg.evaluate('__G.state')=='play':
                 if not brach:
                     pg.evaluate(SPIELEN,40)
-                    if pg.evaluate("!!(KAR.S&&KAR.S.offen)"): brach=1; bild('feld'); v=pg.evaluate("[KAR.S.m,KAR.S.g]"); pg.goto(pg.url); pg.wait_for_function('window.__G'); print('Abbruch',v,'->',pg.evaluate("[KAR.S.m,KAR.S.g,KAR.S.offen]"),pg.inner_text('.hinweis')); pg.click('#kLos'); continue
+                    if pg.evaluate("!!(KAR.S&&KAR.S.offen)"): brach=1; bild('feld'); v=pg.evaluate("[KAR.S.m,KAR.S.g]"); pg.goto(pg.url); pg.wait_for_function('window.__G'); assert v==pg.evaluate("[KAR.S.m,KAR.S.g]") and pg.evaluate('!!KAR.S.offen'); pg.click('#kLos'); assert pg.evaluate('__G.state')=='play'; print('Unterbrochen',v,'geht weiter'); continue
                 pg.evaluate(SPIELEN,60000); pg.wait_for_timeout(200); continue
             t=f+str(e)+str(s)
             if t not in gesehen or f=='szene': bild(t); gesehen.add(t)
@@ -85,7 +85,7 @@ with sync_playwright() as p:
         bild('trade_wunsch2'); pg.click('#kW'); assert pg.evaluate('KAR.K.liga.tr.art==="forderung"&&KAR.K.coach')==c-12; bild('trade_gefordert')
         K=json.loads(json.dumps(ST['nba:mitte'])); E=json.loads(json.dumps(K)); E['ende']={'art':'hof','team':K['liga']['team'],'redner':'milo','titel':2}; E['phase']='legende'; S=json.loads(json.dumps(K)); S['sommer']={}
         for n,k,soll in [('nichts',None,['frei',None,0]),('college',{k:v for k,v in ALT.items() if k not in('nba','draft')}|dict(nr=5,spiele=ALT['spiele'][:5],phase='saison'),['halle',None,0]),('draft',ALT,['halle','SAC',0]),('nba',K,['halle',K['liga']['team'],0]),('sommer',S,['frei',K['liga']['team'],0]),('meister',ST['rueckblick:meister'],['halle',ST['rueckblick:meister']['liga']['team'],1]),('ende',E,['nacht',K['liga']['team'],0])]:
-            pg.set_viewport_size({'width':BR,'height':860}); pg.evaluate("k=>{ KAR.S; k?localStorage.setItem('rookie2_karriere',k):localStorage.clear(); }",json.dumps(k) if k else None); pg.goto(pg.url); pg.wait_for_function('window.__G'); t=pg.evaluate('(t=>[t.ort,t.ich&&t.ich.id||null,+!!t.feier])(KAR.titel())'); assert t==soll,(n,t,soll); bild('start_'+n)
+            pg.set_viewport_size({'width':BR,'height':860}); pg.evaluate("k=>{ KAR.heim(); k?localStorage.setItem('rookie2_karriere',k):localStorage.clear(); }",json.dumps(k) if k else None); pg.goto(pg.url); pg.wait_for_function('window.__G'); t=pg.evaluate('(t=>[t.ort,t.ich&&t.ich.id||null,+!!t.feier])(KAR.titel())'); assert t==soll,(n,t,soll); bild('start_'+n)
     for w,K in ST.items():
         lade(K); assert ph()[0]==re.split('[: ]',w)[0],(w,ph()); bild(w); pg.evaluate(AUF); bild(w+'_mehr',True); t=pg.inner_text('#kar'); assert 'undefined' not in t and 'NaN' not in t,(w,t)
         if w=='nba:sponsoren': pg.set_viewport_size({'width':BR,'height':860}); pg.click('[data-s=vertrag]'); pg.click('#kTabs button:nth-child(2)'); bild('sponsoren'); pg.click('#kW'); pg.click('[data-s=bez]'); bild('beziehungen'); pg.click('#kW')

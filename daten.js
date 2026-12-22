@@ -4,8 +4,8 @@
    Zählen darf das Spiel nie stören: Jeder Aufruf von außen läuft durch still(). */
 {
 const KEY='rookie2_testdaten', MAX=2000, SAISONS=8, FEHLER=5, $=i=>document.getElementById(i);
-const REIHE=VERSION.split('.').slice(0,3).join('.'), neu=()=>({reihe:REIHE,seit:Date.now(),v:[],S:{},G:{},w:{},def:[0,0,0],va:{},fb:{},mv:{},pass:[0,0],bz:{},po:{},raf:[0,0,0],er:[0,0],z:{},bild:[0,0,0],lahm:0,weg:0,F:[],nix:{}});
-let D; try{ D=JSON.parse(localStorage.getItem(KEY)); }catch(e){} if(!D||D.reihe!==REIHE) D=neu(); else D={...neu(),...D}; if(!D.v.includes(VERSION)) D.v.push(VERSION);
+const REIHE=VERSION.split('.').slice(0,3).join('.'), neu=()=>({reihe:REIHE,seit:Date.now(),v:[],S:{},G:{},w:{},def:[0,0,0],va:{},fb:{},mv:{},pass:[0,0],bz:{},po:{},raf:[0,0,0],er:[0,0],z:{},bild:[0,0,0],lahm:0,F:[],nix:{}});
+let D; try{ D=JSON.parse(localStorage.getItem(KEY)); }catch(e){} if(!D||D.reihe!==REIHE) D={...neu(),...(D&&D.lauf?{lauf:D.lauf}:{})}; else D={...neu(),...D}; if(!D.v.includes(VERSION)) D.v.push(VERSION);
 let warte=0; const merke=()=>{ if(!warte) warte=setTimeout(()=>{ warte=0; try{ localStorage.setItem(KEY,JSON.stringify(D)); }catch(e){} },1500); };
 const plus=(o,k,L)=>{ const a=o[k]||(o[k]=L.map(()=>0)); L.forEach((v,i)=>{ a[i]=+(a[i]+v).toFixed(2); }); return a; };
 function fehler(t){ t=String(t).replace(/https?:\/\/[^\s/]+\/(\S*\/)?/g,'').replace(/\s+/g,' ').slice(0,110); const f=D.F.find(q=>q[0]===t); if(f) f[1]++; else { D.F.push([t,1]); if(D.F.length>FEHLER) D.F.shift(); } merke(); }
@@ -13,8 +13,9 @@ const still=f=>(...a)=>{ try{ return f(...a); }catch(e){ fehler('daten: '+e.mess
 addEventListener('error',e=>fehler((e.message||'Datei fehlt')+(e.filename?' '+e.filename+':'+e.lineno:''))); addEventListener('unhandledrejection',e=>fehler('Promise: '+((e.reason&&e.reason.message)||e.reason)));
 
 /* ---------- Ein Angriff ---------- A sammelt bis zum Ende, was passiert ist */
-let A=null,vor=null,G={sig:'',pg:0,gut:0,schl:0,aus:0};
-const vorher=K=>{ const S=K.spiel; vor={m:S.m,g:S.g,sig:K.id+'|'+(K.liga?K.liga.jahr+'.'+(K.liga.po?'p':'')+K.liga.spiele.length:K.nr),vl:S.vl.length}; if(G.sig!==vor.sig) G={sig:vor.sig,pg:0,gut:0,schl:0}; };
+/* G: das laufende Spiel, liegt mit im Speicher, sonst fehlt nach einem Neustart der Anfang */
+let A=null,vor=null,G=D.lauf||(D.lauf={sig:'',pg:0,gut:0,schl:0});
+const vorher=K=>{ const S=K.spiel; vor={m:S.m,g:S.g,sig:K.id+'|'+(K.liga?K.liga.jahr+'.'+(K.liga.po?'p':'')+K.liga.spiele.length:K.nr),vl:S.vl.length}; if(G.sig!==vor.sig) G=D.lauf={sig:vor.sig,pg:0,gut:0,schl:0}; };
 function ereignis(K,e,s){ const S=K.spiel,h=s.hero; if(!A||A.s!==s) A={s,fake:0,mit:'',pkt:0};
  for(let i=vor.vl;i<S.vl.length;i++){ const a=S.vl[i][2]; if(a>0) G.gut++; else if(a<0) G.schl++; }
  const M=e.type==='cross'?e.mv:e.type==='move'&&e.p===h?e.k:e.type==='shot'&&h.shot&&h.shot.float?'float':e.type==='lob'&&!s.def?'lob':''; if(M) plus(D.mv,M,[1]); if(e.type==='score'&&s.last&&s.last.lob&&!s.def) plus(D.mv,'lob Treffer',[1]);
@@ -29,7 +30,7 @@ function ereignis(K,e,s){ const S=K.spiel,h=s.hero; if(!A||A.s!==s) A={s,fake:0,
 /* ---------- Ein Spiel ---------- p = plan() vor dem Abpfiff */
 function partie(K,p,rolle){ const b=K.bericht; if(!b||b.box.pkt==null) return; const L=K.liga,sieg=b.m>b.gg?1:0,k=(K.id||'').slice(-3)+(L?' Jahr '+L.jahr:' College');
  const s=D.S[k]||(D.S[k]={r:{},x:[0,0,0,0,0,0,0]}); s.r[rolle]=(s.r[rolle]||0)+1; plus(s,'x',[1,sieg,b.note,b.box.pkt,G.pg,G.gut,G.schl]); const Q=Object.keys(D.S); if(Q.length>SAISONS) delete D.S[Q[0]];
- const d=L?p.r-p.ich:0; plus(D.G,!L?'College':d>4?'stärker':d<-4?'schwächer':'gleich',[1,sieg,b.m-b.gg]); if(p.top&&/^Pokal/.test(p.top)) plus(D.po,p.top.replace('Pokal-',''),[1,sieg]); if(L&&L.po) plus(D.po,'Playoffs',[1,sieg]); G={sig:'',pg:0,gut:0,schl:0}; merke(); }
+ const d=L?p.r-p.ich:0; plus(D.G,!L?'College':d>4?'stärker':d<-4?'schwächer':'gleich',[1,sieg,b.m-b.gg]); if(p.top&&/^Pokal/.test(p.top)) plus(D.po,p.top.replace('Pokal-',''),[1,sieg]); if(L&&L.po) plus(D.po,'Playoffs',[1,sieg]); G=D.lauf={sig:'',pg:0,gut:0,schl:0}; merke(); }
 
 /* ---------- Bildschirme ---------- wie lange er steht, und ob Tippen ohne Wirkung bleibt */
 let S0=['',0],bzT=''; const lang=n=>{ const t=(Date.now()-S0[1])/1000; if(S0[0]&&t<180) plus(D.z,S0[0],[1,t]); S0=[n,Date.now()]; };
@@ -54,7 +55,7 @@ function text(){ const g=Object.values(D.G).reduce((s,v)=>s+v[0],0), B=D.bild, Z
  'Fastbreak: '+L(D.fb,(k,v)=>`${k} ${v[0]}×, ${k1(v[1]/v[0])} P (${weg(v)})`),
  'Aktionen: '+L(D.mv,(k,v)=>k+' '+v[0]),
  `Zeitraffer: ${D.raf[1]} von ${D.raf[0]} übersprungen${D.raf[1]?', nach '+k1(D.raf[2]/D.raf[1])+' s':''}`,
- `Ereignisse: ${D.er[0]}× oben, ${D.er[1]}× unten | Abgebrochen: ${D.weg}`,
+ `Ereignisse: ${D.er[0]}× oben, ${D.er[1]}× unten`,
  `Technik: ${B[0]?Math.round(1000*B[0]/Math.max(1,B[1])):'–'} Bilder/s, ${pz(B[2],B[0])} langsam, ${D.lahm} Hänger | Tippen ohne Wirkung: ${L(D.nix,(k,v)=>k+' '+v)}`,
  'Fehler: '+(D.F.map(f=>f[1]+'× '+f[0]).join(' | ')||'keine'),
  'Sekunden je Bildschirm: '+Object.entries(D.z).sort((a,b)=>b[1][1]-a[1][1]).slice(0,10).map(([k,v])=>`${k} ${k1(v[1]/v[0])} (${v[0]}×)`).join(', ')];
@@ -62,5 +63,5 @@ function text(){ const g=Object.values(D.G).reduce((s,v)=>s+v[0],0), B=D.bild, Z
 /* Zwischenablage. Geht sie nicht, erscheint der Text zum Markieren. */
 async function kopiere(){ const t=text(); try{ await navigator.clipboard.writeText(t); return true; }catch(e){} const a=$('datT'); a.value=t; a.hidden=false; a.focus(); a.select(); try{ return document.execCommand('copy')&&(a.hidden=true); }catch(e){ return false; } }
 const b=$('datB'); b.onclick=()=>{ Ton.klick(); kopiere().then(ok=>{ b.textContent=ok?'Kopiert ✓':'Text markieren und kopieren'; setTimeout(()=>{ b.textContent='Testdaten kopieren'; },2500); }); };
-window.DATEN={vorher:still(vorher),ereignis:still(ereignis),partie:still(partie),schirm:still(schirm),bild:still(bild),raffer:still((weg,s)=>{ plus(D,'raf',[1,weg?1:0,weg?s:0]); merke(); }),wahl:still(i=>{ D.er[i]++; merke(); }),abbruch:still(()=>{ D.weg++; merke(); }),text,get D(){ return D; }};
+window.DATEN={vorher:still(vorher),ereignis:still(ereignis),partie:still(partie),schirm:still(schirm),bild:still(bild),raffer:still((weg,s)=>{ plus(D,'raf',[1,weg?1:0,weg?s:0]); merke(); }),wahl:still(i=>{ D.er[i]++; merke(); }),text,get D(){ return D; }};
 }

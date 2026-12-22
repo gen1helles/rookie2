@@ -10,7 +10,7 @@ def bogen(name,B,cols=6):
     o.save(os.path.join(OUT,name+'.jpg'),quality=86)
 with sync_playwright() as p:
     b,pg,errs=open_page(p,390,800,1); foto=lambda:Image.open(io.BytesIO(pg.screenshot(type='jpeg',quality=88))).resize((292,600))
-    pg.evaluate("k=>{ KAR.S; localStorage.setItem('rookie2_karriere',k); }",json.dumps(K)); pg.goto(pg.url); pg.wait_for_function('window.__G'); pg.evaluate("()=>{ __G.B.r.render=()=>{}; }"); pg.click('#kLos')
+    pg.evaluate("k=>{ KAR.heim(); localStorage.setItem('rookie2_karriere',k); }",json.dumps(K)); pg.goto(pg.url); pg.wait_for_function('window.__G'); pg.evaluate("()=>{ __G.B.r.render=()=>{}; }"); pg.click('#kLos')
     if TEIL=='karten':
         L=pg.evaluate("()=>[...Object.keys(KARRIERE.er.TEXTE.LISTE).map(i=>[i,null]),...Object.keys(KARRIERE.er.TEXTE.GESCHICHTEN).flatMap(i=>[[i,0],[i,1],[i,2]])]"); B=[]; nr=0
         for i,(id,t) in enumerate(L):

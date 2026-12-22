@@ -49,7 +49,7 @@ function geld(K,halt){ const q=K.kasse,L=K.liga,B=K.besitz,y=halt?kar.scrollTop:
   +G(sai?'Fertig':M.kosten(q)?'Fertig':'Alles sparen','kW')+(anders?G('Verwerfen','kN','leise'):''),1,haus(K,q)); if($('kN')) weg('kN',()=>{ offen=''; M.ladenZu(K); }); jede('.stern',(v,b)=>{ M.sparen(K,b.dataset.z,v); sichern(); geld(K,1); }); if($('kK')) klick('kK',()=>NBAUI.karton(K,()=>geld(K,1))); for(const b of kar.querySelectorAll('[data-o]')) b.onclick=()=>{ if(b.disabled) return; Ton.init(); Ton.klick(); NBAUI.nimm(K,+b.dataset.o); sichern(); geld(K,1); };
  kar.scrollTop=y; for(const d of kar.querySelectorAll('.fach')) d.ontoggle=()=>{ if(d.open){ offen=d.dataset.f; for(const e of kar.querySelectorAll('.fach')) if(e!==d) e.open=false; } else if(offen===d.dataset.f) offen=''; };
  jede('[data-a]',(v,b)=>{ const a=b.dataset.a,[x,n]=v.split(':'); M.waehle(K,z=>{ if(a==='stab') z.stab[x]=+n; else if(a==='kauf') um(z,x,n); else if(a==='extra') z.extra=z.extra.includes(v)?z.extra.filter(i=>i!==v):[...z.extra,v]; else if(a==='klein') z.klein=z.klein.includes(x)?z.klein.filter(i=>i!==x):[...z.klein,x]; else if(a==='platz') z.platz=z.platz===+v?0:+v; else z[a]=z[a]?0:1; }); sichern(); geld(K,1); });
- weg('kW',()=>{ offen=''; if(sai&&!anders) return M.ladenZu(K); M.kasseFertig(K); if(!sai) R.weiter(K); }); }
+ if(sai&&!anders) $('kW').dataset.zu=1; weg('kW',()=>{ offen=''; if(sai&&!anders) return M.ladenZu(K); M.kasseFertig(K); if(!sai) R.weiter(K); }); }
 
 /* Von Zuhause oder vom Vertrag aus einkaufen, f = Fach, das gleich offen ist */
 const einkauf=(K,f)=>()=>{ M.laden(K); offen=f; };

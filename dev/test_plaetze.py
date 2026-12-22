@@ -30,9 +30,9 @@ with sync_playwright() as p:
     pg.evaluate("([k,v])=>localStorage.setItem(k,v)",[K1,json.dumps(ALT)]); neu(); assert roh(K1)==json.dumps(ALT); assert 'Maximilian Berg' in txt() and txt().count('Frei')==2; assert pg.inner_text('#kLos')=='Weiter in die NBA'; bild('alt'); print('0.7-Stand:',txt())
     # Platz 2: neue Karriere, Platz 1 bleibt Zeichen für Zeichen gleich
     pg.click('[data-p="1"]'); assert pg.inner_text('#kLos')=='Karriere starten'; bild('wahl2'); anfang('Zwei'); assert roh(K1)==json.dumps(ALT) and json.loads(roh(K2))['spieler']['name']=='Zwei'
-    bis_feld(); pg.evaluate(SPIELEN,40); assert json.loads(roh(K2))['spiel']['offen']; neu(); assert pg.query_selector('.hinweis') and json.loads(roh(K2))['spiel']['offen'] is None; bild('abbruch'); print('Abbruch Platz 2:',txt()); assert roh(K1)==json.dumps(ALT)
+    bis_feld(); pg.evaluate(SPIELEN,40); assert json.loads(roh(K2))['spiel']['offen']; v=json.loads(roh(K2))['spiel']; neu(); assert not pg.query_selector('.hinweis') and json.loads(roh(K2))['spiel']['k']==v['k']; bild('unterbrochen'); assert roh(K1)==json.dumps(ALT)
     # Platz 1 in die NBA, Platz 2 bleibt gleich
-    s2=roh(K2); pg.click('[data-p="0"]'); assert not pg.query_selector('.hinweis'); pg.click('#kLos'); pg.click('#kW'); pg.wait_for_timeout(100); assert json.loads(roh(K1))['liga'] and roh(K2)==s2; bis_feld(); assert pg.evaluate("KAR.K.spieler.num")=='25' and roh(K2)==s2
+    s2=roh(K2); pg.click('[data-p="0"]'); pg.click('#kLos'); pg.click('#kW'); pg.wait_for_timeout(100); assert json.loads(roh(K1))['liga'] and roh(K2)==s2; bis_feld(); assert pg.evaluate("KAR.K.spieler.num")=='25' and roh(K2)==s2
     # im Angriff ins Menü
     pg.evaluate(SPIELEN,40); pg.click('#menuB'); pg.click('#ende'); print('Platz 1 NBA:',txt()); bild('nba')
     # Platz 3, alle voll

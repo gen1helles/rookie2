@@ -38,7 +38,7 @@ Object.assign(Sim.prototype,{
  /* Bester Weg hinter die Linie: kurz und möglichst ohne Verteidiger darin */
  rausZiel(p,dt){
   if((this.zielT-=dt)>0&&this.ziel) return this.ziel; this.zielT=FL.denk; let bv=1e9,bw=null;
-  for(const q of FL.wege){ const dx=q[0]-p.x,dz=q[1]-p.z,l=hyp(dx,dz)||1; let v=l+q[2]-(q===this.ziel?.8:0); for(const d of this.D){ if(d.fall>0) continue; const t=clamp(((d.x-p.x)*dx+(d.z-p.z)*dz)/l,0,Math.min(l,3)); if(t>0) v+=clamp(1.3-hyp(p.x+dx/l*t-d.x,p.z+dz/l*t-d.z),0,1.3)*FL.eng; } if(p!==this.H&&hyp(this.H.x-q[0],this.H.z-q[1])<2.2) v+=2.5; if(v<bv){ bv=v; bw=q; } }
+  for(const q of FL.wege){ const dx=q[0]-p.x,dz=q[1]-p.z,l=hyp(dx,dz)||1; let v=l+q[2]-(this.ziel&&q[0]===this.ziel[0]&&q[1]===this.ziel[1]?.8:0); for(const d of this.D){ if(d.fall>0) continue; const t=clamp(((d.x-p.x)*dx+(d.z-p.z)*dz)/l,0,Math.min(l,3)); if(t>0) v+=clamp(1.3-hyp(p.x+dx/l*t-d.x,p.z+dz/l*t-d.z),0,1.3)*FL.eng; } if(p!==this.H&&hyp(this.H.x-q[0],this.H.z-q[1])<2.2) v+=2.5; if(v<bv){ bv=v; bw=q; } }
   return this.ziel=bw;
  },
  /* Bester Pass hinter die Linie: zum Ballführer oder zu einem anderen, der dort frei steht, wenn der Ball ankommt. null = keiner frei, 0 = gleich ist einer so weit */

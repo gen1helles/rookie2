@@ -2,7 +2,7 @@
 # Aufruf: test_platz.py [Ordner für Bilder] [bau|turnier|szene|ende]. Achtung: Die Bilder zeigen Szenen (Spoiler). ZUSTAND=Datei hebt die erzeugten Spielstände auf.
 import os,sys,json,subprocess; sys.path.insert(0,os.path.dirname(os.path.abspath(__file__)))
 from seite import *
-from test_karriere import SPIELEN
+from test_karriere import SPIELEN,SZENE
 D=sys.argv[1] if len(sys.argv)>1 and sys.argv[1]!='-' else None; TEIL=sys.argv[2] if len(sys.argv)>2 else ''; M=os.environ.get('ZUSTAND')
 if M and os.path.exists(M): ST=json.load(open(M))
 else:
@@ -19,7 +19,7 @@ with sync_playwright() as p:
         pg.evaluate("()=>{ const r=__G.B.r.render; __G.B.r.render=()=>{}; for(let i=0;i<50;i++) __G.schritt(1/60); __G.B.r.render=r; __G.schritt(1/60); }"); pg.screenshot(path='%s/%02d_%s.png'%(D,nr,n))
     def neu(): pg.goto(pg.url); pg.wait_for_function('window.__G',timeout=60000)
     def lade(K,los=1):
-        pg.evaluate("k=>{ KAR.S; localStorage.clear(); localStorage.setItem('rookie2_karriere',k); }",json.dumps(K)); neu(); los and pg.click('#kLos')
+        pg.evaluate("k=>{ KAR.heim(); localStorage.clear(); localStorage.setItem('rookie2_karriere',k); }",json.dumps(K)); neu(); los and pg.click('#kLos')
     ev=pg.evaluate; ph=lambda: ev('KAR.K.phase'); T=lambda: ev('KAR.K.liga.tu')
     if TEIL in ('','bau'):
         for s in range(6):
@@ -41,9 +41,9 @@ with sync_playwright() as p:
             while ph()=='turnier' and T()['st']!='fertig':
                 assert T()['nr']==r; bild('karte%d%d'%(i,r)); pg.click('#kW'); assert ev('__G.state')=='play'
                 pg.evaluate(SPIELEN,150); bild('spiel%d%d'%(i,r),99); v=T()
-                if v['offen'] and not ab: # App mitten im Angriff schließen: genau 1 Punkt für den Gegner, dann über das Menü verlassen
-                    ab=1; neu(); n=T(); assert n['g']==v['g']+1 and n['m']==v['m'] and not n['offen'],(v,n); print('Abbruch',v['m'],v['g'],'->',n['m'],n['g'],pg.inner_text('.hinweis')); bild('zurueck%d'%i,40); pg.click('#kLos'); pg.evaluate(SPIELEN,70); v=T()
-                    if v['offen']: pg.click('#menuB'); bild('pause%d'%i,40); pg.click('#ende'); n=T(); assert n['g']==v['g']+1,(v,n); pg.click('#kLos')
+                if v['offen'] and not ab: # App mitten im Angriff schließen, dann über das Menü verlassen: Es geht beide Male genau dort weiter
+                    ab=1; a=ev(SZENE); neu(); n=T(); assert n==v,(v,n); bild('zurueck%d'%i,40); pg.click('#kLos'); assert ev(SZENE)==a; pg.evaluate(SPIELEN,130); v=T()
+                    if v['offen']: pg.click('#menuB'); bild('pause%d'%i,40); a=ev(SZENE); pg.click('#ende'); n=T(); assert n==v,(v,n); pg.click('#kLos'); assert ev(SZENE)==a
                     assert ev('__G.state')=='play' and ev('[__G.pts,__G.geg]')==[T()['m'],T()['g']]
                 pg.evaluate(SPIELEN,60000); pg.wait_for_timeout(300); e=T(); print(regel,'Stufe',stufe,ev('KARRIERE.platz.gegner(KAR.K).name'),e['erg'][-1],pg.inner_text('#kar h2')); assert e['st']=='ergebnis' and max(e['erg'][-1])>=7,e
                 if sieg and not e['gew']: # Gewinnen erzwingen, damit alle Runden drankommen
@@ -69,7 +69,7 @@ with sync_playwright() as p:
         while pg.query_selector('#rS #kW') and ev('KAR.K.szenen[0]')=='prolog1' and not pg.query_selector('[data-i]') and ev("document.querySelectorAll('#rL>*').length")<5: pg.click('#kW')
         bild('prolog',200); w=ev('KARRIERE.gesamt(KAR.K.werte)'); neu(); bild('titel_erbe',99); print('Gesamt zu Beginn',w,'neu',ev("KARRIERE.gesamt(KARRIERE.neu({name:'x',num:'5'}).werte)"))
         # Alle Plätze voll: erst fragen, dann ersetzen
-        k=json.dumps(K); ev("k=>{ KAR.S; localStorage.clear(); for(const i of['','_2','_3']) localStorage.setItem('rookie2_karriere'+i,k); }",k); neu(); pg.click('#kLos'); pg.click('#kW'); bild('voll'); pg.click('#kZ'); assert ev('!!KAR.K.ende'); pg.click('#kW'); pg.click('#kJ'); pg.click('#kOk'); assert ev("!!KAR.K.erbe&&JSON.parse(localStorage.rookie2_karriere_alt).length===1&&!!JSON.parse(localStorage.rookie2_karriere_2).ende")
+        k=json.dumps(K); ev("k=>{ KAR.heim(); localStorage.clear(); for(const i of['','_2','_3']) localStorage.setItem('rookie2_karriere'+i,k); }",k); neu(); pg.click('#kLos'); pg.click('#kW'); bild('voll'); pg.click('#kZ'); assert ev('!!KAR.K.ende'); pg.click('#kW'); pg.click('#kJ'); pg.click('#kOk'); assert ev("!!KAR.K.erbe&&JSON.parse(localStorage.rookie2_karriere_alt).length===1&&!!JSON.parse(localStorage.rookie2_karriere_2).ende")
         # Stand aus 0.10.1: kennt weder Platz noch Kind
         for w in ('legende','nba:mitte','geld:spaeter'):
             K=kopie(w); [K.pop(q,None) for q in ('platz','kind')]; [K['liga'].pop(q,None) for q in ('so','tu','szRest')]; lade(K); assert ph()==w.split(':')[0]; bild('alt_'+w.replace(':','_'),99)

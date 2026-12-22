@@ -3,8 +3,9 @@ Bis 0.6 „Rookie 2“. Repo, Webadresse und Speicherschlüssel heißen weiter r
 Basketball fürs Handy (Hochformat, Android). Vorbilder: New Star Soccer (Karriere), NBA 2K (Shot-Meter), Sprössling (Joystick).
 Artifact „Rookie 2: Freiplatz“: https://claude.ai/artifact/C5nJLnTnkmKnosQZP1rNZN (öffentlich geteilt: keine privaten Notizen darin ablegen)
 
-## Stand: Prototyp 0.13.1 (22.12.2026), TEST 1 läuft nebenher
-Neu in 0.13.1: **Geld zwischen den Spielen** (Lukas: „jetzt“). Vor jedem Spiel einkaufen und Betreuer ändern (Kachel „Zuhause“), jederzeit in den Freiplatz einzahlen, ein Sparziel, keine Grenze für große Käufe. Abschnitte „Verträge, Geld, Zuhause“ und „Freiplatz und Sommer“. `FORMAT` bleibt 4, alte Stände laufen weiter.
+## Stand: Prototyp 0.14.0 (22.12.2026), TEST 1 läuft nebenher
+Neu in 0.14.0: **Nichts geht verloren, Fehlersuche** (Punkte 3 und 4 aus dem Auftrag „Freunde-Version“). Pause bei Anruf und App-Wechsel, Zurück-Geste, Neustart mitten in der Szene, Affentest. Abschnitt „Nichts geht verloren“. `FORMAT` bleibt 4, Stände seit 0.7 laufen weiter (412 Stände aus 23 Versionen geprüft).
+0.13.1: **Geld zwischen den Spielen** (Lukas: „jetzt“). Vor jedem Spiel einkaufen und Betreuer ändern (Kachel „Zuhause“), jederzeit in den Freiplatz einzahlen, ein Sparziel, keine Grenze für große Käufe. Abschnitte „Verträge, Geld, Zuhause“ und „Freiplatz und Sommer“. `FORMAT` bleibt 4, alte Stände laufen weiter.
 0.13.0: **Look und Atmosphäre.** Jede Halle sieht anders aus, das Publikum wächst mit der Bekanntheit, Playoffs und Finale wirken größer, Freiplatz und Zuhause folgen Tages- und Jahreszeit, Bildschirme gleiten ineinander. Abschnitt „Look und Atmosphäre“. Regeln, Schwierigkeit und `FORMAT` 4 unverändert, laufende Spiele gehen weiter.
 0.12.0: **Fünf neue Aktionen, Mitspieler und Gegner mit echten Spielzügen, besondere Lagen, Stars mit eigenem Stil.** Abschnitte „Aktionen und Stile“, „Zusammenspiel“, „Lagen im Spiel“. Keine neuen Knöpfe. `FORMAT` bleibt 4, laufende Spiele gehen weiter.
 0.11.1: **Startbildschirm mit Kacheln „Mein Leben“ und ein unübersehbarer Pokal** (Lukas: zu viel war unter „Meine Stats“ versteckt, der Pokal ging an ihm vorbei). Abschnitte „Texte und Bildschirme“ und „Blöcke und Pokal“. `FORMAT` bleibt 4, laufende Saisons gehen weiter, auch zwischen Halbfinale und Finale.
@@ -13,18 +14,8 @@ Neu in 0.13.1: **Geld zwischen den Spielen** (Lukas: „jetzt“). Vor jedem Spi
 0.10.6: **Die eigene Leistung zählt sichtbar.** Abschnitt „Form, Zeitraffer, Bewertung“. Dazu deutlichere Haltungen der Gegner-Defense, Überschriften, die allein verraten, worum es geht (All-Star-Wahl mit beiden Conferences), und ein MVP-Rennen, das zu Ranglisten und All-Stars passt. `FORMAT` ist jetzt 4: Bisherige Bewertungen werden einmal umgerechnet (`NOTEN.um`), laufende Spiele gehen weiter.
 0.10.5.1: „Weiter“ vor den Playoffs reagiert wieder. Seitdem gibt es `dev/test_klick.py`.
 Neu in 0.10.5: **Geld und Einkaufen nach jedem Block, Pokal, Blockziel, Schonen.** Abschnitt „Blöcke und Pokal“. Das Bild hinter der Karte vor einem Abschnitt ist genau die Szene, mit der es losgeht. Das Quietschen der Schuhe ist weg (Lukas: „schrecklich“, übriger Klang „alles super“). Alte Stände laufen weiter, `FORMAT` bleibt 3.
-0.10.4: Publikum, Jubel, neue Ballgeräusche, Menümusik. Abschnitt „Klang“.
-0.10.3.1: Die App lädt nicht mehr im Kreis. Zwei offene Fenster mit derselben Karriere laden sich nicht mehr neu und werfen sich nicht hinaus: Das ältere geht ins Hauptmenü („Hier weiterspielen“), der Stand wird nur gelesen (`storage` in `karriere_ui.js`). Ein Update lädt die Seite von selbst höchstens alle 10 Minuten neu (`selten` in `app.js`), weil GitHub kurz nach dem Hochladen mal die alte, mal die neue Version liefern kann. Test: `python3 dev/test_fenster.py`.
-0.10.3: **Markenzeichen ab Wert 90, vier Varianten der Gegner-Defense, Fastbreak in der Halle, Luxus-Extras und der eigene Schuh.** Abschnitt „Markenzeichen, Defense, Fastbreak“. Bildschirme passen jetzt auch mit den längsten Texten in die Breite. Alte Stände laufen weiter, `FORMAT` bleibt 3.
-0.10.2: **Der Freiplatz lässt sich im Sommer in sechs Stufen ausbauen, dazu ein Turnier 3 gegen 3, das Kind vom Freiplatz und die nächste Karriere auf demselben Platz.** Abschnitt „Freiplatz und Sommer“. Alte Stände laufen weiter, auch beendete, `FORMAT` bleibt 3.
-0.10.1: Trades (Gerücht, selbst fordern, Vetorecht, Ex-Verein), Hauptmenü zeigt den Stand der gewählten Karriere.
-0.10.0: Spielstände sichern und laden, Alter, Karriereende, Hall of Fame, Auszeichnungen, MVP-Rennen, All-Star-Wahl, Dreierwettbewerb.
-0.9.6: Absturz behoben (eigener Screen nach einem Ballwechsel ließ das Spiel auf dem Freiplatz einfrieren). Mitspieler bringen den Ball auf dem Freiplatz meist per Pass heraus, auch zu einem anderen freien Mitspieler.
-0.9.5: **Die Partie auf dem Freiplatz läuft nach Rebounds und Steals ohne Schnitt weiter** (Abschnitt „Weiterspielen“). Halle, Karriere, Üben und Spielstände unverändert.
-0.9.4 (Gesamtauftrag Lukas nach seinem Test von 0.9): leichter treffen und freikommen, schneller aufsteigen, ehrliche Statistik, Tabelle, Meine Stats und Ranglisten mit eigenen Knöpfen, ein Bild je Ereignis. Laufende Stände bekommen den Schub nach dem Draft nachträglich und einmal das Angebot, die Saison neu zu starten (`neustart` in nba.js). `FORMAT` bleibt 3.
-0.9.3: aufgeräumte Oberfläche. 0.9.2: drei Spielstände im Hauptmenü.
-0.9.1: **Verträge mit Verhandlung, Gehalt, Betreuer, Wohnungen, Autos, Schuhe, geförderte Rookies, Zuhause als Hauptbildschirm.** Beschreibung unter „Verträge, Geld, Zuhause“. Stände seit 0.7 laufen weiter (`FORMAT` bleibt 3): Das Gehalt aller bisherigen Saisons wird nachgezahlt und darf einmal sofort verteilt werden.
-0.9.0: Beziehungen, Coach-Auftrag, Interviews, Sponsoren. 0.8.2: Werfen schwerer, Spielzüge der Gegner, weniger Text, Bewertung 1 bis 10. 0.8.1: Szenen ohne Ball. 0.8: NBA. 0.7: College, installierbare App, Name „Rookie: Legacy“ (kurz „Rookie“, Lukas will die „2“ nicht mehr).
+0.10.4 Klang. 0.10.3.1: Zwei offene Fenster laden sich nicht im Kreis, das ältere geht ins Hauptmenü („Hier weiterspielen“); ein Update lädt höchstens alle 10 Minuten von selbst neu (`selten` in app.js). Test: `python3 dev/test_fenster.py`. 0.10.3 Markenzeichen, Defense, Fastbreak, eigener Schuh. 0.10.2 Freiplatz und Sommer. 0.10.1 Trades. 0.10.0 Sicherung, Karriereende, Auszeichnungen.
+0.9.5/0.9.6 Weiterspielen auf dem Freiplatz. 0.9.4 leichterer Einstieg (`neustart` in nba.js). 0.9.3 aufgeräumte Oberfläche. 0.9.2 drei Spielstände. 0.9.1 Verträge und Geld. 0.9.0 Beziehungen. 0.8.x NBA, Szenen ohne Ball, Werfen. 0.7 College und App, Name „Rookie: Legacy“ (kurz „Rookie“, Lukas will die „2“ nicht mehr).
 
 ### Freies Spiel
 Ganze Partien: Offense und Defense im Wechsel, Spielzeit 3 bis 5 Minuten (Regler „Minuten“, Start 4). Dazu „Offense üben“ und „Defense üben“ mit je 10 Angriffen. Lukas steuert immer nur den eigenen Spieler. Sechs Gegnerteams, vier Stufen (Rookie 10, Profi 30, All-Star 60, Legende 90, **vorläufig**), Statistik über mehrere Spiele.
@@ -117,7 +108,7 @@ Seit 22.12.2026 online über GitHub Pages: https://gen1helles.github.io/rookie2/
 - Drei Spielstände (seit 0.9.2): getrennte Karrieren ohne Kopieren, damit „kein Zurück“ gilt. Schlüssel `rookie2_karriere` (Platz 1, wie früher), `_2`, `_3`, gewählter Platz in `rookie2_karriere_platz`. `waehle(i)` in karriere_ui.js wechselt. Was sich ein Bildschirm nur merkt, muss `NBAUI.leer()` beim Wechsel löschen. Der Knopf „Neue Karriere beginnen“ ist weg, dafür freier Platz oder Papierkorb mit Rückfrage. Vor der ersten Karriere sieht man keine Plätze. Test: `python3 dev/test_plaetze.py`.
 - Spielstand: reines JSON mit Formatnummer `v`. Ändert sich das Format, `FORMAT` erhöhen und in `lade()` umwandeln. Ein neuerer Stand wird von einer alten Version nie überschrieben. Gelöschte Karrieren liegen in `rookie2_karriere_alt` (letzte 5). `K.nba` (Team, Pick, Rolle) ist der Startpunkt für die NBA.
 - **Sichern** (seit 0.10.0, `sicherung.js`, Einstellungen im Hauptmenü): alle Karrieren als Textdatei speichern, teilen, laden. Gleiche `K.id` ersetzt ihren Platz (alter Stand ins Archiv), sonst freier Platz, vorher Übersicht. Zusätzlich legt `sichern()` vor jeder Saison eine Zweitkopie an (`rookie2_karriere_sicher_1` bis `_3`), die bei einem beschädigten Stand einspringt. Test: `python3 dev/test_sicherung.py`.
-- Kein Zurück: `S.offen` steht im Spielstand, sobald ein Angriff läuft. App zu, neu geladen oder ins Menü = Angriff verloren (Offense: Ballverlust, Defense: 2 Punkte, bei einem Dreier in der Luft 3, Freiwürfe entsprechend). Solange noch keiner sich bewegt hat, kostet Schließen nichts. Pause ist jederzeit erlaubt.
+- Kein Zurück: Eine laufende Szene lässt sich nicht wiederholen, sie geht nach jeder Unterbrechung genau dort weiter (Abschnitt „Nichts geht verloren“).
 - Ablauf eines Spiels: 3 Abschnitte (ab Vertrauen 58: 4) mit je 4 Angriffen (unter 30 oder nach einem schlechten Abschnitt: 3). Dazwischen rechnet `vor()` beide Teams und die eigene Statistik hoch, abhängig von Teamstärke (`PLAN`), eigener Form im Spiel und Werten. Zwei Minuten vor Schluss höchstens 8 Punkte Abstand: Schlussphase. Bei Gleichstand Overtime. Fünf eigene Fouls = raus.
 - Bewertung und Form: Abschnitt „Form, Zeitraffer, Bewertung“. Entscheidungen zählen (`W`): bedrängter Fehlwurf kostet mehr als ein freier, ein guter Pass zählt auch ohne Treffer.
 - Vertrauen bestimmt 14 bis 36 Minuten. Werte wachsen durch das, was man tut (`nutz`), dazu 0,5 je Spiel für den Fokus, höchstens 9 je Wert und Saison, gebremst.
@@ -235,6 +226,16 @@ Lukas' Auftrag „Lebendigere Saison“, Teil 2. Regeln in `ereignisse.js` (Stel
 - Neues Ereignis: Eintrag in `LISTE`, dann `node dev/nba_test.js 12 mittel 6 echt schnell` (prüft Länge, Vor- und Nachteil, Wiederholung, Rhythmus) und `python3 dev/test_ereignis.py Ordner [karten|lagen]` (alle Karten als Bild).
 - Bots, Siege je Saison (gut / mittel / schwach): 16,5 / 15 / 12,5, wie vorher.
 
+## Nichts geht verloren (seit 0.14)
+- **Pause von selbst** (`weggeschaut` in spiel.js): App verdeckt, Anruf, anderes Fenster. Nach „Weiter“ steht die Szene noch 1,5 s (`HALT`), dabei zählt es herunter. Liegt der Finger dabei auf dem Wurf-Knopf (`pointercancel`), geht der Wurf nicht los (`absetzen` in sim.js). Zeitraffer und Draft warten im Hintergrund.
+- **Schnappschuss** (`schnapp.js`): Beim Weglegen und bei jedem Speichern im Spiel landet die ganze Szene in `rookie2_szene_1` bis `_3` (freie Partie: `rookie2_szene_frei`), höchstens 18 KB. Er gilt nur, wenn Version und Spielstand dazu passen, sonst beginnt die Szene ohne Strafe neu (`ansetzen` in karriere.js; nach einem gefallenen Korb zählt sie als beendet). Deshalb: **Im Sim-Objekt keine Funktionen ablegen und Dinge nach Werten vergleichen, nicht nach Identität.** Prüfen: `node dev/schnapp_test.js 2600`.
+- **Zurück-Geste** (`zurueck.js`): im Spiel Pause, noch einmal = weiter; auf Unterseiten eine Seite zurück, sonst Hauptmenü, erst dort aus der App. Knöpfe, die ohne „Zurück“ im Namen zurückführen, bekommen `data-zu`.
+- **Doppeltipp:** Ein neuer Bildschirm nimmt 260 ms lang nichts an (`RUHE` in karriere_ui.js).
+- Freies Spiel: „Weiter 5:3“ oder „Neues Spiel“. Dreierwettbewerb und Turnier gehen beim selben Ball weiter.
+- **Gespielte Punkte:** Im Spiel war immer alles richtig. Nur `daten.js` ließ Spiele aus, die nicht auf dem Feld endeten oder von einem Neustart unterbrochen waren.
+- Gefundene Ladefehler: Das Spiel startete, bevor alle Dateien da waren (Schrift schon im Speicher); ein zweites Fenster speicherte, während dieses noch lud.
+- **Tests:** `dev/test_unterbrechen.py` (jede Unterbrechung in jeder Spielart), `dev/test_affe.py` (wahllos, schnell, doppelt; `dev/alte_staende.sh` erzeugt dafür Stände aus älteren Versionen), `dev/test_pokal.py` (Ankündigung bis Sieg oder Niederlage).
+
 ## Testdaten (seit 0.10.7)
 `daten.js` zählt still in `rookie2_testdaten`, nur auf dem Gerät, nur Summen, je Versionsreihe neu. Text mit höchstens 2.000 Zeichen: Saisons, Gegner, Ziele, Würfe, Defense-Varianten, Fastbreak, Zeitraffer, Bilder je Sekunde, Fehler, Tippen ohne Wirkung, Verweildauer. Nie Story hineinschreiben. Prüfen: `python3 dev/test_daten.py Ordner 2`.
 
@@ -351,7 +352,7 @@ Lukas' Auftrag vom 22.12.2026. Alles in `ohneball.js`, Stellwerte `OB`, Aufstell
    ~~0.9.1 Verträge, Geld, Stab, Zuhause~~, ~~0.9.2 drei Spielstände~~, ~~0.9.3 aufgeräumte Oberfläche~~, ~~0.9.4 leichterer Einstieg~~, ~~0.9.5 Weiterspielen auf dem Freiplatz~~, ~~0.9.6 mehr Pässe nach draußen~~ fertig, Lukas testet.
    ~~0.10.0 Sicherung, Karriereende, Hall of Fame, Auszeichnungen, MVP-Rennen, Dreierwettbewerb~~ fertig.
    ~~0.10.1 Trades, Startbild nach Karrierestand~~, ~~0.10.2 Freiplatz, Turnier, Kind, nächste Karriere~~, ~~0.10.3 Markenzeichen, Defense, Fastbreak, Extras, eigener Schuh~~ fertig.
-   ~~0.10.4 Klang~~ fertig. Danach laut Dauerauftrag ohne Freigabe: ~~0.10.5 Blöcke, Pokal, Geld~~ fertig, ~~0.10.6 Meine Leistung zählt sichtbar~~ fertig, ~~0.10.7 Ereignisse, besondere Lagen, Testdaten~~ fertig, ~~0.11 Spielgefühl~~ fertig, ~~0.11.1 Startbildschirm und Pokal~~ fertig, ~~0.12 Abwechslung, Spielzüge, Zusammenspiel~~ fertig, **TEST 1 und 2 laufen nebenher**, Siegquote erst mit mehr Testdaten anpassen, ~~0.13 Look und Atmosphäre~~, ~~0.13.1 Geld zwischen den Spielen~~ fertig. Danach Lukas' Auftrag „1.0 Freunde-Version“, ohne Nachfragen: 0.14 nichts geht verloren und Fehlersuche, 0.15 Einstieg, 0.16 Teilen-Karte und große Momente, 1.0 Geräte, Texte, Balance.
+   ~~0.10.4 Klang~~ fertig. Danach laut Dauerauftrag ohne Freigabe: ~~0.10.5 Blöcke, Pokal, Geld~~ fertig, ~~0.10.6 Meine Leistung zählt sichtbar~~ fertig, ~~0.10.7 Ereignisse, besondere Lagen, Testdaten~~ fertig, ~~0.11 Spielgefühl~~ fertig, ~~0.11.1 Startbildschirm und Pokal~~ fertig, ~~0.12 Abwechslung, Spielzüge, Zusammenspiel~~ fertig, **TEST 1 und 2 laufen nebenher**, Siegquote erst mit mehr Testdaten anpassen, ~~0.13 Look und Atmosphäre~~, ~~0.13.1 Geld zwischen den Spielen~~ fertig. Danach Lukas' Auftrag „1.0 Freunde-Version“, ohne Nachfragen: ~~0.14 nichts geht verloren und Fehlersuche~~ fertig, 0.15 Einstieg, 0.16 Teilen-Karte und große Momente, 1.0 Geräte, Texte, Balance.
 7. ~~Fastbreak in der Halle~~ fertig (0.10.3).
 8. **1.0 Karriere** (Entscheidungen von Lukas, 22.12.2026):
    - Einzelspieler-Karriere bis in die NBA, dort bis Titel und Hall of Fame. Reiner 3-gegen-3-Streetball werde schnell langweilig.
@@ -363,6 +364,8 @@ Lukas' Auftrag vom 22.12.2026. Alles in `ohneball.js`, Stellwerte `OB`, Aufstell
 Langfristige Ideen von Lukas: eigener Rebound-Wert als Stat; Mitspieler mit eigenen Werten (auch Defense) traden und verpflichten, eigenes Team aufstellen.
 
 ## Offen
+- Annahmen in 0.14, die Lukas ändern kann: „Hauptmenü“ und Neustart kosten keinen Angriff mehr; nach jeder Pause durch Anruf oder Neustart zählt es kurz herunter.
+- Ungeprüft auf echten Geräten: Pause bei einem Anruf, Zurück-Geste in der installierten App.
 - Annahmen in 0.13.1, die Lukas ändern kann: Einstellen mitten im Block kostet nur den Rest des Blocks (der Berater den ganzen); in den Freiplatz einzahlen geht schon im ersten Jahr; ein Schuhkarton je Block.
 - Fragen zu 0.13: Erkennst du auf jedem Boden Spieler und Ringe gut? Läuft es in vollen Hallen weiter flüssig? Stört es, dass das Publikum auswärts zum Gegner hält?
 - Annahmen in 0.13, die Lukas ändern kann: Auswärtsspiele finden sichtbar beim Gegner statt; die Tageszeit kommt von der Uhr des Handys; große Tage (Auftakt, Weihnachten, Pokalhalbfinale) sind daheim.
@@ -370,7 +373,7 @@ Langfristige Ideen von Lukas: eigener Rebound-Wert als Stat; Mitspieler mit eige
 - Annahmen in 0.12, die Lukas ändern kann: die Schwellen der Aktionen (58 bis 74); Führungen gehen selten verloren; ein verpasster Wurf nach dem Einwurf schadet der Bewertung wenig.
 - Fragen zu 0.11.1: Findest du auf dem Startbildschirm alles, oder ist es jetzt zu voll? Ist der Pokal klar genug? Zeigt der rote Punkt das Richtige?
 - Annahmen in 0.11.1, die Lukas ändern kann: Der Freiplatz hat eine eigene Kachel, Sponsoren teilen sich eine mit dem Vertrag; keine Überschriften über den Reihen. Auf kleinen Handys (360 × 660) muss man für die letzte Reihe scrollen.
-- Offene Frage an Lukas: Sollen eng verteidigte Dunks auch mal geblockt werden? Ohne Antwort bleibt es so.
+- Entschieden, kommt in 1.0: eng verteidigte Dunks treffen zu etwa 75 %, freie immer; „Unsterblich“ wird selten.
 - Fragen zu 0.11: Fühlen sich Vibration und Netz richtig an oder ist etwas zu viel? Ist die Wiederholung kurz genug? Sind die Szenen im 2. und 3. Viertel gut verteilt?
 - Annahmen in 0.11, die Lukas ändern kann: Zeitlupe nur bei eigenen Würfen, die das Spiel entscheiden; Bankspieler spielen weiter nur in zwei Vierteln; die Schlusssekunden ticken leise statt zu piepen.
 - Ungeprüft auf echten Geräten: Vibration, Installieren auf iPhone und aus WhatsApp heraus.
@@ -379,23 +382,10 @@ Langfristige Ideen von Lukas: eigener Rebound-Wert als Stat; Mitspieler mit eige
 - Fragen zu 0.10.6: Merkst du ohne Text, ob du heiß oder kalt bist? Erkennst du jetzt, wie die Defense steht? Gewinnst du mit guten Szenen zu sicher?
 - Annahmen in 0.10.6, die Lukas ändern kann: 6 bis 8 eigene Angriffe in Topspielen gelten für das ganze Spiel; Hall of Fame ab 75 statt 50 Punkten, Unsterblich ab 200 statt 100.
 - Offen aus 0.10.6: Als Bankspieler kommen etwa 65 % der Punkte aus gespielten Szenen, als Starter etwa 40 %, als Star etwa 30 % (Lukas will rund die Hälfte). Mehr geht nur mit mehr eigenen Angriffen oder weniger Punkten im Zeitraffer.
-- Fragen zu 0.10.5: Fühlen sich die Ziele machbar an, ohne geschenkt zu sein? Ist der Pokal schwer genug? Lohnt sich das Einkaufen nach jedem Block, oder unterbricht es zu sehr?
 - Annahmen in 0.10.5, die Lukas ändern kann: Das Halbfinale steht jede Saison fest; Pokalspiele zählen für die Tabelle; auch vor Block 1 gibt es ein Ziel; ein verfehltes Ziel kostet nichts; ein Schuhkarton je Pause; die erste Rate kommt im Sommer.
-- Fragen zu 0.10.3: Erkennst du an der Haltung, was die Defense vorhat? Fühlt sich der Fastbreak schnell genug an? Kommt das erste Markenzeichen früh genug?
 - Annahmen in 0.10.3, die Lukas ändern kann: Hund, Spielzimmer und Uhren zählen nicht als großer Kauf; der Hund lässt sich nicht verkaufen; Yacht und Jet wirken jeden Sommer; der Schwerpunkt zählt auch im Spiel.
-- Fragen zu 0.10.2: Ist das Turnier zu leicht oder zu schwer? Lohnt sich der Ausbau neben Wohnung und Auto? Machen die Sonderregeln einen Unterschied?
 - Annahmen in 0.10.2, die Lukas ändern kann: Punkte 1 und 2 wie beim Streetball; nach einer Niederlage ist das Turnier vorbei; das Kind spielt ab 16 mit; wer weder Hall of Fame, Freiplatz noch Verein geprägt hat, endet als „Echter Profi“.
-- Fragen zu 0.10.1: Kommen Gerüchte zu oft oder zu selten? Ist der Preis für eine Forderung (Coach −12, Image −6) spürbar? Wirkt das Spiel beim Ex-Verein anders?
 - Annahmen in 0.10.1, die Lukas ändern kann: keine Trades im ersten Jahr und nicht zum Team des Rivalen; Verletzte werden nicht getauscht; im Sommer tauscht der Verein nur nach Aufschub, das zählt schon zur neuen Saison; ein Veto kostet nichts.
-- Fragen zu 0.10.0:
-  1. Ist die Hall of Fame für dich in Reichweite, ohne sicher zu sein?
-  2. Dreierwettbewerb: Reichen 60 Sekunden, und ist die Punktzahl zum Sieg fair?
-  3. Kommen die Abzüge ab 31 zu früh oder gerade richtig?
 - Annahmen in 0.10.0, die Lukas ändern kann: Vereinslegende schon vor dem Publikumsliebling, wenn man 8 Jahre blieb; ab 33 darf man nach jeder Saison sofort aufhören, dann ohne Abschiedstour; der Dreierwettbewerb lässt sich auslassen; das Handy-Timing gilt auch dort.
-- Zu 0.9.5 (Lukas: „Freispiel ist super so“): Soll es auch nach einem Korb ohne Schnitt weitergehen? Kommen die Pässe nach draußen oft genug?
-- Zu 0.9.4: Trifft er nach 30 Würfen etwa jeden zweiten freien Dreier? Passen Punkte und Quote zum Gespielten? Sind die Coach-Ziele machbar?
-- Zu 0.9 bis 0.9.3: Fällt die Wahl zwischen Angeboten schwer? Ist das Geld knapp genug? Verändert der Coach-Auftrag das Spiel? Merkt er ohne Ruf, dass er verteidigt?
-- Zu 0.8: Sind Spielzüge und Haltung des Verteidigers erkennbar? Ist die Anpassung in den Playoffs spürbar?
 - Auf Lukas' Handy noch nicht geprüft: schwarzer Streifen oben (seit 0.10.3 wechselt die installierte App beim ersten Tippen in den Vollbildmodus, `app.js`, ungetestet), Halle ruckelfrei nach 15 Minuten, Offline-Start, Teilen der Sicherung.
-- Schließt Android die App im Hintergrund, während ein Angriff pausiert ist, gilt er als verloren.
 - Die Bots reagieren gleichmäßiger als ein Mensch.
