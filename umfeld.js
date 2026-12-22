@@ -61,7 +61,7 @@ function nachSpiel(K,S,r,p,o){ const R=[],b=S.box,L=K.liga,bank=L.rolle==='Bank'
 function loese(K,R,sieg,b){ const v=K.vers; if(!v) return; K.vers=null; if(!b&&v.art!=='sieg') return; const ok=v.art==='sieg'?sieg:b.pkt>=v.n; aender(K,R,'image',ok?UM.versprechen:-UM.versprechen,ok?'Versprechen gehalten':'Versprechen gebrochen',1); }
 const versText=K=>K.vers?K.vers.art==='sieg'?'Du hast einen Sieg versprochen.':'Du hast '+K.vers.n+' Punkte versprochen.':'';
 /* Saisonende: Image */
-function saisonende(K,e){ const R=[]; if(e.titel) aender(K,R,'image',6,'Meister'); else if(e.finale) aender(K,R,'image',3,'Finale erreicht'); else if(!e.po) aender(K,R,'image',-2,'keine Playoffs'); return R; }
+function saisonende(K,e){ const R=[]; if(e.titel) aender(K,R,'image',6,'Meister'); else if(e.finale) aender(K,R,'image',3,'Finale erreicht'); else if(!e.po) aender(K,R,'image',-2,'keine Playoffs'); if(!e.ziel.ok&&X.gd.hat(K,'extra','yacht')) aender(K,R,'image',X.gd.GW.yacht,'Yacht nach verfehltem Ziel'); return R; }
 
 /* ---------- Interviews ----------
    fakten() liefert, was wirklich passiert ist. Jede Frage hat einen Anlass, den anlass() aus dem letzten Spiel ableitet. Große Anlässe kommen sicher, der Rest nur manchmal. */

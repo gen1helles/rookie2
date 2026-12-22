@@ -41,6 +41,14 @@ const Z={
  k_23:{wer:'Freiplatz',text:K=>[[k(K),'Tut dir das Knie weh?'],['Du','Nein.'],[k(K),'Du setzt dich seit heute Morgen in drei Etappen hin.'],'Kurz darauf liegt ein Eisbeutel neben dir.'],e:{team:1}},
  k_24:{wer:'Freiplatz',text:K=>['Ihr sitzt auf der Bank und schaut den Kleinen zu.',[k(K),'Weißt du noch, mein erster Wurf?'],['Du',K.merk.kBall==='wurf'?'Der war Absicht.':'Er war zu flach.'],k(K)+' lacht so laut, dass das Spiel anhält.'],e:{image:1}},
  k_25:{wer:'Freiplatz',text:K=>[[k(K),'Wenn du irgendwann aufhörst: Darf ich deinen Platz am Zaun haben?'],['Du','Der gehört dir doch schon.'],[k(K),'Ich wollte nur höflich sein.']],e:{team:1}},
+ x_hund:{wer:'Zuhause',text:()=>['Er schnüffelt an deinen Schuhen, an deinem Trikot und am Kühlschrank. Dann klaut er den Ball und legt sich darauf.','Auf seinem Halsband ist noch Platz für einen Namen.'],wahl:[
+  {t:'„Rebound“',e:{team:1},merk:{hund:'Rebound'},echo:()=>['Du wirfst den Ball. Er bringt ihn sofort zurück.','Passt.']},
+  {t:'„Coach“',e:{coach:-1,team:2},merk:{hund:'Coach'},echo:K=>['„Coach, sitz!“ Die ganze Kabine liegt am Boden vor Lachen.',[P.trainer(K),'Ich habe das gehört.']]},
+  {t:'„Kekse“',e:{image:1},merk:{hund:'Kekse'},echo:()=>['Beim ersten Interview bellt er dazwischen. Am Abend kennt ihn das ganze Land.']}]},
+ x_hund2:{wer:'Morgens um sechs',text:K=>['Dein linker Schuh fehlt. In zwei Stunden ist Training.',K.merk.hund+' schaut dich an. Sehr unschuldig.'],wahl:[
+  {t:'Den Schuh suchen',e:{en:-3,coach:1},echo:K=>['Er liegt vor der Tür, tief im Blumenbeet. Daneben: die Fernbedienung'+(K.platz&&K.platz.siege?' und dein Pokal vom Freiplatz.':' und ein Löffel.'),[P.trainer(K),'Du riechst nach Erde. Aber du bist pünktlich.']]},
+  {t:'Zwei verschiedene Schuhe anziehen',e:{image:2,coach:-1},echo:()=>['Am nächsten Tag tragen Kinder im ganzen Land zwei verschiedene Schuhe.']}]},
+ x_hund3:{wer:'Nach dem Finale',text:K=>['Zuhause ist es still. Du legst die Medaille auf den Tisch und schläfst sofort ein.','Am Morgen ist sie weg. '+K.merk.hund+' trägt sie um den Hals und knurrt, wenn du näher kommst.']},
  k_26:{wer:'Freiplatz',text:K=>['Ein Spiel zum Nachmachen. Du wirfst von der Bank aus, im Sitzen, mit geschlossenen Augen. Drin.',[k(K),'Wie lange hast du das geübt?'],['Du','Zwölf Jahre.']],e:{image:1}}
 };
 /* Welche Szene? Nach dem Alter, die erste Begegnung kommt immer zuerst */

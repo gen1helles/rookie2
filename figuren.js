@@ -31,6 +31,7 @@ class Figur{
   this.hairs(o.hair,hair,band);
   this.th=[0,1].map(()=>limb(.112,.24,sho,g)); this.sh=[0,1].map(()=>limb(.07,.3,skin,g)); this.so=[0,1].map(()=>limb(.078,.08,band,g));
   this.ft=[0,1].map(()=>part(GEO.ft??=new THREE.CapsuleGeometry(.082,.15,4,10).rotateX(Math.PI/2),shoe,GEO.fto??=new THREE.CapsuleGeometry(.106,.15,4,10).rotateX(Math.PI/2),g,[1,.8,1]));
+  if(o.sohle!=null) for(const f of this.ft){ const m=new THREE.Mesh(GEO.sohle??=new THREE.CapsuleGeometry(.09,.17,4,10).rotateX(Math.PI/2),toon(o.sohle)); m.scale.set(1,.5,1); m.position.y=-.05; f.add(m); }
   this.ua=[0,1].map(i=>limb(.062,.2,o.sleeve&&i===0?toon(o.sleeve):skin,g)); this.fa=[0,1].map(i=>limb(.054,.2,o.sleeve&&i===0?toon(o.sleeve):skin,g)); this.ha=[0,1].map(()=>ball3(.078,skin,g));
   this.mat={jer,sho,band}; this.nums=this.torso.children.filter(m=>m.geometry===GEO.num);
   // Zustand
@@ -64,7 +65,7 @@ class Figur{
   const hal=p.hal||'', guard=c.guard&&hal!=='ball', air=p.y>.02, s=p.shot, m=c.mode; // hal: Haltung in den Szenen ohne Ball
   // Beine
   const amp=clamp(sp*.088,0,.42); this.amp+=(amp-this.amp)*(1-Math.exp(-dt*14)); if(sp>.15) this.ph+=dt*sp*Math.PI/(2*Math.max(.13,amp)); else { const e=Math.round(this.ph/Math.PI)*Math.PI; this.ph+=(e-this.ph)*(1-Math.exp(-dt*8)); }
-  let cr=guard?.13:.03; if(m==='screen') cr=.1; if(m==='drib') cr=.09+(sp<1?.03:0); if(s&&!s.done&&!s.lay) cr=.03+.17*Math.sin(clamp(s.mp/.36,0,1)*Math.PI); if(p.land>0) cr=.24; if(m==='fake'||m==='reb') cr=.02; if(p.poke) cr=.2; if(hal==='eng') cr=.21; if(hal==='ball') cr=.01;
+  let cr=guard?.13:.03; if(m==='screen') cr=.1; if(m==='drib') cr=.09+(sp<1?.03:0); if(s&&!s.done&&!s.lay) cr=.03+.17*Math.sin(clamp(s.mp/.36,0,1)*Math.PI); if(p.land>0) cr=.24; if(m==='fake'||m==='reb') cr=.02; if(p.poke) cr=.2; if(hal==='eng') cr=.21; if(hal==='ball') cr=.01; if(hal==='sinkt'||hal==='taeuscht') cr=.01; if(hal==='lauert') cr=.26;
   this.crouch+=(cr-this.crouch)*(1-Math.exp(-dt*(s||p.land>0?22:12)));
   // Selbst ausgespielt (p.sturz): Beine verheddern sich, Arme rudern, dann rücklings auf den Boden, kurz sitzen bleiben, aufstehen
   const st=p.sturz, sq=st?st.t:9, wank=st?clamp(sq/STURZ.kippt,0,1):0, kipp=st?clamp((sq-STURZ.kippt)/(STURZ.boden-STURZ.kippt),0,1):0, hoch=st?clamp((sq-STURZ.auf)/(STURZ.ende-STURZ.auf),0,1):0, prall=st&&sq>STURZ.boden?Math.sin(clamp((sq-STURZ.boden)/.18,0,1)*Math.PI)*.09:0;
@@ -72,7 +73,7 @@ class Figur{
   const rollT=st?st.s*(kipp?lerp(.42,.16,kipp)*(1-hoch):wank*.42+Math.sin(sq*34)*.1*(1-wank)):0; this.roll=(this.roll||0)+(rollT-(this.roll||0))*(1-Math.exp(-dt*24)); const slip=p.stun>0&&p.fall<=0&&hal!=='haengt'?.22:0;
   const bob=Math.abs(Math.sin(this.ph))*Math.min(.05,sp*.012)+(sp<.3?Math.sin(T*2.6+p.seed)*.008:0)+(this.cheer>0&&!air?Math.abs(Math.sin(T*9+p.seed))*.16:0); if(this.cheer>0) this.cheer-=dt;
   const up=p.y/FS+bob, zehen=c.ft&&s?(s.done?1:clamp((s.mp-.4)/.4,0,1)):0; this.zeh=(this.zeh||0)+(zehen-(this.zeh||0))*(1-Math.exp(-dt*12)); const hipU=.8-this.crouch+up+this.zeh*.03; J.hip.set(-this.lean.x*.1,hipU,-this.lean.z*.12-(guard?.05:0));
-  let bo=0; if(s&&s.dunk){ const e=clamp(s.mp/s.pt,0,1); bo=s.done?.1:(s.dunk==='tomahawk'?-.2:s.dunk==='zwei'?-.12:-.05)*Math.sin(clamp((e-.2)/.8,0,1)*Math.PI); } if(hal==='haengt') bo=-.17; else if(hal==='eng') bo=.12; this.bow=(this.bow||0)+(bo-(this.bow||0))*(1-Math.exp(-dt*20));
+  let bo=0; if(s&&s.dunk){ const e=clamp(s.mp/s.pt,0,1); bo=s.done?.1:(s.dunk==='tomahawk'?-.2:s.dunk==='zwei'?-.12:-.05)*Math.sin(clamp((e-.2)/.8,0,1)*Math.PI); } if(hal==='haengt') bo=-.17; else if(hal==='eng') bo=.12; else if(hal==='sinkt') bo=-.13; else if(hal==='taeuscht') bo=-.08; else if(hal==='lauert') bo=.24; this.bow=(this.bow||0)+(bo-(this.bow||0))*(1-Math.exp(-dt*20));
   const bend=(guard?.13:0)+(m==='drib'?.1:0)+(m==='screen'?-.02:0)+this.bow; J.chest.set(this.lean.x*.72+slip*.5,hipU+.43-this.fall*.05,this.lean.z*.6+bend); J.head.set(J.chest.x*1.25,J.chest.y+.36,J.chest.z*1.2+.03);
   this.wide+=(((guard?.17:m==='screen'?.17:.08)+(sp>3?-.05:0))-this.wide)*(1-Math.exp(-dt*9));
   const dirf=sp>.05?vf/sp:1,dirr=sp>.05?vr/sp:0;
@@ -105,6 +106,9 @@ class Figur{
    if(p.hands||(guard&&p.air)) { g[i].set(sd*(p.air?.13:.2),(p.air?1.92:1.78)+by-this.crouch*.4,.24); k[i]=20; } }
   if(hal==='eng'){ g[0].set(-.3,.98+by,.52); g[1].set(.3,1.12+by,.52); } // Hände am Mann
   if(hal==='ball'){ g[1].set(.16,1.3+by,.6); g[0].set(-.4,.92+by,-.06); } // zeigt auf den Ball
+  if(!p.hands&&!p.poke){ if(hal==='sinkt'){ g[0].set(-.74,.98+by,.12); g[1].set(.74,.98+by,.12); } // steht aufrecht, Arme weit offen: lässt den Wurf zu
+   if(hal==='taeuscht'){ g[1].set(.12,1.42+by,.66); g[0].set(-.32,.8+by,-.04); } // ein Arm vor, Oberkörper bleibt hinten
+   if(hal==='lauert'){ const z=sp>1.5?Math.sin(this.ph)*.3:.3; g[0].set(-.34,.86+by,z); g[1].set(.34,.86+by,-z+.1); k=[18,18]; } } // tief wie ein Sprinter
   if(hal==='haengt'){ const z=Math.sin(T*13)*.05; g[0].set(-.52,1.5+z+by,.3); g[1].set(.52,1.42-z+by,.34); } // Arme hoch, kommt am Block nicht vorbei
   if(p.poke){ const q=clamp(p.poke.t/.42,0,1.4),o=c.oside>0?0:1; g[o].set((o?1:-1)*(q<.75?.42:.12),q<.75?1.02:.72,q<.75?-.12:.74); k[o]=q<.75?16:34; }
   if(m==='screen'){ g[0].set(.05,.98,.25); g[1].set(-.05,1.02,.27); }
@@ -113,7 +117,7 @@ class Figur{
   else if(p.fall>0){ g[0].set(-.6,1.15,-.1); g[1].set(.6,1.1,-.12); }
   const bp=this.ballP; let has=0;
   if(m==='drib'){ has=1; this.side+=((c.side>0?1:-1)-this.side)*(1-Math.exp(-dt*(c.cross?17:12))); const cross=1-Math.abs(this.side), hz=c.cross?3.4:lerp(1.75,2.5,clamp(sp/4,0,1)), o=this.db; this.db=(this.db+dt*hz)%1; if((o<.5&&this.db>=.5)) c.onBounce&&c.onBounce(sp);
-    const u=Math.abs(2*this.db-1),top=lerp(.86,.6,cross)-this.crouch*.4; const y=.12/FS+(top-.1)*(1-(1-u)*(1-u)); bp.set(this.side*.41,y,.27+sp*.028+cross*.12); const hy=Math.max(y+.1,top-.12); g[D].set(bp.x*.98,hy,bp.z-.03); k[D]=30; g[O].set((O?1:-1)*.36,1.02,.3-sw*.05); k[O]=14; }
+    const u=Math.abs(2*this.db-1),top=lerp(.86,.6,cross)-this.crouch*.4; const y=.12/FS+(top-.1)*(1-(1-u)*(1-u)); bp.set(this.side*.41,y,c.hinten?lerp(.27+sp*.028,-.3,cross):.27+sp*.028+cross*.12); const hy=Math.max(y+.1,top-.12); g[D].set(bp.x*.98,hy,bp.z-.03); k[D]=30; g[O].set((O?1:-1)*.36,1.02,.3-sw*.05); k[O]=14; }
   else if(m==='hold'||m==='fake'||m==='catch'){ has=1; const f=m==='fake'?Math.sin(clamp(1-p.fakeT/.3,0,1)*Math.PI):0; bp.set(.02,1.02+by+f*.62,.36-f*.08); g[0].set(-.12,bp.y,bp.z-.02); g[1].set(.13,bp.y-.02,bp.z-.04); k=[26,26]; }
   if(m==='reb'){ const y=lerp(1.05,1.86,clamp(p.y/.42,0,1))+by; for(let i=0;i<2;i++){ g[i].set((i?1:-1)*(c.got?.11:.15),y,.24); k[i]=c.got?34:26; } if(c.got){ has=1; bp.set(0,y+.05,.28); } }
   if(s&&s.dunk){ const sd=D?1:-1; if(!s.done){ has=1; this.dunkBall(bp,s.dunk,clamp(s.mp/s.pt,0,1),sd); bp.y+=by;

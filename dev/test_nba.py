@@ -3,10 +3,11 @@
 import os,sys,re,json,subprocess; sys.path.insert(0,os.path.dirname(os.path.abspath(__file__)))
 from seite import *
 from test_karriere import SPIELEN
-D=sys.argv[1] if len(sys.argv)>1 and sys.argv[1]!='-' else None; TEIL=sys.argv[2] if len(sys.argv)>2 else ''; W='vertrag,verlaengern,geld:jahr1,geld:spaeter,nba:analyst,nba:reich,angebot,szene:interview,nba:vers,nba:sponsoren,nba:mitte,block,verletzt:leicht,verletzt:schwer,pause,po,po:anp,serie,serie:titel,rueckblick,rueckblick:meister'
+BR=int(os.environ.get('BREITE','412')); D=sys.argv[1] if len(sys.argv)>1 and sys.argv[1]!='-' else None; TEIL=sys.argv[2] if len(sys.argv)>2 else ''; W='vertrag,verlaengern,geld:jahr1,geld:spaeter,nba:analyst,nba:reich,angebot,szene:interview,nba:vers,nba:sponsoren,nba:mitte,block,verletzt:leicht,verletzt:schwer,pause,po,po:anp,serie,serie:titel,rueckblick,rueckblick:meister'
 RUHM='allstar:drin,allstar:knapp,dreier:vor,ehrung:mvp,ehrung:fmvp,vitrine:jung,vitrine:ruhm,vitrine:alt,vorsaison:alt,nba:tour,nba:rennen,bericht:gabe,szene:s_tour,szene:s_ende,szene:s_rede,keins,schluss,legende' # Teil r: Auszeichnungen und Karriereende. Die fünf Enden entstehen aus demselben Stand
 TRADE='trade:weg,trade:bleibt,trade:ja,trade:nein,geruecht:siege,geruecht:vertr,nba:droht,nba:mitte,nba:ex,szene:t_weg,szene:t_weg2,szene:t_wunsch,szene:t_neu,szene:t_neu2,szene:n_ex,rueckblick:meister' # Teil t: Trades und das Startbild
-if TEIL: W='' if TEIL=='ablauf' else RUHM if TEIL=='r' else TRADE if TEIL=='t' else TEIL if ':' in TEIL or TEIL in RUHM.split(',') or TEIL[0]=='v' else ','.join(W.split(',')[TEIL=='b'::2])
+NEU='schuh,nba:extra,szene:hund1,szene:hund2,szene:hund3,geld:spaeter' # Teil x: Markenzeichen, eigener Schuh, Extras
+if TEIL: W='' if TEIL=='ablauf' else NEU if TEIL=='x' else RUHM if TEIL=='r' else TRADE if TEIL=='t' else TEIL if ':' in TEIL or TEIL in RUHM.split(',') or TEIL[0]=='v' else ','.join(W.split(',')[TEIL=='b'::2])
 SCHWACH='allstar:knapp,vitrine:jung,szene:s_ende,szene:s_rede,schluss,legende'.split(',')
 def start(w,art,jahre,wo='spaet',alter='36',**env): return subprocess.Popen(['node',os.path.join(ROOT,'dev/nba_test.js'),'1',art,jahre,wo,'schnell'],env={**os.environ,'STAND':','.join(w),'ALTER':alter,**env},stdout=subprocess.PIPE,text=True) if w else None
 L=[w for w in W.split(',') if w]; r=[w for w in L if w in RUHM.split(',')]; ST={} # welche Karriere welchen Zustand schnell liefert
@@ -15,28 +16,31 @@ if TR: L=[]
 MERK=os.environ.get('ZUSTAND') # Datei: erzeugte Spielstände aufheben und beim nächsten Lauf wiederverwenden
 if MERK and os.path.exists(MERK): ST=json.load(open(MERK))
 else:
-  for p in [start(w,a,'25',ZEIT='45',FORDERT=f) for w,a,f in zip(TR,('mittel','mittel','schwach','gut'),('.1','0','.02','0'))]+[start([w for w in L if w not in r],'gut','7'),start([w for w in r if w not in SCHWACH+['keins']],'gut','25','frueh'),start([w for w in r if w in SCHWACH],'schwach','25'),start([w for w in r if w=='keins'],'schwach','25','spaet','99')]:
+  for p in [start(w,a,'25',ZEIT='45',FORDERT=f) for w,a,f in zip(TR,('mittel','mittel','schwach','gut'),('.1','0','.02','0'))]+[start([w for w in L if w not in r],'gut','14' if TEIL=='x' else '7'),start([w for w in r if w not in SCHWACH+['keins']],'gut','25','frueh'),start([w for w in r if w in SCHWACH],'schwach','25'),start([w for w in r if w=='keins'],'schwach','25','spaet','99')]:
     if p: ST.update(json.loads(p.communicate()[0]))
   if MERK: json.dump(ST,open(MERK,'w'))
 if 'legende' in ST:
     for a in ('unsterblich','hof','verein','liebling','platz'):
         for q in ('legende','szene:s_rede'): ST[q+' '+a]=json.loads(json.dumps(ST[q])); ST[q+' '+a]['ende'].update(art=a,redner={'hof':'coach','verein':'gus','liebling':'schuetzling'}.get(a,'milo'))
     del ST['legende'],ST['szene:s_rede']
+if TEIL=='x':
+    for k in ('drei','ball','nah'): q=ST['mz:'+k]=json.loads(json.dumps(ST['nba:extra'])); q['mz']={a:1 for a in ('drei','ball','nah') if a!=k}; q['werte'][k]=93; q['phase']='mz'
 if TR: # seltene Fälle aus häufigen ableiten
     kop=lambda w,neu:ST.__setitem__(neu,json.loads(json.dumps(ST[w]))) or ST[neu]
     k=kop('trade:weg','trade:veto'); v=dict(k['chronik']['saisons'][-1],team=k['liga']['team']); v.pop('von',None); k['chronik']['saisons']=[dict(v) for _ in range(5)]; k['liga']['jahr']=6
     kop('trade:bleibt','trade:frist')['liga']['tr'].update(stand='sommer'); k=kop('szene:n_ex','szene:n_exLieb'); k['szenen'][0]='n_exLieb'; k['ex']['lieb']=1
 ALT={'v':1,'id':'x','spieler':{'name':'Test','num':'5','skin':0xc98658,'hair':'afro','hairCol':0x241a1a,'shoe':0xff5a36},'werte':dict(nah=52,mid=48,drei=50,ball=51,**{'pass':50},**{'def':47},reb=42,ath=52),'start':{},'coach':60,'team':55,'milo':12,'hype':3,'nr':8,'spiele':[{'g':'dook','m':60,'gg':50,'ot':0,'note':3,'min':25,'box':dict(pkt=14,w=10,t=6,w3=3,t3=2,fw=0,ft=0,a=4,r=3,s=1,b=0,to=2,f=1,k=0,d=0),'milo':20}]*8,'training':'drei','merk':{'pike':'privat'},'phase':'ende','szenen':[],'echo':None,'spiel':None,'bericht':None,'miloP':8,'neues':'','draft':{'mein':9,'milo':8,'liste':[],'gesehen':0},'nba':{'team':'Sacramento Kinglets','farbe':0x6b3fb0,'rang':9,'pick':9,'rolle':'Starter','milo':'San Antonio Spurts'}}
 with sync_playwright() as p:
-    b,pg,errs=open_page(p,412,860,1); nr=0
+    b,pg,errs=open_page(p,BR,860,1); nr=0
     def bild(n,ganz=False,grenze=20):
         global nr
         nr+=1; worte(pg,n,140 if '_mehr' in n else grenze)
         if not D: return
         pg.evaluate("()=>{ const r=__G.B.r.render; __G.B.r.render=()=>{}; for(let i=0;i<50;i++) __G.schritt(1/60); __G.B.r.render=r; __G.schritt(1/60); }")
-        if ganz: pg.add_style_tag(content='#kar{max-height:none!important;height:auto!important;position:absolute!important;inset:0 0 auto 0!important}html,body{height:auto!important;overflow:visible!important}'); pg.set_viewport_size({'width':412,'height':min(3000,pg.evaluate("document.getElementById('kar').scrollHeight+10"))})
+        if ganz: pg.add_style_tag(content='#kar{max-height:none!important;height:auto!important;position:absolute!important;inset:0 0 auto 0!important}html,body{height:auto!important;overflow:visible!important}'); pg.set_viewport_size({'width':BR,'height':min(3000,pg.evaluate("document.getElementById('kar').scrollHeight+10"))})
         pg.screenshot(path='%s/%02d_%s.png'%(D,nr,n.replace(':','_')))
-    def lade(K): pg.set_viewport_size({'width':412,'height':860}); pg.evaluate("k=>{ KAR.S; localStorage.setItem('rookie2_karriere',k); }",json.dumps(K)); pg.goto(pg.url); pg.wait_for_function('window.__G',timeout=60000); pg.click('#kLos')
+        if ganz: pg.evaluate("()=>{ for(const s of document.querySelectorAll('style')) if(s.textContent.includes('max-height:none!important')) s.remove(); }"); pg.set_viewport_size({'width':BR,'height':860})
+    def lade(K): pg.set_viewport_size({'width':BR,'height':860}); pg.evaluate("k=>{ KAR.S; localStorage.setItem('rookie2_karriere',k); }",json.dumps(K)); pg.goto(pg.url); pg.wait_for_function('window.__G',timeout=60000); pg.click('#kLos')
     ph=lambda: pg.evaluate("()=>[KAR.K.phase,!!KAR.K.echo,KAR.K.liga&&KAR.K.liga.nr,KAR.S&&KAR.S.phase]")
     if TEIL in ('','ablauf'):
         lade(ALT); bild('ende07'); pg.click('#kW'); gesehen=set(); brach=0
@@ -78,23 +82,29 @@ with sync_playwright() as p:
         bild('trade_wunsch2'); pg.click('#kW'); assert pg.evaluate('KAR.K.liga.tr.art==="forderung"&&KAR.K.coach')==c-12; bild('trade_gefordert')
         K=json.loads(json.dumps(ST['nba:mitte'])); E=json.loads(json.dumps(K)); E['ende']={'art':'hof','team':K['liga']['team'],'redner':'milo','titel':2}; E['phase']='legende'; S=json.loads(json.dumps(K)); S['sommer']={}
         for n,k,soll in [('nichts',None,['frei',None,0]),('college',{k:v for k,v in ALT.items() if k not in('nba','draft')}|dict(nr=5,spiele=ALT['spiele'][:5],phase='saison'),['halle',None,0]),('draft',ALT,['halle','SAC',0]),('nba',K,['halle',K['liga']['team'],0]),('sommer',S,['frei',K['liga']['team'],0]),('meister',ST['rueckblick:meister'],['halle',ST['rueckblick:meister']['liga']['team'],1]),('ende',E,['nacht',K['liga']['team'],0])]:
-            pg.set_viewport_size({'width':412,'height':860}); pg.evaluate("k=>{ KAR.S; k?localStorage.setItem('rookie2_karriere',k):localStorage.clear(); }",json.dumps(k) if k else None); pg.goto(pg.url); pg.wait_for_function('window.__G'); t=pg.evaluate('(t=>[t.ort,t.ich&&t.ich.id||null,+!!t.feier])(KAR.titel())'); assert t==soll,(n,t,soll); bild('start_'+n)
+            pg.set_viewport_size({'width':BR,'height':860}); pg.evaluate("k=>{ KAR.S; k?localStorage.setItem('rookie2_karriere',k):localStorage.clear(); }",json.dumps(k) if k else None); pg.goto(pg.url); pg.wait_for_function('window.__G'); t=pg.evaluate('(t=>[t.ort,t.ich&&t.ich.id||null,+!!t.feier])(KAR.titel())'); assert t==soll,(n,t,soll); bild('start_'+n)
     for w,K in ST.items():
         lade(K); assert ph()[0]==re.split('[: ]',w)[0],(w,ph()); bild(w); pg.evaluate(AUF); bild(w+'_mehr',True); t=pg.inner_text('#kar'); assert 'undefined' not in t and 'NaN' not in t,(w,t)
-        if w=='nba:sponsoren': pg.set_viewport_size({'width':412,'height':860}); pg.click('[data-s=stat]'); pg.click('[data-s=spons]'); bild('sponsoren'); pg.click('#kW'); pg.click('[data-s=bez]'); bild('beziehungen'); pg.click('#kW'); pg.click('#kW')
-        if w=='block': pg.set_viewport_size({'width':412,'height':860}); pg.click('#kW'); bild('block_tage'); pg.click('#wK button:first-child'); bild('block_tage2')
-        if w=='nba:mitte': pg.set_viewport_size({'width':412,'height':860}); pg.click('#wK button:first-child'); bild('nba_entschieden')
+        if w=='nba:sponsoren': pg.set_viewport_size({'width':BR,'height':860}); pg.click('[data-s=stat]'); pg.click('[data-s=spons]'); bild('sponsoren'); pg.click('#kW'); pg.click('[data-s=bez]'); bild('beziehungen'); pg.click('#kW'); pg.click('#kW')
+        if w=='block': pg.set_viewport_size({'width':BR,'height':860}); pg.click('#kW'); bild('block_tage'); pg.click('#wK button:first-child'); bild('block_tage2')
+        if w=='nba:mitte': pg.set_viewport_size({'width':BR,'height':860}); pg.click('#wK button:first-child'); bild('nba_entschieden')
         if w=='szene:interview':
             while not pg.query_selector('#kar [data-i]'): pg.click('#kW')
             pg.wait_for_timeout(50); bild('interview_frage'); pg.click('#kar [data-i="0"]')
             while not pg.query_selector('.folgen'): pg.click('#kW')
             bild('interview_folgen')
-        pg.set_viewport_size({'width':412,'height':860})
+        pg.set_viewport_size({'width':BR,'height':860})
         if w=='vertrag':
             pg.click('.angeb button'); bild('angebot_vertrag'); pg.click('#kV'); bild('verhandeln'); pg.click('.wunsch button'); bild('wunsch'); pg.click('#kW'); bild('antwort'); pg.query_selector('.angeb') and pg.click('.angeb button'); pg.click('#kW'); assert ph()[0]=='geld',ph(); continue
         if w=='geld:spaeter':
-            for d in ['stab','team','wohnen','auto','klein']: pg.evaluate("d=>{ const e=document.querySelector('.fach[data-f='+d+']'); e.open=true; }",d); pg.wait_for_timeout(40); bild('geld_'+d,True,99)
-            pg.set_viewport_size({'width':412,'height':860})
+            for d in ['stab','team','wohnen','auto','klein','extra']: pg.evaluate("d=>{ const e=document.querySelector('.fach[data-f='+d+']'); e.open=true; }",d); pg.wait_for_timeout(40); bild('geld_'+d,True,99)
+            pg.set_viewport_size({'width':BR,'height':860})
+        if w=='nba:extra':
+            pg.click('[data-s=stat]'); bild('extra_stats',grenze=99); pg.click('[data-s=spons]'); bild('extra_sponsoren'); pg.click('#kW'); pg.click('[data-s=haus]'); bild('extra_haus')
+            for i in (3,4): pg.click('#kTabs button:nth-child(%d)'%i); bild('extra_haus%d'%i,grenze=40)
+            for h in ('wg','wohnung','loft','villa','anwesen'): pg.evaluate("h=>{ const B=KAR.K.besitz; if(!B.wohnen.includes(h)) B.wohnen.push(h); B.an.wohnen=h; B.extra=['hund','spiel','uhren','meer','yacht','jet']; document.getElementById('kTabs').children[0].click(); }",h); bild('extra_'+h,grenze=99)
+            pg.click('#kTabs button:nth-child(4)'); v=pg.evaluate('KAR.K.geld'); pg.click('.vk'); pg.click('.vk'); assert pg.evaluate('KAR.K.geld')>v; bild('extra_verkauft',grenze=99); pg.click('#kW'); pg.click('#kW'); continue
+        if w=='schuh': pg.click('[data-w=farbe] button:nth-child(4)'); pg.click('[data-w=sohle] button:nth-child(3)'); bild('schuh_wahl'); pg.click('#kW'); assert pg.evaluate('KAR.K.schuh.farbe===0x2f62e0&&KAR.K.spieler.sohle===0xffd23f'); bild('schuh_danach'); continue
         if w=='nba:reich': pg.evaluate("document.getElementById('hausK').click()"); bild('zuhause'); v=pg.evaluate('KAR.K.geld'); pg.click('.vk'); pg.click('.vk'); assert pg.evaluate('KAR.K.geld')>v; pg.click('#kW')
         if w=='verletzt:leicht': pg.click('#vS'); bild('angeschlagen'); continue
         k=pg.query_selector('#kW,#vP'); 
