@@ -9,6 +9,7 @@ const N=G.NAMEN||require('./namen.js'), letztes=K=>K.spiele[K.spiele.length-1], 
 const MI=N.RIVALE.kurz, PI=N.COACH, LE='Lena Storm', BEN='Big Ben', RI='Rico';
 const SZENEN={
  prolog1:{wer:'Letzter Sommer',text:()=>['Du und Milo Vance. Jeden Abend auf dem Freiplatz, bis das Licht ausgeht.',[MI,'Alter, am Korb hängt seit Jahren nur eine rostige Kette.'],[MI,'Wer von uns zuerst in die NBA kommt, hängt ein echtes Netz auf. Deal?'],'Ihr schlagt ein.']},
+ prolog1_n:{wer:'Am selben Abend',text:()=>['Alle sind weg. Nur du und Milo Vance seid noch da, bis das Licht ausgeht.',[MI,'Alter, am Korb hängt seit Jahren nur eine rostige Kette.'],[MI,'Wer von uns zuerst in die NBA kommt, hängt ein echtes Netz auf. Deal?'],'Ihr schlagt ein.']},
  prolog2:{wer:'Ein paar Wochen später',text:()=>['Dook ruft an, das beste College-Team im Land. Sie haben noch einen Platz frei.','Milo bekommt ihn. Du gratulierst ihm, aber er dreht sich um und geht.','Du landest in Millbrook. In der Halle tropft es durchs Dach.']},
  prolog3:{wer:'Erstes Training',text:()=>[[PI,'Pike. Ich bin hier der Coach.'],[PI,'Spielst du gut, spielst du viel. Spielst du schlecht, sitzt du neben mir.'],[PI,'So. Warum bist du hier?']],wahl:[
   {t:'Ich will gewinnen.',e:{coach:4},echo:[[PI,'Gut. Dann lauf.'],[BEN,'Hey, er mag dich! Zu mir hat er eine Woche lang gar nichts gesagt.']]},
@@ -45,6 +46,8 @@ const SZENEN={
 };
 /* Welche Szenen nach Spiel n (1..8) kommen */
 const NACH={1:['nach1'],2:['vorDook'],3:['handschlag'],4:['pikeNett'],5:['anruf'],6:['nachricht'],7:['vorFinale'],8:['umschlag','draftVor']};
-G.STORY={SZENEN,NACH,PROLOG:['prolog1','prolog2','prolog3'],EPILOG:['netz']};
+/* Nach dem allerersten Spiel (einstieg.js), noch ohne Karriere */
+const FR='Die Frau am Zaun', EIN={wer:'Nach dem Spiel',sieg:['Am Zaun steht eine Frau und schreibt etwas in ein kleines Heft.',[FR,'Ganz schön frech gespielt. Ich suche Leute fürs College.'],[FR,'Wie heißt du?']],aus:['Am Zaun steht eine Frau und schreibt etwas in ein kleines Heft.',[FR,'Verloren. Aber du wolltest jeden Ball haben. So jemanden suche ich fürs College.'],[FR,'Wie heißt du?']]};
+G.STORY={EIN,SZENEN,NACH,PROLOG:['prolog1','prolog2','prolog3'],EPILOG:['netz']};
 if(typeof module!=='undefined') module.exports=G.STORY;
 })(typeof window!=='undefined'?window:globalThis);

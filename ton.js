@@ -2,11 +2,12 @@
 /* Klang: Aufnahmen und berechnete Klänge aus klang/ (gebaut mit dev/klaenge.py). Solange sie noch laden oder fehlen, springen erzeugte Klänge ein.
    Drei Wege zum Lautsprecher: Spielgeräusche (laut, vorn), Publikum (dahinter), Musik (leise). Wann das Publikum was tut, steht in kulisse.js */
 const Ton=(()=>{ let ac=null,out=null,pub=null,mus=null,alles=null,nb=null,an=true,klein=false,frei=false,seit={};
+ const SANFT=2.5; // Sekunden, in denen der Ton nach dem ersten Tippen lauter wird
  const PEGEL={spiel:.75,publikum:.85,musik:.2}, LAD=['menge','laut','jubel1','jubel2','jubelk','ohh','raunen','buh','rhythmus','defense','mvp','applaus','frei','nacht','regen','musik','fx'], RASTER=1.2, RAND=.15; // RASTER, RAND und FX wie in dev/klaenge.py
  // schuh1 bis schuh5 (Quietschen) werden nicht mehr gespielt: Lukas fand sie schrecklich. Sie stehen nur noch in der Liste, weil sie in fx.mp3 Platz belegen.
  const FX=['boden_h1','boden_h2','boden_h3','boden_f1','boden_f2','boden_f3','netz1','netz2','netz3','ring1','ring2','ring3','brett1','brett2','dunk','schuh1','schuh2','schuh3','schuh4','schuh5','kies1','kies2','schritt1','schritt2','fang1','fang2','pfiff','hupe','block','klatsch'], P={}, L={};
  const init=()=>{ if(ac){ if(ac.state!=='running'&&!document.hidden) ac.resume(); return; } try{ ac=new (window.AudioContext||window.webkitAudioContext)({latencyHint:'interactive'});
-   alles=ac.createGain(); alles.gain.value=an?1:0; const lim=ac.createDynamicsCompressor(); lim.threshold.value=-5; lim.ratio.value=16; lim.attack.value=.002; lim.release.value=.12; alles.connect(lim); lim.connect(ac.destination);
+   alles=ac.createGain(); alles.gain.value=0; if(an) alles.gain.linearRampToValueAtTime(1,ac.currentTime+SANFT); const lim=ac.createDynamicsCompressor(); lim.threshold.value=-5; lim.ratio.value=16; lim.attack.value=.002; lim.release.value=.12; alles.connect(lim); lim.connect(ac.destination);
    out=ac.createDynamicsCompressor(); const v=ac.createGain(); v.gain.value=PEGEL.spiel; out.connect(v); v.connect(alles); pub=ac.createGain(); pub.gain.value=PEGEL.publikum; pub.connect(alles); mus=ac.createGain(); mus.gain.value=PEGEL.musik; mus.connect(alles);
    nb=ac.createBuffer(1,ac.sampleRate*1.5,ac.sampleRate); const d=nb.getChannelData(0); for(let i=0;i<d.length;i++) d[i]=Math.random()*2-1; LAD.forEach(lade); }catch(e){} };
  const lade=async n=>{ try{ const r=await fetch('klang/'+n+'.mp3'); if(!r.ok) return; const b=await ac.decodeAudioData(await r.arrayBuffer()); if(n==='fx') FX.forEach((k,i)=>{ P[k]=[b,anfang(b,i*RASTER,RASTER),.95]; }); else P[n]=[b,0,b.duration]; }catch(e){} };
@@ -26,7 +27,7 @@ const Ton=(()=>{ let ac=null,out=null,pub=null,mus=null,alles=null,nb=null,an=tr
  // Nicht zweimal kurz hintereinander derselbe Chor: Der lautere bleibt
  const drueber=(n,v,t=.5)=>{ const j=performance.now()/1000,q=seit[n]; if(q&&j-q[0]<t&&q[1]>=v) return true; seit[n]=[j,v]; return false; };
  const T={ init, spiel, leute, dauer, stop, orgel, wahl, lautst:(n,v)=>{ const g={publikum:pub,musik:mus}[n]; if(g) g.gain.setTargetAtTime(PEGEL[n]*v,ac.currentTime,.15); }, da:n=>!!P[n], get ac(){ return ac; }, get weg(){ return alles; }, get laeuft(){ return Object.fromEntries(Object.entries(L).map(([k,l])=>[k,l.v])); },
-  set an(v){ an=v; if(alles) alles.gain.setTargetAtTime(v?1:0,ac.currentTime,.03); }, get an(){ return an; }, set klein(v){ klein=v; }, set frei(v){ frei=v; }, // klein: nur ein paar Leute am Rand, frei: Asphalt statt Parkett
+  set an(v){ if(v===an) return; an=v; if(alles) alles.gain.cancelScheduledValues(ac.currentTime); if(alles) alles.gain.setTargetAtTime(v?1:0,ac.currentTime,.03); }, get an(){ return an; }, set klein(v){ klein=v; }, set frei(v){ frei=v; }, // klein: nur ein paar Leute am Rand, frei: Asphalt statt Parkett
   ruhe(v){ if(ac) v?ac.suspend():ac.resume(); },
   bounce:(v=1,pan=0)=>{ spiel(wahl(...(frei?['boden_f1','boden_f2','boden_f3']:['boden_h1','boden_h2','boden_h3'])),{v:.25+.62*v,r:.96+.07*v,pan})||(osc(150,62,.12,.42*v),noise(900,300,.8,.045,.16*v)); },
   cut:()=>{ frei?spiel(wahl('kies1','kies2'),{v:.8,streu:.2})||noise(2600,3500,9,.09,.3):spiel(wahl('schritt1','schritt2'),{v:.8,streu:.15})||noise(500,250,1,.05,.1); }, kies:(v=.3)=>frei&&spiel(wahl('kies1','kies2'),{v:v*.8,streu:.24}), tritt:(v=.3,pan=0)=>spiel(wahl('schritt1','schritt2'),{v,streu:.2,pan}), step:()=>{ spiel(wahl('schritt1','schritt2'),{v:.6,streu:.15})||noise(500,250,1,.04,.05); },
