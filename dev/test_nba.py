@@ -60,7 +60,7 @@ with sync_playwright() as p:
             elif pg.query_selector('#wK'): pg.click('#wK button:first-child')
             elif f=='geld':
                 for d in ['stab','team','wohnen','auto','klein']: pg.click('.fach[data-f=%s] summary'%d); pg.wait_for_timeout(60); d=='stab' and pg.click('[data-a=stab][value="physio:1"]'); d=='auto' and pg.click('.fach[data-f=auto] [data-a=kauf]:not([disabled])'); bild('geld_'+d,grenze=99)
-                assert pg.evaluate('KAR.K.kasse.kauf&&KAR.K.kasse.stab.physio===1'); pg.click('#kW')
+                assert pg.evaluate('KAR.K.kasse.kauf.length&&KAR.K.kasse.stab.physio===1'); pg.click('#kW')
             elif f=='ziel': pg.click('#z0')
             elif s=='karte' and pg.evaluate("!KAR.S.aus&&!!KAR.S.karte"): a=pg.evaluate(SZENE); pg.click('#kW'); assert a==pg.evaluate(SZENE) and a[0]==pg.evaluate("KAR.S.side==='def'"),'Szene hinter der Karte passt nicht'
             else: pg.click('#kW')

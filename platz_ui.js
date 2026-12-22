@@ -38,7 +38,12 @@ function ergebnis(K,T){ const e=T.erg[T.erg.length-1],P=H.von(K),aus=!T.gew||T.n
  zeige(`<h2>${L?'Turnier gewonnen!':T.gew?'Turnier: Sieg':'Turnier vorbei'}</h2><div class="stand eins"><b>${e[0]}:${e[1]}</b></div>`+(T.frisch?`<p class="mitte"><span class="chip">${esc(H.typ(K,T.frisch).name)} spielt jetzt mit dir</span></p>`:'')+(L?punkte(P.siege,PW.legende.siege):'')+G(aus?'Weiter':H.RUNDE[T.nr+1],'kW'),1,'');
  if(L) feiern('tu'+K.id+K.liga.jahr,legende(K)?'Freiplatz-Legende!':'Turniersieg!'); weg('kW',()=>{ H.naechstes(K); if(T.st==='fertig') R.weiter(K); }); }
 
-/* ---------- Übersicht im Bereich „Spieler“ ---------- */
-function seite(K,zu){ const P=H.von(K),Q=PW.legende; SPIEL.platz(sicht(K)); zeige('<h2>Freiplatz</h2>'+tip(zahlen([[P.stufe+'/6','Ausbau'],[P.siege,'Turniersiege'],[P.typen.length,'Geschlagen']]),`Freiplatz-Legende: ${Q.siege} Turniersiege und die Tribüne.`+(P.typen.length?'<br>'+P.typen.map(i=>esc(H.typ(K,i).name)).join(', '):''))+G('Zurück','kW'),1,''); klick('kW',()=>{ SPIEL.menue(); zu(); }); }
-Object.assign(NBAUI,{ausbau,turnier,seitePlatz:seite});
+/* ---------- Übersicht: Stand des Platzes und Einzahlen in die nächste Stufe ----------
+   teile: drei Beträge zur Auswahl, der letzte ist der Rest oder alles, was man hat. nr: gewählter Betrag */
+const M=R.gd, D=v=>M.dollar(v), teile=K=>{ const f=H.fehlt(K),h=Math.min(f,Math.floor(K.geld/100)*100),p=(H.naechste(K)||[0,0])[1]; return [...new Set([p/10,p/4,h])].filter(b=>b>0&&b<=h).sort((a,b)=>a-b); };
+const topfBalken=(K,plus=0)=>{ const n=H.naechste(K),t=H.topf(K); return n?`<div class="spar topf"><div><b>${n[0]}</b><span>${NBAUI.mio(t+plus,n[1])}</span></div><div class="bahn"><i class="neu" style="width:${(t+plus)/n[1]*100}%"></i><i class="gelb" style="width:${t/n[1]*100}%"></i></div></div>`:''; };
+let nr=0;
+function seite(K,zu,halt){ const P=H.von(K),Q=PW.legende,voll=H.naechste(K)&&!H.fehlt(K),L=K.ende?[]:teile(K),b=L[nr=Math.min(nr,L.length-1)]||0; if(!halt){ nr=0; return SPIEL.platz(sicht(K)),seite(K,zu,1); } zeige('<h2>Freiplatz</h2>'+tip(zahlen([[P.stufe+'/6','Ausbau'],[P.siege,'Turniersiege'],[P.typen.length,'Geschlagen']]),`Freiplatz-Legende: ${Q.siege} Turniersiege und die Tribüne.`+(P.typen.length?'<br>'+P.typen.map(i=>esc(H.typ(K,i).name)).join(', '):''))+(K.ende?'':topfBalken(K,b)+(voll?'<p class="mitte"><span class="chip">Eröffnung im Sommer</span></p>':b?NBAUI.sparBalken(K,K.geld-b)+(L.length<2?'':`<div class="stufen teile" style="grid-template-columns:repeat(${L.length},1fr)">${L.map((v,i)=>`<button value="${i}" aria-pressed="${v===b}">${i===L.length-1&&v===H.fehlt(K)?'Rest':D(v)}</button>`).join('')}</div>`):''))+(b&&!voll?G(D(b)+' einzahlen','kE'):'')+G('Zurück','kW',b&&!voll?'leise':'gross'),1,'');
+ for(const x of kar.querySelectorAll('.teile button')) x.onclick=()=>{ Ton.klick(); nr=+x.value; seite(K,zu,1); }; if($('kE')) klick('kE',()=>{ H.zahle(K,b); sichern(); Ton.perfekt(); SPIEL.hof(sicht(K)); nr=0; seite(K,zu,1); }); klick('kW',()=>{ SPIEL.menue(); zu(); }); }
+Object.assign(NBAUI,{teile,topfBalken,ausbau,turnier,seitePlatz:seite});
 }
