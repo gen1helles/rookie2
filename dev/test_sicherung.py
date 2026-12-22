@@ -34,7 +34,7 @@ with sync_playwright() as p:
     setz((KS[0],S2),(KS[1],S3),(KS[2],S4)); auf(); lade(datei); bild('voll'); assert 'Kein Platz frei' in txt(); ja(); assert json.loads(roh(KS[1]))['id']=='id2' and json.loads(roh(KS[2]))['id']=='id3'
     # Falsche, kaputte und zu neue Dateien ändern nichts
     vor=roh(KS[0])
-    for t,w in [('hallo','keine Sicherung'),('{"a":1}','keine Sicherung'),(datei.replace('"v":3','"v":99'),'neuer als'),('{"rookie":1,"karrieren":[null,{}]}','keine Karriere')]:
+    for t,w in [('hallo','keine Sicherung'),('{"a":1}','keine Sicherung'),(datei.replace('"v":4','"v":99'),'neuer als'),('{"rookie":1,"karrieren":[null,{}]}','keine Karriere')]:
         auf(); lade(t); assert w in txt(),(t[:30],txt()); w=='neuer als' and bild('zuneu'); pg.click('#sZ')
     assert roh(KS[0])==vor
     # Zweitkopie: entsteht vor der Saison, hilft bei einem beschädigten Stand
