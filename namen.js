@@ -48,6 +48,8 @@ const NBA=[
  ['Houston Pockets',0xd42a3c,'HOU',0x26242e,'#ffffff','W','pick','Ime Udoku',['Kevin Dörrant','f',9,'7',0x8a5638,'afro']],
  ['Denver Nougats',0xe8b23a,'DEN',0x14286e,'#14286e','W','hooks','David Edelmann',['Nikola Joking','c',10,'15',0xf0c19a,'glatze']],
  ['Oklahoma City Blunder',0x2b93d6,'OKC',0xf07a24,'#ffffff','W','pick','Mark Dagnoh',['Shy Gilgamesch-Alexander','g',10,'2',0x8a5638,'zopf']]];
+/* Spielweise der Stars (STIL in moves.js): scharf Dreier von weit draußen, wucht mit Kraft zum Korb, ball Dribbler, regie Spielmacher, mitte Halbdistanz, turm Center am Ring, post Center, der passt */
+const STERN={WAS:'scharf',UTA:'scharf',CHA:'regie',BKN:'scharf',POR:'wucht',NOP:'wucht',TOR:'wucht',SAS:'turm',SAC:'post',PHI:'ball',PHX:'mitte',CHI:'regie',DAL:'wucht',MEM:'ball',ATL:'wucht',IND:'regie',MIA:'turm',MIL:'wucht',LAC:'mitte',DET:'regie',GSW:'scharf',ORL:'wucht',MIN:'ball',NYK:'mitte',LAL:'scharf',BOS:'scharf',CLE:'ball',HOU:'mitte',DEN:'post',OKC:'mitte'};
 /* Zweiter Star neben dem ersten, nur für Texte und die Topscorer */
 const DUO={LAL:['LeBaron Jones',8]};
 /* Sponsoren: Name, Klasse 1..3 (kleine Firma bis Weltmarke), Bedingung (BED in umfeld.js), Satz zum Angebot */
@@ -74,6 +76,6 @@ const STRASSE={sunny:S('Sunny','Kumpel',0xf0c19a,'zopf',0xb5532a,0xffffff,'7'),b
  opa:S('Opa Horst','Dreier',0xf0c19a,'band',0xe8e8ee,0xffffff,'61'),tina:S('Turbo Tina','Tempo',0xc98658,'zopf',0xd8263a,0xffd23f,'99'),schrank:S('Der Schrank','Rebounds',0x8a5638,'glatze',0x241a1a,0x26242e,'50'),krake:S('Die Krake','Steals',0xe0aa7d,'dutt',0x7a3fc0,0x1cbcab,'8'),
  dj:S('DJ Airball','Würfe',0x7d4c31,'afro',0xff8a3c,0xff5a36,'0'),doktor:S('Frau Doktor','Pässe',0xc98658,'dutt',0x241a1a,0xffffff,'42'),wand:S('Die Wand','Blocks',0x7d4c31,'iro',0x241a1a,0xd8263a,'77'),kalle:S('Känguru-Kalle','Dunks',0xf0c19a,'iro',0xd9a441,0x3fc96a,'13')};
 const KINDER=['Juno','Mika','Toni','Robin','Nuri','Sascha','Kim','Charlie'];
-G.NAMEN={STRASSE,KINDER,COLLEGES,TEAM,COACH,REPORTER,RIVALE,MITSPIELER,NBA,DUO,SPONSOREN,KLEIN,KARTON,GUS,VOR,NACH};
+G.NAMEN={STRASSE,KINDER,COLLEGES,TEAM,COACH,REPORTER,RIVALE,MITSPIELER,NBA,DUO,STERN,SPONSOREN,KLEIN,KARTON,GUS,VOR,NACH};
 if(typeof module!=='undefined') module.exports=G.NAMEN;
 })(typeof window!=='undefined'?window:globalThis);

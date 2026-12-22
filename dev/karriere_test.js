@@ -15,7 +15,7 @@ function saison(art){ let K=KR.neu({name:'Test',num:'5'}),x=0; const st={att:0,c
   if(K.phase==='szene'){ if(K.echo) KR.weiter(K); else { const s=KR.szene(K); KR.antwort(K,s.wahl?Math.floor(Math.random()*s.wahl.length):0); } }
   else if(K.phase==='saison'){ K.training=pick(KR.WERTE)[0]; KR.start(K); } else if(K.phase==='draft') KR.weiter(K);
   else if(K.phase==='bericht'){ const b=K.bericht; st.noten.push(b.note); st.diffs.push(b.m-b.gg); st.pkt.push([b.m,b.gg,b.box.pkt,b.box.a,b.box.r,b.box.t+'/'+b.box.w]); st.min.push(b.min); st.ot+=b.ot; if(b.box.pkt>b.m) throw 'mehr Punkte als das Team'; if(b.box.t>b.box.w) throw 'Quote'; KR.weiter(K); }
-  else if(K.phase==='spiel'){ const S=K.spiel; if(S.phase==='karte'){ if(S.karte.titel==='Schlussphase') st.crunch++; if(S.raus&&S.aus) st.raus++; KR.los(K); } else if(S.phase==='abEnde') KR.abschnitt(K); else { K=angriff(K,art); st.att++; } } }
+  else if(K.phase==='spiel'){ const S=K.spiel; if(S.phase==='karte'){ if(S.crunch) st.crunch++; if(S.raus&&S.aus) st.raus++; KR.los(K); } else if(S.phase==='abEnde') KR.abschnitt(K); else { K=angriff(K,art); st.att++; } } }
  return {K,st}; }
 if(require.main===module) for(const art of A){ const R=[]; for(let i=0;i<N;i++) R.push(saison(art)); const m=f=>(R.reduce((s,r)=>s+f(r),0)/N), al=k=>R.flatMap(r=>r.st[k]), mi=a=>a.reduce((x,y)=>x+y,0)/a.length;
  console.log(art.padEnd(8),'Siege',m(r=>KR.siege(r.K)).toFixed(1),'Note',mi(al('noten')).toFixed(2),'Coach',m(r=>r.K.coach).toFixed(0),'Min',mi(al('min')).toFixed(0),'Gesamt',KR.gesamt(KR.START).toFixed(1)+'->'+m(r=>KR.gesamt(r.K.werte)).toFixed(1),'Crunch',m(r=>r.st.crunch).toFixed(1),'OT',m(r=>r.st.ot).toFixed(1),'raus',m(r=>r.st.raus).toFixed(1),'Angriffe',(m(r=>r.st.att)/8).toFixed(1));

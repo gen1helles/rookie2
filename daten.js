@@ -4,7 +4,7 @@
    Zählen darf das Spiel nie stören: Jeder Aufruf von außen läuft durch still(). */
 {
 const KEY='rookie2_testdaten', MAX=2000, SAISONS=8, FEHLER=5, $=i=>document.getElementById(i);
-const REIHE=VERSION.split('.').slice(0,3).join('.'), neu=()=>({reihe:REIHE,seit:Date.now(),v:[],S:{},G:{},w:{},def:[0,0,0],va:{},fb:{},pass:[0,0],bz:{},po:{},raf:[0,0,0],er:[0,0],z:{},bild:[0,0,0],lahm:0,weg:0,F:[],nix:{}});
+const REIHE=VERSION.split('.').slice(0,3).join('.'), neu=()=>({reihe:REIHE,seit:Date.now(),v:[],S:{},G:{},w:{},def:[0,0,0],va:{},fb:{},mv:{},pass:[0,0],bz:{},po:{},raf:[0,0,0],er:[0,0],z:{},bild:[0,0,0],lahm:0,weg:0,F:[],nix:{}});
 let D; try{ D=JSON.parse(localStorage.getItem(KEY)); }catch(e){} if(!D||D.reihe!==REIHE) D=neu(); else D={...neu(),...D}; if(!D.v.includes(VERSION)) D.v.push(VERSION);
 let warte=0; const merke=()=>{ if(!warte) warte=setTimeout(()=>{ warte=0; try{ localStorage.setItem(KEY,JSON.stringify(D)); }catch(e){} },1500); };
 const plus=(o,k,L)=>{ const a=o[k]||(o[k]=L.map(()=>0)); L.forEach((v,i)=>{ a[i]=+(a[i]+v).toFixed(2); }); return a; };
@@ -17,6 +17,7 @@ let A=null,vor=null,G={sig:'',pg:0,gut:0,schl:0,aus:0};
 const vorher=K=>{ const S=K.spiel; vor={m:S.m,g:S.g,sig:K.id+'|'+(K.liga?K.liga.jahr+'.'+(K.liga.po?'p':'')+K.liga.spiele.length:K.nr),vl:S.vl.length}; if(G.sig!==vor.sig) G={sig:vor.sig,pg:0,gut:0,schl:0}; };
 function ereignis(K,e,s){ const S=K.spiel,h=s.hero; if(!A||A.s!==s) A={s,fake:0,mit:'',pkt:0};
  for(let i=vor.vl;i<S.vl.length;i++){ const a=S.vl[i][2]; if(a>0) G.gut++; else if(a<0) G.schl++; }
+ const M=e.type==='cross'?e.mv:e.type==='move'&&e.p===h?e.k:e.type==='shot'&&h.shot&&h.shot.float?'float':e.type==='lob'&&!s.def?'lob':''; if(M) plus(D.mv,M,[1]); if(e.type==='score'&&s.last&&s.last.lob&&!s.def) plus(D.mv,'lob Treffer',[1]);
  if(e.type==='fake') A.fake=1; else if(e.type==='mshot') A.mit=s.passer===h?'pass':'mit';
  else if(e.type==='shot'&&!s.ft){ const f=e.gr==='perfekt'?0:e.gr==='gut'?1:e.gr==='früh'?2:e.gr==='spät'?3:4,Z=[1,e.made?1:0,0,0,0,0,0]; if(f<4) Z[2+f]=1; Z[6]=e.c>.6?1:0; plus(D.w,e.dunk?'Dunk':e.lay?'Korbleger':e.three?'Dreier':'Midrange',Z); A.mit='ich'; }
  else if(e.type==='score'&&!s.def){ A.pkt+=e.pts; if(e.by===h) G.pg+=e.pts; }
@@ -51,6 +52,7 @@ function text(){ const g=Object.values(D.G).reduce((s,v)=>s+v[0],0), B=D.bild, Z
  `Defense: ${D.def[0]} Angriffe, ${k1(D.def[1]/Math.max(1,D.def[0]))} Punkte je Angriff, ${D.def[2]} Ballgewinne`,
  'Gegen Variante: '+L(D.va,(k,v)=>`${k} ${v[0]}×, ${k1(v[1]/v[0])} P (${weg(v)})`),
  'Fastbreak: '+L(D.fb,(k,v)=>`${k} ${v[0]}×, ${k1(v[1]/v[0])} P (${weg(v)})`),
+ 'Aktionen: '+L(D.mv,(k,v)=>k+' '+v[0]),
  `Zeitraffer: ${D.raf[1]} von ${D.raf[0]} übersprungen${D.raf[1]?', nach '+k1(D.raf[2]/D.raf[1])+' s':''}`,
  `Ereignisse: ${D.er[0]}× oben, ${D.er[1]}× unten | Abgebrochen: ${D.weg}`,
  `Technik: ${B[0]?Math.round(1000*B[0]/Math.max(1,B[1])):'–'} Bilder/s, ${pz(B[2],B[0])} langsam, ${D.lahm} Hänger | Tippen ohne Wirkung: ${L(D.nix,(k,v)=>k+' '+v)}`,

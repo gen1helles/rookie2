@@ -103,6 +103,8 @@ input[type=text]{width:100%;min-height:48px;border:0;border-radius:14px;backgrou
 .pf{display:inline-block;width:0;height:0;border:6px solid transparent;border-top:0;border-bottom:9px solid;margin-left:2px;vertical-align:1px}.pf.ab{border-top:9px solid;border-bottom:0}
 .blitz{width:12px;height:17px;vertical-align:-2px;margin-right:2px}.en{display:flex;align-items:center;gap:10px;min-height:32px}.en .blitz{color:var(--gelb);width:16px;height:22px;flex:none}.en .bahn{flex:1}.en b{font:italic 800 23px/1 Kanit,sans-serif;color:#fff;min-width:38px;text-align:right}.en>span{min-width:62px;font-weight:700}
 .chip.rot,.folgen .rot{background:var(--rot);color:#fff}.lauf{display:flex;align-items:center;gap:10px;margin-bottom:8px!important}.lauf .chip{margin:0}.lauf>*{white-space:nowrap}#datT{display:block;width:100%;height:120px;box-sizing:border-box;border-radius:12px;padding:10px;font:500 13px/1.3 Kanit,sans-serif;user-select:text;-webkit-user-select:text}#datT[hidden]{display:none}.zeit{text-align:center;font:italic 800 24px/1 Kanit,sans-serif;color:#d9d3f5}.zeit.heiss{color:#ff8a7a}
+/* Entscheidungen vor dem Spiel: nebeneinander in einer Zeile */
+.wahlk.drei-r{display:grid;grid-auto-flow:column;grid-auto-columns:minmax(0,1fr);gap:8px}.wahlk.drei-r button{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px;margin:0;padding:10px 2px;text-align:center;min-height:72px}.wahlk.drei-r b{font-size:clamp(14px,4vw,16.5px);line-height:1.15}.wahlk.drei-r span{display:flex;flex-direction:column;align-items:center;gap:1px;font-size:clamp(12.4px,3.45vw,15px);line-height:1.25}
 .wahlk.kurz button,.wahlk.wunsch b{display:flex;align-items:center;gap:14px}.wahlk.kurz span:first-child{flex:1;min-width:0}.wahlk.kurz .unterein{display:grid;justify-items:end;gap:1px;font-size:16.5px}.wahlk em{font-style:normal;color:#0a6b46;white-space:nowrap}.wahlk em.minus{color:#b3261e}.wahlk.wunsch b{justify-content:space-between}.wahlk.wunsch small{display:none}.wahlk.wunsch button[aria-pressed=true] small{display:block;margin-top:4px}.wahlk.wunsch button{min-height:50px}
 .risiko,.staerke{display:inline-flex;gap:4px;align-items:center}.risiko i,.staerke i{width:12px;height:12px;border-radius:50%;background:#2a165026}.risiko.r0 .an{background:#1f7a58}.risiko.r1 .an{background:#b87400}.risiko.r2 .an{background:#b3261e}.staerke{min-height:30px}.staerke i{background:#ffffff2e}.staerke i.an{background:var(--gelb)}.karte .reihe{display:flex;align-items:center;gap:12px;margin-top:0}.karte .reihe .staerke{display:inline-flex;margin:0 0 0 auto;min-height:20px}
 .zahl.klein b{font-size:23px;min-height:30px;display:grid;place-items:center}.echo{margin-bottom:12px}#kar .zahl+.folgen{margin-top:14px;justify-content:center}.folgen .blitz{height:15px}
@@ -215,6 +217,8 @@ input[type=text]{width:100%;min-height:48px;border:0;border-radius:14px;backgrou
 <script src="lib/three.min.js"></script>
 <script src="sim.js"></script>
 <script src="gegner.js"></script>
+<script src="moves.js"></script>
+<script src="zusammen.js"></script>
 <script src="ohneball.js"></script>
 <script src="zuege.js"></script>
 <script src="fluss.js"></script>

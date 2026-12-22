@@ -2,7 +2,7 @@
 // liest = achtet auf die Haltung, raus = läuft immer nach außen, cut = immer zum Korb, sofort = fordert den Ball im Stand, wartet = tut nichts
 const {Sim,DT,rimD,dist,hyp,clamp,rand,SZ}=require('../gegner.js'),{mk}=require('./bots.js'); const g=()=>{let u=0;for(let i=0;i<6;i++)u+=Math.random();return (u-3)/.707};
 const go=(s,x,z)=>{ const h=s.hero,dx=x-h.x,dz=z-h.z,l=hyp(dx,dz); s.inp=l<.15?{x:0,z:0,m:0}:{x:dx/l,z:dz/l,m:1}; };
-const ZIEL={raus:[4.7,5.6],linie:[5.9,3.7],oben:[.6,7],fluegel:[5.2,4.6]};
+const ZIEL={raus:[4.7,5.6],linie:[5.9,3.7],oben:[.6,7],fluegel:[5.2,4.6],einwurf:[3.6,5.6]};
 function ohne(art,jit=.02,nach='klug'){ const m={k:0},N=mk(nach,jit); let halt=0,ziel=0;
  const ruf=s=>{ if(m.r&&s.t-m.r<.5||s.ball.st==='pass'||s.ball.holder!==s.ob.m) return; m.r=s.t; s.press(); s.release(); };
  return s=>{ const h=s.hero,ob=s.ob; if(!ob) return N(s);
