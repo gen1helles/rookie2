@@ -53,7 +53,7 @@ function nachSpiel(K,S,r,p,o){ const R=[],b=S.box,L=K.liga,bank=L.rolle==='Bank'
  const [wenig,gut]=UM.pass[L.rolle]; if(b.a>=gut) aender(K,R,'team',K.team<60?2:K.team<85?1:0,'gute Pässe'); else if(b.a<wenig) aender(K,R,'team',-2,'kaum gepasst'); if((S.eng||0)>=Math.max(3,S.anz.off)) aender(K,R,'team',-2,'zu viele schwere Würfe');
  if(r.sieg){ if(K.team<65) aender(K,R,'team',1,'Sieg'); } else if(K.team>35) aender(K,R,'team',-1,'Niederlage');
  // Image: was die Leute sehen
- if(o.sw) aender(K,R,'image',2,'Siegwurf'); const top=p.top&&!p.milo&&!p.ex; let i=n>=8.5?2:n>=7.5?1:n<=4?-2:n<=5&&(top||K.image>=50)?-1:0; if(top&&i>0) i++; if(i>0&&bank) i--; if(i>0&&K.image>=65) i--; if(i>0&&K.image>=80) i--; aender(K,R,'image',i,(i>0?'starkes Spiel':'schwaches Spiel')+(top?' vor großem Publikum':'')); if(o.rek&&K.image<65) aender(K,R,'image',1,'Karrierebestwert');
+ if(o.sw) aender(K,R,'image',2,'Siegwurf'); const top=p.top&&!p.milo&&!p.ex; let i=n>=8.5?2:n>=7.5?1:n<=4?-2:n<=5&&(top||K.image>=50)?-1:0; if(top&&i>0) i++; if(i>0&&bank) i--; if(i>0&&K.image>=65) i--; if(i>0&&K.image>=80) i--; aender(K,R,'image',i*X.er.bild(K),(i>0?'starkes Spiel':'schwaches Spiel')+(top?' vor großem Publikum':'')); if(o.rek&&K.image<65) aender(K,R,'image',1,'Karrierebestwert');
  if(p.milo){ aender(K,R,'image',r.sieg?feind?3:2:feind?-2:-1,(r.sieg?'Sieg':'Niederlage')+' gegen '+N.RIVALE.kurz); if(d<=UM.rivale.eng) aender(K,R,'milo',2,'enges Duell'); else if(d>=UM.rivale.klar) aender(K,R,'milo',-2,'klare Sache'); }
  if(p.ex) aender(K,R,'image',X.trade.TW.ex[r.sieg?'sieg':'nieder'],(r.sieg?'Sieg':'Niederlage')+' gegen dein altes Team');
  loese(K,R,r.sieg,b); return R.sort((x,y)=>Object.keys(NAME).indexOf(x[0])-Object.keys(NAME).indexOf(y[0])); }
@@ -81,9 +81,9 @@ function anlass(K,F){ const R=[],q=(b,n,s)=>{ if(b) R.push([n,s?1:0]); }, L=K.li
  const a=R.length; if(a<2){ q(F.sp,'sponsor'); q(F.nr>=10&&F.platz<=3,'oben'); q(F.nr>=13&&F.nr<20&&F.platz>=7&&F.platz<=11,'rand'); q(F.nr>=12&&F.platz>=13,'keller'); q(F.nr>=4,'geruecht'); const Z=R.splice(a); while(Z.length) R.push(...Z.splice(Math.floor(Math.random()*Z.length),1)); }
  return R; }
 function waehle(K,F,R){ const J=X.fragen,da=K.gesehen,jahr=K.liga.jahr; for(const [an] of R){ const Q=J.filter(q=>q.an===an&&(da[q.id]==null||jahr-da[q.id]>UM.interview.sperre)&&(F.weiter||!q.vers)&&(!q.wenn||q.wenn(F))); if(Q.length) return pick(Q); } return null; }
-/* Gibt es nach diesem Spiel (oder vor der Saison, an='start') ein Interview? Liefert die Liste für K.szenen. */
-function interview(K,an){ const L=K.liga,I=UM.interview,n=L.spiele.length+L.aus,F=X.fakten(K); L.iv=L.iv||{n:0,po:0,zu:-9}; if(L.verl&&L.verl.neu) return []; let R=an?[[an,1]]:anlass(K,F); if(!R.length) return [];
- if(!an){ if(n-L.iv.zu<=I.abstand) return []; if(L.po?L.iv.po>=I.po:L.iv.n>=I.saison) return []; if(!R.some(q=>q[1])){ if(!L.po&&L.iv.n>=1+L.nr/4) return []; if(Math.random()>I.chance) return []; } else R=[...R.filter(q=>q[1]),...R.filter(q=>!q[1])]; }
+/* Gibt es nach diesem Spiel (oder vor der Saison, an='start') ein Interview? Liefert die Liste für K.szenen. nurGross: Es wartet schon ein Ereignis, dann fragt nur jemand, wenn wirklich etwas war. */
+function interview(K,an,nurGross){ const L=K.liga,I=UM.interview,n=L.spiele.length+L.aus,F=X.fakten(K); L.iv=L.iv||{n:0,po:0,zu:-9}; if(L.verl&&L.verl.neu) return []; let R=an?[[an,1]]:anlass(K,F); if(!R.length) return [];
+ if(!an){ if(n-L.iv.zu<=I.abstand) return []; if(L.po?L.iv.po>=I.po:L.iv.n>=I.saison) return []; if(!R.some(q=>q[1])){ if(nurGross) return []; if(!L.po&&L.iv.n>=1+L.nr/4) return []; if(Math.random()>I.chance) return []; } else R=[...R.filter(q=>q[1]),...R.filter(q=>!q[1])]; }
  const q=waehle(K,F,R); if(!q) return []; K.gesehen[q.id]=L.jahr; L.iv[L.po?'po':'n']++; L.iv.zu=n; return [q.id]; }
 
 /* ---------- Sponsoren ---------- höchstens zwei, jeder mit einer Bedingung für die ganze Saison */

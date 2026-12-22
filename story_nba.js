@@ -131,7 +131,7 @@ const LISTE=[
 /* Nach einem Trade: der Anruf und der erste Tag. Beim zweiten Mal sind es andere Szenen. */
 const trade=K=>{ const n=K.merk.trades||1; return [K.ex.art==='forderung'?'t_wunsch':n%2?'t_weg':'t_weg2',n===1&&K.gesehen.n_jahr2?'t_neu':'t_neu2'].filter(i=>{ const m=K.gesehen[i]; K.gesehen[i]=K.liga.jahr; return m==null||K.liga.jahr-m>=3; }); };
 function szenen(K,an){ if(an==='trade') return trade(K); const L=K.liga,R=[],da=K.gesehen,pause=an==='spiel'&&!L.po&&L.nr%5===0; for(const q of LISTE){ const m=da[q.id[0]]; if(pause&&!q.immer||q.an!==an||(q.jedes?m===L.jahr:m)||!q.wenn(K,L)) continue; for(const i of q.id) da[i]=L.jahr; R.push(...q.id); if(!q.mit) return R; }
- if(an==='spiel'&&!L.po&&!pause&&!R.length&&L.nr<20&&L.nr>2&&Math.random()<.24){ const v=VOR.filter(i=>!da[i]||L.jahr-da[i]>=2); if(v.length&&(L.vor||0)<3){ const i=v[Math.floor(Math.random()*v.length)]; da[i]=L.jahr; L.vor=(L.vor||0)+1; R.push(i); } }
+ if(an==='spiel'&&!L.po&&!pause&&!R.length&&L.nr<20&&L.nr>2&&Math.random()<.06){ const v=VOR.filter(i=>!da[i]||L.jahr-da[i]>=2); if(v.length&&(L.vor||0)<1){ const i=v[Math.floor(Math.random()*v.length)]; da[i]=L.jahr; L.vor=(L.vor||0)+1; R.push(i); } }
  return R; }
 Object.assign(S0.SZENEN,Z);
 G.STORYNBA={szenen,LISTE};

@@ -1,6 +1,7 @@
 'use strict';
 /* Freiplatz am Abend: Boden, Korb, Zaun, Bäume, Zuschauer, Licht. Dazu alles, was beide Spielorte teilen: Brett, Ring, Netz, Ball, Ringe, Kamera. Die Halle steht in halle.js. */
 /* Licht und Kamera je Ort: b/h sichtbare Breite und Höhe in Metern (Hochformat), q Höhe im Querformat, z Blickpunkt */
+const FINSTER=5.6;
 const ANSICHT={
  frei:{grund:0xe8a765,oben:0xffe6c8,unten:0x6a5aa8,hemi:1.75,sonne:0xffdca8,sk:2.5,pos:[-9,13,5],rand:10,b:10.9,h:20.6,q:17.5,z:5.4,zq:4.3},
  nacht:{grund:0x2b2350,oben:0x6f78d8,unten:0x1c1746,hemi:.8,sonne:0xffd79a,sk:.95,pos:[4,12,3],rand:10,b:10.9,h:20.6,q:17.5,z:5.4,zq:4.3}, // Freiplatz bei Nacht, das Licht kommt von der Laterne
@@ -70,7 +71,7 @@ class Buehne{
  hof(P,o){ if(!this.hofT){ if(!P) return; this.hofT=new Hof(this); } this.hofT.zeige(P,o); }
  /* Spielort wechseln: 'frei', 'nacht', 'flut', 'regen' oder 'halle' */
  ort(o){ this.wo=o; const A=ANSICHT[o]; if(this.A===A) return; this.A=A; if(o==='halle'&&!this.hl){ this.hl=new Halle(); this.scene.add(this.hl.g); } this.frei.visible=o!=='halle'; for(const f of this.fans) f.G.visible=f.da&&o!=='nacht'; if(this.hl) this.hl.g.visible=o==='halle';
-  this.scene.background.set(A.grund); this.hemi.color.set(A.oben); this.hemi.groundColor.set(A.unten); this.hemi.intensity=A.hemi; this.sun.color.set(A.sonne); this.sun.intensity=A.sk; this.sun.position.set(...A.pos); this.sun.target.position.z=3.6; this.sw=0; const c=this.sun.shadow.camera; c.left=-A.rand; c.right=A.rand; c.updateProjectionMatrix(); }
+  this.scene.background.set(A.grund); this.hemi.color.set(A.oben); this.hemi.groundColor.set(A.unten); this.hemi.intensity=A.hemi; this.sun.color.set(A.sonne); this.sun.intensity=A.sk; this.fin=0; if(this.lk) this.lk.material.opacity=0; this.sun.position.set(...A.pos); this.sun.target.position.z=3.6; this.sw=0; const c=this.sun.shadow.camera; c.left=-A.rand; c.right=A.rand; c.updateProjectionMatrix(); }
  /* Schnee über dem Freiplatz */
  schnee(an){ if(an&&!this.sn){ const n=220,P=new Float32Array(n*3); for(let i=0;i<n;i++){ P[i*3]=rand(-9,9); P[i*3+1]=rand(0,9); P[i*3+2]=rand(-6,11); } const G=new THREE.BufferGeometry(); G.setAttribute('position',new THREE.BufferAttribute(P,3)); this.sn=new THREE.Points(G,new THREE.PointsMaterial({color:0xffffff,size:.13,transparent:true,opacity:.9,depthWrite:false})); this.sn.frustumCulled=false; this.scene.add(this.sn); } if(this.sn) this.sn.visible=!!an; }
  gold(an){ this.ball.material.map=this.maps[+an]; }
@@ -83,6 +84,10 @@ class Buehne{
  burst(x,y,z,n,cols,f=3){ const c=new THREE.Color(); for(let i=0;i<n;i++){ const q=this.ps[this.pi]; c.set(pick(cols)); this.pm.setColorAt(this.pi,c); this.pi=(this.pi+1)%this.pn; q.l=rand(.5,1); q.p.set(x,y,z); q.v.set(rand(-1,1)*f,rand(.2,1.2)*f,rand(-1,1)*f); q.r=rand(0,6); } this.pm.instanceColor.needsUpdate=true; }
  ring(x,z,col){ this.wt=0; this.wave.position.x=x; this.wave.position.z=z; this.wave.material.color.set(col); }
  swish(k){ this.nk=k; this.nt=0; }
+ /* Kurz dunkel in der Halle: zwei Flackerer, dann nur ein Lichtkegel auf (x,z), nach FINSTER Sekunden wieder hell. Nur Bild, das Spiel läuft weiter. */
+ finster(){ if(this.A===ANSICHT.halle) this.fin=1e-4; }
+ kegel(dt,x,z){ const A=this.A,t=this.fin+=dt; if(!this.lk){ this.lk=new THREE.Mesh(new THREE.CircleGeometry(1.5,36),new THREE.MeshBasicMaterial({color:0xfff0c0,transparent:true,opacity:0,depthWrite:false,blending:THREE.AdditiveBlending})); this.lk.rotation.x=-Math.PI/2; this.lk.position.y=.021; this.scene.add(this.lk); }
+  const aus=t>=FINSTER, h=aus?1:t<.12||t>.24&&t<.34?.4:t<.5?1:t>FINSTER-.35&&Math.sin(t*50)>0?.85:.34; this.hemi.intensity=A.hemi*h; this.sun.intensity=A.sk*(h<1?h*.7:1); this.lk.position.x=x; this.lk.position.z=z; this.lk.material.opacity=h<.5&&t>.5?.34:0; if(aus) this.fin=0; }
  frame(dt,t,foc){
   // Kamera: folgt weich, Korb bleibt immer im Bild
   const land=this.w>this.h, k=1-Math.exp(-dt*3.2); this.cx+=(foc.x-this.cx)*k; this.cz+=(foc.z-this.cz)*k; this.tz+=(foc.zoom-this.tz)*(1-Math.exp(-dt*2.6)); this.shake*=Math.exp(-dt*9);
@@ -91,6 +96,7 @@ class Buehne{
   this.cam.position.set(this.cx+sx,.8+Math.sin(phi)*d+sy,tz+Math.cos(phi)*d); this.cam.lookAt(this.cx+sx,.8+sy,tz);
   // Hauptmenü: Bild so weit hochschieben, dass der eigene Spieler über der Menükarte steht (foc.frei = deren Oberkante)
   const c=this.cam; if(c.view&&c.view.enabled) c.clearViewOffset(); if(foc.frei&&!land){ c.updateMatrixWorld(); const y=this.proj(foc.hx,0,foc.hz).y+16-foc.frei; if(y>0) c.setViewOffset(this.w,this.h,0,y,this.w,this.h); }
+  if(this.fin) this.kegel(dt,foc.hx,foc.hz);
   // Netz
   this.nt+=dt; this.nk*=Math.exp(-dt*3.4); { const P=this.net.geometry.attributes.position; if(this.nk>.01||this.nd){ const w=Math.sin(this.nt*17)*this.nk; for(let i=0;i<P.count;i++){ const y=this.np[i*3+1],q=(.23-y)/.46; P.array[i*3]=this.np[i*3]*(1+q*w*.45)+q*q*w*.06; P.array[i*3+2]=this.np[i*3+2]*(1+q*w*.45); P.array[i*3+1]=y+q*w*.13; } P.needsUpdate=true; this.nd=this.nk>.01; } }
   this.rim.position.y=RIMY-(this.dunk>0?Math.sin(this.dunk*30)*this.dunk*.12:0); if(this.dunk>0) this.dunk-=dt;

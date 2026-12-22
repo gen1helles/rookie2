@@ -111,7 +111,7 @@ class Sim{
  }
  /* Freier Weg und genug Korblegerwert: Dunk statt Korbleger. Bessere Dunks kommen öfter dran. */
  dunkArt(){
-  const h=this.hero,s=h.shot,L=DUNKS.filter(q=>this.st.lay>=q[1]); if(!L.length||this.contest(h)>.35+.5*this.st.lay||this.lane(h,{x:s.tx,z:s.tz})<.6) return null;
+  if(this.brk&&this.brkLauert()) return null; const h=this.hero,s=h.shot,L=DUNKS.filter(q=>this.st.lay>=q[1]); if(!L.length||this.contest(h)>.35+.5*this.st.lay||this.lane(h,{x:s.tx,z:s.tz})<.6) return null;
   let r=Math.random()*L.length*(L.length+1)/2; for(let i=0;i<L.length;i++) if((r-=i+1)<0) return L[i][0]; return L[0][0];
  }
  /* Verteidiger, der zwischen Lukas und dem Ring steht (Markenzeichen Poster) */

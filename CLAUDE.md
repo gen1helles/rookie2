@@ -6,7 +6,7 @@ Lies zuerst ENTWICKLUNG.md. Mehr ist zum Einstieg nicht nötig.
 - Kein Pay-to-Win, kein Grind, keine neuen Features ungefragt. Erst Kern, dann Karriere.
 - Oberfläche deutsch, englisch nur gängige Basketballbegriffe (Sprachregel in ENTWICKLUNG.md).
 - Versionsnummer (`version.js`) immer sichtbar und bei jeder Version erhöhen, sonst bekommen installierte Apps die Änderung nicht. Vor dem Hochladen `node dev/pruefe.js`.
-- `story.js`, `story_nba.js`, `interviews.js`, `story_platz.js` und `abschied.js` enthalten Spoiler: Lukas will überrascht werden, Wendungen nirgends verraten.
+- `story.js`, `story_nba.js`, `interviews.js`, `story_platz.js`, `story_ereignisse.js` und `abschied.js` enthalten Spoiler: Lukas will überrascht werden, Wendungen nirgends verraten.
 - Was man sieht, muss zum Ergebnis passen (Meter, Block, Treffer).
 - Nach jeder Änderung ENTWICKLUNG.md aktualisieren (Stand, Feedback, Offen).
 
@@ -24,7 +24,7 @@ Lies zuerst ENTWICKLUNG.md. Mehr ist zum Einstieg nicht nötig.
 - Zählt die eigene Leistung: `node dev/leistung_test.js 100 0` (Spiele je Rolle, Topspiel 0/1; `GEGNER=top` davor).
 - NBA: `node dev/nba_test.js 4 mittel 2 echt` (Anzahl, Spielstärke, Jahre, Start; `schnell` dahinter = nur Regeln, ohne gespielte Angriffe), Bildschirme `python3 dev/test_nba.py Ordner`, schneller in sieben Teilen gleichzeitig (`ablauf`, `a`, `b`, `r`, `t`, `x`, `k` dahinter, je eigener `PORT` und Ordner).
 - Übergänge der NBA: `python3 dev/test_klick.py mittel 3` tippt sich durch ganze Saisons (Angriffe gewürfelt). Vor jeder Version mit `gut` und `schwach` laufen lassen.
-- Lagen im Spiel als Bildfolge: `python3 dev/test_lagen.py Ordner [fb|vari|mz]` (Fastbreak, Varianten der Defense, Markenzeichen).
+- Lagen im Spiel als Bildfolge: `python3 dev/test_lagen.py Ordner [fb|vari|mz]` (Fastbreak, Varianten der Defense, Markenzeichen). Fastbreak ohne Bild: `node dev/bots_brk.js`. Ereigniskarten: `python3 dev/test_ereignis.py Ordner`. Testdaten: `python3 dev/test_daten.py Ordner 2`.
 - Turnier: `node dev/turnier_test.js 40 3 70` (Partien je Runde, Ausbaustufe, Gesamtwert), Bildschirme `python3 dev/test_platz.py Ordner` (Teile `bau`, `turnier`, `szene`, `ende`).
 - Ton: `python3 dev/test_ton.py Ordner` (schneidet mit und misst Pegel, 45 s).
 - Browser-Tests: In der Cloud zuerst `pip install playwright pillow`; `PORT` ändern, um Tests parallel zu starten.
@@ -56,6 +56,8 @@ Lies zuerst ENTWICKLUNG.md. Mehr ist zum Einstieg nicht nötig.
 | `platz_ui.js`, `hof.js` | Bildschirme dazu; der ausgebaute Freiplatz in 3D (Boden, Flutlicht, Tribüne, Jugendzentrum, Denkmal, Regen) |
 | `block.js`, `angebote.js` | Topspiele, Pokal, Blockziel, Schonen, Rhythmus, Stellwerte `BW`; Angebote und Schuhkarton, Stellwerte `AW` (Spoiler); beide ohne Grafik |
 | `block_ui.js` | Bildschirme dazu |
+| `ereignisse.js`, `story_ereignisse.js`, `ereignis_ui.js` | Ereignisse, Geschichte der Saison, besondere Lagen ohne Grafik, Stellwerte `ZW`; Texte (Spoiler); Bildschirm |
+| `daten.js` | Testdaten zählen und kopieren (nur auf dem Gerät) |
 | `schuh.js` | Markenzeichen (Texte, Freischalten) und eigener Schuh ohne Grafik, Stellwerte `SH` |
 | `ruhm.js`, `abschied.js` | Auszeichnungen, MVP-Rennen, Vermächtnis, Alter, Karriereende ohne Grafik, Stellwerte `RW`; Texte des Abschieds (Spoiler) |
 | `ruhm_ui.js`, `sicherung.js` | Bildschirme dazu; Spielstände als Datei sichern und laden |
@@ -66,8 +68,8 @@ Lies zuerst ENTWICKLUNG.md. Mehr ist zum Einstieg nicht nötig.
 | `lib/` | `three` 0.160.0, Schrift Kanit, Lizenzen |
 | `spiel.js` | Ablauf, Joystick, Knöpfe, Shot-Meter, Texte, Speicher (`rookie2_v1`) |
 | `manifest.json`, `icon/` | App-Icon, Vorlage ist `icon/icon.svg` |
-| `dev/bots.js`, `dev/bots_def.js`, `dev/bots_fluss.js`, `dev/bots_ohne.js`, `dev/wurf_test.js` | Testspieler für das Balancing (Offense, Defense, ohne Ball, Trefferquoten) |
-| `dev/karriere_test.js`, `dev/leistung_test.js`, `dev/nba_test.js`, `dev/test_karriere.py`, `dev/test_nba.py`, `dev/test_klick.py`, `dev/test_plaetze.py`, `dev/test_platz.py`, `dev/turnier_test.js`, `dev/test_sicherung.py`, `dev/dreier_test.js`, `dev/test_lagen.py`, `dev/test_app.py`, `dev/test_fenster.py`, `dev/pruefe.js` | Tests für Karriere (Bots, Browser), Spielstände, App und Vollständigkeit |
+| `dev/bots.js`, `dev/bots_def.js`, `dev/bots_fluss.js`, `dev/bots_ohne.js`, `dev/bots_brk.js`, `dev/wurf_test.js` | Testspieler für das Balancing (Offense, Defense, ohne Ball, Trefferquoten) |
+| `dev/karriere_test.js`, `dev/leistung_test.js`, `dev/nba_test.js`, `dev/test_karriere.py`, `dev/test_nba.py`, `dev/test_klick.py`, `dev/test_plaetze.py`, `dev/test_platz.py`, `dev/turnier_test.js`, `dev/test_sicherung.py`, `dev/dreier_test.js`, `dev/test_lagen.py`, `dev/test_ereignis.py`, `dev/test_daten.py`, `dev/test_app.py`, `dev/test_fenster.py`, `dev/pruefe.js` | Tests für Karriere (Bots, Browser), Spielstände, App und Vollständigkeit |
 | `dev/seite.py`, `dev/bildfolge.py`, `dev/test_partie.py` | Browser-Tests (ganze Partie ohne Bild), Bildfolgen für Animationen |
 
 Die Logik meldet Ereignisse über `sim.ev`; `spiel.js` macht daraus Ton, Text und Effekte.
