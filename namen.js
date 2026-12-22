@@ -15,11 +15,46 @@ const TEAM={name:'Millbrook Comets',kurz:'MILL'}, COACH='Coach Pike', REPORTER='
 const RIVALE={name:'Milo Vance',kurz:'Milo',look:{skin:0x7d4c31,hair:'dutt',hairCol:0xd9a441,shoe:0xffd23f,num:'0'}};
 /* Mitspieler, Reihenfolge wie auf dem Feld (KOPF in spiel.js) */
 const MITSPIELER=[['7','Sunny'],['23','Big Ben'],['11','Rico'],['32','Tank']];
-/* NBA von schwach nach stark. So wird im Draft auch gewählt. */
-const NBA=[['Washington Wizzards',0xd8324a],['Utah Jazzer',0x6a3fa0],['Charlotte Hornissen',0x12a3a8],['Brooklyn Netzwerk',0x3a3a3f],['Portland Trail Mixers',0xe0393e],['New Orleans Pelikane',0x1f3f73],['Toronto Raptops',0xce2140],['San Antonio Spurts',0x9aa4ad],['Sacramento Kinglets',0x6b3fb0],['Philadelphia 67ers',0x2360c8],['Phoenix Sunnies',0xf08a24],['Chicago Bullis',0xd0263c],['Dallas Moovericks',0x2a6fd6],['Memphis Frizzlies',0x5d7fb0],['Atlanta Hoaxes',0xe0463c],['Indiana Pacemakers',0xf2b832],['Miami Heatwave',0xc22a4a],['Milwaukee Bugs',0x2f7a48],['L.A. Slippers',0xd33b52],['Detroit Pit Stops',0x2a56c0],['Golden Gate Worriers',0xf4c02c],['Orlando Tragic',0x1f78d0],['Minnesota Timberwoofs',0x2d5f8a],['New York Nix',0xf5822a],['L.A. Lakesiders',0x7a3fc0],['Boston Keltics',0x1f8f4f],['Cleveland Cavemen',0x96304a],['Houston Pockets',0xd42a3c],['Denver Nougats',0xe8b23a],['Oklahoma City Blunder',0x2b93d6]];
+/* NBA von schwach nach stark. So wird im Draft auch gewählt. Reihenfolge und Kürzel nie ändern, Spielstände hängen daran.
+   Name, Trikot, Kürzel, Hose, Nummernfarbe, Conference (O/W), Spielweise aus TEAMS, Coach, Star: [Name, Position g/f/c, Klasse 1..10, Nummer, Haut, Frisur, Haarfarbe] */
+const NBA=[
+ ['Washington Wizzards',0xd8324a,'WAS',0x2b5fa8,'#ffffff','O','fast','Brian Kiefer',['Trey Jung','g',7,'11',0xe0aa7d,'glatze']],
+ ['Utah Jazzer',0x6a3fa0,'UTA',0xf2c230,'#ffffff','W','rain','Will Hardly',['Lauri Markkaroni','f',6,'24',0xf0c19a,'zopf',0xd9a441]],
+ ['Charlotte Hornissen',0x12a3a8,'CHA',0x4b2a80,'#ffffff','O','fast','Charles Lieh',['LaMelone Ball','g',7,'1',0xc98658,'dutt',0x7a3b20]],
+ ['Brooklyn Netzwerk',0x3a3a3f,'BKN',0xe8e8ee,'#ffffff','O','rain','Jordi Fernandel',['Mikey Portier jr.','f',5,'17',0xc98658,'band']],
+ ['Portland Trail Mixers',0xe0393e,'POR',0x26242e,'#ffffff','W','bull','Tiago Splittner',['Denny Avocadia','f',6,'8',0xe0aa7d,'band']],
+ ['New Orleans Pelikane',0x1f3f73,'NOP',0xc9a35a,'#ffffff','W','bull','James Borregard',['Zyon Willhelmson','f',7,'1',0x8a5638,'afro']],
+ ['Toronto Raptops',0xce2140,'TOR',0x26242e,'#ffffff','O','hooks','Darko Radiakovic',['Scotty Barns','f',6,'4',0x8a5638,'zopf']],
+ ['San Antonio Spurts',0x9aa4ad,'SAS',0x26242e,'#26242e','W','wall','Mitch Jonson',['Viktor Wembanyamba','c',10,'1',0x7d4c31,'afro']],
+ ['Sacramento Kinglets',0x6b3fb0,'SAC',0x26242e,'#ffffff','W','hooks','Doug Crispie',['Domantas Sabonbon','c',6,'10',0xf0c19a,'glatze']],
+ ['Philadelphia 67ers',0x2360c8,'PHI',0xd8324a,'#ffffff','O','fast','Nick Norse',['Tyrus Maxi','g',8,'0',0x8a5638,'iro']],
+ ['Phoenix Sunnies',0xf08a24,'PHX',0x4a2a80,'#ffffff','W','rain','Jordan Otter',['Devon Buchner','g',8,'2',0xe0aa7d,'glatze']],
+ ['Chicago Bullis',0xd0263c,'CHI',0x26242e,'#ffffff','O','hooks','Billy Donoven',['Josh Giddy-Up','g',5,'3',0xf0c19a,'zopf',0xb5532a]],
+ ['Dallas Moovericks',0x2a6fd6,'DAL',0x14286e,'#ffffff','W','wall','Jason Kitt',['Cooper Flagge','f',8,'32',0xf0c19a,'iro']],
+ ['Memphis Frizzlies',0x5d7fb0,'MEM',0x1c2f66,'#ffffff','W','pick','Tuomas Eissalon',['Yah Morant','g',7,'12',0x8a5638,'zopf']],
+ ['Atlanta Hoaxes',0xe0463c,'ATL',0xf2c230,'#ffffff','O','fast','Quin Schneider',['Jaylen Jonsson','f',7,'1',0x8a5638,'dutt']],
+ ['Indiana Pacemakers',0xf2b832,'IND',0x1c2f66,'#1c2f66','O','fast','Rick Carlight',['Tyreese Halliburger','g',8,'0',0xc98658,'glatze']],
+ ['Miami Heatwave',0xc22a4a,'MIA',0x26242e,'#ffffff','O','wall','Eric Spülstra',['Bämm Adebayou','c',7,'13',0x7d4c31,'glatze']],
+ ['Milwaukee Bugs',0x2f7a48,'MIL',0xf2ead0,'#ffffff','O','bull','Doc Reavers',['Yannis Adetokumbro','f',10,'34',0x7d4c31,'iro']],
+ ['L.A. Slippers',0xd33b52,'LAC',0x2a4fb0,'#ffffff','W','wall','Ty Luhe',['Kawai Leonardo','f',8,'2',0x8a5638,'zopf']],
+ ['Detroit Pit Stops',0x2a56c0,'DET',0xd8324a,'#ffffff','O','bull','J.B. Zankerstaff',['Cade Cunningfox','g',9,'2',0x8a5638,'dutt']],
+ ['Golden Gate Worriers',0xf4c02c,'GSW',0x2450b8,'#2450b8','W','rain','Steve Kehr',['Stefan Kurry','g',10,'30',0xe0aa7d,'glatze']],
+ ['Orlando Tragic',0x1f78d0,'ORL',0x26242e,'#ffffff','O','wall','Jamal Mosli',['Paolo Bankero','f',8,'5',0xc98658,'glatze']],
+ ['Minnesota Timberwoofs',0x2d5f8a,'MIN',0x6fc04a,'#ffffff','W','wall','Chris Fink',['Anton Edwarts','g',9,'5',0x7d4c31,'glatze']],
+ ['New York Nix',0xf5822a,'NYK',0x2360c8,'#ffffff','O','pick','Mike Braun',['Jalen Brunchson','g',9,'11',0xc98658,'band']],
+ ['L.A. Lakesiders',0x7a3fc0,'LAL',0xf2c230,'#ffd23f','W','hooks','J.J. Rettich',['Luca Donkic','g',10,'77',0xf0c19a,'iro']],
+ ['Boston Keltics',0x1f8f4f,'BOS',0xf4f4f8,'#ffffff','O','rain','Joe Mozzarella',['Jason Tantum','f',9,'0',0xc98658,'glatze']],
+ ['Cleveland Cavemen',0x96304a,'CLE',0xd9a441,'#ffffff','O','hooks','Kenny Atkinsohn',['Donovan Mitschell','g',9,'45',0x8a5638,'iro']],
+ ['Houston Pockets',0xd42a3c,'HOU',0x26242e,'#ffffff','W','pick','Ime Udoku',['Kevin Dörrant','f',9,'7',0x8a5638,'afro']],
+ ['Denver Nougats',0xe8b23a,'DEN',0x14286e,'#14286e','W','hooks','David Edelmann',['Nikola Joking','c',10,'15',0xf0c19a,'glatze']],
+ ['Oklahoma City Blunder',0x2b93d6,'OKC',0xf07a24,'#ffffff','W','pick','Mark Dagnoh',['Shy Gilgamesch-Alexander','g',10,'2',0x8a5638,'zopf']]];
+/* Zweiter Star neben dem ersten, nur für Texte und die Topscorer */
+const DUO={LAL:['LeBaron Jones',8]};
+/* Kabinennachbar im ersten Jahr */
+const GUS='Gus Pfister';
 /* Andere Talente der Draft Night */
 const VOR=['Andre','Tyrell','Kofi','Darius','Emeka','Isaiah','Viktor','Theo','Dario','Marcus','Jamal','Pavel','Quincy','Leon','Omar','Terrence','Nico','Cedric','Hugo','Malik','Bogdan','Curtis','Elias','Rashad','Sven','Dwight'];
 const NACH=['Airball','Halfcourt','Timeout','Crossmann','Buckets','Overtime','Bankshot','Tipoff','Benchley','Rimsby','Backdoor','Traveller','Swishkowski','Dribblanovic','Alleyoop','Pumpfake','Hookshot','Jumpman-Meier','Pickett-Roll','Sixthman','Boxout','Freethrow','Fastbreak','Zonenberg','Layupsen','Stealwell'];
-G.NAMEN={COLLEGES,TEAM,COACH,REPORTER,RIVALE,MITSPIELER,NBA,VOR,NACH};
+G.NAMEN={COLLEGES,TEAM,COACH,REPORTER,RIVALE,MITSPIELER,NBA,DUO,GUS,VOR,NACH};
 if(typeof module!=='undefined') module.exports=G.NAMEN;
 })(typeof window!=='undefined'?window:globalThis);

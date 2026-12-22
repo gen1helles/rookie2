@@ -20,3 +20,5 @@ if(require.main===module) for(const art of A){ const R=[]; for(let i=0;i<N;i++) 
  console.log(art.padEnd(8),'Siege',m(r=>KR.siege(r.K)).toFixed(1),'Note',mi(al('noten')).toFixed(2),'Coach',m(r=>r.K.coach).toFixed(0),'Min',mi(al('min')).toFixed(0),'Gesamt',KR.gesamt(KR.START).toFixed(1)+'->'+m(r=>KR.gesamt(r.K.werte)).toFixed(1),'Crunch',m(r=>r.st.crunch).toFixed(1),'OT',m(r=>r.st.ot).toFixed(1),'raus',m(r=>r.st.raus).toFixed(1),'Angriffe',(m(r=>r.st.att)/8).toFixed(1));
  console.log('  Siege je Spiel',[...Array(8)].map((_,i)=>(R.filter(r=>r.st.diffs[i]>0).length/N).toFixed(2)).join(' '),' Picks',R.map(r=>r.K.draft.mein).sort((a,b)=>(a||99)-(b||99)).join(' '),' Milo',R.map(r=>r.K.draft.milo).join(' '));
  const P=al('pkt'); console.log('  Schnitt',['wir','gegner','Pkt','Ast','Reb'].map((n,i)=>n+' '+mi(P.map(p=>p[i])).toFixed(1)).join(', '),' Beispiel',R[0].st.pkt.map(p=>p[0]+':'+p[1]+' ('+p[2]+' P, '+p[5]+')').join(' ')); }
+
+module.exports={angriff,ART,pick};
