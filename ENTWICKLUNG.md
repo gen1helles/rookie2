@@ -3,9 +3,10 @@ Bis 0.6 „Rookie 2“. Repo, Webadresse und Speicherschlüssel heißen weiter r
 Basketball fürs Handy (Hochformat, Android). Vorbilder: New Star Soccer (Karriere), NBA 2K (Shot-Meter), Sprössling (Joystick).
 Artifact „Rookie 2: Freiplatz“: https://claude.ai/artifact/C5nJLnTnkmKnosQZP1rNZN (öffentlich geteilt: keine privaten Notizen darin ablegen)
 
-## Stand: Prototyp 0.10.3.1 (22.12.2026)
-Neu in 0.10.3.1: Die App lädt nicht mehr im Kreis. Zwei offene Fenster mit derselben Karriere laden sich nicht mehr neu und werfen sich nicht hinaus: Das ältere geht ins Hauptmenü („Hier weiterspielen“), der Stand wird nur gelesen (`storage` in `karriere_ui.js`). Ein Update lädt die Seite von selbst höchstens alle 10 Minuten neu (`selten` in `app.js`), weil GitHub kurz nach dem Hochladen mal die alte, mal die neue Version liefern kann. Test: `python3 dev/test_fenster.py`.
-0.10.3: **Markenzeichen ab Wert 90, vier Varianten der Gegner-Defense, Fastbreak in der Halle, Luxus-Extras und der eigene Schuh.** Abschnitt „Markenzeichen, Defense, Fastbreak“. Bildschirme passen jetzt auch mit den längsten Texten in die Breite. Alte Stände laufen weiter, `FORMAT` bleibt 3. Es folgen 0.10.4 Sound und 0.10.5 lebendigere Saison, dann TEST 1.
+## Stand: Prototyp 0.10.4 (22.12.2026)
+Neu in 0.10.4: **Hallenrauschen und Publikum im Hintergrund, Jubel nach Treffern, neue Ballgeräusche, leise Menümusik.** Abschnitt „Klang“. Sim und Spielstände unverändert. Es folgt 0.10.5 lebendigere Saison, dann TEST 1.
+0.10.3.1: Die App lädt nicht mehr im Kreis. Zwei offene Fenster mit derselben Karriere laden sich nicht mehr neu und werfen sich nicht hinaus: Das ältere geht ins Hauptmenü („Hier weiterspielen“), der Stand wird nur gelesen (`storage` in `karriere_ui.js`). Ein Update lädt die Seite von selbst höchstens alle 10 Minuten neu (`selten` in `app.js`), weil GitHub kurz nach dem Hochladen mal die alte, mal die neue Version liefern kann. Test: `python3 dev/test_fenster.py`.
+0.10.3: **Markenzeichen ab Wert 90, vier Varianten der Gegner-Defense, Fastbreak in der Halle, Luxus-Extras und der eigene Schuh.** Abschnitt „Markenzeichen, Defense, Fastbreak“. Bildschirme passen jetzt auch mit den längsten Texten in die Breite. Alte Stände laufen weiter, `FORMAT` bleibt 3.
 0.10.2: **Der Freiplatz lässt sich im Sommer in sechs Stufen ausbauen, dazu ein Turnier 3 gegen 3, das Kind vom Freiplatz und die nächste Karriere auf demselben Platz.** Abschnitt „Freiplatz und Sommer“. Alte Stände laufen weiter, auch beendete, `FORMAT` bleibt 3.
 0.10.1: Trades (Gerücht, selbst fordern, Vetorecht, Ex-Verein), Hauptmenü zeigt den Stand der gewählten Karriere.
 0.10.0: Spielstände sichern und laden, Alter, Karriereende, Hall of Fame, Auszeichnungen, MVP-Rennen, All-Star-Wahl, Dreierwettbewerb.
@@ -153,6 +154,13 @@ Regeln und Stellwerte (`PW`) in `platz.js`, Bildschirme in `platz_ui.js`, Ausseh
 - **Bots, Punkte je Angriff:** eng 1,2, absinken 1,0 bis 1,2, doppeln 1,2, Finte 1,15, im Mittel wie vorher. Fastbreak allein 2,0, Verfolger 1,5, 2 gegen 1 1,4.
 - Tests: `python3 dev/test_lagen.py Ordner [fb|vari|mz] [Art]` (Bildfolgen), `VAR=eng N=5 node dev/bots.js 300`, `BRK=jagd`, Werte mit `ST`. Bildschirme: Teil `x` in dev/test_nba.py, `BREITE=390` davor prüft eine andere Handybreite.
 
+## Klang (seit 0.10.4)
+`ton.js` spielt ab, `kulisse.js` entscheidet, was Publikum, Umgebung und Musik tun (Stellwerte `KL`; **der Code enthält Überraschungen, Lukas nichts davon verraten**). 17 Dateien in `klang/` (1,7 MB), nur CC0, gemeinfrei oder selbst erzeugt, Herkunft in `klang/LIZENZEN.txt`.
+- **Publikum:** Pegel aus Spannung (knapp und spät), Lauf (ab 5 Punkten am Stück) und Welle (letztes Ereignis). Vor dem letzten Wurf, der das Spiel noch dreht, wird es still. Neue Ereignisse über `Kulisse.regung(±v)` melden statt `Ton.jubel`, dann stimmt es auch auswärts beim Ex-Verein. Am Freiplatz nur ein paar Leute, dazu Vögel, Grillen oder Regen. `hoerbar()` in spiel.js liefert die Lage in jedem Bild.
+- **Ball und Schuhe:** Parkett und Asphalt klingen verschieden, Brett nur, wenn der Ball hinten am Ring landet. Einzelgeräusche liegen alle in `fx.mp3` (Raster 1,2 s, Reihenfolge `FX` in ton.js und klaenge.py gleich halten).
+- **Musik** nur in den Menüs, eigener Knopf in den Einstellungen (`SV.musik`). Laden die Dateien noch, springen die alten erzeugten Klänge ein.
+- Tests: `python3 dev/test_ton.py [Ordner]` schneidet 45 s mit und misst Pegel und Übersteuern. Neu bauen: `python3 dev/klaenge.py Quellen [Name]`. **Nur gemessen, nie gehört:** Ob es gut klingt, kann nur Lukas sagen.
+
 ## Neben dem Feld (seit 0.9, nur NBA)
 Lukas' Auftrag vom 22.12.2026. Regeln und Stellwerte (`UM`) in `umfeld.js`, 76 Fragen in `interviews.js`, Marken `SPONSOREN` in `namen.js`. **`interviews.js` ist ein Spoiler wie die Story.**
 - **Drei Werte, 0 bis 100:** `K.coach` (Rolle, Minuten, Crunch Time: Bank ab 55, Starter ab 25, Star immer), `K.team` (Pässe zu Lukas, Güte der Blöcke, wie oft man übersehen wird: `wir.spiel`, `wir.block` in sim.js, `uebersehen`), `K.image` (Sponsoren, später Verträge und All-Star). `K.team` wirkt nicht mehr auf Quote und Defense der Mitspieler, auch am College nicht.
@@ -254,7 +262,7 @@ Lukas' Auftrag vom 22.12.2026. Alles in `ohneball.js`, Stellwerte `OB`, Aufstell
    ~~0.9.1 Verträge, Geld, Stab, Zuhause~~, ~~0.9.2 drei Spielstände~~, ~~0.9.3 aufgeräumte Oberfläche~~, ~~0.9.4 leichterer Einstieg~~, ~~0.9.5 Weiterspielen auf dem Freiplatz~~, ~~0.9.6 mehr Pässe nach draußen~~ fertig, Lukas testet.
    ~~0.10.0 Sicherung, Karriereende, Hall of Fame, Auszeichnungen, MVP-Rennen, Dreierwettbewerb~~ fertig.
    ~~0.10.1 Trades, Startbild nach Karrierestand~~, ~~0.10.2 Freiplatz, Turnier, Kind, nächste Karriere~~, ~~0.10.3 Markenzeichen, Defense, Fastbreak, Extras, eigener Schuh~~ fertig.
-   Danach laut Dauerauftrag ohne Freigabe: 0.10.4 Sound, 0.10.5 lebendigere Saison, TEST 1, 0.11 Spielgefühl und Sound, 0.12 Abwechslung, TEST 2, 0.13 Look und Atmosphäre, 1.0 Feinschliff.
+   ~~0.10.4 Klang~~ fertig. Danach laut Dauerauftrag ohne Freigabe: 0.10.5 lebendigere Saison, TEST 1, 0.11 Spielgefühl (Vibration, Netz/Ring/Brett, Zeitlupe, Jubelgesten), 0.12 Abwechslung, TEST 2, 0.13 Look und Atmosphäre, 1.0 Feinschliff.
 7. ~~Fastbreak in der Halle~~ fertig (0.10.3).
 8. **1.0 Karriere** (Entscheidungen von Lukas, 22.12.2026):
    - Einzelspieler-Karriere bis in die NBA, dort bis Titel und Hall of Fame. Reiner 3-gegen-3-Streetball werde schnell langweilig.
@@ -266,6 +274,7 @@ Lukas' Auftrag vom 22.12.2026. Alles in `ohneball.js`, Stellwerte `OB`, Aufstell
 Langfristige Ideen von Lukas: eigener Rebound-Wert als Stat; Mitspieler mit eigenen Werten (auch Defense) traden und verpflichten, eigenes Team aufstellen.
 
 ## Offen
+- Fragen zu 0.10.4: Ist das Publikum laut genug, ohne den Ball zu überdecken? Klingen Ball und Ring echter als vorher? Passt die Menümusik, oder soll sie weg?
 - Fragen zu 0.10.3: Erkennst du an der Haltung, was die Defense vorhat? Fühlt sich der Fastbreak schnell genug an? Kommt das erste Markenzeichen früh genug?
 - Annahmen in 0.10.3, die Lukas ändern kann: Hund, Spielzimmer und Uhren zählen nicht als großer Kauf; der Hund lässt sich nicht verkaufen; Yacht und Jet wirken jeden Sommer; der Schwerpunkt zählt auch im Spiel.
 - Fragen zu 0.10.2: Ist das Turnier zu leicht oder zu schwer? Lohnt sich der Ausbau neben Wohnung und Auto? Machen die Sonderregeln einen Unterschied?
