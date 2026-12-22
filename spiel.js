@@ -94,7 +94,7 @@ window.SPIEL={ /* Einstellungen und Statistik des freien Spiels für die Sicheru
  einstellungen:()=>einAuf('kar'), rufe,tafel,get pausiert(){ return KA()&&state==='sum'; },
  /* zurück ins Menü: Platz im Hintergrund, freies Spiel */
  menue(){ state='menu'; titel=KAR.titel(); paused=false; art='partie'; zeigt=null; side='off'; n=0; ftN=0; hudWeg(); angriff(); },
- raus(){ if(KA()||WT()||TU()) SPIEL.menue(); },
+ raus(){ if(KA()||WT()||TU()) SPIEL.menue(); }, frei:()=>!KA()&&!WT()&&!TU()&&state!=='menu'&&state!=='neu',
  /* Den Freiplatz hinter einem Blatt zeigen, t wie in KAR.titel() */
  platz(t){ SPIEL.menue(); titel=t; angriff(); }, hof(t){ titel=t; B.hof(t.hof,t.hofO); aussehen(); },
  /* Turnier auf dem Freiplatz (platz_ui.js) */

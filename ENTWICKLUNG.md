@@ -3,8 +3,9 @@ Bis 0.6 „Rookie 2“. Repo, Webadresse und Speicherschlüssel heißen weiter r
 Basketball fürs Handy (Hochformat, Android). Vorbilder: New Star Soccer (Karriere), NBA 2K (Shot-Meter), Sprössling (Joystick).
 Artifact „Rookie 2: Freiplatz“: https://claude.ai/artifact/C5nJLnTnkmKnosQZP1rNZN (öffentlich geteilt: keine privaten Notizen darin ablegen)
 
-## Stand: Prototyp 0.10.3 (22.12.2026)
-Neu in 0.10.3: **Markenzeichen ab Wert 90, vier Varianten der Gegner-Defense, Fastbreak in der Halle, Luxus-Extras und der eigene Schuh.** Abschnitt „Markenzeichen, Defense, Fastbreak“. Bildschirme passen jetzt auch mit den längsten Texten in die Breite. Alte Stände laufen weiter, `FORMAT` bleibt 3. Es folgen 0.10.4 Sound und 0.10.5 lebendigere Saison, dann TEST 1.
+## Stand: Prototyp 0.10.3.1 (22.12.2026)
+Neu in 0.10.3.1: Die App lädt nicht mehr im Kreis. Zwei offene Fenster mit derselben Karriere laden sich nicht mehr neu und werfen sich nicht hinaus: Das ältere geht ins Hauptmenü („Hier weiterspielen“), der Stand wird nur gelesen (`storage` in `karriere_ui.js`). Ein Update lädt die Seite von selbst höchstens alle 10 Minuten neu (`selten` in `app.js`), weil GitHub kurz nach dem Hochladen mal die alte, mal die neue Version liefern kann. Test: `python3 dev/test_fenster.py`.
+0.10.3: **Markenzeichen ab Wert 90, vier Varianten der Gegner-Defense, Fastbreak in der Halle, Luxus-Extras und der eigene Schuh.** Abschnitt „Markenzeichen, Defense, Fastbreak“. Bildschirme passen jetzt auch mit den längsten Texten in die Breite. Alte Stände laufen weiter, `FORMAT` bleibt 3. Es folgen 0.10.4 Sound und 0.10.5 lebendigere Saison, dann TEST 1.
 0.10.2: **Der Freiplatz lässt sich im Sommer in sechs Stufen ausbauen, dazu ein Turnier 3 gegen 3, das Kind vom Freiplatz und die nächste Karriere auf demselben Platz.** Abschnitt „Freiplatz und Sommer“. Alte Stände laufen weiter, auch beendete, `FORMAT` bleibt 3.
 0.10.1: Trades (Gerücht, selbst fordern, Vetorecht, Ex-Verein), Hauptmenü zeigt den Stand der gewählten Karriere.
 0.10.0: Spielstände sichern und laden, Alter, Karriereende, Hall of Fame, Auszeichnungen, MVP-Rennen, All-Star-Wahl, Dreierwettbewerb.
