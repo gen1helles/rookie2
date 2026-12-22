@@ -1,0 +1,44 @@
+'use strict';
+/* Bildschirme zu Auszeichnungen, Vitrine und Karriereende. Regeln in ruhm.js, Bausteine aus karriere_ui.js (KARH), hängt sich an NBAUI. Jede Funktion heißt wie ihre Phase. */
+{
+const {tip,pfeil,punkt:k1,zahlen,seite,zeige,hausZu,G,klick,esc,hex,kar,weiter,sichern}=KARH, R=KARRIERE, A=R.nba, H=R.ruhm, LG=R.lg, RW=H.RW, N=NAMEN, $=i=>document.getElementById(i);
+const weg=(id,f)=>klick(id,()=>{ f(); sichern(); weiter(); }), farbe=t=>hex(A.team(t).jersey), wer=(K,id)=>id==='ich'?{name:K.spieler.name,team:K.liga.team}:LG.person(K,id);
+let gerufen='';
+const feiern=(k,t,s='')=>{ if(gerufen===k) return; gerufen=k; Ton.jubel(1.3); Ton.perfekt(); SPIEL.rufe(t,s,'#ffd23f'); };
+
+/* ---------- All-Star-Wahl ---------- */
+function allstar(K){ const L=K.liga,S=L.as,drin=S.platz<=RW.allstar.n,c=A.team(L.team).conf, kader='<div class="liste kader">'+S[c].map(id=>{ const p=wer(K,id); return `<div class="${id==='ich'?'ich':id==='milo'?'milo':''}"><i style="background:${farbe(p.team)}"></i><span>${esc(p.name)}</span></div>`; }).join('')+'</div>';
+ zeige(drin?`<h2>All-Star!</h2><p class="unter">${A.CONF[c]}</p>`+kader+G('Weiter','kW'):`<h2>Nicht gewählt</h2>`+tip(`<div class="stand eins"><b>Platz ${S.platz}</b></div>`,kader,'mitte')+`<p class="mitte">${RW.allstar.n} fahren hin</p>`+G('Weiter','kW'),0,BILDER.bild(drin?'allstar':'bank',K)); if(drin) feiern('as'+L.jahr,'All-Star!'); weg('kW',()=>A.geehrt(K)); }
+
+/* ---------- Dreierwettbewerb ---------- Der Stand wird nach jedem Ball gespeichert. Wer mittendrin schließt, behält die Punkte, darf aber nicht noch einmal ran. */
+function dreier(K){ const L=K.liga,D=L.drei,C=A.chronik(K),ziel=Math.max(...D.geg.map(q=>q.n));
+ if(D.an&&D.ich==null){ H.dreierFertig(K,D.stand||0); sichern(); }
+ if(D.ich==null){ zeige('<h2>Dreierwettbewerb</h2>'+zahlen([[RW.dreier.zeit,'Sekunden'],[25,'Bälle'],[ziel+1,'zum Sieg']])+'<p class="mitte abst"><i class="gold"></i> zählt doppelt</p>'+G('Antreten','kW')+G('Verzichten','kN','leise'),0,BILDER.bild('dreier',K));
+  klick('kW',()=>{ D.an=1; D.stand=0; sichern(); hausZu(); kar.hidden=true; SPIEL.wett({art:'dreier',ziel:ziel+1,st:werte(K),ruf:['Los!',''],weg:'Hauptmenü (Runde zählt)',ball:n=>{ D.stand=n; sichern(); },fertig:n=>{ H.dreierFertig(K,n); sichern(); weiter(); }}); }); weg('kN',()=>A.geehrt(K)); return; }
+ const T=[...D.geg,{id:'ich',name:K.spieler.name,team:L.team,n:D.ich}].sort((a,b)=>b.n-a.n||(b.id==='ich')-(a.id==='ich'));
+ zeige(`<h2>${D.platz===1?'Gewonnen!':'Platz '+D.platz}</h2>${D.rek?'<p><span class="chip">Dein Rekord</span></p>':''}<div class="tab nah">`+T.map((q,i)=>`<div class="${q.id==='ich'?'ich':q.id==='milo'?'milo':''}"><span>${i+1}</span><i style="background:${farbe(q.team)}"></i><span>${esc(q.name)}</span><b>${q.n}</b></div>`).join('')+'</div>'+G('Weiter','kW'),0,BILDER.bild(...D.platz===1?['trophaee',K,'drei']:['dreier',K])); if(D.platz===1) feiern('drei'+L.jahr,'Dreierkönig!'); weg('kW',()=>A.geehrt(K)); }
+const werte=K=>{ const w=K.werte; return {lay:w.nah/100,mid:w.mid/100,drei:w.drei/100,drib:w.ball/100,speed:Math.min(.99,(w.ath+(K.altAth||0))/100)}; };
+
+/* ---------- Eine Auszeichnung ---------- */
+function ehrung(K){ const L=K.liga,k=L.ehrNeu[0],s=k==='fmvp'?L.fin:L.sum,d=q=>s.sp?k1(s.box[q]/s.sp):'–',n=H.pokale(K)[k];
+ zeige(`<h2>${H.name(k)}</h2>${n>1?`<p class="unter">Zum ${n}. Mal</p>`:''}`+zahlen(k==='dpoy'?[[d('s'),'Steals'],[d('b'),'Blocks'],[d('r'),'Rebounds']]:[[d('pkt'),'Punkte'],[d('a'),'Assists'],[d('r'),'Rebounds']])+G('Weiter','kW'),0,BILDER.bild('trophaee',K,k)); feiern(k+L.jahr,k==='mvp'||k==='fmvp'?'MVP!':k==='roy'?'Bester Rookie!':'Geschafft!'); weg('kW',()=>A.geehrt(K)); }
+
+/* ---------- Vitrine ---------- */
+const leiste=p=>`<div class="ruhm"><div class="bahn"><i class="${p>=RW.hof?'gelb':''}" style="width:${Math.min(100,p/RW.unsterblich*100)}%"></i><u style="left:${RW.hof/RW.unsterblich*100}%"></u></div><div><span class="${p>=RW.hof?'an':''}">Hall of Fame<b>${RW.hof}</b></span><span class="${p>=RW.unsterblich?'an':''}">Unsterblich<b>${RW.unsterblich}</b></span></div></div>`;
+function inhalt(K){ const V=H.vermaechtnis(K),g=A.chronik(K).geschenke; return (V.posten.length?'<div class="liste posten">'+V.posten.map(([n,z,p])=>`<div><b>${z>1&&!/\d/.test(n)?z+'×':''}</b><span>${n}</span><b>${p}</b></div>`).join('')+'</div>':'')+(g&&g.length?'<h3>Geschenke</h3><div class="liste gaben">'+g.map(t=>`<div><i style="background:${farbe(t)}"></i><span>${R.abschied.GESCHENKE[t].replace(/\. .*/,'')}</span></div>`).join('')+'</div>':''); }
+const kopf=(K,plus)=>{ const p=H.vermaechtnis(K).punkte; return tip(`<div class="stand eins"><b>${p}${plus>0?`<small>+${plus}</small>`:''}</b></div>`,inhalt(K),'mitte')+leiste(p); };
+function vitrine(K){ const L=K.liga; zeige('<h2>Vermächtnis</h2>'+kopf(K,L.vmPlus)+(L.tour?G('Karriere beenden','kE'):G('Ab in den Sommer','kW')+(H.darf(K)?G('Karriere beenden','kF','leise'):'')),0,BILDER.bild('vitrine',K));
+ if(L.tour) weg('kE',()=>H.beende(K)); else weg('kW',()=>A.sommer(K)); if($('kF')) klick('kF',()=>frage(K,'Wirklich aufhören?','Du trittst ohne Abschiedstour ab.','Karriere beenden',()=>H.beende(K),()=>vitrine(K))); }
+const seiteVitrine=(K,zu)=>{ zeige('<h2>Vermächtnis</h2>'+kopf(K)+G('Zurück','kW'),0,BILDER.bild('vitrine',K)); klick('kW',zu); };
+/* Rückfrage vor einem Schritt, der gilt */
+function frage(K,titel,text,ja,tu,zu){ zeige(`<h2>${titel}</h2><p>${text}</p>`+G(ja,'kJ')+G('Zurück','kZ','leise'),0,ZUHAUSE.bild(K)); weg('kJ',tu); klick('kZ',zu); }
+const tourFrage=(K,zu)=>frage(K,'Abschiedstour?','Danach ist deine Karriere vorbei. Das gilt.','Ankündigen',()=>H.ankuendigen(K),zu);
+
+/* ---------- Karriereende ---------- */
+function keins(K){ zeige('<h2>Kein Angebot</h2><p>Kein Team ruft mehr an.</p>'+G('Karriere beenden','kW'),0,BILDER.bild('handy',K,'leer')); weg('kW',()=>H.beende(K)); }
+function schluss(K){ hausZu(); kar.hidden=true; $('heim').hidden=true; SPIEL.wett({art:'frei',st:werte(K),ruf:['Ein letzter Wurf',''],weg:'Hauptmenü',ball(){},fertig:()=>{ H.schlussFertig(K); sichern(); weiter(); }}); }
+function legende(K){ const E=K.ende,C=A.chronik(K),zu=()=>legende(K); zeige(`<h2>${H.ENDEN[E.art]}</h2><p class="unter">${K.merk.wort?'„'+K.merk.wort+'“':esc(K.spieler.name)}</p>`+zahlen([[C.summe.liga.box.pkt.toLocaleString('de-DE'),'Punkte'],[E.titel,'Titel'],[E.j,'Saisons']])+`<div class="felder"><button data-s="v"><b>${E.punkte}</b>Vermächtnis</button><button data-s="c"><b>${C.momente.length}</b>Momente</button></div>`+G('Hauptmenü','kW'),0,BILDER.bild('legende',K));
+ klick('kW',()=>KAR.heim()); for(const b of kar.querySelectorAll('[data-s]')) b.onclick=()=>{ Ton.klick(); b.dataset.s==='v'?seiteVitrine(K,zu):NBAUI.seiteChronik(K,'mom',zu); }; if(!E.gesehen){ E.gesehen=1; sichern(); feiern('ende'+K.id,H.ENDEN[E.art]+'!'); } }
+
+Object.assign(NBAUI,{allstar,dreier,ehrung,vitrine,keins,schluss,legende,tourFrage,seiteVitrine});
+}

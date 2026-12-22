@@ -6,7 +6,7 @@ Lies zuerst ENTWICKLUNG.md. Mehr ist zum Einstieg nicht nötig.
 - Kein Pay-to-Win, kein Grind, keine neuen Features ungefragt. Erst Kern, dann Karriere.
 - Oberfläche deutsch, englisch nur gängige Basketballbegriffe (Sprachregel in ENTWICKLUNG.md).
 - Versionsnummer (`version.js`) immer sichtbar und bei jeder Version erhöhen, sonst bekommen installierte Apps die Änderung nicht. Vor dem Hochladen `node dev/pruefe.js`.
-- `story.js`, `story_nba.js` und `interviews.js` enthalten Spoiler: Lukas will überrascht werden, Wendungen nirgends verraten.
+- `story.js`, `story_nba.js`, `interviews.js` und `abschied.js` enthalten Spoiler: Lukas will überrascht werden, Wendungen nirgends verraten.
 - Was man sieht, muss zum Ergebnis passen (Meter, Block, Treffer).
 - Nach jeder Änderung ENTWICKLUNG.md aktualisieren (Stand, Feedback, Offen).
 
@@ -21,7 +21,7 @@ Lies zuerst ENTWICKLUNG.md. Mehr ist zum Einstieg nicht nötig.
 - Balancing ohne Bild prüfen: `node dev/bots.js 300 | cut -c1-140` (ca. 15–30 s), einzeln: `node dev/bots.js Anzahl Gegner Korbleger` (0..1), Defense: `node dev/bots_def.js 300 0.6`, ohne Ball: `node dev/bots_ohne.js 300 0.3`. Gegnerteam mit `TEAM=rain` davor (ids in `TEAMS`), Halle mit `N=5` davor (eigene Screens: Bots `pick,pop,spaet`). Ganze Partien auf dem Freiplatz mit Weiterspielen: `node dev/bots_fluss.js 40 0.3`. Stufen parallel starten. Screenshots nur bei Optik-Änderungen.
 - Trefferquoten je Wert: `node dev/wurf_test.js` (dahinter die Streuung des Daumens in ms, sonst 15).
 - Karriere: `node dev/karriere_test.js 10 mittel` (gut, mittel, schwach; mit `abbruch` dahinter wird mitten im Angriff geschlossen).
-- NBA: `node dev/nba_test.js 4 mittel 2 echt` (Anzahl, Spielstärke, Jahre, Start; `schnell` dahinter = nur Regeln, ohne gespielte Angriffe), Bildschirme `python3 dev/test_nba.py Ordner`, schneller in drei Teilen gleichzeitig (`ablauf`, `a`, `b` dahinter, je eigener `PORT` und Ordner).
+- NBA: `node dev/nba_test.js 4 mittel 2 echt` (Anzahl, Spielstärke, Jahre, Start; `schnell` dahinter = nur Regeln, ohne gespielte Angriffe), Bildschirme `python3 dev/test_nba.py Ordner`, schneller in vier Teilen gleichzeitig (`ablauf`, `a`, `b`, `r` dahinter, je eigener `PORT` und Ordner).
 - Browser-Tests: In der Cloud zuerst `pip install playwright pillow`; `PORT` ändern, um Tests parallel zu starten.
 
 ## Dateien (kein Build-Schritt, Ladereihenfolge wie in index.html)
@@ -32,6 +32,7 @@ Lies zuerst ENTWICKLUNG.md. Mehr ist zum Einstieg nicht nötig.
 | `ohneball.js` | erweitert `sim.js`: Szenen ohne Ball, Haltung des Verteidigers, Stellwerte `OB`, Aufstellungen `SZ` |
 | `zuege.js` | erweitert `sim.js`: Spielzüge für beide Teams (nur Halle), Stellwerte `SPZ`, Züge `ZUEGE` |
 | `fluss.js` | erweitert `sim.js`: Freiplatz läuft nach Ballgewinn weiter, Ball hinter die Dreierlinie, Stellwerte `FL` |
+| `dreier.js` | erweitert `sim.js`: allein auf dem Feld, Dreierwettbewerb, Stellwerte `WETT` |
 | `figuren.js` | 3D-Figuren, prozedurales Skelett, alle Posen in `Figur.update` |
 | `halle.js` | die Halle: Parkett, Tribünen, Bande, Hallenkorb (wird erst bei Bedarf gebaut) |
 | `buehne.js` | Freiplatz, Korb, Netz, Licht, Kamera, Partikel, Wechsel des Spielorts |
@@ -43,6 +44,8 @@ Lies zuerst ENTWICKLUNG.md. Mehr ist zum Einstieg nicht nötig.
 | `liga.js`, `bilder.js` | Spieler der Liga, Ranglisten und Vergleich ohne Grafik; gezeichnete Bilder je Ereignis (SVG) |
 | `umfeld.js`, `interviews.js` | Beziehungen, Coach-Auftrag, Sponsoren, Versprechen ohne Grafik, Stellwerte `UM`; Fragen der Interviews (Spoiler) |
 | `geld.js` | Verträge, Verhandlung, Gehalt, Betreuer, Besitz, geförderte Rookies ohne Grafik, Stellwerte `GW` |
+| `ruhm.js`, `abschied.js` | Auszeichnungen, MVP-Rennen, Vermächtnis, Alter, Karriereende ohne Grafik, Stellwerte `RW`; Texte des Abschieds (Spoiler) |
+| `ruhm_ui.js`, `sicherung.js` | Bildschirme dazu; Spielstände als Datei sichern und laden |
 | `nba_ui.js`, `geld_ui.js` | Bildschirme der NBA; Vertrag, Geld und Zuhause |
 | `zuhause.js` | gezeichnete Wohnungen, Autos, Regal (SVG) |
 | `karriere_ui.js` | Bildschirme der Karriere, drei Spielstände (`rookie2_karriere`, `_2`, `_3`) |
@@ -51,7 +54,7 @@ Lies zuerst ENTWICKLUNG.md. Mehr ist zum Einstieg nicht nötig.
 | `spiel.js` | Ablauf, Joystick, Knöpfe, Shot-Meter, Texte, Speicher (`rookie2_v1`) |
 | `manifest.json`, `icon/` | App-Icon, Vorlage ist `icon/icon.svg` |
 | `dev/bots.js`, `dev/bots_def.js`, `dev/bots_fluss.js`, `dev/bots_ohne.js`, `dev/wurf_test.js` | Testspieler für das Balancing (Offense, Defense, ohne Ball, Trefferquoten) |
-| `dev/karriere_test.js`, `dev/nba_test.js`, `dev/test_karriere.py`, `dev/test_nba.py`, `dev/test_plaetze.py`, `dev/test_app.py`, `dev/pruefe.js` | Tests für Karriere (Bots, Browser), Spielstände, App und Vollständigkeit |
+| `dev/karriere_test.js`, `dev/nba_test.js`, `dev/test_karriere.py`, `dev/test_nba.py`, `dev/test_plaetze.py`, `dev/test_sicherung.py`, `dev/dreier_test.js`, `dev/test_app.py`, `dev/pruefe.js` | Tests für Karriere (Bots, Browser), Spielstände, App und Vollständigkeit |
 | `dev/seite.py`, `dev/bildfolge.py`, `dev/test_partie.py` | Browser-Tests (ganze Partie ohne Bild), Bildfolgen für Animationen |
 
 Die Logik meldet Ereignisse über `sim.ev`; `spiel.js` macht daraus Ton, Text und Effekte.

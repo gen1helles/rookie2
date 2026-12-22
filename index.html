@@ -114,6 +114,12 @@ input[type=text]{width:100%;min-height:48px;border:0;border-radius:14px;backgrou
 .gegen{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-bottom:14px}.gegen div{background:#2b2866;border-radius:14px;overflow:hidden;padding-bottom:9px;text-align:center}.gegen i{display:block;height:12px;margin-bottom:8px}.gegen b{display:block;font:italic 800 20px/1.1 Kanit,sans-serif;color:#fff;padding:0 6px}.gegen span{font-size:14px;color:#d9d3f5}
 .duell{display:grid;grid-template-columns:66px 1fr 66px;gap:14px 10px;align-items:center;text-align:center}.duell b{font:italic 800 27px/1 Kanit,sans-serif;color:#a9a3d8}.duell b.vorn{color:var(--gelb)}.duell span i{display:block;height:10px;border-radius:5px;background:#5b8cff;margin-top:4px;overflow:hidden}.duell span u{display:block;height:100%;background:var(--gelb)}
 .stand.plus{grid-template-columns:1fr auto 1fr}.stand.plus .pf{transform:rotate(90deg);color:#5dff9b;border-width:9px;border-top-width:0;border-bottom-width:13px}.stand.plus b:last-child{color:var(--gelb)}#kar.klein:has(.konto){max-height:70%}
+/* Auszeichnungen und Karriereende (0.10.0) */
+.liste.kader{grid-template-columns:1fr 1fr;column-gap:14px}.liste.kader div{grid-template-columns:12px 1fr;min-height:34px;line-height:1.1}.liste.kader i{width:12px;height:12px}.liste.kader .ich{background:var(--gelb);color:#2a1650;border-radius:8px;font-weight:700;padding:0 6px}.liste.kader .milo{background:#2f4db0;border-radius:8px;padding:0 6px}
+.gold{display:inline-block;width:20px;height:20px;border-radius:50%;background:var(--gelb);vertical-align:-4px;margin-right:4px;box-shadow:inset 0 0 0 2px #c98f14}.abst{margin-top:14px}
+.ruhm{margin-bottom:6px}.ruhm .bahn{height:18px;border-radius:9px}.ruhm .bahn i{border-radius:9px}.ruhm .bahn u{left:50%;right:auto;width:4px;margin-left:-2px;background:var(--nacht);border-radius:0}.ruhm>div:last-child{display:grid;grid-template-columns:1fr 1fr;margin-top:6px;font-size:15px;color:#a9a3d8}.ruhm span{text-align:right}.ruhm span:first-child{text-align:center;grid-column:1/-1;grid-row:1}.ruhm span:last-child{grid-column:2;grid-row:1}.ruhm span b{display:block}.ruhm .an{color:var(--gelb)}
+.stand small{font:700 22px/1 Kanit,sans-serif;color:#5dff9b;margin-left:8px}.liste.posten div{grid-template-columns:34px 1fr auto}.liste.gaben div{grid-template-columns:14px 1fr}.reiter.fuenfer{gap:5px}.reiter.fuenfer button{font-size:14px}.werte button:disabled{opacity:.35}#kar .felder+.gross{margin-top:14px}
+.sich{display:grid;gap:8px;margin-bottom:4px}.sich .karte{margin:0}.sich .karte em{font-style:normal;color:#ffb3a8}
 </style>
 </head>
 <body>
@@ -162,6 +168,7 @@ input[type=text]{width:100%;min-height:48px;border:0;border-radius:14px;backgrou
  <button class="leise" id="tonB">Ton: an</button>
  <button class="leise" id="handB">Wurf-Knopf: rechts</button>
  <button class="leise" id="timB">Timing</button>
+ <button class="leise" id="sichB">Spielstände sichern</button>
  <details id="hilfe"><summary>Steuerung</summary>
  <dl class="steu">
   <dt>Daumen ziehen</dt><dd>laufen und dribbeln</dd>
@@ -193,6 +200,7 @@ input[type=text]{width:100%;min-height:48px;border:0;border-radius:14px;backgrou
 <script src="ohneball.js"></script>
 <script src="zuege.js"></script>
 <script src="fluss.js"></script>
+<script src="dreier.js"></script>
 <script src="namen.js"></script>
 <script src="story.js"></script>
 <script src="story_nba.js"></script>
@@ -202,6 +210,8 @@ input[type=text]{width:100%;min-height:48px;border:0;border-radius:14px;backgrou
 <script src="umfeld.js"></script>
 <script src="interviews.js"></script>
 <script src="geld.js"></script>
+<script src="ruhm.js"></script>
+<script src="abschied.js"></script>
 <script src="figuren.js"></script>
 <script src="halle.js"></script>
 <script src="buehne.js"></script>
@@ -211,6 +221,8 @@ input[type=text]{width:100%;min-height:48px;border:0;border-radius:14px;backgrou
 <script src="bilder.js"></script>
 <script src="nba_ui.js"></script>
 <script src="geld_ui.js"></script>
+<script src="ruhm_ui.js"></script>
+<script src="sicherung.js"></script>
 <script src="spiel.js"></script>
 <script src="app.js"></script>
 </body>

@@ -2,15 +2,17 @@
 /* Bildschirme der Karriere. Die Regeln stehen in karriere.js, das Spielfeld in spiel.js (SPIEL).
    KAR.* wird von spiel.js aufgerufen, solange ein Karrierespiel läuft. Die Bildschirme der NBA stehen in nba_ui.js (NBAUI) und bekommen ihre Bausteine über KARH. */
 {
-const $=i=>document.getElementById(i), R=KARRIERE, N=NAMEN, KEYS=['rookie2_karriere','rookie2_karriere_2','rookie2_karriere_3'], PLATZ='rookie2_karriere_platz', ALT='rookie2_karriere_alt', esc=t=>String(t).replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';'), hex=c=>'#'+c.toString(16).padStart(6,'0'), kar=$('kar');
+const $=i=>document.getElementById(i), R=KARRIERE, N=NAMEN, KEYS=['rookie2_karriere','rookie2_karriere_2','rookie2_karriere_3'], PLATZ='rookie2_karriere_platz', ALT='rookie2_karriere_alt', ZWEIT=i=>'rookie2_karriere_sicher_'+(i+1), esc=t=>String(t).replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';'), hex=c=>'#'+c.toString(16).padStart(6,'0'), kar=$('kar');
 let K=null, sperre='', hinweis='', bearb=null, uhrId=0, platz=0, weg=false; // weg: Rückfrage vor dem Löschen ist offen
 /* ---------- Speicher ---------- */
 /* Drei getrennte Karrieren. Platz 1 behält den Schlüssel von früher, K ist immer die gewählte Karriere und PL[platz].K dasselbe Objekt. */
 const lies=k=>{ try{ return localStorage.getItem(k); }catch(e){ return null; } };
-const laden=k=>{ const roh=lies(k),d=R.lade(roh); if(d.kaputt) try{ localStorage.setItem(k+'_defekt',roh); }catch(e){} return {K:d.K,sperre:d.zuNeu?'Dieser Spielstand ist neuer als diese Version. Öffne die App noch einmal mit Internet, dann lädt sie sich neu.':''}; };
-const PL=KEYS.map(laden);
-const sichern=()=>{ if(sperre||!K) return; try{ localStorage.setItem(KEYS[platz],JSON.stringify(K)); }catch(e){} };
-function waehle(i){ platz=i; weg=false; K=PL[i].K; sperre=PL[i].sperre; hinweis=''; bearb=null; if(window.NBAUI) NBAUI.leer(); try{ localStorage.setItem(PLATZ,i); }catch(e){}
+const setze=(k,t)=>{ try{ localStorage.setItem(k,t); }catch(e){} };
+/* Ist ein Stand beschädigt, springt die Zweitkopie ein: Beginn der NBA-Saison oder letztes College-Spiel (ZWEIT) */
+const laden=(k,i)=>{ const roh=lies(k); let d=R.lade(roh),alt=0; if(d.kaputt){ setze(k+'_defekt',roh); const z=R.lade(lies(ZWEIT(KEYS.indexOf(k)))); if(z.K){ d=z; alt=1; setze(k,JSON.stringify(z.K)); } } return {K:d.K,alt,sperre:d.zuNeu?'Dieser Spielstand ist neuer als diese Version. Öffne die App noch einmal mit Internet, dann lädt sie sich neu.':''}; };
+const PL=KEYS.map(k=>laden(k));
+const sichern=()=>{ if(sperre||!K) return; const t=JSON.stringify(K); setze(KEYS[platz],t); const n=K.phase==='vorsaison'?K.liga.jahr:K.phase==='saison'?'c'+K.nr:0; if(n&&PL[platz].zweit!==n){ PL[platz].zweit=n; setze(ZWEIT(platz),t); } };
+function waehle(i){ platz=i; weg=false; K=PL[i].K; sperre=PL[i].sperre; hinweis=PL[i].alt?'Spielstand war beschädigt. Eine ältere Kopie ist geladen.':''; PL[i].alt=0; bearb=null; if(window.NBAUI) NBAUI.leer(); try{ localStorage.setItem(PLATZ,i); }catch(e){}
  if(K&&K.spiel&&K.spiel.offen){ hinweis=R.verloren(K); sichern(); } } // App mitten im Angriff geschlossen: Der Angriff ist weg
 waehle(KEYS[+lies(PLATZ)]?+lies(PLATZ):0);
 // Läuft die gewählte Karriere in einem zweiten Fenster weiter, darf dieses den Stand nicht überschreiben. Die anderen Plätze werden nur neu gelesen.
@@ -32,7 +34,7 @@ function gegTrikot(){ const t=geg(); if(!K.liga) return t; const m=R.ich(K); if(
 function heim(){ clearTimeout(uhrId); SPIEL.menue(); hausZu(); kar.hidden=true; $('start').hidden=true; $('heim').hidden=false; weg=false; karten(); }
 const wo=k=>k.liga?NBAUI.kurz(k):k.phase==='ende'?k.nba.team:'College · '+Math.min(k.nr+1,R.SPIELE)+'/'+R.SPIELE;
 /* Die drei Spielstände: Antippen wählt, der große Knopf spielt. Vor der allerersten Karriere bleiben sie weg. */
-function karten(){ const b=$('kLos'),k=$('kKarte'),leer=!PL.some(p=>p.K||p.sperre); b.hidden=!!sperre||weg; b.disabled=false; b.textContent=!K?'Karriere starten':K.phase==='ende'?'Weiter in die NBA':'Karriere fortsetzen';
+function karten(){ const b=$('kLos'),k=$('kKarte'),leer=!PL.some(p=>p.K||p.sperre); b.hidden=!!sperre||weg; b.disabled=false; b.textContent=!K?'Karriere starten':K.ende?'Karriere ansehen':K.phase==='ende'?'Weiter in die NBA':'Karriere fortsetzen';
  if(leer){ k.innerHTML='<p>Vom Freiplatz in die NBA. Jeder Wurf zählt.</p>'; return; }
  const karte=(p,i)=>`<div class="platz${i===platz?' an':''}"><button class="karte" data-p="${i}" aria-pressed="${i===platz}" aria-label="Spielstand ${i+1}">`+(p.K?`<b>${esc(p.K.spieler.name)} #${esc(p.K.spieler.num)}<i>${p.K.liga?NBAUI.bilanz(p.K):bilanz(p.K)}</i></b><span>${wo(p.K)}</span>`:`<span>${p.sperre||'Frei'}</span>`)+'</button>'
   +(i===platz&&p.K&&!sperre&&!weg?'<button class="tonne" id="kWeg" aria-label="Spielstand löschen"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 7h16M9 7V4h6v3M6 7l1 13h10l1-13M10 11v5M14 11v5"/></svg></button>':'')+'</div>';
@@ -41,8 +43,8 @@ function karten(){ const b=$('kLos'),k=$('kKarte'),leer=!PL.some(p=>p.K||p.sperr
  for(const q of k.querySelectorAll('[data-p]')) q.onclick=()=>{ Ton.init(); Ton.klick(); const i=+q.dataset.p; if(i!==platz){ waehle(i); heim(); } else if(weg){ weg=false; karten(); } };
  if($('kWeg')) klick('kWeg',()=>{ weg=true; karten(); }); if(weg){ klick('kNein',()=>{ weg=false; karten(); }); klick('kJa',loesche); } }
 /* Der gelöschte Stand kommt ins Archiv (die letzten 5), im Spiel ist er weg */
-const archiv=()=>{ try{ const a=JSON.parse(lies(ALT)||'[]'); a.unshift(K); localStorage.setItem(ALT,JSON.stringify(a.slice(0,5))); }catch(e){} };
-function loesche(){ archiv(); try{ localStorage.removeItem(KEYS[platz]); }catch(e){} PL[platz].K=null; waehle(platz); heim(); }
+const archiv=(k=K)=>{ try{ const a=JSON.parse(lies(ALT)||'[]'); a.unshift(k); localStorage.setItem(ALT,JSON.stringify(a.slice(0,5))); }catch(e){} };
+function loesche(){ archiv(); try{ localStorage.removeItem(KEYS[platz]); localStorage.removeItem(ZWEIT(platz)); }catch(e){} PL[platz].K=null; PL[platz].zweit=0; waehle(platz); heim(); }
 const COLLEGE={szene,saison,bericht,draft,ende,spiel};
 /* Einmal nach dem Update auf 0.9.4: Wer mitten in einer NBA-Saison steckt, darf sie neu beginnen. Der alte Stand kommt ins Archiv. */
 function neustart(){ const L=K.liga,n=Math.floor(R.gesamt(K.werte)); zeige(`<h2>Saison neu starten?</h2><div class="stand plus"><b>${n-K.schub}</b><u class="pf"></u><b>${n}</b></div><p class="mitte">Dein Gesamtwert steigt so oder so</p>`+G('Weiterspielen','kW')+G('Saison neu starten','kN','leise'),0,ZUHAUSE.bild(K));
@@ -82,7 +84,7 @@ const zahlen=Z=>'<div class="zahl">'+Z.map(z=>`<div><b>${z[0]}</b><span>${z[1]}<
 /* Reiter: tabs([[Wert,Text]],an) und tabKlick(f) */
 const tabs=(L,an)=>`<div class="stufen reiter" id="kTabs" style="grid-template-columns:repeat(${L.length},1fr)">${L.map(t=>`<button value="${t[0]}" aria-pressed="${t[0]===an}">${t[1]}</button>`).join('')}</div>`, tabKlick=f=>{ $('kTabs').onclick=e=>{ const b=e.target.closest('button'); if(b){ Ton.klick(); f(b.value); } }; };
 /* Auswahl eines Werts (Fokus). nimm(k) merkt ihn sich. */
-const fokusWahl=an=>`<div class="werte" id="fW" role="group" aria-label="Fokus">${kacheln('',(k,n)=>`<button value="${k}" aria-pressed="${[].concat(an).includes(k)}"><b>${Math.floor(K.werte[k])}</b>${n}</button>`)}</div>`;
+const fokusWahl=an=>{ const zu=k=>K.liga&&R.ruhm.erfahren(K.liga)&&!R.ruhm.LERNT.includes(k); return `<div class="werte" id="fW" role="group" aria-label="Fokus">${kacheln('',(k,n)=>`<button value="${k}"${zu(k)?' disabled':''} aria-pressed="${!zu(k)&&[].concat(an).includes(k)}"><b>${Math.floor(K.werte[k])}</b>${n}</button>`)}</div>`; };
 const fokusKlick=nimm=>{ $('fW').onclick=e=>{ const b=e.target.closest('button'); if(!b) return; Ton.klick(); const an=[].concat(nimm(b.value)||b.value); sichern(); for(const x of b.parentNode.children) x.setAttribute('aria-pressed',an.includes(x.value)); }; };
 const wertN=k=>R.WERTE.find(q=>q[0]===k)[1];
 const werteTafel=()=>'<div class="werte">'+kacheln('',(k,t)=>{ const d=K.werte[k]-(K.start[k]==null?K.werte[k]:K.start[k]); return `<div><b>${Math.floor(K.werte[k])}</b>${t}${Math.abs(d)>=.05?`<small class="${d<0?'ab':''}">${d<0?'−':'+'}${punkt(Math.abs(d))}</small>`:''}</div>`; })+'</div>';
@@ -95,8 +97,8 @@ const seite=(html,zu)=>{ zeige(html+G('Zurück','kW'),0,hintergrund()); klick('k
 const hintergrund=()=>$('haus').hidden?'':$('haus').stand;
 /* Nach dem Spiel. W = Änderungen [Name, Betrag], gezeigt wird nur, was sich deutlich ändert */
 const DEUTLICH=4;
-function ergebnis(b,W,mehr){ const neu=b.neu||[], [g,s]=[b.gut,b.schlecht].map(t=>[].concat(t||[])[0]), satz=neu.length?'':b.hinweis?'Du bist wieder fit.':b.note>=6?g||s:s||g, plus=[...b.plus].sort((x,y)=>y[2]-y[1]-x[2]+x[1]).slice(0,2).filter(q=>q[2]-q[1]>=.05), w=W.filter(q=>Math.abs(q[1])>=DEUTLICH), x=b.box;
- return `<h2>${b.m>b.gg?'Sieg':'Niederlage'} ${b.m}:${b.gg}</h2><div class="note"><b>${R.NOTE(b.note)}</b><div>${neu.length?`<span class="chip">${neu[0]}</span>`:satz?`<span class="${satz===s?'schlecht':'gut'}">${satz}</span>`:''}</div></div>`+zahlen([[x.pkt,'Punkte'],[x.a,'Assists'],[x.r,'Rebounds']])
+function ergebnis(b,W,mehr){ const gabe=b.geschenk, neu=[...gabe?['']:[],...b.neu||[]], [g,s]=[b.gut,b.schlecht].map(t=>[].concat(t||[])[0]), satz=neu.length?'':b.hinweis?'Du bist wieder fit.':b.note>=6?g||s:s||g, plus=[...b.plus].sort((x,y)=>y[2]-y[1]-x[2]+x[1]).slice(0,2).filter(q=>q[2]-q[1]>=.05), w=W.filter(q=>Math.abs(q[1])>=DEUTLICH), x=b.box;
+ return `<h2>${b.m>b.gg?'Sieg':'Niederlage'} ${b.m}:${b.gg}</h2><div class="note"><b>${R.NOTE(b.note)}</b><div>${gabe?`<span>${gabe}</span>`:neu.length?`<span class="chip">${neu[0]}</span>`:satz?`<span class="${satz===s?'schlecht':'gut'}">${satz}</span>`:''}</div></div>`+zahlen([[x.pkt,'Punkte'],[x.a,'Assists'],[x.r,'Rebounds']])
   +(plus.length||w.length?'<div class="folgen">'+plus.map(q=>`<span>${wertN(q[0])} +${punkt(q[2]-q[1])}</span>`).join('')+w.map(q=>`<span class="${q[1]<0?'minus':''}">${q[0]} ${pfeil(q[1])}</span>`).join('')+'</div>':'')+G('Weiter','kW')
   +`<details class="mehr"><summary>Details</summary>${neu.slice(1).map(t=>`<span class="chip">${t}</span> `).join('')}`+zahlen([[x.t+'/'+x.w,'Würfe'],[x.t3+'/'+x.w3,'Dreier'],[x.s+'/'+x.b,'Steals/Blocks']])+mehr+(b.plus.length>2?'<div class="folgen">'+b.plus.map(q=>`<span>${wertN(q[0])} +${punkt(q[2]-q[1])}</span>`).join('')+'</div>':'')+'</details>'; }
 function saison(){
@@ -145,7 +147,7 @@ function ende(){
   +G('In die NBA','kW')+`<details class="mehr"><summary>Details</summary>${zahlen([[bilanz(),'Bilanz'],[R.NOTE(R.schnitt(K)),'Bewertung'],[Math.floor(R.gesamt(K.werte)),'Gesamt']])}<h3>Werte</h3>${werteTafel()}</details>`,0,BILDER.bild('draft',K));
  klick('kW',()=>{ R.nba.antritt(K); sichern(); weiter(); });
 }
-window.KARH={tip,pfeil,punkt,zahlen,tabs,tabKlick,fokusWahl,fokusKlick,wertN,werteTafel,seite,hintergrund,ergebnis,zeige,G,klick,esc,hex,kar,weiter,sichern};
+window.KARH={tip,pfeil,punkt,zahlen,tabs,tabKlick,fokusWahl,fokusKlick,wertN,werteTafel,seite,hintergrund,ergebnis,zeige,hausZu,wo:k=>wo(k),heim:()=>heim(),PL,KEYS,archiv,setze,G,klick,esc,hex,kar,weiter,sichern};
 // Das Haus endet dort, wo das Blatt beginnt
 const hausMass=()=>{ $('haus').style.bottom=Math.max(0,innerHeight-kar.getBoundingClientRect().top-28)+'px'; }; new ResizeObserver(hausMass).observe(kar); addEventListener('resize',hausMass);
 $('hausK').onclick=()=>{ if(!K||!K.liga||K.kasse||K.sommer) return; Ton.init(); Ton.klick(); NBAUI.seiteZuhause(K); };

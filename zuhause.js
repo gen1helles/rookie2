@@ -18,6 +18,17 @@ const pflanze=(x,y)=>bei(x,y,['M0 -16C-4 -40 -18 -46 -26 -42C-22 -28 -12 -20 0 -
 const lampe=(x,y,h)=>l(`M${x} ${y}V${y-h}`,O,5)+l(`M${x-11} ${y}h22`,O,5)+p(`M${x-17} ${y-h+14}L${x-10} ${y-h-10}H${x+10}L${x+17} ${y-h+14}z`,'#ffd23f')+p(`M${x-17} ${y-h+15}L${x-44} ${y}H${x+44}L${x+17} ${y-h+15}z`,'#ffe9a8',0,'opacity=".16"');
 const ball=(x,y,q=8)=>k(x,y,q,'#f08a3c',2.5)+l(`M${x-q} ${y}h${2*q}M${x} ${y-q}v${2*q}`,O,1.6);
 const pokal=(x,y,z=1)=>bei(x,y,l('M-7 -25c-9 0 -8 12 1 13M7 -25c9 0 8 12 -1 13',O,3)+p('M-8 -28H8C8 -16 5 -11 2 -10V-5H6V0H-6V-5H-2V-10C-5 -11 -8 -16 -8 -28z','#ffd23f',2.5)+f(-5,-25,3,9,'#fff1b8',1.5),z);
+/* Trophäen je Auszeichnung (Kennungen wie in ruhm.js), Fuß bei y=0, etwa 40 hoch */
+const stern=(x,y,q,c,s=2.5)=>p('M'+Array.from({length:10},(_,i)=>{ const a=-Math.PI/2+i*Math.PI/5,m=i%2?q*.45:q; return (x+Math.cos(a)*m).toFixed(1)+' '+(y+Math.sin(a)*m).toFixed(1); }).join('L')+'z',c,s), sockel=(w,c='#6b4530')=>r(-w,-7,2*w,7,c,1.5,2.5), GOLD='#ffd23f';
+const EHRE={titel:()=>pokal(0,0,1.25),
+ mvp:()=>sockel(12)+p('M-7 -7L-3 -19H3L7 -7z',GOLD,2.5)+ball(0,-26,8.5)+p('M-9 -33L-11 -44L-5 -39L0 -47L5 -39L11 -44L9 -33z',GOLD,2.5),
+ fmvp:()=>sockel(11,'#2a2350')+p('M-7 -7V-30H7V-7z',GOLD,2.5)+l('M-2.500 -11V-27M2.500 -11V-27','#c98f14',1.6)+k(0,-37,8,GOLD,2.5)+l('M-8 -37H8M0 -45V-29',O,1.5),
+ as:()=>sockel(11,'#2f4db0')+p('M-3 -7V-16H3V-7z','#cfd3e6',2.5)+stern(0,-28,16,GOLD),
+ roy:()=>sockel(11,'#2f8a55')+p('M-3 -7C-2 -18 -2 -20 0 -26C2 -20 2 -18 3 -7z','#2f8a55',2)+p('M0 -20C-14 -20 -17 -30 -16 -36C-6 -36 0 -30 0 -20zM0 -23C12 -23 16 -34 15 -41C5 -40 0 -34 0 -23z','#5dd38a',2.5),
+ top:()=>sockel(11,'#b3261e')+p('M0 -47C13 -34 15 -26 12 -17C9 -9 -9 -9 -12 -17C-14 -24 -9 -28 -7 -34C-4 -30 -3 -30 -2 -32C-1 -37 -2 -41 0 -47z','#ff7a2f',2.5)+ball(0,-17,7.5),
+ dpoy:()=>sockel(11,'#26305a')+p('M0 -44L14 -39C14 -22 10 -13 0 -7C-10 -13 -14 -22 -14 -39z','#5b8cff',2.5)+p('M0 -37L8 -34C8 -24 6 -18 0 -14z','#cfe0ff',0),
+ drei:()=>sockel(11,'#7a3fb0')+p('M-3 -7V-14H3V-7z','#cfd3e6',2.5)+k(0,-28,15,'#ff8a2a',2.5)+`<text x="0" y="-20.500" text-anchor="middle" font-family="Kanit,sans-serif" font-weight="800" font-size="22" fill="#fff" stroke="${O}" stroke-width="3" paint-order="stroke">3</text>`};
+const ehre=(q,x,y,z=1)=>bei(x,y,EHRE[q](),z);
 const sofa=(x,y,w,c,d)=>r(x+4,y-46,w-8,34,c,9)+r(x,y-32,18,30,d,8)+r(x+w-18,y-32,18,30,d,8)+r(x+16,y-25,w-32,17,d,5)+l(`M${x+w/2} ${y-44}V${y-9}`,O,2)+l(`M${x+10} ${y-2}v3M${x+w-10} ${y-2}v3`,O,5);
 const tv=(x,y,w,h)=>r(x,y,w,h,'#2a2350',4)+f(x+5,y+5,w-10,h-10,'#1cbcab',2)+f(x+5,y+h*.6,w-10,h*.4-5,'#e8944c')+ball(x+w*.6,y+h*.4,4);
 /* Trikot an der Wand mit Nummer und Teamfarbe */
@@ -56,10 +67,11 @@ const HAUS={
   regal:[306,378,78],schuhe:[142,469],trikot:[238,346],strasse:()=>strasse('#4b4180','#5fae6a')+p('M0 482H128L104 502H0z','#d9724a')+l('M0 490C40 484 70 488 78 502M0 502H104L128 482','#ffffff',2.5)}};
 
 /* ---------- Alles zusammen ---------- */
-function bild(K,q){ const S=K.besitz,neu=q&&q.kauf,h=neu&&neu[0]==='wohnen'?neu[1]:S.an.wohnen,a=neu&&neu[0]==='auto'?neu[1]:S.an.auto,H=HAUS[h],team=B.nba.team(K.liga.team),C=K.chronik,titel=C.saisons.filter(s=>s.titel).length,sw=C.momente.some(m=>m.art==='siegwurf'),[x,y,w]=H.regal;
+function bild(K,q){ const S=K.besitz,neu=q&&q.kauf,h=neu&&neu[0]==='wohnen'?neu[1]:S.an.wohnen,a=neu&&neu[0]==='auto'?neu[1]:S.an.auto,H=HAUS[h],team=B.nba.team(K.liga.team),C=K.chronik,titel=C.saisons.filter(s=>s.titel).length,sw=C.momente.some(m=>m.art==='siegwurf'),[x,y,w]=H.regal, E=B.ruhm.pokale(K),art=['mvp','fmvp','as','roy','top','dpoy','drei'].filter(q=>E[q]), je=Math.floor(w/19), oben2=art.slice(0,je), rest=art.slice(je,je*2); // zweites Brett für die Auszeichnungen, sobald es welche gibt, ein drittes ab der vierten
+ const brett=(L,yy)=>L.length?r(x,yy,w,5,'#8a5a38',2)+L.map((q,i)=>ehre(q,x+w/je*(i+.5),yy,.62)).join(''):'';
  const oben=titel?reihe(Math.min(titel,Math.floor((w-14)/19)),i=>pokal(x+14+i*19,y))+(sw?ball(x+w-10,y-9,7):''):ball(x+16,y-10,8)+p(`M${x+38} ${y-2}c0 -16 22 -16 22 0h9v3h-31z`,hex(team.jersey),2.5);
  const paare=[...new Set([K.spieler.shoe,...S.klein.concat(q?q.klein:[]).map(B.gd.klein).filter(s=>s[1]==='schuh').map(s=>s[4])])].slice(0,h==='wg'?2:3);
  return '<svg viewBox="0 0 400 560" aria-hidden="true">'+H.hinten()+(H.strasse||strasse)()+H.innen()+r(H===HAUS.anwesen?130:0,470,H===HAUS.anwesen?270:400,9,'#6f629c',0)
-  +trikot(H.trikot[0],H.trikot[1],team,K.spieler.num,H.trikot[2]||1)+(H.unter?H.unter():l(`M${x+10} ${y+4}v9M${x+w-10} ${y+4}v9`))+r(x,y,w,6,'#8a5a38',2)+oben+paare.map((c,i)=>schuh(H.schuhe[0]+i*24,H.schuhe[1]+(i%2)*1,hex(c))).reverse().join('')+`<ellipse cx="292" cy="529" rx="88" ry="6" fill="${O}" opacity=".35"/>`+bei(206,530,AUTOS[a]())+'</svg>'; }
-window.ZUHAUSE={bild,HAUS,AUTOS,stift:{O,hex,r,f,p,k,l,bei,reihe,himmel,skyline,strasse,fenster,baum,pflanze,lampe,ball,pokal,sofa,tv,trikot,schuh}};
+  +(art.length&&h==='loft'?'':trikot(H.trikot[0],H.trikot[1],team,K.spieler.num,H.trikot[2]||1))+(H.unter?H.unter():l(`M${x+10} ${y+4}v9M${x+w-10} ${y+4}v9`))+r(x,y,w,6,'#8a5a38',2)+oben+brett(oben2,y-34)+brett(rest,y-68)+paare.map((c,i)=>schuh(H.schuhe[0]+i*24,H.schuhe[1]+(i%2)*1,hex(c))).reverse().join('')+`<ellipse cx="292" cy="529" rx="88" ry="6" fill="${O}" opacity=".35"/>`+bei(206,530,AUTOS[a]())+'</svg>'; }
+window.ZUHAUSE={bild,HAUS,AUTOS,stift:{O,hex,r,f,p,k,l,bei,reihe,himmel,skyline,strasse,fenster,baum,pflanze,lampe,ball,pokal,sofa,tv,trikot,schuh,stern,ehre}};
 }
