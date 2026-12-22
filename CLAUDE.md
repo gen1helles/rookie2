@@ -22,6 +22,7 @@ Lies zuerst ENTWICKLUNG.md. Mehr ist zum Einstieg nicht nötig.
 - Trefferquoten je Wert: `node dev/wurf_test.js` (dahinter die Streuung des Daumens in ms, sonst 15).
 - Karriere: `node dev/karriere_test.js 10 mittel` (gut, mittel, schwach; mit `abbruch` dahinter wird mitten im Angriff geschlossen).
 - NBA: `node dev/nba_test.js 4 mittel 2 echt` (Anzahl, Spielstärke, Jahre, Start; `schnell` dahinter = nur Regeln, ohne gespielte Angriffe), Bildschirme `python3 dev/test_nba.py Ordner`, schneller in sieben Teilen gleichzeitig (`ablauf`, `a`, `b`, `r`, `t`, `x`, `k` dahinter, je eigener `PORT` und Ordner).
+- Übergänge der NBA: `python3 dev/test_klick.py mittel 3` tippt sich durch ganze Saisons (Angriffe gewürfelt). Vor jeder Version mit `gut` und `schwach` laufen lassen.
 - Lagen im Spiel als Bildfolge: `python3 dev/test_lagen.py Ordner [fb|vari|mz]` (Fastbreak, Varianten der Defense, Markenzeichen).
 - Turnier: `node dev/turnier_test.js 40 3 70` (Partien je Runde, Ausbaustufe, Gesamtwert), Bildschirme `python3 dev/test_platz.py Ordner` (Teile `bau`, `turnier`, `szene`, `ende`).
 - Ton: `python3 dev/test_ton.py Ordner` (schneidet mit und misst Pegel, 45 s).
@@ -65,7 +66,7 @@ Lies zuerst ENTWICKLUNG.md. Mehr ist zum Einstieg nicht nötig.
 | `spiel.js` | Ablauf, Joystick, Knöpfe, Shot-Meter, Texte, Speicher (`rookie2_v1`) |
 | `manifest.json`, `icon/` | App-Icon, Vorlage ist `icon/icon.svg` |
 | `dev/bots.js`, `dev/bots_def.js`, `dev/bots_fluss.js`, `dev/bots_ohne.js`, `dev/wurf_test.js` | Testspieler für das Balancing (Offense, Defense, ohne Ball, Trefferquoten) |
-| `dev/karriere_test.js`, `dev/nba_test.js`, `dev/test_karriere.py`, `dev/test_nba.py`, `dev/test_plaetze.py`, `dev/test_platz.py`, `dev/turnier_test.js`, `dev/test_sicherung.py`, `dev/dreier_test.js`, `dev/test_lagen.py`, `dev/test_app.py`, `dev/test_fenster.py`, `dev/pruefe.js` | Tests für Karriere (Bots, Browser), Spielstände, App und Vollständigkeit |
+| `dev/karriere_test.js`, `dev/nba_test.js`, `dev/test_karriere.py`, `dev/test_nba.py`, `dev/test_klick.py`, `dev/test_plaetze.py`, `dev/test_platz.py`, `dev/turnier_test.js`, `dev/test_sicherung.py`, `dev/dreier_test.js`, `dev/test_lagen.py`, `dev/test_app.py`, `dev/test_fenster.py`, `dev/pruefe.js` | Tests für Karriere (Bots, Browser), Spielstände, App und Vollständigkeit |
 | `dev/seite.py`, `dev/bildfolge.py`, `dev/test_partie.py` | Browser-Tests (ganze Partie ohne Bild), Bildfolgen für Animationen |
 
 Die Logik meldet Ereignisse über `sim.ev`; `spiel.js` macht daraus Ton, Text und Effekte.
