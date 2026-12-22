@@ -29,14 +29,13 @@ with sync_playwright() as p:
         t=f+str(e)+str(s)
         if t not in gesehen or f=='szene': bild(t); gesehen.add(t)
         if pg.query_selector('#kar [data-i]'): pg.click('#kar [data-i="0"]')
-        elif pg.query_selector('#wT'): bild('training'); pg.click('#wT button:nth-child(3)'); bild('danach')
         elif pg.query_selector('#wK'): pg.click('#wK button:first-child')
         else: pg.click('#kW')
         pg.wait_for_timeout(30)
     print('nach zwei Spielen',ph(),pg.evaluate("[KAR.K.liga.spiele,KAR.K.liga.en,KAR.K.coach]"))
-    for k in ['kT','kS','kC']: pg.click('#'+k); bild(k,True); pg.set_viewport_size({'width':412,'height':860}); pg.click('#kW')
+    for k in ['kT','kS','kC']: pg.evaluate(AUF); pg.click('#'+k); bild(k,True); pg.set_viewport_size({'width':412,'height':860}); pg.click('#kW')
     for w,K in ST.items():
-        lade(K); assert ph()[0]==w.split(':')[0],(w,ph()); bild(w,True); t=pg.inner_text('#kar'); assert 'undefined' not in t and 'NaN' not in t,(w,t)
+        lade(K); assert ph()[0]==w.split(':')[0],(w,ph()); bild(w); pg.evaluate(AUF); bild(w+'_mehr',True); t=pg.inner_text('#kar'); assert 'undefined' not in t and 'NaN' not in t,(w,t)
         k=pg.query_selector('#kW,#vP'); 
         if k: k.click(); assert not errs,errs
     print('Bildschirme',nr,'Fehler',errs); b.close()

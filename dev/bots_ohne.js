@@ -3,13 +3,13 @@
 const {Sim,DT,rimD,dist,hyp,clamp,rand,SZ}=require('../gegner.js'),{mk}=require('./bots.js'); const g=()=>{let u=0;for(let i=0;i<6;i++)u+=Math.random();return (u-3)/.707};
 const go=(s,x,z)=>{ const h=s.hero,dx=x-h.x,dz=z-h.z,l=hyp(dx,dz); s.inp=l<.15?{x:0,z:0,m:0}:{x:dx/l,z:dz/l,m:1}; };
 const ZIEL={raus:[4.7,5.6],linie:[5.9,3.7],oben:[.6,7],fluegel:[5.2,4.6]};
-function ohne(art,jit=.035,nach='klug'){ const m={k:0},N=mk(nach,jit); let halt=0,ziel=0;
- const ruf=s=>{ if(m.r&&s.t-m.r<.5||s.ball.st==='pass') return; m.r=s.t; s.press(); s.release(); };
+function ohne(art,jit=.02,nach='klug'){ const m={k:0},N=mk(nach,jit); let halt=0,ziel=0;
+ const ruf=s=>{ if(m.r&&s.t-m.r<.5||s.ball.st==='pass'||s.ball.holder!==s.ob.m) return; m.r=s.t; s.press(); s.release(); };
  return s=>{ const h=s.hero,ob=s.ob; if(!ob) return N(s);
-  if(halt){ if(h.shot&&!h.shot.mate){ if(!h.shot.done&&h.shot.mp>=ziel){ s.release(); halt=0; } if(h.shot&&h.shot.done) halt=0; } else if(s.mine) halt=0; if(halt) return; }
+  if(halt){ if(h.shot&&!h.shot.mate){ if(!h.shot.done&&h.shot.mp>=ziel){ s.release((ziel-h.shot.mp)*h.shot.fill); halt=0; } if(h.shot&&h.shot.done) halt=0; } else if(s.mine) halt=0; if(halt) return; }
   if(!s.ohne){ if(s.blind){ go(s,h.x,Math.min(h.z,3)); return; } return N(s); }
   if(s.over) return; const S=ob.s,Z=ZIEL[ob.art],C=s.O[2],d=s.onBall; if(m.w==null) m.w=.3+Math.random()*.25;
-  if(s.ball.st==='pass'){ if(rimD(h)<4.2&&!m.raus) go(s,h.x*.3,.7); else if(m.raus&&s.ball.t/s.ball.T<.6) go(s,Z[0]*S,Z[1]); else s.inp={x:0,z:0,m:0}; const o=s.contest(h); if(s.ball.t/s.ball.T>.55&&(o<.3||!m.raus&&o<.6)&&(art!=='sofort')){ s.press(); halt=1; ziel=.8+g()*jit/.8; } return; }
+  if(s.ball.st==='pass'&&s.ball.to===h){ if(rimD(h)<4.2&&!m.raus) go(s,h.x*.3,.7); else if(m.raus&&s.ball.t/s.ball.T<.6) go(s,Z[0]*S,Z[1]); else s.inp={x:0,z:0,m:0}; const o=s.contest(h); if(s.ball.t/s.ball.T>.55&&(o<.3||!m.raus&&o<.6)&&(art!=='sofort')){ s.press(); halt=1; ziel=.8+g()*jit/.8; } return; }
   if(art==='wartet'){ s.phase='live'; return; } if(art==='sofort'){ s.phase='live'; ruf(s); return; }
   if(ob.t<m.w&&s.phase!=='ready'&&art==='liest') { s.inp={x:0,z:0,m:0}; return; } if(s.phase==='ready'){ s.phase='live'; return; }
   const hal=()=>art==='liest'?d.hal:''; const cut=()=>{ m.raus=0; go(s,h.x*.35,.9); const g=dist(d,h),hint=rimD(d)>rimD(h)-.2; if((g>1.15||hint)&&s.obDeckung()<.3&&rimD(h)<4.6&&rimD(h)>1.2) ruf(s); };

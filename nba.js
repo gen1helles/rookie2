@@ -22,9 +22,9 @@ const LW={
  verletzung:[{art:'leicht',p:.7,spiele:2},{art:'mittel',p:.25,spiele:5},{art:'schwer',p:.05,spiele:999}], athletik:3,
  angeschlagen:{gr:.85,gefahr:.2}, grMin:.75,
  zuwachs:{22:[4,6,7],26:[2,3,3],30:[0,1,1],99:[0,0,.3]}, anteil:.88, trainingN:.5, // Gesamtwert je Saison bis zu diesem Alter: schwach, normal, überragend. anteil kommt aus den Spielen, der Rest aus dem Training
- erwartet:{Bank:[3.65,50],Starter:[3.5,58],Star:[3.25,72]}, erwartetWert:.014, spanne:.5, // Erwartete Note bei diesem Gesamtwert, je Punkt mehr wird mehr verlangt; so viel besser im Schnitt ist überragend, so viel schlechter schwach
+ erwartet:{Bank:[-.15,50],Starter:[0,58],Star:[.25,72]}, erwartetWert:.014, stufe:2.4, schnitt:[5,6,7.5], // Was von dir bei diesem Gesamtwert erwartet wird (0 = ordentliches Spiel), je Punkt mehr wird mehr verlangt; Punkte auf der Skala 1 bis 10; Saisonschnitt schwach / Erwartung erfüllt / überragend
  gipfel:[84,89.5], hoch:[90,3],                                           // Zwischen diesen Gesamtwerten läuft das Wachstum aus; höchstens 3 Werte über 90
- teamCoach:2, teamTeam:4, notePuffer:2, coach:.8, coachZug:.08,  // Wirkung von „Team“; dämpft Noten aus wenigen Angriffen; Vertrauen je Spiel gegenüber dem College und Zug zur Mitte
+ teamCoach:2, teamTeam:4, notePuffer:2, coach:.5, coachZug:.06, milo:.2, star:[.03,.02],  // Wirkung von „Team“; dämpft Noten aus wenigen Angriffen; Vertrauen je Spiel gegenüber dem College und Zug zur Mitte; so viel stärker als ihr Team sind Milo und Stars (Grundwert, je Klasse)
  ziel:{ok:12,nein:-12}, anp:[0,.5,.8,1], studiert:.5,                     // Vereinsziel; Anpassung in den Playoffs nach Stufe; Gegner studieren
  siege:[2,2,2,3]};
 const RUNDEN=['Erste Runde','Conference-Halbfinale','Conference-Finale','Finale'], CONF={O:'Eastern Conference',W:'Western Conference'}, AKT={nah:'Zug zum Korb',mid:'Midrange',drei:'Dreier',pass:'Pässe'};
@@ -81,15 +81,15 @@ const gruen=K=>{ const v=K.liga.verl; return Math.max(LW.grMin,zone(K).gr*(v&&v.
 /* ---------- Wachstum ----------
    Wie viel, bestimmt die Leistung gegenüber der Erwartung (Rolle und Gesamtwert) im Saisonschnitt. Wo, bestimmt die Spielweise. */
 const stufen=L=>LW.zuwachs[Object.keys(LW.zuwachs).find(a=>L.alter<=a)];
-const erwartet=K=>{ const [n,g]=LW.erwartet[K.liga.rolle]; return n-(X.gesamt(K.werte)-g)*LW.erwartetWert; };
-const leistung=L=>L.erw.n?clamp(L.erw.s/(L.erw.n+2)/LW.spanne,-1,1):0; // -1 schwach, 0 normal, 1 überragend
+const erwartet=K=>{ const [n,g]=LW.erwartet[K.liga.rolle]; return n+(X.gesamt(K.werte)-g)*LW.erwartetWert; };
+const leistung=L=>{ if(!L.erw.n) return 0; const m=L.erw.s/(L.erw.n+2),[a,b,c]=LW.schnitt; return clamp(m>0?m/(c-b):m/(b-a),-1,1); }; // -1 schwach, 0 normal, 1 überragend
 const gewachsen=K=>X.gesamt(K.werte)-X.gesamt(K.start);
 /* Platz nach oben für einen Wert: höchstens 3 über 90, Saisongrenze je Wert, 99 */
 function luft(K,k){ const w=K.werte,max=w[k]<=LW.hoch[0]&&X.WERTE.filter(([q])=>w[q]>LW.hoch[0]).length>=LW.hoch[1]?LW.hoch[0]:99; return Math.max(0,Math.min(max-w[k],K.start[k]+1.4*stufen(K.liga)[2]+1-w[k])); }
 function steige(K,menge,anteile){ const g=X.gesamt(K.werte), P={}; let rest=Math.min(menge*clamp((LW.gipfel[1]-g)/(LW.gipfel[1]-LW.gipfel[0]),0,1),Math.max(0,stufen(K.liga)[2]-gewachsen(K))*8);
  for(let n=0;n<4&&rest>.01;n++){ const offen=X.WERTE.map(([k])=>[k,anteile[k]||0,luft(K,k)]).filter(q=>q[1]>0&&q[2]>.005), s=offen.reduce((a,q)=>a+q[1],0); if(!s) break; const m=rest; for(const [k,a,l] of offen){ const d=Math.min(l,m*a/s), [,v,b]=X.plusWert(K,k,d); P[k]=[k,P[k]?P[k][1]:v,b]; rest-=d; } }
  return Object.values(P).filter(q=>q[2]>q[1]); }
-function wachse(K,S,note){ const L=K.liga,[a,b,c]=stufen(L); L.erw.s+=erwartet(K)-note; L.erw.n++; const t=leistung(L), G=t<0?lerp(b,a,-t):lerp(b,c,t), W={}, s=Object.values(S.nutz).reduce((x,y)=>x+y,0)||1; for(const [k] of X.WERTE) W[k]=(.05+(S.nutz[k]||0)/s)*clamp((100-K.werte[k])/40,.12,1); // hohe Werte steigen langsamer
+function wachse(K,S,note){ const L=K.liga,[a,b,c]=stufen(L); L.erw.s+=note-LW.schnitt[1]; L.erw.n++; const t=leistung(L), G=t<0?lerp(b,a,-t):lerp(b,c,t), W={}, s=Object.values(S.nutz).reduce((x,y)=>x+y,0)||1; for(const [k] of X.WERTE) W[k]=(.05+(S.nutz[k]||0)/s)*clamp((100-K.werte[k])/40,.12,1); // hohe Werte steigen langsamer
   return steige(K,G*8/LW.spiele*LW.anteil*(L.po?.25:1),W); }
 const energie=(L,d)=>{ L.en=clamp(L.en+d,0,100); };
 const kosten=(K,top)=>(top?LW.energie.top:LW.energie.alltag)*(K.liga.rolle==='Bank'?LW.energie.bank:1);
@@ -120,11 +120,11 @@ const klasseMilo=(K,j)=>10+(30-Math.min(30,K.draft&&K.draft.milo||10))*.18+Math.
 function antritt(K){ if(K.liga) return; const s=K.spiele, box=X.box0(); for(const q of s) for(const k in q.box) box[k]=(box[k]||0)+q.box[k];
  const id=N.NBA[K.nba.rang-1][2]; let mt=idVon(K.nba.milo); K.merk.tausch=0; if(mt===id){ const c=team(id).conf; mt=pick(IDS.filter(i=>i!==id&&team(i).conf===c)); K.merk.tausch=1; }
  K.miloTeam=mt; K.vertrag={von:1,bis:3,auto:0,pick:K.nba.pick}; chronik(K); K.chronik.college={sp:s.length,siege:X.siege(K),note:X.schnitt(K),box,pick:K.nba.pick,miloPick:K.draft&&K.draft.milo}; K.gesehen=K.gesehen||{};
- const rolle=K.nba.rolle==='Starter'?'Starter':'Bank'; K.coach={Starter:55,Rotation:46,Bank:36}[K.nba.rolle]||40; K.team=50; K.neues=''; const r={}; IDS.forEach((i,n)=>{ r[i]=lerp(...LW.teams,n/29)+norm()*1.5; }); saison(K,{jahr:1,alter:19,team:id,rolle,r}); }
-function saison(K,o){ const st={}; for(const i of IDS) st[i]=[0,0,0]; K.liga={...o,rolle0:o.rolle,en:100,verl:null,st,duelle:[],sc:{},nr:0,block:0,wahl:0,check:null,po:null,spiele:[],sum:summe0(),posum:summe0(),erw:{s:0,n:0},fin:summe0(),aus:0,milo:{team:K.miloTeam,form:klasseMilo(K,o.jahr),g:0,pkt:0},pause:null}; K.start={...K.werte}; spielplan(K.liga); K.liga.ziel=neuesZiel(K); K.szenen=STORY.szenen(K,'start'); weiter(K,'vorsaison'); }
+ const rolle=K.nba.rolle==='Starter'?'Starter':'Bank'; K.coach={Starter:55,Rotation:46,Bank:36}[K.nba.rolle]||40; K.team=50; const r={}; IDS.forEach((i,n)=>{ r[i]=lerp(...LW.teams,n/29)+norm()*1.5; }); saison(K,{jahr:1,alter:19,team:id,rolle,r}); }
+function saison(K,o){ const st={}; for(const i of IDS) st[i]=[0,0,0]; K.liga={...o,rolle0:o.rolle,en:100,verl:null,st,duelle:[],sc:{},nr:0,block:0,wahl:0,check:null,po:null,spiele:[],fokus:K.liga&&K.liga.fokus||K.training,sum:summe0(),posum:summe0(),erw:{s:0,n:0},fin:summe0(),aus:0,milo:{team:K.miloTeam,form:klasseMilo(K,o.jahr),g:0,pkt:0},pause:null}; K.start={...K.werte}; spielplan(K.liga); K.liga.ziel=neuesZiel(K); K.szenen=STORY.szenen(K,'start'); weiter(K,'vorsaison'); }
 function losGehts(K){ K.liga.los=1; weiter(K); }
 function sommer(K){ const a=K.liga, r={}, notiz=[]; for(const i of IDS) r[i]=clamp(50+(a.r[i]-50)*.8+norm()*3.6,38,62);
- K.coach=Math.round(lerp(K.coach,50,.35)); K.team=Math.round(lerp(K.team,50,.35)); K.neues=''; const jahr=a.jahr+1; if(jahr>K.vertrag.bis){ K.vertrag.bis=jahr; K.vertrag.auto++; notiz.push('Dein Vertrag wurde um ein Jahr verlängert.'); }
+ K.coach=Math.round(lerp(K.coach,50,.35)); K.team=Math.round(lerp(K.team,50,.35)); const jahr=a.jahr+1; if(jahr>K.vertrag.bis){ K.vertrag.bis=jahr; K.vertrag.auto++; notiz.push('Dein Vertrag wurde um ein Jahr verlängert.'); }
  K.liga={...a,r}; const c=rollencheck(K,1); if(c.von!==c.nach) notiz.push('Neue Rolle: '+c.nach+'. '+c.text); if(a.verl) notiz.push('Du bist wieder fit.');
  saison(K,{jahr,alter:a.alter+1,team:a.team,rolle:K.liga.rolle,r,notiz}); }
 
@@ -134,13 +134,15 @@ function plan(K){ const L=K.liga,po=L.po,g=po?po.ich.g:L.plan[L.nr].g,t=team(g),
  return {nba:1,g,lvl,r:L.r[g]+(po?t.star.s*LW.poStern:0),ich:L.r[L.team]+beitrag(K),q:LW.form[L.rolle],sq:LW.quote[L.rolle],top,milo,mi:milo?0:i,mq:milo?.17:.1+t.star.s*.013,star:t.star}; }
 /* Figuren mit eigenem Aussehen: Star und Rivale beim Gegner, der Star im eigenen Team */
 function koepfe(K){ const L=K.liga,g=plan(K).g,s=team(g).star,m=team(L.team).star,B={},A={}; let i=POS[s.pos]; if(g===L.milo.team){ B[0]=N.RIVALE.look; if(!i) i=1; } B[i]=s.look; const n=m.num===K.spieler.num?String((+m.num+1)%100):m.num; A[POS[m.pos]||1]={...m.look,num:n}; return {A,B}; }
+/* Stars sind einzeln stärker als ihr Team: schwerer auszuspielen und treffsicherer */
+function staerker(p){ const R={},i=POS[p.star.pos]; R[p.milo&&!i?1:i]=LW.star[0]+p.star.s*LW.star[1]; if(p.milo) R[0]=LW.milo; return R; }
 function params(K){ const L=K.liga,p=plan(K),w=K.werte,z=k=>w[k]/100,a=anpassung(K),v=a?a.v:0,tm={...TEAMS.find(t=>t.id===team(p.g).stil).tm},s=team(L.team).star.s; let anp=null;
  if(v){ anp={nah:0,mid:0,drei:0}; if(a.art==='pass') tm.hand=(tm.hand||0)+.2*v; else anp[a.art]=v; if(a.art==='nah'){ tm.voll=(tm.voll??.42)+.22*v; tm.ring=(tm.ring||0)+.18*v; } }
- return {ort:'halle',n:5,tm,lvl:p.lvl,gr:gruen(K),knick:1,anp,wir:{wurf:clamp((K.team-50)*.0016+(s-5)*.004,-.07,.08),def:clamp((K.team-50)*.004+(L.r[L.team]-50)*.01,-.2,.2)},
+ return {ort:'halle',n:5,tm,lvl:p.lvl,plus:staerker(p),anks:K.spiel?K.spiel.box.k:0,gr:gruen(K),knick:1,anp,wir:{wurf:clamp((K.team-50)*.0016+(s-5)*.004,-.07,.08),def:clamp((K.team-50)*.004+(L.r[L.team]-50)*.01,-.2,.2)},
   st:{lay:z('nah'),mid:z('mid'),drei:z('drei'),drib:z('ball'),speed:z('ath'),pas:z('pass'),def:z('def'),reb:z('reb')}}; }
 function start(K){ const L=K.liga,p=plan(K),bank=L.rolle==='Bank',top=!!p.top,wenig=K.coach<30; K.phase='spiel'; const seite=Math.random()<.5?'off':'def', n=top&&!wenig?4:3;
- const S=K.spiel={nba:1,top:p.top,rolle:L.rolle,m:0,g:0,min:0,soll:minuten(K),zeiten:top?(bank?[9,22,38]:[1,20,38]):(bank?[14,38]:[1,37]),n,nm:top?4:3,nc:LW.crunchN[top?1:0],ab:0,k:0,side:seite,seite,ft:0,phase:'karte',crunch:0,ot:0,offen:null,box:X.box0(),foul:{off:0,def:0},raus:0,wert:{off:0,def:0},anz:{off:0,def:0},seg:0,segN:0,zahl:{},nutz:{},akt:{nah:0,mid:0,drei:0,pass:0},ka:rand(-1,1),kb:rand(-1,1),kd:0,milo:0,karte:null,last:0,sw:0};
- const c=X.vor(K,S.zeiten[0]); S.karte={titel:p.top==='Auftakt'?'Tip-Off':p.top||'Tip-Off',lauf:bank?c.lauf:'',du:bank?'Du kommst von der Bank.':L.rolle==='Star'?'Alles läuft über dich.':'Du startest.',spruch:p.milo?'Dein Mann heute: '+N.RIVALE.name+'.':p.mi===0?'Dein Mann heute: '+p.star.name+'.':top?'Achte auf '+p.star.name+'.':''}; }
+ const S=K.spiel={nba:1,top:p.top,rolle:L.rolle,m:0,g:0,min:0,soll:minuten(K),zeiten:top?(bank?[9,22,38]:[0,20,38]):(bank?[14,38]:[0,37]),n,nm:top?4:3,nc:LW.crunchN[top?1:0],ab:0,k:0,side:seite,seite,ft:0,phase:'karte',crunch:0,ot:0,offen:null,box:X.box0(),foul:{off:0,def:0},raus:0,wert:{off:0,def:0},anz:{off:0,def:0},seg:0,segN:0,zahl:{},nutz:{},akt:{nah:0,mid:0,drei:0,pass:0},ka:rand(-1,1),kb:rand(-1,1),kd:0,milo:0,karte:null,last:0,sw:0};
+ X.vor(K,S.zeiten[0]); S.karte={titel:bank?'Du wirst eingewechselt':'Tip-Off',text:p.milo?'Dein Mann: '+N.RIVALE.name+'.':p.mi===0?'Dein Mann: '+p.star.name+'.':''}; }
 const darfCrunch=K=>K.liga.rolle!=='Bank'||K.coach>=LW.crunchBank;
 
 /* ---------- Nach dem Abpfiff ---------- */
@@ -161,8 +163,7 @@ function abpfiff(K,S,r){
  if(L.po) poSpiel(K,r.sieg,S); else { runde(K,S.m,S.g,p.milo?S.milo:null); nachRunde(K); }
  K.spiel=null; K.phase='bericht'; K.szenen=STORY.szenen(K,'spiel');
 }
-function nachRunde(K){ const L=K.liga,ende=L.nr%LW.block===0,q=L.milo.last; energie(L,ende?LW.energie.block:LW.energie.pause); L.wahl=ende?3:1; if(L.nr>=LW.spiele&&platz(L)>8) L.wahl=0;
- K.neues=q?N.RIVALE.name+': '+q[0]+' Punkte, '+team(L.milo.team).name+(q[1]?' gewinnen.':' verlieren.'):''; }
+function nachRunde(K){ const L=K.liga,ende=L.nr%LW.block===0; energie(L,ende?LW.energie.block:LW.energie.pause); L.wahl=ende?3:1; if(L.nr>=LW.spiele&&platz(L)>8) L.wahl=0; }
 function verletze(K,art,was){ const L=K.liga; if(!art){ let u=Math.random(); art=(LW.verletzung.find(v=>(u-=v.p)<0)||LW.verletzung[0]).art; } const d=LW.verletzung.find(v=>v.art===art); L.verl={art,was:was||pick(KOERPER),rest:d.spiele,neu:1}; if(art==='schwer'){ K.werte.ath=Math.max(5,K.werte.ath-LW.athletik); K.start.ath-=LW.athletik; moment(K,'verletzung','Schwere Verletzung: '+L.verl.was); } }
 /* Antwort auf eine Verletzung. hurt = angeschlagen weiterspielen, geht nur bei leichten */
 function verletzt(K,hurt){ const v=K.liga.verl; v.neu=0; v.hurt=hurt&&v.art==='leicht'?1:0; weiter(K); }
@@ -172,7 +173,9 @@ function pausiere(K){ const L=K.liga,v=L.verl,A=[]; let halt=0;
  L.pause={spiele:A,rest:v.rest,was:v.was,art:v.art}; if(v.rest<=0) L.verl=null; K.phase='pause'; K.szenen=STORY.szenen(K,'spiel'); }
 
 /* ---------- Entscheidungen ---------- */
-function entscheide(K,art,stat){ const L=K.liga,E=LW.energie; if(L.wahl<=0) return null; const e0=L.en,c0=K.coach; let text='';
+/* Der Fokus wird einmal vor der Saison gewählt. Training zwischen zwei Spielen verbessert genau diesen Wert. */
+function fokus(K,stat){ if(X.WERTE.some(q=>q[0]===stat)) K.liga.fokus=stat; }
+function entscheide(K,art){ const L=K.liga,E=LW.energie,stat=L.fokus||K.training; if(L.wahl<=0) return null; const e0=L.en,c0=K.coach; let text='';
  if(art==='training'){ const w=X.WERTE.find(q=>q[0]===stat); if(!w) return null; const q=steige(K,LW.trainingN*Math.max(.3,stufen(L)[1])/6,{[stat]:1})[0], [,a,b]=q||[stat,0,0]; energie(L,E.training); text=q?w[1]+' +'+(b-a).toFixed(2).replace('.',','):w[1]+' ist im Moment ausgereizt.'; }
  else if(art==='erholung'){ energie(L,L.po?E.poErholung:L.alter>=32?E.erholungAlt:E.erholung); text=pick(['Eisbad, Massage, neun Stunden Schlaf.','Handy aus, Beine hoch.','Du sagst alles ab und schläfst aus.']); }
  else if(art==='team'){ energie(L,E.team); K.coach=clamp(K.coach+LW.teamCoach,0,100); K.team=clamp(K.team+LW.teamTeam,0,100); text=pick(['Du holst Pizza für alle. Der Coach nimmt zwei Stücke.','Videoabend mit dem Team. Jemand hat Popcorn dabei.','Du bleibst länger und wirfst den anderen die Bälle zu.']); }
@@ -212,8 +215,8 @@ function fertig(K){ const L=K.liga,P=L.po,C=chronik(K),st=L.st[L.team],z=zielSta
   milo:{team:L.milo.team,g:L.milo.g,pkt:L.milo.pkt,s:L.st[L.milo.team][0]},liga:{meister:P.meister,finale:P.finale,scorer:T.slice(0,5).map(q=>[q.name,q.team,Math.round(q.s*10)/10,q.ich?1:0]),beste:IDS.map(i=>[i,L.st[i][0]]).sort((a,b)=>b[1]-a[1]).slice(0,4)}};
  C.saisons.push(e); L.ende={coach:[c0,K.coach],ziel:z}; K.szenen=STORY.szenen(K,'ende'); }
 /* Formate der Liga aus älteren Versionen hier nachziehen. Neue Felder immer mit Vorgabe, damit Stände aus 0.8 in 0.9 und 0.10 weiterlaufen. */
-function lade(K){ K.gesehen=K.gesehen||{}; chronik(K); }
+function lade(K){ K.gesehen=K.gesehen||{}; chronik(K); if(!K.liga.fokus) K.liga.fokus=K.training||'drei'; }
 
-X.nba={MASS,LW,RUNDEN,CONF,AKT,IDS,team,plan,params,koepfe,start,abpfiff,weiter,darfCrunch,wachse,gewachsen,leistung,erwartet,antritt,losGehts,sommer,tabelle,platz,scorer,minuten,zone,gruen,kosten,rollencheck,braucht,zielStand,verletzt,pausiere,entscheide,blockFertig,serieFertig,anpassung,chronik,lade,paare,simuliere,zahl};
+X.nba={fokus,MASS,LW,RUNDEN,CONF,AKT,IDS,team,plan,params,koepfe,start,abpfiff,weiter,darfCrunch,wachse,gewachsen,leistung,erwartet,antritt,losGehts,sommer,tabelle,platz,scorer,minuten,zone,gruen,kosten,rollencheck,braucht,zielStand,verletzt,pausiere,entscheide,blockFertig,serieFertig,anpassung,chronik,lade,paare,simuliere,zahl};
 if(node) module.exports=X;
 })(typeof window!=='undefined'?window:globalThis);

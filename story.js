@@ -1,44 +1,47 @@
 'use strict';
 /* ACHTUNG, SPOILER: die Geschichte der Karriere mit allen Wendungen. Lukas will überrascht werden, also nichts davon in Antworten, PR-Texten oder ENTWICKLUNG.md verraten.
-   Szene: wer = Sprecher, text(K) = Absätze, wahl = [{t: Antwort, wer: Überschrift danach (sonst Sprecher), e: Folgen, echo: was danach passiert}]. Ohne wahl geht es mit „Weiter“ weiter, e gilt dann sofort.
+   Szene: wer = Ort oder Anlass, text(K) = Zeilen, wahl = [{t: Antwort, wer: Überschrift danach (sonst dieselbe), e: Folgen, echo: Zeilen danach}]. Ohne wahl geht es mit „Weiter“ weiter, e gilt dann sofort.
+   Zeile: 'Text' = Erzähler, ['Name','Text'] = Sprechblase. Höchstens zwei kurze Sätze je Zeile, gesprochene Sprache, keine Sprüche, die man erklären muss.
+   So reden sie: Milo locker und frech („Alter“). Pike knapp, nur Hauptsätze, lobt nie direkt. Lena Storm schnell und neugierig („Sag mal“). Big Ben gemütlich, denkt ans Essen. Rico große Klappe.
    Folgen: coach, team, milo (Verhältnis), hype (Draft). merk = Merker in K.merk. */
 (function(G){
-const N=G.NAMEN||require('./namen.js'), letztes=K=>K.spiele[K.spiele.length-1], gew=K=>letztes(K).m>letztes(K).g;
+const N=G.NAMEN||require('./namen.js'), letztes=K=>K.spiele[K.spiele.length-1], gew=K=>letztes(K).m>letztes(K).gg, stark=K=>letztes(K).note>=6.9;
+const MI=N.RIVALE.kurz, PI=N.COACH, LE='Lena Storm', BEN='Big Ben', RI='Rico';
 const SZENEN={
- prolog1:{wer:'Letzter Sommer',text:()=>['Du und Milo Vance. Jeden Abend auf dem Freiplatz, bis die Laterne ausgeht. Das Netz am Korb ist seit Jahren weg.','„Wer es zuerst in die NBA schafft“, sagt Milo, „hängt hier ein neues auf.“','Ihr schlagt ein.']},
- prolog2:{wer:'Ein Anruf',text:()=>['Dann meldet sich Dook. Volle Halle, jedes Spiel im Fernsehen. Ein Platz ist frei, heißt es.','Milo bekommt ihn. Als du ihm gratulierst, schaut er dich seltsam an. Er sagt nichts und geht.','Du landest in Millbrook. Das Dach ist undicht. Der Bus auch.']},
- prolog3:{wer:N.COACH,text:()=>['„Ich verspreche dir nichts. Wer gut spielt, spielt viel. Wer Mist baut, sitzt neben mir. Und ich rede nicht gern.“','„Also. Warum bist du hier?“'],wahl:[
-  {t:'Um zu gewinnen.',e:{coach:4},echo:'Er nickt. Bei ihm ist das eine Umarmung.'},
-  {t:'Weil ich in die NBA will.',e:{hype:2,coach:-3},echo:'„Dann lauf erst mal zurück in die Defense.“'},
-  {t:'Um besser zu werden.',e:{coach:2,team:3},echo:'„Das hören wir hier selten“, sagt Big Ben.'}]},
+ prolog1:{wer:'Letzter Sommer',text:()=>['Du und Milo Vance. Jeden Abend auf dem Freiplatz, bis das Licht ausgeht.',[MI,'Alter, der Korb hat seit Jahren kein Netz.'],[MI,'Wer von uns zuerst in die NBA kommt, hängt ein neues auf. Deal?'],'Ihr schlagt ein.']},
+ prolog2:{wer:'Ein paar Wochen später',text:()=>['Dook ruft an, das beste College-Team im Land. Sie haben noch einen Platz frei.','Milo bekommt ihn. Du gratulierst ihm, aber er dreht sich um und geht.','Du landest in Millbrook. In der Halle tropft es durchs Dach.']},
+ prolog3:{wer:'Erstes Training',text:()=>[[PI,'Pike. Ich bin hier der Coach.'],[PI,'Spielst du gut, spielst du viel. Spielst du schlecht, sitzt du neben mir.'],[PI,'So. Warum bist du hier?']],wahl:[
+  {t:'Ich will gewinnen.',e:{coach:4},echo:[[PI,'Gut. Dann lauf.'],[BEN,'Hey, er mag dich! Zu mir hat er eine Woche lang gar nichts gesagt.']]},
+  {t:'Ich will in die NBA.',e:{hype:2,coach:-3},echo:[[PI,'Aha. Dann lauf erst mal zurück in die Defense.']]},
+  {t:'Ich will besser werden.',e:{coach:2,team:3},echo:[[PI,'Das höre ich hier selten.'],[RI,'Ich bin halt schon perfekt, Coach.']]}]},
 
- nach1:{wer:N.REPORTER,text:K=>[gew(K)?'„Erstes College-Spiel, erster Sieg. Wie viel davon warst du?“':'„Erstes College-Spiel, gleich verloren. Woran lag es?“'],wahl:[
-  {t:'Wir spielen zu fünft.',e:{team:6},echo:'Rico hängt das Interview in der Kabine auf.'},
-  {t:'Ich habe gezeigt, was ich kann.',e:K=>letztes(K).note<=3?{hype:4,team:-4}:{hype:1,team:-4,coach:-5},echo:K=>letztes(K).note<=3?'Die Scouts schreiben mit. Die Kabine hört auch zu.':'Der Coach hat das Interview gehört. Und das Spiel gesehen.'},
-  {t:'Ich habe Fehler gemacht.',e:{coach:5,hype:-1},echo:'„Gut“, sagt der Coach. „Morgen, sechs Uhr.“'}]},
- vorDook:{wer:N.REPORTER,text:()=>['„Jetzt kommt Dook. Milo Vance sagt, ihr wart mal Freunde.“','„Wart?“'],wahl:[
-  {t:'Sind wir. Nur 40 Minuten lang nicht.',e:{milo:10},echo:'Eine Stunde später: Milo hat den Beitrag gesehen. Er schreibt nichts dazu.'},
-  {t:'Er hat den leichten Weg genommen.',e:{milo:-14,hype:4},echo:'Das läuft abends in jeder Sendung. Milo wird heiß sein.'},
-  {t:'Ich spiele gegen Dook, nicht gegen Milo.',e:{coach:4},echo:'„Endlich mal einer, der nichts sagt“, brummt der Coach.'}]},
- handschlag:{wer:'Nach der Sirene',text:K=>[gew(K)?'Handschlag. Milo hat verloren und hält deine Hand einen Moment zu lang.':'Handschlag. Milo hat gewonnen, aber er lächelt nicht. Er hält deine Hand einen Moment zu lang.','„Du hättest wenigstens selbst absagen können“, sagt er. „Wie ein Freund.“','Absagen? Wem? Bevor du fragen kannst, zieht ihn ein Kamerateam weg.']},
- pikeNett:{wer:N.COACH,text:K=>['Er setzt sich im Bus neben dich. Das macht er sonst nie.','„Ich habe um dich gekämpft“, sagt er. „Mehr, als du weißt.“','Dann schaut er zwei Stunden aus dem Fenster.'],e:{coach:2}},
- anruf:{wer:'Unbekannte Nummer',text:()=>['„Du kennst mich nicht. Ich war bis Herbst Co-Trainer in Dook.“','„Wir hatten zwei Plätze. Einen für Milo, einen für dich. Ich habe in Millbrook angerufen, weil du dort zum Probetraining warst. Dein Coach sagte, du hättest schon unterschrieben. Und dass du mit Dook nichts zu tun haben willst.“','„Milo haben wir das genau so erzählt.“'],wahl:[
-  {t:'Den Coach zur Rede stellen',e:{coach:6},merk:{pike:'privat'},wer:N.COACH,echo:'„Ja“, sagt Pike. „Das war ich. In Dook hättest du zwei Jahre geklatscht. Hier spielst du. Es war trotzdem falsch.“ Zum ersten Mal schaut er weg.'},
-  {t:'Lena Storm anrufen',e:{hype:7,coach:-18,team:-6},merk:{pike:'presse'},wer:'Abendnachrichten',echo:'Um 18 Uhr weiß es das ganze Land. In der Kabine ist es sehr still. Pike sagt nichts und schreibt die Aufstellung neu.'},
-  {t:'Schweigen und spielen',e:{team:3},merk:{pike:'still'},wer:'Nachts',echo:'Du sagst keinem etwas. Aber du schläfst schlecht.'}]},
- nachricht:{wer:'Dein Handy, 23:40 Uhr',text:K=>K.merk.pike==='presse'?['Milo hat die Nachrichten gelesen. Drei Punkte erscheinen im Chat. Verschwinden. Erscheinen wieder.','Er schickt nichts ab.']:['Du öffnest den Chat mit Milo. Die letzte Nachricht ist vom Sommer: „Morgen wieder Platz?“'],wahl:[
-  {t:'„Ich habe nie abgesagt. Ich wusste von nichts.“',e:{milo:18},merk:{wahr:1},echo:'Zehn Minuten nichts. Dann: „Ich hab dich ein halbes Jahr gehasst, du Idiot.“ Und: „Im letzten Spiel schenke ich dir trotzdem nichts.“'},
-  {t:'„Letztes Spiel. Du und ich.“',e:{milo:4,hype:2},echo:'Er antwortet mit einem Bild vom Korb ohne Netz.'},
-  {t:'Nichts schreiben',e:{milo:-8},echo:'Du legst das Handy weg. Er auch, vermutlich.'}]},
- vorFinale:{wer:N.REPORTER,text:()=>['„Letztes Spiel, wieder Dook, 40 Scouts in der Halle. Du oder Milo: Wem gönnst du den besseren Pick?“'],wahl:[
-  {t:'Mir.',e:{hype:4,milo:-5},echo:'Ehrlich ist es wenigstens.'},
-  {t:'Dem, der morgen besser ist.',e:{milo:6,hype:1},echo:'Milo teilt den Clip. Mit einem Basketball dahinter.'},
-  {t:'Frag mich nach dem Spiel.',e:{coach:4},echo:'Der Coach macht das Licht aus. „Schlaf jetzt.“'}]},
- umschlag:{wer:'Büro von Coach Pike',text:K=>[K.merk.pike==='presse'?'Das Büro ist leer. Pike hat am Morgen gekündigt. Auf dem Tisch liegt ein Umschlag mit deinem Namen.':'Pike schiebt dir einen Umschlag über den Tisch. „Mach ihn später auf“, sagt er. Du machst ihn sofort auf.','Dreißig Briefe, an jedes NBA-Team einer. Alle handgeschrieben. In jedem steht derselbe letzte Satz:','„Ich habe diesem Spieler einmal eine Tür zugemacht. Machen Sie sie bitte auf.“'],e:{hype:3}},
- draftVor:{wer:'Draft Night',text:K=>['New York. Ein Anzug, der kneift. Zwei Tische weiter sitzt Milo.',K.milo>=10?'Er hebt sein Glas. Du auch.':'Ihr schaut beide auf die Bühne.','Wer früh gezogen wird, spielt sofort, aber bei einem schwachen Team. Wer spät gezogen wird, sitzt bei einem starken Team erst mal auf der Bank.','Commissioner Adam Kupfer geht ans Mikrofon.']},
+ nach1:{wer:'Interview',text:K=>gew(K)?[[LE,'Lena Storm, Campus Radio. Erstes Spiel, erster Sieg!'],[LE,'Sag mal: Wie viel davon warst du?']]:[[LE,'Lena Storm, Campus Radio. Erstes Spiel, leider verloren.'],[LE,'Sag mal: Woran lag es?']],wahl:[
+  {t:K=>gew(K)?'Das waren wir alle zusammen.':'Wir verlieren zusammen, nicht einer allein.',e:{team:6},wer:'In der Kabine',echo:[[RI,'Leute, habt ihr das gehört? Endlich mal einer, der uns erwähnt.'],'Das Team mag dich jetzt lieber.']},
+  {t:'An mir lag es nicht. Ich war gut.',e:K=>stark(K)?{hype:4,team:-4}:{hype:1,team:-4,coach:-5},wer:'In der Kabine',echo:K=>stark(K)?['Den Scouts gefällt das. Deinen Mitspielern nicht.',[RI,'Ach so. Und wir haben nur zugeschaut?']]:[[PI,'Gut? Ich habe das Spiel auch gesehen.']]},
+  {t:'Ich habe noch zu viele Fehler gemacht.',e:{coach:5,hype:-1},wer:'In der Kabine',echo:[[PI,'Stimmt. Morgen, sechs Uhr, Halle.']]}]},
+ vorDook:{wer:'Interview',text:()=>[[LE,'So, jetzt kommt Dook. Und Milo Vance!'],[LE,'Er sagt, ihr wart mal Freunde. Wart?']],wahl:[
+  {t:'Wir sind Freunde. Nur nicht während des Spiels.',e:{milo:10},echo:['Milo sieht das Interview noch am selben Abend. Er schreibt nichts, aber er schaut es zweimal.']},
+  {t:'Er hatte es halt immer leichter als ich.',e:{milo:-14,hype:4},echo:[[LE,'Oh. Das bringen wir heute Abend ganz groß.'],'Milo hört es auch. Er ist richtig sauer.']},
+  {t:'Mir egal, wer da spielt.',e:{coach:4},wer:'In der Kabine',echo:[[PI,'Gute Antwort. Kurz.']]}]},
+ handschlag:{wer:'Nach dem Spiel',text:K=>[gew(K)?'Ihr habt Dook geschlagen. Milo gibt dir die Hand und lässt nicht los.':'Dook hat gewonnen. Milo gibt dir die Hand, aber er freut sich nicht.',[MI,'Du hättest mir wenigstens selbst absagen können. Ich dachte, wir sind Freunde.'],['Du','Absagen? Was denn absagen?'],'Aber da ziehen ihn die Reporter schon weg.']},
+ pikeNett:{wer:'Im Bus',text:()=>['Coach Pike setzt sich neben dich. Das hat er noch nie gemacht.',[PI,'Ich wollte dich hier haben. Unbedingt.'],[PI,'Vielleicht zu sehr.'],'Mehr sagt er nicht. Den Rest der Fahrt schaut er aus dem Fenster.'],e:{coach:2}},
+ anruf:{wer:'Unbekannte Nummer',text:()=>[['Anrufer','Du kennst mich nicht. Ich war bis Herbst Co-Trainer bei Dook.'],['Anrufer','Wir hatten nicht einen Platz frei, sondern zwei. Einen für Milo, einen für dich.'],['Anrufer','Aber dein Coach sagte uns, du willst nicht. Du hättest keine Lust auf Dook und keine Lust auf Milo.'],['Anrufer','Milo glaubt das bis heute.']],wahl:[
+  {t:'Mit Coach Pike reden',e:{coach:6},merk:{pike:'privat'},wer:'Büro von Coach Pike',echo:[[PI,'Ja. Das war ich.'],[PI,'Bei Dook hättest du nur auf der Bank gesessen. Hier spielst du.'],[PI,'Es war trotzdem falsch. Es tut mir leid.']]},
+  {t:'Lena Storm anrufen',e:{hype:7,coach:-18,team:-6},merk:{pike:'presse'},wer:'Am Abend',echo:[[LE,'Wahnsinn. Das senden wir sofort!'],'Eine Stunde später weiß es das ganze Land. In der Kabine redet keiner mehr mit dir.']},
+  {t:'Niemandem etwas sagen',e:{team:3},merk:{pike:'still'},wer:'In der Nacht',echo:['Du behältst es für dich. Schlafen kannst du trotzdem nicht.']}]},
+ nachricht:{wer:'Dein Handy, 23:40 Uhr',text:K=>K.merk.pike==='presse'?['Milo hat die Nachrichten gesehen. Du siehst, dass er dir gerade schreibt.','Dann hört er auf. Es kommt nichts an.']:['Du öffnest den Chat mit Milo. Seine letzte Nachricht ist aus dem Sommer.',[MI,'Morgen wieder Platz?']],wahl:[
+  {t:'„Ich habe Dook nie abgesagt. Pike hat gelogen.“',e:{milo:18},merk:{wahr:1},echo:['Zehn Minuten lang kommt nichts.',[MI,'Alter! Ich war ein halbes Jahr lang umsonst sauer auf dich.'],[MI,'Im letzten Spiel mach ich dich trotzdem fertig.']]},
+  {t:'„Letztes Spiel. Du gegen mich.“',e:{milo:4,hype:2},echo:[[MI,'Ich freu mich schon. Du dich danach nicht mehr.']]},
+  {t:'Nichts schreiben',e:{milo:-8},echo:['Du legst das Handy weg. Der Chat bleibt leer.']}]},
+ vorFinale:{wer:'Interview',text:()=>[[LE,'Letztes Spiel, wieder gegen Dook. Und 40 Scouts schauen zu!'],[LE,'Sag mal ehrlich: Wer wird früher gedraftet, du oder Milo?']],wahl:[
+  {t:'Ich.',e:{hype:4,milo:-5},echo:[[LE,'Ha! Das gefällt mir.']]},
+  {t:'Der, der morgen besser spielt.',e:{milo:6,hype:1},echo:['Milo teilt das Video.',[MI,'Endlich sagt er mal was Schlaues.']]},
+  {t:'Frag mich nach dem Spiel.',e:{coach:4},echo:[[PI,'Genau. Und jetzt ab ins Bett.']]}]},
+ umschlag:{wer:'Büro von Coach Pike',text:K=>[...(K.merk.pike==='presse'?['Das Büro ist leer. Pike hat heute Morgen gekündigt.','Auf dem Tisch liegt ein dicker Umschlag. Dein Name steht drauf.']:[[PI,'Hier. Für dich.'],'Er gibt dir einen dicken Umschlag.']),'Darin sind Kopien von dreißig Briefen. Einer an jedes NBA-Team, alle mit der Hand geschrieben.',['Der Brief','Dieser Spieler sollte zu Dook, und ich habe es verhindert. Bitte geben Sie ihm die Chance, die ich ihm genommen habe.']],e:{hype:3}},
+ draftVor:{wer:'Draft Night',text:K=>['New York. Dein Anzug ist zu eng, und zwei Tische weiter sitzt Milo.',K.milo>=10?[MI,'Hey! Dein Anzug sieht furchtbar aus.']:'Ihr schaut beide weg.','Ein früher Pick heißt: schwaches Team, viel Spielzeit. Ein später Pick heißt: starkes Team, erst mal Bank.','Dann geht das Licht aus. Es geht los.']},
  netz:{wer:'Eine Woche später',text:K=>{ const d=K.draft, ich=d.mein&&d.mein<d.milo, gut=K.milo>=10;
-  return ich?(gut?['Der Freiplatz, kurz vor Mitternacht. Milo hält die Leiter, du hängst das neue Netz auf.','„Nur geliehen“, sagt er. „Den ersten Titel hole ich.“','Ihr spielt, bis die Laterne ausgeht.']:['Der Freiplatz, kurz vor Mitternacht. Du hängst das neue Netz auf. Allein.','Am nächsten Morgen ist es abgeschnitten. Am Ring klemmt ein Zettel:','„Hol dir ein neues. In der NBA. M.“'])
-   :(gut?['Der Freiplatz, kurz vor Mitternacht. Am Korb hängt schon ein neues Netz.','Milo sitzt auf der Bank und wirft dir den Ball zu. „Wettschulden gab es keine. Aber allein wollte ich nicht werfen.“','Ihr spielt, bis die Laterne ausgeht.']:['Der Freiplatz, kurz vor Mitternacht. Am Korb hängt schon ein neues Netz.','Daran klemmt ein Zettel: „1:0. M.“','Du lässt es hängen. Vorerst.']); }}
+  return ich?(gut?['Nachts auf dem Freiplatz. Milo hält die Leiter, du hängst das neue Netz auf.',[MI,'Okay, das hast du gewonnen. Aber den ersten Titel hole ich.'],'Dann spielt ihr, bis das Licht ausgeht.']:['Nachts auf dem Freiplatz. Du hängst das neue Netz auf, ganz allein.','Am nächsten Morgen ist es weg. Am Pfosten klebt ein Zettel.',['Der Zettel','Das Netz hab ich. Hol es dir in der NBA. Milo']])
+   :(gut?['Nachts auf dem Freiplatz. Am Korb hängt schon ein neues Netz.',[MI,'Tja, ich war schneller. Aber allein werfen ist langweilig.'],'Er wirft dir den Ball zu. Ihr spielt, bis das Licht ausgeht.']:['Nachts auf dem Freiplatz. Am Korb hängt schon ein neues Netz.',['Der Zettel daran','Eins zu null für mich. Milo'],'Du lässt das Netz hängen. Erst mal.']); }}
 };
 /* Welche Szenen nach Spiel n (1..8) kommen */
 const NACH={1:['nach1'],2:['vorDook'],3:['handschlag'],4:['pikeNett'],5:['anruf'],6:['nachricht'],7:['vorFinale'],8:['umschlag','draftVor']};
