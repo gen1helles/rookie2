@@ -24,6 +24,7 @@ Lies zuerst ENTWICKLUNG.md. Mehr ist zum Einstieg nicht nötig.
 - NBA: `node dev/nba_test.js 4 mittel 2 echt` (Anzahl, Spielstärke, Jahre, Start; `schnell` dahinter = nur Regeln, ohne gespielte Angriffe), Bildschirme `python3 dev/test_nba.py Ordner`, schneller in sechs Teilen gleichzeitig (`ablauf`, `a`, `b`, `r`, `t`, `x` dahinter, je eigener `PORT` und Ordner).
 - Lagen im Spiel als Bildfolge: `python3 dev/test_lagen.py Ordner [fb|vari|mz]` (Fastbreak, Varianten der Defense, Markenzeichen).
 - Turnier: `node dev/turnier_test.js 40 3 70` (Partien je Runde, Ausbaustufe, Gesamtwert), Bildschirme `python3 dev/test_platz.py Ordner` (Teile `bau`, `turnier`, `szene`, `ende`).
+- Ton: `python3 dev/test_ton.py Ordner` (schneidet mit und misst Pegel, 45 s).
 - Browser-Tests: In der Cloud zuerst `pip install playwright pillow`; `PORT` ändern, um Tests parallel zu starten.
 
 ## Dateien (kein Build-Schritt, Ladereihenfolge wie in index.html)
@@ -40,7 +41,7 @@ Lies zuerst ENTWICKLUNG.md. Mehr ist zum Einstieg nicht nötig.
 | `figuren.js` | 3D-Figuren, prozedurales Skelett, alle Posen in `Figur.update` |
 | `halle.js` | die Halle: Parkett, Tribünen, Bande, Hallenkorb (wird erst bei Bedarf gebaut) |
 | `buehne.js` | Freiplatz, Korb, Netz, Licht, Kamera, Partikel, Wechsel des Spielorts |
-| `ton.js` | erzeugte Klänge |
+| `ton.js`, `kulisse.js`, `klang/` | Klänge abspielen; Publikum, Umgebung und Musik je nach Spiellage, Stellwerte `KL` (Überraschungen, nicht verraten); Klangdateien, gebaut mit `dev/klaenge.py` |
 | `version.js` | die Versionsnummer |
 | `namen.js`, `story.js` | Namen und Szenen der Karriere (Spoiler) |
 | `karriere.js` | Regeln der Karriere ohne Grafik: Spielstand, Hochrechnung, Note, Wachstum, Draft |

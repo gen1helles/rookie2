@@ -69,7 +69,7 @@ class Buehne{
  /* Ausbau des Freiplatzes (hof.js), P aus KARRIERE.platz.bild(K), null = der Platz aus dem freien Spiel */
  hof(P,o){ if(!this.hofT){ if(!P) return; this.hofT=new Hof(this); } this.hofT.zeige(P,o); }
  /* Spielort wechseln: 'frei', 'nacht', 'flut', 'regen' oder 'halle' */
- ort(o){ const A=ANSICHT[o]; if(this.A===A) return; this.A=A; if(o==='halle'&&!this.hl){ this.hl=new Halle(); this.scene.add(this.hl.g); } this.frei.visible=o!=='halle'; for(const f of this.fans) f.G.visible=f.da&&o!=='nacht'; if(this.hl) this.hl.g.visible=o==='halle';
+ ort(o){ this.wo=o; const A=ANSICHT[o]; if(this.A===A) return; this.A=A; if(o==='halle'&&!this.hl){ this.hl=new Halle(); this.scene.add(this.hl.g); } this.frei.visible=o!=='halle'; for(const f of this.fans) f.G.visible=f.da&&o!=='nacht'; if(this.hl) this.hl.g.visible=o==='halle';
   this.scene.background.set(A.grund); this.hemi.color.set(A.oben); this.hemi.groundColor.set(A.unten); this.hemi.intensity=A.hemi; this.sun.color.set(A.sonne); this.sun.intensity=A.sk; this.sun.position.set(...A.pos); this.sun.target.position.z=3.6; this.sw=0; const c=this.sun.shadow.camera; c.left=-A.rand; c.right=A.rand; c.updateProjectionMatrix(); }
  /* Schnee über dem Freiplatz */
  schnee(an){ if(an&&!this.sn){ const n=220,P=new Float32Array(n*3); for(let i=0;i<n;i++){ P[i*3]=rand(-9,9); P[i*3+1]=rand(0,9); P[i*3+2]=rand(-6,11); } const G=new THREE.BufferGeometry(); G.setAttribute('position',new THREE.BufferAttribute(P,3)); this.sn=new THREE.Points(G,new THREE.PointsMaterial({color:0xffffff,size:.13,transparent:true,opacity:.9,depthWrite:false})); this.sn.frustumCulled=false; this.scene.add(this.sn); } if(this.sn) this.sn.visible=!!an; }

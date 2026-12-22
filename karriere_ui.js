@@ -104,7 +104,7 @@ const seite=(html,zu)=>{ zeige(html+G('Zurück','kW'),0,hintergrund()); klick('k
 const hintergrund=()=>$('haus').hidden?'':$('haus').stand;
 /* Nach dem Spiel. W = Änderungen [Name, Betrag], gezeigt wird nur, was sich deutlich ändert */
 const DEUTLICH=4;
-function ergebnis(b,W,mehr){ const gabe=b.geschenk, neu=[...gabe?['']:[],...b.neu||[]], [g,s]=[b.gut,b.schlecht].map(t=>[].concat(t||[])[0]), satz=neu.length?'':b.hinweis?'Du bist wieder fit.':b.note>=6?g||s:s||g, plus=[...b.plus].sort((x,y)=>y[2]-y[1]-x[2]+x[1]).slice(0,2).filter(q=>q[2]-q[1]>=.05), w=W.filter(q=>Math.abs(q[1])>=DEUTLICH), x=b.box;
+function ergebnis(b,W,mehr){ Kulisse.ende(b.m>b.gg,[K.nr,K.liga&&K.liga.jahr,K.liga&&K.liga.nr,b.m,b.gg].join()); const gabe=b.geschenk, neu=[...gabe?['']:[],...b.neu||[]], [g,s]=[b.gut,b.schlecht].map(t=>[].concat(t||[])[0]), satz=neu.length?'':b.hinweis?'Du bist wieder fit.':b.note>=6?g||s:s||g, plus=[...b.plus].sort((x,y)=>y[2]-y[1]-x[2]+x[1]).slice(0,2).filter(q=>q[2]-q[1]>=.05), w=W.filter(q=>Math.abs(q[1])>=DEUTLICH), x=b.box;
  return `<h2>${b.m>b.gg?'Sieg':'Niederlage'} ${b.m}:${b.gg}</h2><div class="note"><b>${R.NOTE(b.note)}</b><div>${gabe?`<span>${gabe}</span>`:neu.length?`<span class="chip">${neu[0]}</span>`:satz?`<span class="${satz===s?'schlecht':'gut'}">${satz}</span>`:''}</div></div>`+zahlen([[x.pkt,'Punkte'],[x.a,'Assists'],[x.r,'Rebounds']])
   +(plus.length||w.length?'<div class="folgen">'+plus.map(q=>`<span>${wertN(q[0])} +${punkt(q[2]-q[1])}</span>`).join('')+w.map(q=>`<span class="${q[1]<0?'minus':''}">${q[0]} ${pfeil(q[1])}</span>`).join('')+'</div>':'')+G('Weiter','kW')
   +`<details class="mehr"><summary>Details</summary>${neu.slice(1).map(t=>`<span class="chip">${t}</span> `).join('')}`+zahlen([[x.t+'/'+x.w,'Würfe'],[x.t3+'/'+x.w3,'Dreier'],[x.s+'/'+x.b,'Steals/Blocks']])+mehr+(b.plus.length>2?'<div class="folgen">'+b.plus.map(q=>`<span>${wertN(q[0])} +${punkt(q[2]-q[1])}</span>`).join('')+'</div>':'')+'</details>'; }
@@ -139,7 +139,7 @@ function titel(){ const d=window.__datum?new Date(window.__datum):new Date(), o=
  if(!L){ if(K.phase==='szene'&&!K.nr&&!K.draft) return o; if(K.nba){ const t=T(N.NBA[K.nba.rang-1][2]); return {...o,ort:'halle',ich:t,halle:t,geg:gegTrikot(T(N.NBA.find(q=>q[0]===K.nba.milo&&q[2]!==t.id)?.[2]||(t.id==='BOS'?'LAL':'BOS')),t)}; } const p=K.nr<R.SPIELE?R.plan(K).g:'dook'; return {...o,ort:'halle',geg:N.COLLEGES[p],k:{A:{},B:p==='dook'?{0:N.RIVALE.look}:{}}}; }
  if(K.phase==='turnier'||K.phase==='ausbau') return o; const ich=T(L.team); if(K.sommer||K.kasse&&!L.los) return {...o,ich}; const da=L.po?L.po.ich&&!L.fertig:!L.fertig&&L.nr<L.plan.length, g=da?R.plan(K).g:L.milo.team;
  return {...o,ort:'halle',ich,halle:ich,geg:gegTrikot(T(g),ich),k:da?R.nba.koepfe(K):{A:{},B:{0:N.RIVALE.look}},feier:!!(L.fertig&&L.po&&L.po.meister===L.team)}; }
-Object.assign(KARUI,{titel,stimmung:()=>R.trade.stimmung(K),halle:()=>{ if(!K||!K.liga) return null; const s=R.trade.stimmung(K); return R.nba.team(s?K.ex.t:K.liga.team); }});
+Object.assign(KARUI,{titel,ruf:()=>{ const L=K&&K.liga,m=L&&R.ruhm.mvpPlatz(K); return {id:K?K.id||K.spieler.name:'',star:!!L&&K.image>=65,mvp:!!m&&m<=3}; },stimmung:()=>R.trade.stimmung(K),halle:()=>{ if(!K||!K.liga) return null; const s=R.trade.stimmung(K); return R.nba.team(s?K.ex.t:K.liga.team); }});
 window.KAR=KARUI;
 
 /* ---------- Spielbericht ---------- */
