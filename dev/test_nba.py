@@ -26,6 +26,7 @@ if 'legende' in ST:
     del ST['legende'],ST['szene:s_rede']
 if TEIL=='x':
     for k in ('drei','ball','nah'): q=ST['mz:'+k]=json.loads(json.dumps(ST['nba:extra'])); q['mz']={a:1 for a in ('drei','ball','nah','euro','step','float','lob','dreh') if a!=k}; q['werte'][k]=93; q['phase']='mz'
+    for n,wz in (('aktion',{'nah':60}),('aktionen',{'nah':64,'ball':64,'mid':68})): q=ST['mz:'+n]=json.loads(json.dumps(ST['nba:extra'])); q['mz']={}; q['werte'].update({'nah':50,'ball':50,'mid':50,'drei':50,'pass':50}); q['werte'].update(wz); q['phase']='mz'
 if TR: # seltene Fälle aus häufigen ableiten
     kop=lambda w,neu:ST.__setitem__(neu,json.loads(json.dumps(ST[w]))) or ST[neu]
     k=kop('trade:weg','trade:veto'); v=dict(k['chronik']['saisons'][-1],team=k['liga']['team']); v.pop('von',None); k['chronik']['saisons']=[dict(v) for _ in range(5)]; k['liga']['jahr']=6
