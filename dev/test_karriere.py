@@ -18,6 +18,7 @@ if __name__=='__main__':
     b,pg,errs=open_page(p,412,860,1); nr=0
     def bild(n):
         global nr
+        if n!='neu': worte(pg,n)
         if not D: return
         pg.evaluate("()=>{ const r=__G.B.r.render; __G.B.r.render=()=>{}; for(let i=0;i<90;i++) __G.schritt(1/60); __G.B.r.render=r; __G.schritt(1/60); }"); nr+=1; pg.screenshot(path='%s/%02d_%s.png'%(D,nr,n))
     bild('heim'); pg.click('#kLos'); bild('neu'); pg.fill('#kName','Test'); pg.click('#kOk'); gesehen=set(); abbr=0
@@ -33,11 +34,16 @@ if __name__=='__main__':
             except Exception as x: print('Stand',lies(pg),'Fehler',errs); raise SystemExit(str(x)[:200])
             pg.wait_for_timeout(200); continue
         t=k['phase']+('echo' if k['echo'] else '')+(k['sp'] or '')
-        if t not in gesehen or k['phase']=='szene': bild(t); gesehen.add(t)
+        if t not in gesehen or k['phase']=='szene': bild(t)
+        if t=='saison' and (t not in gesehen or k['nr']==3):
+            pg.click('#kSp'); bild('spieler')
+            for s in ['werte','coach','draft','spiele']: pg.click('[data-s=%s]'%s); bild(s); pg.click('#kW')
+            pg.click('#kW'); pg.click('.wahlT summary'); bild('fokus'); pg.click('#fW button:nth-child(2)'); assert pg.evaluate("KAR.K.training")=='mid'
+        gesehen.add(t)
         if k['phase']=='draft':
             pg.click('#kW'); pg.wait_for_selector('#kW.gross',timeout=60000); bild('draftende'); pg.click('#kW')
         elif pg.query_selector('#kar [data-i]'): pg.click('#kar [data-i="%d"]'%(i%3))
         else: pg.click('#kW')
         pg.wait_for_timeout(30)
-    bild('ende'); e=pg.evaluate("()=>{const K=KAR.K;return [K.spiele.map(s=>s.m+':'+s.gg+' N'+s.note+' '+s.box.pkt+'P'),K.nba,K.coach,K.team,K.milo,KARRIERE.gesamt(K.werte)]}"); print(e)
-    pg.click('#kZu'); bild('heimende'); pg.click('#zuFrei'); bild('frei'); pg.click('#los'); print('frei',pg.evaluate("()=>[__G.state,__G.art,__G.figs.length]")); print('Schritte',i,'Fehler',errs); b.close()
+    bild('ende'); pg.click('#kar .mehr summary'); e=pg.evaluate("()=>{const K=KAR.K;return [K.spiele.map(s=>s.m+':'+s.gg+' N'+s.note+' '+s.box.pkt+'P'),K.nba,K.coach,K.team,K.milo,KARRIERE.gesamt(K.werte)]}"); print(e)
+    pg.click('#kZu'); bild('heimende'); pg.click('#zuFrei'); bild('frei'); pg.click('#zuEin'); bild('einstellungen'); pg.click('#einZu'); pg.click('#zuUb'); bild('ueben'); pg.click('#ubZu'); pg.click('#los'); print('frei',pg.evaluate("()=>[__G.state,__G.art,__G.figs.length]")); print('Schritte',i,'Fehler',errs); b.close()

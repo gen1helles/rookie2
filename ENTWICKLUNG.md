@@ -3,8 +3,9 @@ Bis 0.6 „Rookie 2“. Repo, Webadresse und Speicherschlüssel heißen weiter r
 Basketball fürs Handy (Hochformat, Android). Vorbilder: New Star Soccer (Karriere), NBA 2K (Shot-Meter), Sprössling (Joystick).
 Artifact „Rookie 2: Freiplatz“: https://claude.ai/artifact/C5nJLnTnkmKnosQZP1rNZN (öffentlich geteilt: keine privaten Notizen darin ablegen)
 
-## Stand: Prototyp 0.9.2 (22.12.2026)
-Neu in 0.9.2: **drei Spielstände** im Hauptmenü (Lukas will NBA und College nebeneinander testen).
+## Stand: Prototyp 0.9.3 (22.12.2026)
+Neu in 0.9.3: **aufgeräumte Oberfläche** auf allen Bildschirmen, Regeln unter „Texte und Bildschirme“. Nur Anzeige, keine Spielregel geändert.
+0.9.2: drei Spielstände im Hauptmenü.
 0.9.1: **Verträge mit Verhandlung, Gehalt, Betreuer, Wohnungen, Autos, Schuhe, geförderte Rookies, Zuhause als Hauptbildschirm.** Beschreibung unter „Verträge, Geld, Zuhause“. Stände seit 0.7 laufen weiter (`FORMAT` bleibt 3): Das Gehalt aller bisherigen Saisons wird nachgezahlt und darf einmal sofort verteilt werden.
 0.9.0: Beziehungen, Coach-Auftrag, Interviews, Sponsoren. 0.8.2: Werfen schwerer, Spielzüge der Gegner, weniger Text, Bewertung 1 bis 10. 0.8.1: Szenen ohne Ball. 0.8: NBA. 0.7: College, installierbare App, Name „Rookie: Legacy“ (kurz „Rookie“, Lukas will die „2“ nicht mehr).
 
@@ -48,9 +49,15 @@ Seit 22.12.2026 online über GitHub Pages: https://gen1helles.github.io/rookie2/
 - Das eigene Team spielt die Züge, wenn es Lukas übersieht. In 45 % der Szenen ohne Ball kommt der Ball erst mit einem Pass zum Ballführer.
 - Noch möglich: eigene Vorlieben je Team über `tm.spiel` (Gewichte der Züge).
 
-## Texte und Bildschirme (Entscheidung Lukas, 22.12.2026)
-- Pro Bildschirm eine Hauptaussage und ein Hauptknopf, alles andere hinter „Mehr“. Anzahl der Angriffe nie ankündigen (die Tafel zeigt die Restzeit). Coach-Sprüche höchstens alle 3 Spiele (`sagt`). Nach dem Spiel höchstens ein Lob und eine Kritik, ohne Zahlen (`LOB`, `KRITIK`).
-- „Dein Fokus heute“ statt Training, in der NBA einmal vor der Saison (`L.fokus`). College 2 × 20 Minuten, NBA 4 × 12.
+## Texte und Bildschirme (Auftrag Lukas, 22.12.2026, gilt vor allen anderen Aufträgen)
+- **Grenzen je Bildschirm:** 1 Hauptaussage, höchstens 3 Infos, 1 Hauptknopf, höchstens 20 Wörter (ohne Dialoge, Tabellen, Listen, Einheiten). Zahl, Balken oder Symbol statt Satz. Keine Erklärtexte. Neue Info nur, wenn eine andere wegfällt.
+- **Vor jeder Version:** alle Bildschirme als Bild ansehen, in 3 Sekunden verständlich? Die Browser-Tests melden „ZU VIEL TEXT“ (`worte` in dev/seite.py); aufgeklappte Details (`_mehr`) dürfen länger sein.
+- **Details:** `tip(sichtbar, mehr)` in karriere_ui.js macht etwas antippbar (kleiner Pfeil rechts).
+- **Vor dem Spiel:** Gegner, Energie, eine Entscheidung, Tip-Off. Alles zum Nachschauen im Bereich „Spieler“ (`spielerSeite`), dort auch „Hauptmenü“.
+- **Im Spiel:** nur Spielstand und Restzeit. Die Shot Clock erscheint erst ab 4 Sekunden. Kein Ruf „Defense“. Zwischen den Abschnitten Stand und Zeit, der Coach-Auftrag kommt einmal als Sprechblase, danach hinter dem Spielstand. Karten ohne neue Info werden übersprungen.
+- **Nach dem Spiel** (`ergebnis`): Ergebnis, Bewertung, Punkte/Assists/Rebounds, ein Satz oder eine Bestmarke, die 2 stärksten Zuwächse. Coach, Team, Image als Pfeil erst ab 4 Punkten Änderung (`DEUTLICH`).
+- **Nach einem Block:** erst Tabelle (eigener Platz, je 2 Teams darüber und darunter), dann „3 freie Tage“ mit den Entscheidungen.
+- Anzahl der Angriffe nie ankündigen. Coach-Sprüche höchstens alle 3 Spiele (`sagt`). College 2 × 20 Minuten, NBA 4 × 12.
 - Dialoge: eine Sprechblase nach der anderen, je höchstens 2 kurze Sätze, gesprochene Sprache, jede Figur klingt anders, keine Sprüche, die man erklären muss.
 
 ## Karriere (seit 0.7)
@@ -177,7 +184,7 @@ Lukas' Auftrag vom 22.12.2026. Alles in `ohneball.js`, Stellwerte `OB`, Aufstell
    ~~0.8 NBA~~ fertig, Lukas testet.
    ~~0.8.1 Szenen ohne Ball~~, ~~0.8.2 College-Feedback~~ fertig, Lukas testet.
    ~~0.9 Beziehungen, Interviews, Sponsoren~~ fertig, Lukas testet.
-   ~~0.9.1 Verträge, Geld, Stab, Zuhause~~, ~~0.9.2 drei Spielstände~~ fertig, Lukas testet.
+   ~~0.9.1 Verträge, Geld, Stab, Zuhause~~, ~~0.9.2 drei Spielstände~~, ~~0.9.3 aufgeräumte Oberfläche~~ fertig, Lukas testet.
    Danach: 0.10 Extras (Hund bis Privatjet), Karriereende, Trades, Auszeichnungen, Hall of Fame, Markenzeichen ab Wert 90, Varianten der Gegner-Defense.
 7. Vorgemerkt: Nach Defensiv-Rebound oder Steal manchmal direkt weiterspielen (Idee Lukas). Freiplatz: Ball erst hinter die Dreierlinie, dann neuer Angriff. Halle: ab und zu ein Fastbreak in Überzahl.
 8. **1.0 Karriere** (Entscheidungen von Lukas, 22.12.2026):
@@ -190,6 +197,10 @@ Lukas' Auftrag vom 22.12.2026. Alles in `ohneball.js`, Stellwerte `OB`, Aufstell
 Langfristige Ideen von Lukas: eigener Rebound-Wert als Stat; Mitspieler mit eigenen Werten (auch Defense) traden und verpflichten, eigenes Team aufstellen.
 
 ## Offen
+- Fragen zu 0.9.3:
+  1. Merkst du ohne den Ruf „Defense“ sofort, dass du verteidigst?
+  2. Reicht dir die Shot Clock in den letzten 4 Sekunden?
+  3. Fehlt dir vor oder nach dem Spiel eine Zahl, für die du jetzt tippen musst?
 - Zu 0.9.2: Findest du dich im Hauptmenü mit den drei Spielständen sofort zurecht?
 - Fragen an Lukas zu 0.9.1:
   1. Fällt dir die Wahl zwischen den Angeboten schwer, oder ist eines immer klar das beste?
