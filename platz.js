@@ -34,7 +34,8 @@ function legendeNeu(K){ const P=von(K); if(P.legende||!legende(K)) return; P.leg
 
 /* ---------- Das Kind ---------- */
 const alter=K=>K.liga.alter-PW.kind.weg;
-function kind(K){ return K.kind||(K.kind=(()=>{ const nr=[...'23456789'].filter(n=>n!==K.spieler.num), weg=[K.erbe&&K.erbe.name,K.spieler.name]; return {name:pick(N.KINDER.filter(n=>!weg.includes(n))),team:null,look:{skin:pick([0xf0c19a,0xe0aa7d,0xc98658,0x8a5638,0x7d4c31]),hair:pick(['zopf','afro','band','dutt']),hairCol:pick([0x241a1a,0x7a3b20,0xb5532a,0xd9a441]),shoe:pick([0xff5a36,0x1cbcab,0xffd23f]),num:pick(nr)}}; })()); }
+const vergeben=n=>N.MITSPIELER.some(q=>q[0]===n); // am College schon weg
+function kind(K){ return K.kind||(K.kind=(()=>{ const nr=[...'23456789'].filter(n=>n!==K.spieler.num&&!vergeben(n)), weg=[K.erbe&&K.erbe.name,K.spieler.name]; return {name:pick(N.KINDER.filter(n=>!weg.includes(n))),team:null,look:{skin:pick([0xf0c19a,0xe0aa7d,0xc98658,0x8a5638,0x7d4c31]),hair:pick(['zopf','afro','band','dutt']),hairCol:pick([0x241a1a,0x7a3b20,0xb5532a,0xd9a441]),shoe:pick([0xff5a36,0x1cbcab,0xffd23f]),num:pick(nr)}}; })()); }
 const inNba=K=>!!(K.kind&&K.kind.team), nah=(K,team)=>inNba(K)&&K.kind.team===team;
 /* Vor der neuen Saison (r: Stärken der Teams): Mit 20 kommt das Kind in die NBA, zu dir oder in deine Conference. Dann trefft ihr euch sicher. */
 function kindNba(K,a,team,r){ const Q=PW.kind; if(a-Q.weg<Q.nba) return ''; const k=kind(K),c=A.team(team).conf; if(k.team&&(k.team===team||A.team(k.team).conf===c)){ if(k.team===team) r[team]=Math.min(62,r[team]+1); return ''; }
@@ -87,7 +88,7 @@ function naechstes(K){ const T=K.liga.tu; if(T.st!=='ergebnis') return; if(T.gew
 
 /* ---------- Vermächtnis: die nächste Karriere ----------
    Das Kind beginnt am College wie jeder andere, ohne Bonus. Mit kommen nur der Platz und die Erinnerung. sp = Aussehen aus dem Bildschirm „Wer bist du?“ */
-const kindSpieler=K=>{ const k=kind(K); return {name:k.name,num:k.look.num,skin:k.look.skin,hair:k.look.hair,hairCol:k.look.hairCol,shoe:k.look.shoe}; };
+const kindSpieler=K=>{ const k=kind(K),n=k.look.num; return {name:k.name,num:vergeben(n)?[...'2345689'].find(q=>q!==K.spieler.num):n,skin:k.look.skin,hair:k.look.hair,hairCol:k.look.hairCol,shoe:k.look.shoe}; };
 const STATUE=['unsterblich','hof','platz'], denkmal=E=>({art:STATUE.includes(E.art)?'statue':'wand',name:E.name,look:E.look,jersey:E.jersey,shorts:E.shorts,numCol:E.numCol});
 const erinnerung=K=>{ const t=A.team(K.ende.team),s=K.spieler; return {id:K.id,name:s.name,look:{skin:s.skin,hair:s.hair,hairCol:s.hairCol,shoe:s.shoe,num:s.num},art:K.ende.art,punkte:K.ende.punkte,jersey:t.jersey,shorts:t.shorts,numCol:t.num}; };
 function erbe(K,sp){ const Q=X.neu(sp),P=von(K); Q.erbe=erinnerung(K); Q.platz=null; Object.assign(von(Q),{stufe:P.stufe,boden:P.boden&&{nr:String(K.spieler.num),...P.boden},name:P.name}); return Q; }
