@@ -50,11 +50,16 @@ const NBA=[
  ['Oklahoma City Blunder',0x2b93d6,'OKC',0xf07a24,'#ffffff','W','pick','Mark Dagnoh',['Shy Gilgamesch-Alexander','g',10,'2',0x8a5638,'zopf']]];
 /* Zweiter Star neben dem ersten, nur für Texte und die Topscorer */
 const DUO={LAL:['LeBaron Jones',8]};
+/* Sponsoren: Name, Klasse 1..3 (kleine Firma bis Weltmarke), Bedingung (BED in umfeld.js), Satz zum Angebot */
+const SPONSOREN=[
+ ['Pizza Paolo',1,'pkt','Du machst die Punkte, ich mach die Pizza.'],['Matratzen Mike',1,'fit','Wer gut schläft, ist immer dabei.'],['Autohaus Rostig',1,'drei','Für jeden Dreier hupen wir.'],['Burger Prinz',1,'dunk','Wir wollen dich fliegen sehen!'],['Zahnarzt Dr. Weiß',1,'image','Unser Gesicht muss beliebt sein.'],['Brumm Kopfhörer',1,'a','Wer gut zuhört, passt auch gut.'],
+ ['Gaterade',2,'pkt','Unser Star muss Punkte machen. Viele Punkte.'],['Weeties',2,'a','Das Frühstück für Teamspieler.'],['Beets',2,'image','Wir arbeiten nur mit Leuten, die alle mögen.'],['Pumba',2,'dunk','Zeig den Leuten, wie hoch unsere Schuhe fliegen.'],['Staatsfarm',2,'fit','Wir sind eine Versicherung. Verletz dich bitte nicht.'],['Under Amour',2,'drei','Unser Spot zeigt nur Dreier. Also triff sie.'],
+ ['Nikey',3,'pkt','Wir nehmen nur Scorer.'],['Red Bulle',3,'dunk','Wir verleihen dir Hörner. Du musst nur springen.'],['Äppel',3,'image','Dein Bild kommt in jeden Laden der Welt. Benimm dich.'],['Rollix',3,'drei','Genau. Teuer. So wie deine Dreier.'],['Abidas',3,'a','Drei Streifen, viele Pässe.'],['Koka-Kohla',3,'fit','Du bist in jedem Werbeblock. Also bitte auch in jedem Spiel.']];
 /* Kabinennachbar im ersten Jahr */
 const GUS='Gus Pfister';
 /* Andere Talente der Draft Night */
 const VOR=['Andre','Tyrell','Kofi','Darius','Emeka','Isaiah','Viktor','Theo','Dario','Marcus','Jamal','Pavel','Quincy','Leon','Omar','Terrence','Nico','Cedric','Hugo','Malik','Bogdan','Curtis','Elias','Rashad','Sven','Dwight'];
 const NACH=['Airball','Halfcourt','Timeout','Crossmann','Buckets','Overtime','Bankshot','Tipoff','Benchley','Rimsby','Backdoor','Traveller','Swishkowski','Dribblanovic','Alleyoop','Pumpfake','Hookshot','Jumpman-Meier','Pickett-Roll','Sixthman','Boxout','Freethrow','Fastbreak','Zonenberg','Layupsen','Stealwell'];
-G.NAMEN={COLLEGES,TEAM,COACH,REPORTER,RIVALE,MITSPIELER,NBA,DUO,GUS,VOR,NACH};
+G.NAMEN={COLLEGES,TEAM,COACH,REPORTER,RIVALE,MITSPIELER,NBA,DUO,SPONSOREN,GUS,VOR,NACH};
 if(typeof module!=='undefined') module.exports=G.NAMEN;
 })(typeof window!=='undefined'?window:globalThis);

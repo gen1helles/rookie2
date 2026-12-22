@@ -80,9 +80,9 @@ function saison(){
 
 /* ---------- Im Spiel ---------- */
 function spiel(){ const S=K.spiel; if(S.phase==='abEnde'){ SPIEL.pauseFeld(); R.abschnitt(K); sichern(); return weiter(); } if(S.phase==='feld'){ kar.hidden=true; $('heim').hidden=true; SPIEL.karriere(); return; }
- if(!SPIEL.pausiert) SPIEL.pauseFeld(); const c=S.karte,q=geg(),t=[c.text,!S.aus&&S.box.f>3?'Du hast vier Fouls. Beim nächsten bist du raus.':''].filter(Boolean).join(' ');
+ if(!SPIEL.pausiert) SPIEL.pauseFeld(); const c=S.karte,q=geg(),auf=R.um.aufStand(S),t=[c.text,!S.aus&&S.box.f>3?'Du hast vier Fouls. Beim nächsten bist du raus.':''].filter(Boolean).join(' ');
  zeige((S.top?`<span class="chip">${K.liga.po?S.top+', Spiel '+(K.liga.po.ich.s+K.liga.po.ich.n+1):'Topspiel: '+S.top}</span>`:'')+`<h2>${c.titel}</h2><div class="stand"><span>${R.ich(K).name}</span><b>${S.m}:${S.g}</b><span>${q.name}</span></div>`
-  +(S.aus?'':`<p class="unter mitte">${R.uhr(S)}</p>`)+(t?`<p class="mitte">${t}</p>`:'')+(c.spruch?zeile([K.liga?R.nba.team(K.liga.team).coach:N.COACH,c.spruch.replace(/[„“]/g,'')]):'')+G(S.aus?'Zum Spielbericht':'Aufs Feld','kW'),1);
+  +(S.aus?'':`<p class="unter mitte">${R.uhr(S)}</p>`)+(t?`<p class="mitte">${t}</p>`:'')+(auf&&!S.aus&&S.ab?`<p class="unter mitte">Auftrag: ${auf.text}</p>`:'')+(c.spruch?zeile([K.liga?R.nba.team(K.liga.team).coach:N.COACH,c.spruch.replace(/[„“]/g,'')]):'')+G(S.aus?'Zum Spielbericht':'Aufs Feld','kW'),1);
  klick('kW',()=>{ R.los(K); sichern(); weiter(); }); }
 const KARUI={ params(){ const o=K.spiel&&K.spiel.ob,p=R.params(K); if(K.spiel&&K.spiel.ob!==o) sichern(); return p; }, team:gegTrikot, get S(){ return K&&K.spiel; }, get K(){ return K; }, held:()=>K&&K.spieler, koepfe:()=>!K||K.phase!=='spiel'?{A:{},B:{}}:K.liga?R.nba.koepfe(K):{A:{},B:R.plan(K).g==='dook'?{0:N.RIVALE.look}:{}}, trikot:()=>K&&K.liga?R.nba.team(K.liga.team):null,
  live(s){ if(R.live(K,s)) sichern(); }, ereignis(e,s){ if(R.ereignis(K,e,s)){ sichern(); SPIEL.tafel(); } }, weiter(){ if(K.spiel.phase==='feld') SPIEL.angriff(); else weiter(); },

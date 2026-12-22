@@ -6,7 +6,7 @@ Lies zuerst ENTWICKLUNG.md. Mehr ist zum Einstieg nicht nötig.
 - Kein Pay-to-Win, kein Grind, keine neuen Features ungefragt. Erst Kern, dann Karriere.
 - Oberfläche deutsch, englisch nur gängige Basketballbegriffe (Sprachregel in ENTWICKLUNG.md).
 - Versionsnummer (`version.js`) immer sichtbar und bei jeder Version erhöhen, sonst bekommen installierte Apps die Änderung nicht. Vor dem Hochladen `node dev/pruefe.js`.
-- `story.js` und `story_nba.js` enthalten Spoiler: Lukas will überrascht werden, Wendungen nirgends verraten.
+- `story.js`, `story_nba.js` und `interviews.js` enthalten Spoiler: Lukas will überrascht werden, Wendungen nirgends verraten.
 - Was man sieht, muss zum Ergebnis passen (Meter, Block, Treffer).
 - Nach jeder Änderung ENTWICKLUNG.md aktualisieren (Stand, Feedback, Offen).
 
@@ -39,6 +39,7 @@ Lies zuerst ENTWICKLUNG.md. Mehr ist zum Einstieg nicht nötig.
 | `namen.js`, `story.js` | Namen und Szenen der Karriere (Spoiler) |
 | `karriere.js` | Regeln der Karriere ohne Grafik: Spielstand, Hochrechnung, Note, Wachstum, Draft |
 | `nba.js`, `story_nba.js` | NBA ohne Grafik: Liga, Playoffs, Energie, Zuwachs, Chronik, Stellwerte `LW`; Szenen (Spoiler) |
+| `umfeld.js`, `interviews.js` | Beziehungen, Coach-Auftrag, Sponsoren, Versprechen ohne Grafik, Stellwerte `UM`; Fragen der Interviews (Spoiler) |
 | `nba_ui.js` | Bildschirme der NBA |
 | `karriere_ui.js` | Bildschirme der Karriere, Speichern (`rookie2_karriere`) |
 | `app.js`, `sw.js` | Installieren, Offline-Betrieb, Updates |
