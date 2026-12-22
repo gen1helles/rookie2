@@ -20,8 +20,8 @@ addEventListener('storage',e=>{ const i=KEYS.indexOf(e.key); if(e.key===null||i=
 const HAUT=[0xf0c19a,0xe0aa7d,0xc98658,0x8a5638,0x7d4c31], HAAR=[0x241a1a,0x7a3b20,0xb5532a,0xd9a441], SCHUH=[0xff5a36,0xffffff,0x1cbcab,0xffd23f], FRISUR=[['band','Stirnband'],['zopf','Zopf'],['afro','Afro'],['iro','Iro'],['dutt','Dutt'],['glatze','Glatze']];
 const G=(t,id,k='gross')=>`<button class="${k}" id="${id}">${t}</button>`, klick=(id,f)=>{ $(id).onclick=()=>{ Ton.init(); Ton.klick(); f(); }; };
 /* haus: Zeichnung über dem Blatt (zuhause.js), sonst sieht man den Platz */
-const hausZu=()=>{ $('haus').hidden=true; };
-const zeige=(html,klein,haus)=>{ clearTimeout(uhrId); const hz=$('haus'); hz.hidden=!haus; if(haus&&hz.stand!==haus){ hz.stand=haus; $('hausB').innerHTML=haus; } for(const i of['heim','start','ein','stats','fazit']) $(i).hidden=true; kar.innerHTML=html; kar.classList.toggle('klein',!!klein); kar.hidden=false; kar.scrollTop=0; };
+const hausZu=()=>{ $('haus').hidden=$('ecke').hidden=true; };
+const zeige=(html,klein,haus)=>{ clearTimeout(uhrId); const hz=$('haus'); hz.hidden=!haus; $('hausK').hidden=BILDER.ist(haus); if(haus&&hz.stand!==haus){ hz.stand=haus; $('hausB').innerHTML=haus; } for(const i of['heim','start','ein','stats','fazit']) $(i).hidden=true; kar.innerHTML=html; kar.classList.toggle('klein',!!klein); kar.hidden=false; kar.scrollTop=0; $('ecke').hidden=!K; };
 const stand=q=>(q.m>q.gg?'S ':'N ')+q.m+':'+q.gg+(q.ot?' OT':''), pickT=p=>p?'Pick '+p:'nicht gelistet', bilanz=(k=K)=>{ const s=R.siege(k); return s+'–'+(k.spiele.length-s); };
 const col=c=>N.COLLEGES[c]||R.nba.team(c), geg=()=>R.gegner(R.plan(K));
 /* Trikot des Gegners: Sind sich die Farben zu ähnlich, spielt er in Weiß oder Dunkel */
@@ -29,7 +29,7 @@ const fern=(a,b)=>Math.hypot((a>>16)-(b>>16),(a>>8&255)-(b>>8&255),(a&255)-(b&25
 function gegTrikot(){ const t=geg(); if(!K.liga) return t; const m=R.ich(K); if(fern(t.jersey,m.jersey)>120) return t; const hell=fern(0xf2f4ff,m.jersey)>150; return {...t,jersey:hell?0xf2f4ff:0x26242e,shorts:hell?t.jersey:t.shorts,num:hell?'#26242e':'#ffffff'}; }
 
 /* ---------- Hauptmenü ---------- */
-function heim(){ SPIEL.menue(); hausZu(); kar.hidden=true; $('start').hidden=true; $('heim').hidden=false; weg=false; karten(); }
+function heim(){ clearTimeout(uhrId); SPIEL.menue(); hausZu(); kar.hidden=true; $('start').hidden=true; $('heim').hidden=false; weg=false; karten(); }
 const wo=k=>k.liga?NBAUI.kurz(k):k.phase==='ende'?k.nba.team:'College · '+Math.min(k.nr+1,R.SPIELE)+'/'+R.SPIELE;
 /* Die drei Spielstände: Antippen wählt, der große Knopf spielt. Vor der allerersten Karriere bleiben sie weg. */
 function karten(){ const b=$('kLos'),k=$('kKarte'),leer=!PL.some(p=>p.K||p.sperre); b.hidden=!!sperre||weg; b.disabled=false; b.textContent=!K?'Karriere starten':K.phase==='ende'?'Weiter in die NBA':'Karriere fortsetzen';
@@ -41,9 +41,13 @@ function karten(){ const b=$('kLos'),k=$('kKarte'),leer=!PL.some(p=>p.K||p.sperr
  for(const q of k.querySelectorAll('[data-p]')) q.onclick=()=>{ Ton.init(); Ton.klick(); const i=+q.dataset.p; if(i!==platz){ waehle(i); heim(); } else if(weg){ weg=false; karten(); } };
  if($('kWeg')) klick('kWeg',()=>{ weg=true; karten(); }); if(weg){ klick('kNein',()=>{ weg=false; karten(); }); klick('kJa',loesche); } }
 /* Der gelöschte Stand kommt ins Archiv (die letzten 5), im Spiel ist er weg */
-function loesche(){ try{ localStorage.removeItem(KEYS[platz]); const a=JSON.parse(lies(ALT)||'[]'); a.unshift(K); localStorage.setItem(ALT,JSON.stringify(a.slice(0,5))); }catch(e){} PL[platz].K=null; waehle(platz); heim(); }
+const archiv=()=>{ try{ const a=JSON.parse(lies(ALT)||'[]'); a.unshift(K); localStorage.setItem(ALT,JSON.stringify(a.slice(0,5))); }catch(e){} };
+function loesche(){ archiv(); try{ localStorage.removeItem(KEYS[platz]); }catch(e){} PL[platz].K=null; waehle(platz); heim(); }
 const COLLEGE={szene,saison,bericht,draft,ende,spiel};
-function weiter(){ hinweis=''; if(!K){ erstellen(); return; } if(K.phase!=='spiel'&&K.phase!=='bericht') SPIEL.raus(); if(K.liga&&NBAUI[K.phase]) NBAUI[K.phase](K); else COLLEGE[K.phase](); }
+/* Einmal nach dem Update auf 0.9.4: Wer mitten in einer NBA-Saison steckt, darf sie neu beginnen. Der alte Stand kommt ins Archiv. */
+function neustart(){ const L=K.liga,n=Math.floor(R.gesamt(K.werte)); zeige(`<h2>Saison neu starten?</h2><div class="stand plus"><b>${n-K.schub}</b><u class="pf"></u><b>${n}</b></div><p class="mitte">Dein Gesamtwert steigt so oder so</p>`+G('Weiterspielen','kW')+G('Saison neu starten','kN','leise'),0,ZUHAUSE.bild(K));
+ klick('kW',()=>{ delete K.neustart; sichern(); weiter(); }); klick('kN',()=>{ archiv(); R.nba.neustart(K); NBAUI.leer(); sichern(); weiter(); }); }
+function weiter(){ hinweis=''; if(!K){ erstellen(); return; } if(K.neustart){ SPIEL.raus(); neustart(); return; } if(K.phase!=='spiel'&&K.phase!=='bericht') SPIEL.raus(); if(K.liga&&NBAUI[K.phase]) NBAUI[K.phase](K); else COLLEGE[K.phase](); }
 
 /* ---------- Spieler erstellen ---------- */
 function erstellen(){
@@ -61,12 +65,12 @@ function erstellen(){
 /* ---------- Szenen und Interviews ---------- */
 /* Eine Zeile nach der anderen, wie in einem Chat. Erst bei der letzten kommen die Antworten, kurz gesperrt, damit niemand aus Versehen wählt. */
 const zeile=(z,vor)=>Array.isArray(z)?`<div class="blase${z[0]==='Du'?' ich':''}">${Array.isArray(vor)&&vor[0]===z[0]?'':'<b>'+z[0]+'</b>'}${z[1]}</div>`:`<p>${z}</p>`;
-function rede(wer,L,schluss,dann){ L=[].concat(L); let i=0; zeige(`<div class="rede"><div class="wer">${wer}</div><div id="rL"></div></div><div id="rS"></div>`,1);
+function rede(wer,L,schluss,dann,id){ L=[].concat(L); let i=0; zeige(`<div class="rede"><div class="wer">${wer}</div><div id="rL"></div></div><div id="rS"></div>`,1,BILDER.szene(K,id));
  const los=()=>{ $('rL').insertAdjacentHTML('beforeend',zeile(L[i],L[i-1])); const ende=++i>=L.length; $('rS').innerHTML=ende?schluss:G('Weiter','kW'); if(ende) dann(); else klick('kW',los); kar.scrollTop=kar.scrollHeight; }; los(); }
 function szene(){
- if(K.echo){ const e=K.echo; rede(e.wer,e.text,`<div class="folgen">${e.folgen.map(f=>`<span class="${f[1]<0?'minus':''}">${f[0]} ${f[1]>0?'+':'−'}${Math.abs(f[1])}</span>`).join('')}</div>`+G('Weiter','kW'),()=>klick('kW',()=>{ R.weiter(K); sichern(); weiter(); })); return; }
+ if(K.echo){ const e=K.echo; rede(e.wer,e.text,`<div class="folgen">${e.folgen.map(f=>`<span class="${f[1]<0?'minus':''}">${f[0]} ${f[1]>0?'+':'−'}${Math.abs(f[1])}</span>`).join('')}</div>`+G('Weiter','kW'),()=>klick('kW',()=>{ R.weiter(K); sichern(); weiter(); }),e.id); return; }
  const s=R.szene(K), nimm=i=>{ R.antwort(K,i); sichern(); weiter(); };
- rede(s.wer,s.text,s.wahl?'<div class="wahlk ich">'+s.wahl.map((t,i)=>`<button data-i="${i}">${t}</button>`).join('')+'</div>':G('Weiter','kW'),()=>{ const ab=Date.now()+(window.__test?0:350); if(s.wahl) for(const b of kar.querySelectorAll('[data-i]')) b.onclick=()=>{ if(Date.now()<ab) return; Ton.init(); Ton.klick(); nimm(+b.dataset.i); }; else klick('kW',()=>nimm(0)); });
+ rede(s.wer,s.text,s.wahl?'<div class="wahlk ich">'+s.wahl.map((t,i)=>`<button data-i="${i}">${t}</button>`).join('')+'</div>':G('Weiter','kW'),()=>{ const ab=Date.now()+(window.__test?0:350); if(s.wahl) for(const b of kar.querySelectorAll('[data-i]')) b.onclick=()=>{ if(Date.now()<ab) return; Ton.init(); Ton.klick(); nimm(+b.dataset.i); }; else klick('kW',()=>nimm(0)); },K.szenen[0]);
 }
 
 /* ---------- Saison ---------- */
@@ -83,10 +87,12 @@ const fokusKlick=nimm=>{ $('fW').onclick=e=>{ const b=e.target.closest('button')
 const wertN=k=>R.WERTE.find(q=>q[0]===k)[1];
 const werteTafel=()=>'<div class="werte">'+kacheln('',(k,t)=>{ const d=K.werte[k]-(K.start[k]==null?K.werte[k]:K.start[k]); return `<div><b>${Math.floor(K.werte[k])}</b>${t}${Math.abs(d)>=.05?`<small class="${d<0?'ab':''}">${d<0?'−':'+'}${punkt(Math.abs(d))}</small>`:''}</div>`; })+'</div>';
 /* Bereich „Spieler“: L = Kacheln [Kennung, Anzeige, Name, Seite] */
-function spielerSeite(team,L){ zeige(`<div class="kopf"><div><h2>${esc(K.spieler.name)}</h2><p>${team}</p></div></div><div class="felder">${L.map(z=>`<button data-s="${z[0]}"><b>${z[1]}</b>${z[2]}</button>`).join('')}</div>`+G('Zurück','kW')+G('Hauptmenü','kZu','leise'));
- for(const b of kar.querySelectorAll('[data-s]')) b.onclick=()=>{ Ton.init(); Ton.klick(); L.find(z=>z[0]===b.dataset.s)[3](); }; klick('kW',weiter); klick('kZu',heim); }
+function spielerSeite(team,L){ zeige(`<div class="kopf"><div><h2>${esc(K.spieler.name)}</h2><p>${team}</p></div></div><div class="felder">${L.map(z=>`<button data-s="${z[0]}"><b>${z[1]}</b>${z[2]}</button>`).join('')}</div>`+G('Zurück','kW'),0,hintergrund());
+ for(const b of kar.querySelectorAll('[data-s]')) b.onclick=()=>{ Ton.init(); Ton.klick(); L.find(z=>z[0]===b.dataset.s)[3](); }; klick('kW',weiter); }
 /* Eine Seite daraus, zurück geht es zum Bereich */
-const seite=(html,zu)=>{ zeige(html+G('Zurück','kW')); klick('kW',zu); };
+const seite=(html,zu)=>{ zeige(html+G('Zurück','kW'),0,hintergrund()); klick('kW',zu); };
+/* Unterseiten behalten das Bild, das gerade zu sehen ist */
+const hintergrund=()=>$('haus').hidden?'':$('haus').stand;
 /* Nach dem Spiel. W = Änderungen [Name, Betrag], gezeigt wird nur, was sich deutlich ändert */
 const DEUTLICH=4;
 function ergebnis(b,W,mehr){ const neu=b.neu||[], [g,s]=[b.gut,b.schlecht].map(t=>[].concat(t||[])[0]), satz=neu.length?'':b.hinweis?'Du bist wieder fit.':b.note>=6?g||s:s||g, plus=[...b.plus].sort((x,y)=>y[2]-y[1]-x[2]+x[1]).slice(0,2).filter(q=>q[2]-q[1]>=.05), w=W.filter(q=>Math.abs(q[1])>=DEUTLICH), x=b.box;
@@ -96,7 +102,7 @@ function ergebnis(b,W,mehr){ const neu=b.neu||[], [g,s]=[b.gut,b.schlecht].map(t
 function saison(){
  const p=R.plan(K),c=col(p.g);
  zeige(`<p class="unter lauf">Spiel ${K.nr+1}/${R.SPIELE}</p>`+tip(`<div class="karte" style="border-color:${hex(c.jersey)}"><b>${c.name}</b>${p.g==='dook'?`<span>Dein Mann: ${N.RIVALE.kurz}</span>`:''}</div>`,c.text)
-  +tip(`<div class="karte" style="border-color:var(--tuerkis)"><b>${wertN(K.training)}<i>${Math.floor(K.werte[K.training])}</i></b><span>Dein Fokus</span></div>`,fokusWahl(K.training),'wahlT')+G('Tip-Off','kW')+G('Spieler','kSp','leise'));
+  +tip(`<div class="karte" style="border-color:var(--tuerkis)"><b>${wertN(K.training)}<i>${Math.floor(K.werte[K.training])}</i></b><span>Dein Fokus</span></div>`,fokusWahl(K.training),'wahlT')+G('Tip-Off','kW')+G('Spieler','kSp','leise'),0,BILDER.bild('campus',K));
  fokusKlick(k=>{ K.training=k; sichern(); saison(); }); klick('kW',()=>{ R.start(K); sichern(); weiter(); }); klick('kSp',spieler);
 }
 function spieler(){ const pr=R.prognose(K),mp=R.miloPick(K),wo=v=>v?100-(v-1)/59*100:0;
@@ -116,7 +122,7 @@ function spiel(){ const S=K.spiel; if(S.phase==='abEnde'){ SPIEL.pauseFeld(); R.
 const KARUI={ params(){ const o=K.spiel&&K.spiel.ob,p=R.params(K); if(K.spiel&&K.spiel.ob!==o) sichern(); return p; }, team:gegTrikot, get S(){ return K&&K.spiel; }, get K(){ return K; }, held:()=>K&&K.spieler, koepfe:()=>!K||K.phase!=='spiel'?{A:{},B:{}}:K.liga?R.nba.koepfe(K):{A:{},B:R.plan(K).g==='dook'?{0:N.RIVALE.look}:{}}, trikot:()=>K&&K.liga?R.nba.team(K.liga.team):null,
  live(s){ if(R.live(K,s)) sichern(); }, ereignis(e,s){ if(R.ereignis(K,e,s)){ sichern(); SPIEL.tafel(); } }, weiter(){ if(K.spiel.phase==='feld') SPIEL.angriff(); else weiter(); },
  tafel(){ const S=K.spiel; return {pkt:S.m+':'+S.g,name:'Du : '+geg().kurz,ang:R.uhrKurz(S)}; },
- weg(){ hinweis=R.verloren(K); sichern(); heim(); }, heim, weiterMenue:weiter, get offen(){ return !!(K&&K.spiel&&K.spiel.offen); } };
+ weg(){ hinweis=R.verloren(K); sichern(); heim(); }, heim, zurueck:weiter, weiterMenue:weiter, get offen(){ return !!(K&&K.spiel&&K.spiel.offen); } };
 window.KAR=KARUI;
 
 /* ---------- Spielbericht ---------- */
@@ -126,7 +132,7 @@ function bericht(){ const b=K.bericht;
 
 /* ---------- Draft Night ---------- */
 function draft(){
- const d=K.draft,L=d.liste; let i=0; zeige('<h2>Draft Night</h2><p class="unter" id="dT">Runde 1</p><div class="picks" id="dL"></div>'+G('Schneller','kW','leise')); let schnell=0;
+ const d=K.draft,L=d.liste; let i=0; zeige('<h2>Draft Night</h2><p class="unter" id="dT">Runde 1</p><div class="picks" id="dL"></div>'+G('Schneller','kW','leise'),0,BILDER.bild('draft',K)); let schnell=0;
  const zeile=q=>`<div class="${q.ich?'ich':q.milo?'milo':''}"><b>${q.n}</b><i style="background:${hex(q.f)}"></i><span>${q.ich?esc(K.spieler.name):q.wer}<small>${q.t}, ${q.ich?'Millbrook':q.von}</small></span></div>`;
  const naechster=()=>{ if(i>=L.length){ fertig(); return; } const q=L[i++]; $('dL').insertAdjacentHTML('beforeend',zeile(q)); while($('dL').children.length>14) $('dL').firstChild.remove(); $('dT').textContent=(q.n>30?'Runde 2':'Runde 1');
   let t=schnell?90:q.n<4?800:420; if(q.ich||q.milo){ Ton.jubel(q.ich?1.4:.6); if(q.ich){ Ton.perfekt(); SPIEL.rufe('Pick '+q.n+'!',q.t,'#ffd23f'); } t=2400; } else Ton.klick(); const v=L[i]; if(v&&(v.ich||v.milo)&&!(q.ich||q.milo)) t=Math.max(t,1500); uhrId=setTimeout(naechster,t); };
@@ -136,12 +142,13 @@ function draft(){
 function ende(){
  const n=K.nba,s=K.spiele,d=k=>(s.reduce((a,q)=>a+q.box[k],0)/s.length).toFixed(1).replace('.',',');
  zeige(`<h2>${esc(K.spieler.name)}</h2>`+tip(`<div class="karte" style="border-color:${hex(n.farbe)}"><b>${n.team}<i>${n.pick?'Pick '+n.pick:'ungedraftet'}</i></b></div>`,`Rolle: ${n.rolle}. ${N.RIVALE.name}: ${n.milo}.`)+zahlen([[d('pkt'),'Punkte'],[d('a'),'Assists'],[d('r'),'Rebounds']])
-  +G('In die NBA','kW')+`<details class="mehr"><summary>Details</summary>${zahlen([[bilanz(),'Bilanz'],[R.NOTE(R.schnitt(K)),'Bewertung'],[Math.floor(R.gesamt(K.werte)),'Gesamt']])}<h3>Werte</h3>${werteTafel()}${G('Hauptmenü','kZu','leise')}</details>`);
- klick('kW',()=>{ R.nba.antritt(K); sichern(); weiter(); }); klick('kZu',heim);
+  +G('In die NBA','kW')+`<details class="mehr"><summary>Details</summary>${zahlen([[bilanz(),'Bilanz'],[R.NOTE(R.schnitt(K)),'Bewertung'],[Math.floor(R.gesamt(K.werte)),'Gesamt']])}<h3>Werte</h3>${werteTafel()}</details>`,0,BILDER.bild('draft',K));
+ klick('kW',()=>{ R.nba.antritt(K); sichern(); weiter(); });
 }
-window.KARH={tip,pfeil,punkt,zahlen,tabs,tabKlick,fokusWahl,fokusKlick,wertN,werteTafel,spielerSeite,seite,ergebnis,zeige,G,klick,esc,hex,kar,weiter,sichern};
+window.KARH={tip,pfeil,punkt,zahlen,tabs,tabKlick,fokusWahl,fokusKlick,wertN,werteTafel,seite,hintergrund,ergebnis,zeige,G,klick,esc,hex,kar,weiter,sichern};
 // Das Haus endet dort, wo das Blatt beginnt
 const hausMass=()=>{ $('haus').style.bottom=Math.max(0,innerHeight-kar.getBoundingClientRect().top-28)+'px'; }; new ResizeObserver(hausMass).observe(kar); addEventListener('resize',hausMass);
 $('hausK').onclick=()=>{ if(!K||!K.liga||K.kasse||K.sommer) return; Ton.init(); Ton.klick(); NBAUI.seiteZuhause(K); };
+$('eHeim').onclick=()=>{ Ton.init(); Ton.klick(); heim(); }; $('eEin').onclick=()=>{ Ton.init(); Ton.klick(); hausZu(); SPIEL.einstellungen(); };
 $('kLos').onclick=()=>{ Ton.init(); Ton.klick(); weiter(); };
 }

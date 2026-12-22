@@ -38,16 +38,23 @@ with sync_playwright() as p:
             else: pg.click('#kW')
             pg.wait_for_timeout(30)
         print('nach zwei Spielen',ph(),pg.evaluate("[KAR.K.liga.spiele,KAR.K.liga.en,KAR.K.coach]"))
-        pg.click('#kSp'); bild('spieler')
-        for k in ['werte','stat','tab','bez','spons','vertrag','chronik','haus']:
-            pg.click('[data-s=%s]'%k); bild(k)
+        for k in ['tab','rang','stat','bez','spons','vertrag','chronik','haus']:
+            pg.click('[data-s=%s]'%k); bild(k,grenze=99 if k=='stat' else 20)
             for i in range(1,pg.evaluate("document.querySelectorAll('#kTabs button').length")): pg.click('#kTabs button:nth-child(%d)'%(i+1)); bild(k+str(i))
-            pg.click('#kW'); assert pg.query_selector('.felder'),k
-        pg.click('#kW')
+            if k=='rang': pg.click('.rang button:not(.ich)'); bild('vergleich'); pg.click('#kW'); assert pg.query_selector('.rang')
+            if k!='stat': pg.click('#kW'); assert pg.query_selector('.dreier' if k in('tab','rang') else '.felder'),k
+        pg.click('#kW'); assert pg.query_selector('.dreier')
+        # Symbole oben rechts: Einstellungen und zurück, Hauptmenü und zurück
+        pg.click('#eEin'); bild('einstellungen'); assert pg.query_selector('#ecke[hidden]'); pg.click('#einZu'); assert pg.query_selector('.dreier'); pg.click('#eHeim'); assert not pg.query_selector('#heim[hidden]'); pg.click('#kLos'); assert pg.query_selector('.dreier')
+        # Stand von vor 0.9.4: Werte steigen, Saison darf einmal neu beginnen
+        K=pg.evaluate('KAR.K'); alt=json.loads(json.dumps(K)); alt.pop('schub'); alt['liga'].pop('lg'); alt['liga']['sc']={k:v[:2] for k,v in alt['liga']['sc'].items() if len(k)==3}; g=K['werte']['mid']
+        for w in (0,1):
+            lade(alt); bild('neustart'); assert pg.evaluate('KAR.K.werte.mid')==g+K['schub']; pg.click('#kN' if w else '#kW'); L=pg.evaluate('KAR.K.liga'); assert L['nr']==(0 if w else K['liga']['nr']) and not pg.evaluate('KAR.K.neustart||0'),L['nr']; pg.goto(pg.url); pg.wait_for_function('window.__G'); pg.click('#kLos'); assert not pg.query_selector('#kN'); bild('danach%d'%w)
+        assert len(json.loads(pg.evaluate("localStorage.rookie2_karriere_alt")))==1
     assert len(ST)==len([w for w in W.split(',') if w]),('Stand fehlt',W,list(ST))
     for w,K in ST.items():
         lade(K); assert ph()[0]==w.split(':')[0],(w,ph()); bild(w); pg.evaluate(AUF); bild(w+'_mehr',True); t=pg.inner_text('#kar'); assert 'undefined' not in t and 'NaN' not in t,(w,t)
-        if w=='nba:sponsoren': pg.set_viewport_size({'width':412,'height':860}); pg.click('#kSp'); pg.click('[data-s=spons]'); bild('sponsoren'); pg.click('#kW'); pg.click('[data-s=bez]'); bild('beziehungen'); pg.click('#kW'); pg.click('#kW')
+        if w=='nba:sponsoren': pg.set_viewport_size({'width':412,'height':860}); pg.click('[data-s=stat]'); pg.click('[data-s=spons]'); bild('sponsoren'); pg.click('#kW'); pg.click('[data-s=bez]'); bild('beziehungen'); pg.click('#kW'); pg.click('#kW')
         if w=='block': pg.set_viewport_size({'width':412,'height':860}); pg.click('#kW'); bild('block_tage'); pg.click('#wK button:first-child'); bild('block_tage2')
         if w=='nba:mitte': pg.set_viewport_size({'width':412,'height':860}); pg.click('#wK button:first-child'); bild('nba_entschieden')
         if w=='szene:interview':

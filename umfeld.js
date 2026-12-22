@@ -27,22 +27,20 @@ const abend=K=>UM.abend[K.team<65?0:K.team<85?1:2];
 const haerte=K=>clamp(-K.milo*UM.rivale.haerte,-.06,.12);
 
 /* ---------- Coach-Auftrag ----------
-   Was die Statistik zeigt (Assists, Rebounds, Steals), zählt über das ganze Spiel. Der Rest zählt nur in den selbst gespielten Angriffen. */
+   Es zählt nur, was man in den selbst gespielten Angriffen macht (S.zahl, S.akt), nie die hochgerechnete Statistik. Die Art wechselt: Die letzten drei kommen nicht dran (L.aufAlt). Quoten der Testspieler: node dev/nba_test.js; die Testspieler kennen den Auftrag nicht, Menschen schaffen also mehr. */
 const vz=(S,...k)=>k.reduce((s,q)=>s+(S.zahl[q]||0),0), AUF={
  mann:{hoch:1,ist:S=>vz(S,'meiner'),n:(K,p)=>p.top?1:0,kurz:n=>n?'Höchstens 1 Treffer von deinem Mann':'Kein Treffer von deinem Mann',rede:(n,p)=>(p.milo?N.RIVALE.name:p.star.name)+' ist heute deine Aufgabe. '+(n?'Höchstens ein':'Kein')+' Treffer, wenn du ihn deckst.'},
  dicht:{hoch:1,ist:S=>vz(S,'meiner','andere'),n:(K,p)=>p.top?2:1,kurz:n=>'Höchstens '+n+' Treffer für sie, wenn du spielst',rede:n=>'Hinten will ich heute Ruhe. Höchstens '+(n>1?'zwei':'ein')+' Treffer für sie, solange du auf dem Feld bist.'},
- pass:{ist:S=>S.box.a,n:K=>soll(K,'a',{Bank:2,Starter:4,Star:6},1.05,.4,2),kurz:n=>n+' Assists',rede:n=>'Such heute deine Mitspieler. Ich möchte '+n+' Assists von dir.'},
- reb:{ist:S=>S.box.r,n:K=>soll(K,'r',{Bank:2,Starter:3,Star:4},1.05,.4,2),kurz:n=>n+' Rebounds',rede:n=>'Wir brauchen dich beim Rebound. Hol uns '+n+'.'},
- steal:{ist:S=>S.box.s,n:K=>soll(K,'s',{Bank:1,Starter:1,Star:2},1,.3,1),kurz:n=>n+(n>1?' Steals':' Steal'),rede:n=>'Sie sind leichtsinnig mit dem Ball. Klau ihn '+(n>1?n+'-mal':'mindestens einmal')+'.'},
+ pass:{ist:S=>vz(S,'assist'),n:(K,p)=>p.top?2:1,kurz:n=>n+(n>1?' Assists':' Assist'),rede:n=>'Such heute deine Mitspieler. Ich möchte '+(n>1?'zwei Assists':'einen Assist')+' von dir sehen.'},
+ reb:{ist:S=>vz(S,'reb','oreb'),n:()=>1,kurz:n=>n+(n>1?' Rebounds':' Rebound'),rede:n=>'Wir brauchen dich beim Rebound. Hol uns mindestens einen.'},
+ steal:{ist:S=>vz(S,'steal'),n:()=>1,kurz:n=>n+(n>1?' Steals':' Steal'),rede:n=>'Sie sind leichtsinnig mit dem Ball. Klau ihn mindestens einmal.'},
  nah:{ist:S=>S.akt.nah,n:(K,p)=>p.top&&K.liga.rolle!=='Bank'?3:2,kurz:n=>n+' Abschlüsse direkt am Korb',rede:n=>'Zieh heute zum Korb. Ich möchte '+n+' Abschlüsse direkt am Ring.'},
- drei:{ist:S=>S.akt.drei,n:(K,p)=>p.top&&K.liga.rolle!=='Bank'?3:2,kurz:n=>n+' Dreier werfen',rede:n=>'Sie lassen außen viel Platz. Wirf mindestens '+n+' Dreier.'},
+ drei:{ist:S=>S.akt.drei,n:(K,p)=>p.top?2:1,kurz:n=>n+' Dreier werfen',rede:n=>'Sie lassen außen viel Platz. Wirf mindestens '+(n>1?'zwei Dreier':'einen Dreier')+'.'},
  ball:{hoch:1,ist:S=>vz(S,'weg','uhr'),n:(K,p)=>p.top?1:0,kurz:n=>n?'Höchstens 1 Ballverlust':'Kein Ballverlust',rede:n=>'Pass heute gut auf den Ball auf. '+(n?'Höchstens ein':'Kein')+' Ballverlust, bitte.'},
- druck:{hoch:1,ist:S=>S.eng||0,n:(K,p)=>p.top?2:1,kurz:n=>'Höchstens '+n+(n>1?' Würfe':' Wurf')+' unter Druck',rede:n=>'Nur gute Würfe heute. Höchstens '+(n>1?'zwei':'einer')+' unter Druck.'}};
-/* Ziel aus dem eigenen Saisonschnitt, am Anfang nach Rolle */
-function soll(K,k,start,f,plus,min){ const s=K.liga.sum; return Math.max(min,Math.round((s.sp>=3?s.box[k]/s.sp*f:start[K.liga.rolle])+plus)); }
+ druck:{hoch:1,ist:S=>S.engW||0,n:(K,p)=>p.top?2:1,kurz:n=>'Höchstens '+n+(n>1?' Würfe':' Wurf')+' von außen unter Druck',rede:n=>'Von außen nur freie Würfe heute. Höchstens '+(n>1?'zwei':'einer')+' unter Druck.'}};
 const STIL={wall:{drei:3},rain:{dicht:2},pick:{ball:2},fast:{dicht:2,ball:1},bull:{reb:3},hooks:{}};
-function auftrag(K,S,p){ const W={mann:p.mi===0||p.milo?4:0,dicht:2,pass:3,reb:1,steal:1,nah:2,drei:1.5,ball:1,druck:2}, st=STIL[A.team(p.g).stil]||{}; for(const k in st) W[k]+=st[k]; delete W[K.liga.aufArt];
- let u=Math.random()*Object.values(W).reduce((a,b)=>a+b,0),art='pass'; for(const k in W) if(W[k]&&(u-=W[k])<0){ art=k; break; } const n=AUF[art].n(K,p); K.liga.aufArt=art; S.auf={art,n}; return '„'+AUF[art].rede(n,p)+'“'; }
+function auftrag(K,S,p){ const W={mann:p.mi===0||p.milo?4:0,dicht:2,pass:3,reb:1,steal:1,nah:2,drei:1.5,ball:1,druck:2}, st=STIL[A.team(p.g).stil]||{}; for(const k in st) W[k]+=st[k]; const alt=K.liga.aufAlt||(K.liga.aufAlt=[]); for(const k of alt) delete W[k];
+ let u=Math.random()*Object.values(W).reduce((a,b)=>a+b,0),art='pass'; for(const k in W) if(W[k]&&(u-=W[k])<0){ art=k; break; } const n=AUF[art].n(K,p); alt.push(art); if(alt.length>3) alt.shift(); S.auf={art,n}; return '„'+AUF[art].rede(n,p)+'“'; }
 /* Stand des Auftrags: ok = im Moment erfüllt, text für die Karten im Spiel */
 function aufStand(S){ const a=S&&S.auf; if(!a) return null; const q=AUF[a.art],ist=q.ist(S); return {ok:q.hoch?ist<=a.n:ist>=a.n,ist,n:a.n,hoch:!!q.hoch,kurz:q.kurz(a.n),text:q.kurz(a.n)+(q.hoch?' (bisher '+ist+')':' ('+ist+' geschafft)')}; }
 

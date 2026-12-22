@@ -1,7 +1,7 @@
 'use strict';
 /* Bildschirme der NBA. Regeln in nba.js, Bausteine aus karriere_ui.js (KARH). Jede Funktion heißt wie ihre Phase und bekommt den Spielstand K. */
 {
-const $=i=>document.getElementById(i), {tip,pfeil,punkt:k1,zahlen,tabs,tabKlick,fokusWahl,fokusKlick,wertN,werteTafel,spielerSeite,seite,ergebnis,zeige,G,klick,esc,hex,kar,weiter,sichern}=KARH, R=KARRIERE, A=R.nba, LW=A.LW, N=NAMEN, T=A.team, sign=v=>(v>0?'+':v<0?'−':'')+Math.abs(v);
+const $=i=>document.getElementById(i), {tip,pfeil,punkt:k1,zahlen,tabs,tabKlick,fokusWahl,fokusKlick,wertN,werteTafel,seite,hintergrund,ergebnis,zeige,G,klick,esc,hex,kar,weiter,sichern}=KARH, R=KARRIERE, A=R.nba, LG=R.lg, LW=A.LW, N=NAMEN, T=A.team, sign=v=>(v>0?'+':v<0?'−':'')+Math.abs(v);
 const weg=(id,f)=>klick(id,()=>{ f(); sichern(); weiter(); });
 const U=R.um; let echo=null, ruf=0, gesehen=''; // echo: was die letzte Entscheidung gebracht hat, gesehen: erste Hälfte eines zweiteiligen Bildschirms ist weg (beides nur Anzeige)
 const bil=(L,id=L.team)=>L.st[id][0]+'–'+L.st[id][1], ROLLE={Bank:'Bankspieler',Starter:'Starter',Star:'Star'};
@@ -25,47 +25,54 @@ function wahlKlick(K,neu){ const w=$('wK'); if(w) w.onclick=e=>{ const b=e.targe
 function tabelle(K,conf,nah){ const L=K.liga,A0=A.tabelle(L,conf),ich=A0.findIndex(t=>t.id===L.team); return `<div class="tab${nah?' nah':''}">`+A0.map((t,i)=>nah&&Math.abs(i-ich)>2?'':`<div class="${t.id===L.team?'ich':t.id===L.milo.team?'milo':''}${i===7?' grenze':''}"><span>${i+1}</span><i style="background:${hex(T(t.id).jersey)}"></i><span>${T(t.id).name}</span><b>${t.s}–${t.n}</b>${nah?'':`<u>${sign(t.d)}</u>`}</div>`).join('')+'</div>'; }
 const schnitt3=s=>{ const d=k=>s.sp?k1(s.box[k]/s.sp):'–'; return zahlen([[d('pkt'),'Punkte'],[d('a'),'Assists'],[d('r'),'Rebounds']]); };
 const schnitt=s=>{ const q=(a,b)=>s.box[b]?Math.round(s.box[a]/s.box[b]*100)+' %':'–'; return schnitt3(s)+zahlen([[k1(s.sp?(s.box.s+s.box.b)/s.sp:0),'Steals/Blocks'],[q('t','w'),'Wurfquote'],[q('t3','w3'),'Dreierquote']]); };
-const spielerKnopf=()=>G('Spieler','kSp','leise'), spielerKlick=K=>klick('kSp',()=>spieler(K));
+/* Unter dem Hauptknopf: Tabelle, Meine Stats, Ranglisten, jeweils mit dem wichtigsten Wert. Der Pfeil zeigt, was das letzte Spiel verändert hat (L.vorher). */
+const STATN=Object.fromEntries(LG.STATS);
+function drei(K){ const L=K.liga,v=L.vorher,pf=d=>d?pfeil(d):'',pl=L.nr?A.platz(L):0,s=L.sum,p=s.sp?s.box.pkt/s.sp:0,b=L.nr?LG.beste(K):null, dp=v&&v.sp&&Math.round((p-v.pkt)*10);
+ const B=[['tab','Tabelle',pl?'Platz '+pl+pf(v&&v.sp!==undefined&&L.nr>1?v.platz-pl:0):'–'],['stat','Meine Stats',s.sp?k1(p)+' Punkte'+pf(dp):'–'],['rang','Ranglisten',b?b.name+': Platz&nbsp;'+b.platz+pf(v&&v.rang[b.k]?v.rang[b.k]-b.platz:0):'–']];
+ return '<div class="dreier">'+B.map(q=>`<button data-s="${q[0]}"><small>${q[1]}</small><b>${q[2]}</b></button>`).join('')+'</div>'; }
+const SEITEN={tab:K=>seiteTabelle(K),stat:K=>seiteStats(K),rang:K=>seiteRang(K,(LG.beste(K)||{k:'pkt'}).k)}, kacheln=(K,S)=>{ for(const b of kar.querySelectorAll('[data-s]')) b.onclick=()=>{ Ton.init(); Ton.klick(); S[b.dataset.s](K); }; }, dreiKlick=K=>kacheln(K,SEITEN);
 
-/* ---------- Bereich „Spieler“: alles zum Nachschauen ---------- */
-function spieler(K){ const L=K.liga,C=A.chronik(K),zu=()=>spieler(K),s=L.sum;
- spielerSeite(T(L.team).name+'<br>'+ROLLE[L.rolle],[['werte',Math.floor(R.gesamt(K.werte)),'Werte',()=>{ const f=K.stab.trainer>1&&!L.fertig; zeige('<h2>Werte</h2>'+werteTafel()+(f?G('Schwerpunkte ändern','kF','leise'):'')+G('Zurück','kW')); if(f) klick('kF',()=>NBAUI.seiteFokus(K,zu)); klick('kW',zu); }],
-  ['stat',s.sp?k1(s.box.pkt/s.sp):'–','Statistik',()=>seiteStatistik(K,'ich')],['tab',A.platz(L)+'.','Tabelle',()=>seiteTabelle(K)],
-  ['bez',`<span class="dreiB">${[K.coach,K.team,K.image].map(v=>`<i style="height:${Math.max(8,v)}%"></i>`).join('')}</span>`,'Beziehungen',()=>seiteUmfeld(K)],
-  ['spons',K.spons.length,'Sponsoren',()=>seite('<h2>Sponsoren</h2>'+(K.spons.map(q=>vertragK(K,q)).join('')||'<p>Noch keine.</p>'),zu)],['vertrag',U.dollar(K.vertrag.gehalt).replace(/\s\$/,''),'Vertrag',()=>NBAUI.seiteVertrag(K,zu)],
-  ['chronik',POKAL+C.saisons.filter(q=>q.titel).length,'Chronik',()=>seiteChronik(K,'sum')],['haus',HAUS,'Zuhause',()=>NBAUI.seiteZuhause(K,0,0,zu)]]); }
-function seiteTabelle(K,c){ const L=K.liga; c=c||T(L.team).conf; seite('<h2>Tabelle</h2>'+tabs([['O','Osten'],['W','Westen']],c)+tabelle(K,c)+`<p class="unter mitte">Ziel: ${L.ziel.text}</p>`,()=>spieler(K)); tabKlick(v=>seiteTabelle(K,v)); }
-function seiteStatistik(K,r){ const L=K.liga,S=A.scorer(K),i=S.findIndex(q=>q.ich),z=q=>`<div class="${q.ich?'ich':q.milo?'milo':''}"><span>${S.indexOf(q)+1}</span><i style="background:${hex(T(q.team).jersey)}"></i><span>${esc(q.name)}</span><b>${k1(q.s)}</b></div>`, O=S.slice(0,7); if(i>6) O.push(S[i]); const m=S.find(q=>q.milo); if(m&&!O.includes(m)) O.push(m); O.sort((a,b)=>b.s-a.s);
- const H={ich:()=>schnitt(L.sum)+(L.posum.sp?'<h3>Playoffs</h3>'+schnitt(L.posum):''),liga:()=>O.length?'<div class="tab nah">'+O.map(z).join('')+'</div>':'<p>Noch leer.</p>',
-  sp:()=>L.spiele.length?'<div class="liste">'+[...L.spiele].reverse().map(q=>`<div><i style="background:${hex(T(q[0]).jersey)}"></i><span>${T(q[0]).name} <small>${R.NOTE(q[4])}</small></span><b>${q[1]>q[2]?'S':'N'} ${q[1]}:${q[2]}${q[3]?' OT':''}</b></div>`).join('')+'</div>':'<p>Noch keins.</p>'};
- seite(`<h2>${L.jahr}. Saison</h2>`+tabs([['ich','Schnitt'],['sp','Spiele'],['liga','Topscorer']],r)+H[r](),()=>spieler(K)); tabKlick(v=>seiteStatistik(K,v)); }
+/* ---------- Tabelle, Meine Stats, Ranglisten: hier darf mehr stehen, aber keine Sätze ---------- */
+function seiteTabelle(K,c){ const L=K.liga; c=c||T(L.team).conf; seite('<h2>Tabelle</h2>'+tabs([['O','Osten'],['W','Westen']],c)+tabelle(K,c),weiter); tabKlick(v=>seiteTabelle(K,v)); }
+function seiteStats(K){ const L=K.liga,C=A.chronik(K),s=L.sum,x=s.box,d=v=>s.sp?k1(v/s.sp):'–',q=(a,b)=>b?Math.round(a/b*100)+' %':'–',zu=()=>seiteStats(K),f=K.stab.trainer>1&&!L.fertig,R5=L.spiele.slice(-5).reverse(),vier=Z=>zahlen(Z).replace('"zahl"','"zahl vier"'),rek=[['pkt','Punkte'],['a','Assists'],['r','Rebounds'],['s','Steals'],['b','Blocks'],['t3','Dreier']];
+ seite('<h2>Meine Stats</h2>'+vier([[d(x.pkt),'Punkte'],[d(x.a),'Assists'],[d(x.r),'Rebounds'],[d(x.s),'Steals'],[d(x.b),'Blocks'],[q(x.t,x.w),'Würfe'],[q(x.t3,x.w3),'Dreier'],[s.sp?Math.round(s.min/s.sp):'–','Minuten']])
+  +`<h3>Werte<span>${Math.floor(R.gesamt(K.werte))}</span></h3>`+werteTafel()+(f?G('Schwerpunkte ändern','kF','leise'):'')+(L.posum.sp?'<h3>Playoffs</h3>'+schnitt3(L.posum):'')+(R5.length?`<h3>Letzte ${R5.length>1?R5.length+' Spiele':'Partie'}<span>Pkt</span><span>Ast</span><span>Reb</span></h3><div class="liste fuenf">`+R5.map(g=>`<div><i style="background:${hex(T(g[0]).jersey)}"></i><span>${T(g[0]).name} <small>${g[1]>g[2]?'S':'N'} ${g[1]}:${g[2]}</small></span><b>${g[5]}</b><b>${g[6]}</b><b>${g[7]}</b></div>`).join('')+'</div>':'')
+  +'<h3>Karrierebestwerte</h3>'+zahlen(rek.map(r=>[C.rekorde[r[0]]?C.rekorde[r[0]].v:'–',r[1]]))
+  +`<div class="felder">${[['bez',`<span class="dreiB">${[K.coach,K.team,K.image].map(v=>`<i style="height:${Math.max(8,v)}%"></i>`).join('')}</span>`,'Beziehungen'],['spons',K.spons.length,'Sponsoren'],['vertrag',U.dollar(K.vertrag.gehalt).replace(/\s\$/,''),'Vertrag'],['chronik',POKAL+C.saisons.filter(q=>q.titel).length,'Chronik'],['haus',HAUS,'Zuhause']].map(z=>`<button data-s="${z[0]}"><b>${z[1]}</b>${z[2]}</button>`).join('')}</div>`,weiter);
+ if(f) klick('kF',()=>NBAUI.seiteFokus(K,zu)); kacheln(K,{bez:()=>seiteUmfeld(K,zu),spons:()=>seite('<h2>Sponsoren</h2>'+(K.spons.map(q=>vertragK(K,q)).join('')||'<p>Noch keine.</p>'),zu),vertrag:()=>NBAUI.seiteVertrag(K,zu),chronik:()=>seiteChronik(K,'sum',zu),haus:()=>NBAUI.seiteZuhause(K,0,0,zu)}); }
+/* Top 5, darunter dein Platz mit dem Abstand zum nächsten Spieler. Antippen vergleicht. */
+function seiteRang(K,k){ const S=LG.rangliste(K,k),i=S.findIndex(q=>q.ich),m=S.findIndex(q=>q.milo),Z=S.slice(0,5).map((_,n)=>n); if(m>4) Z.push(m); if(i>4) Z.push(i); Z.sort((a,b)=>a-b);
+ const zeile=n=>{ const q=S[n]; return `<button data-p="${q.id}" class="${q.ich?'ich':q.milo?'milo':''}${n>4&&Z[Z.indexOf(n)-1]!==n-1?' luecke':''}"><span>${n+1}</span><i style="background:${hex(T(q.team).jersey)}"></i><span>${esc(q.name)}</span><b>${k1(q.s)}</b></button>`+(q.ich&&n?`<p class="abstand">${pfeil(1)} ${k1(Math.max(.1,S[n-1].s-q.s))} bis Platz ${n}</p>`:q.ich&&S[1]?`<p class="abstand">+${k1(q.s-S[1].s)} vor Platz 2</p>`:''); };
+ seite('<h2>Ranglisten</h2>'+tabs(LG.STATS,k)+(S.length?'<div class="tab nah rang">'+Z.map(zeile).join('')+'</div>':'<p class="mitte">–</p>'),weiter); tabKlick(v=>seiteRang(K,v)); for(const b of kar.querySelectorAll('[data-p]')) b.onclick=()=>{ Ton.init(); Ton.klick(); const id=b.dataset.p; id==='ich'?seiteStats(K):vergleich(K,id,k); }; }
+function vergleich(K,id,k){ const p=LG.person(K,id),A1=LG.werte(K,'ich'),B1=LG.werte(K,id),L=K.liga, kopf=(n,t)=>`<div><i style="background:${hex(T(t).jersey)}"></i><b>${esc(n)}</b><span>${T(t).name}</span></div>`;
+ seite(`<div class="gegen">${kopf(K.spieler.name,L.team)}${kopf(p.name,p.team)}</div><div class="duell">`+LG.STATS.map(([,n],i)=>{ const [a,b]=[A1[i],B1[i]],g=a+b||1; return `<b class="${a>=b?'vorn':''}">${k1(a)}</b><span>${n}<i><u style="width:${a/g*100}%"></u></i></span><b class="${b>=a?'vorn':''}">${k1(b)}</b>`; }).join('')+'</div>',()=>seiteRang(K,k)); }
 const poText=s=>s.titel?'Meister':!s.po?'keine Playoffs':s.finale?'Finale verloren':'raus: '+A.RUNDEN[s.po.runde-1];
-function seiteChronik(K,r,zu){ const C=A.chronik(K),B=C.summe.liga.box,c=C.college; zu=zu||(()=>spieler(K));
+function seiteChronik(K,r,zu){ const C=A.chronik(K),B=C.summe.liga.box,c=C.college;
  const H={sum:()=>zahlen([[C.summe.liga.sp,'Spiele'],[B.pkt,'Punkte'],[B.a,'Assists'],[B.r,'Rebounds'],[B.s,'Steals'],[C.saisons.filter(s=>s.titel).length,'Titel']]),
   jahre:()=>'<div class="liste">'+[...C.saisons].reverse().map(s=>`<div><i style="background:${hex(T(s.team).jersey)}"></i><span>${T(s.team).name} <small><br>${s.sum.sp?k1(s.sum.box.pkt/s.sum.sp):'0'} P · ${poText(s)}</small></span><b>${s.s}–${s.n}</b></div>`).join('')+(c?`<div><i style="background:#ffd23f"></i><span>${N.TEAM.name} <small><br>${k1(c.box.pkt/c.sp)} P</small></span><b>${c.siege}–${c.sp-c.siege}</b></div>`:'')+'</div>',
   best:()=>zahlen([['pkt','Punkte'],['a','Assists'],['r','Rebounds'],['s','Steals'],['b','Blocks'],['t3','Dreier']].map(q=>[C.rekorde[q[0]]?C.rekorde[q[0]].v:'–',q[1]])),
   mom:()=>C.momente.length?'<div class="liste">'+[...C.momente].reverse().slice(0,40).map(m=>`<div style="grid-template-columns:14px 1fr"><i style="background:${hex(T(m.art==='titel'?m.team:m.g||m.team).jersey)}"></i><span>${m.text} <small>${m.j}. Saison</small></span></div>`).join('')+'</div>':'<p>Noch keine.</p>'};
  seite('<h2>Chronik</h2>'+tabs([['sum','Gesamt'],['jahre','Saisons'],['best','Rekorde'],['mom','Momente']],r)+H[r](),zu); tabKlick(v=>seiteChronik(K,v,zu)); }
-function seiteUmfeld(K){ const m=K.milo, v=m<=U.UM.rivale.feind?'Feindschaft: Er spielt härter gegen dich.':m>=U.UM.rivale.freund?'Respekt: Ihr versteht euch.':'Ihr geht euch aus dem Weg.',c=K.liga.check;
+function seiteUmfeld(K,zu){ const m=K.milo, v=m<=U.UM.rivale.feind?'Feindschaft: Er spielt härter gegen dich.':m>=U.UM.rivale.freund?'Respekt: Ihr versteht euch.':'Ihr geht euch aus dem Weg.',c=K.liga.check;
  seite('<h2>Beziehungen</h2>'+balken('Coach','Bestimmt Rolle, Minuten und Crunch Time. Zurzeit etwa '+A.minuten(K)+' Minuten.'+(c&&c.von===c.nach?' '+c.text:''),K.coach)+balken('Team','Mehr Pässe zu dir, bessere Blöcke.',K.team)+balken('Image','Lockt Sponsoren an.',K.image)
-  +tip(`<div class="en"><span>${N.RIVALE.kurz}</span><div class="bahn"><em class="milo" style="left:${3+(m+50)*.94}%"></em></div></div>`,v),()=>spieler(K)); }
+  +tip(`<div class="en"><span>${N.RIVALE.kurz}</span><div class="bahn"><em class="milo" style="left:${3+(m+50)*.94}%"></em></div></div>`,v),zu); }
 
 /* ---------- Angebot eines Sponsors ---------- */
-function angebot(K){ const o=K.angebot,m=U.marke(o.id); zeige(`<h2>${o.id}</h2><div class="blase">${m[3]}</div>`+tip(`<div class="karte" style="border-color:var(--gelb)"><b>${U.dollar(o.geld)}</b><span>${U.bedText(o)}</span></div>`,[o.ref?(K.liga.los&&K.liga.nr?'Dein Schnitt: ':'Dein Schnitt letzte Saison: ')+o.ref+'.':'','Verfehlst du das, ist der Vertrag nach der Saison weg.'].join(' '))+(o.alt?`<p class="mitte"><span class="chip rot">ersetzt ${o.alt}</span></p>`:'')+G('Unterschreiben','kW')+G('Ablehnen','kN','leise')); weg('kW',()=>{ U.antwortSponsor(K,1); R.weiter(K); }); weg('kN',()=>{ U.antwortSponsor(K,0); R.weiter(K); }); }
+function angebot(K){ const o=K.angebot,m=U.marke(o.id); zeige(`<h2>${o.id}</h2><div class="blase">${m[3]}</div>`+tip(`<div class="karte" style="border-color:var(--gelb)"><b>${U.dollar(o.geld)}</b><span>${U.bedText(o)}</span></div>`,[o.ref?(K.liga.los&&K.liga.nr?'Dein Schnitt: ':'Dein Schnitt letzte Saison: ')+o.ref+'.':'','Verfehlst du das, ist der Vertrag nach der Saison weg.'].join(' '))+(o.alt?`<p class="mitte"><span class="chip rot">ersetzt ${o.alt}</span></p>`:'')+G('Unterschreiben','kW')+G('Ablehnen','kN','leise'),0,BILDER.bild('sponsor',K,o.id)); weg('kW',()=>{ U.antwortSponsor(K,1); R.weiter(K); }); weg('kN',()=>{ U.antwortSponsor(K,0); R.weiter(K); }); }
 
 /* ---------- Vor der Saison: erst Team und Ziel, dann der Fokus ---------- */
 function vorsaison(K){ const L=K.liga,t=T(L.team),V=K.vertrag,M=L.notiz||[],teil='v'+L.jahr; echo=null;
  if(gesehen===teil){ zeige(`<h2>Dein Fokus</h2>`+fokusWahl(A.fokusse(K))+G('In die Saison','kW'),0,ZUHAUSE.bild(K)); fokusKlick(k=>{ A.fokus(K,k); return A.fokusse(K); }); weg('kW',()=>A.losGehts(K)); return; }
  const satz=M.length?M[0].split('. ')[0].replace(/\.$/,''):''; // nur die wichtigste Neuigkeit, der Rest beim Antippen
  zeige(`<h2>${L.jahr}. Saison</h2>`+tip(`<div class="karte" style="border-color:${hex(t.jersey)}"><b>${t.name}<i>${L.rolle}</i></b><span>Ziel: ${L.ziel.text}</span></div>`,`${A.CONF[t.conf]}. Coach: ${t.coach}. Star: ${t.star.name}. Vertrag bis zur ${V.bis}. Saison.`)
-  +(satz?tip(`<div class="neues">${satz}</div>`,M.join(' ')!==satz+'.'?M.join('<br>'):''):'')+G('Weiter','kW')+spielerKnopf(),0,ZUHAUSE.bild(K)); klick('kW',()=>{ gesehen=teil; vorsaison(K); }); spielerKlick(K); }
+  +(satz?tip(`<div class="neues">${satz}</div>`,M.join(' ')!==satz+'.'?M.join('<br>'):''):'')+G('Weiter','kW')+drei(K),0,ZUHAUSE.bild(K)); klick('kW',()=>{ gesehen=teil; vorsaison(K); }); dreiKlick(K); }
 
 /* ---------- Vor jedem Spiel: Gegner, Energie, eine Entscheidung, Tip-Off ---------- */
 const versK=K=>K.vers?`<strong>${K.vers.art==='sieg'?'Sieg':K.vers.n+' Punkte'} versprochen</strong>`:'';
 function nba(K){ const L=K.liga,p=R.plan(K),t=T(p.g),tal=R.gd.talentVon(K,p.g,1),sw=K.stab.analyst&&R.gd.schwaeche(K), was=[p.milo?'Dein Mann: '+N.RIVALE.kurz:'',versK(K)].filter(Boolean).join(' · ');
  zeige(`<p class="unter lauf">${p.top?'<span class="chip">Topspiel</span>':''}<span>Spiel ${L.nr+1}/${LW.spiele}</span></p>`+tip(`<div class="karte" style="border-color:${hex(t.jersey)}"><b>${t.name}<i>${bil(L,p.g)}</i></b>${was?`<span>${was}</span>`:''}${sw?`<span>${sw.text}</span>`:''}</div>`,`${p.top?'Topspiel: '+p.top+'. ':''}Star: ${t.star.name.replace(/\.$/,'')}. ${tal?tal.name+', dein alter Schützling. ':''}${t.text}`)
-  +energie(K)+wahl(K)+(L.wahl>0?'':G('Tip-Off','kW'))+spielerKnopf(),0,ZUHAUSE.bild(K));
- wahlKlick(K,nba); if($('kW')) weg('kW',()=>{ echo=null; R.start(K); }); spielerKlick(K); }
+  +energie(K)+wahl(K)+(L.wahl>0?'':G('Tip-Off','kW'))+drei(K),0,ZUHAUSE.bild(K));
+ wahlKlick(K,nba); if($('kW')) weg('kW',()=>{ echo=null; R.start(K); }); dreiKlick(K); }
 
 /* ---------- Nach jedem Spiel ---------- */
 function bericht(K){ const b=K.bericht,[e0,e1]=b.en; echo=null;
@@ -74,15 +81,15 @@ function bericht(K){ const b=K.bericht,[e0,e1]=b.en; echo=null;
 /* ---------- Verletzung ---------- */
 function verletzt(K){ const v=K.liga.verl,l=v.art==='leicht',n=(LW.verletzung[v.art==='mittel'?1:0]||{}).spiele,g=v.art==='schwer';
  zeige(`<h2>Verletzt</h2>`+tip(`<div class="karte"><b>${v.was}<i>${g?'Saison vorbei':nochSp(n)}</i></b></div>`,l?'Angeschlagen ist dein grünes Feld 15 % kleiner. In jedem Spiel kann es mit 20 % schlimmer werden.':g?'Du kommst zurück, aber nicht ganz so athletisch wie vorher.':'So lange spielt dein Team ohne dich.')+(g?`<div class="folgen"><span class="minus">Athletik ${pfeil(-1)}</span></div>`:'')
-  +(l?`<div class="wahlk kurz"><button id="vP"><span>Pausieren</span>${hoch(BLITZ)}</button><button id="vS"><span>Trotzdem spielen</span>${folge('20 % Risiko',-1)}</button></div>`:G('Weiter','vP'))); weg('vP',()=>A.verletzt(K,false)); if(l) weg('vS',()=>A.verletzt(K,true)); }
-function pause(K){ const p=K.liga.pause,s=p.spiele.filter(q=>q[1]>q[2]).length; zeige('<h2>Ohne dich</h2>'+tip(`<div class="stand eins"><b>${s}–${p.spiele.length-s}</b></div>`,`<div class="liste">${p.spiele.map(q=>`<div><i style="background:${hex(T(q[0]).jersey)}"></i><span>${T(q[0]).name}</span><b>${q[1]>q[2]?'S':'N'} ${q[1]}:${q[2]}</b></div>`).join('')}</div>`+warum(p.warum),'mitte')+`<p class="mitte"><span class="chip${p.rest>0?' rot':''}">${p.rest<=0?'Wieder fit':p.art==='schwer'?'Reha':'Noch '+nochSp(p.rest)}</span></p>`+energie(K)+G('Weiter','kW')); weg('kW',()=>R.weiter(K)); }
+  +(l?`<div class="wahlk kurz"><button id="vP"><span>Pausieren</span>${hoch(BLITZ)}</button><button id="vS"><span>Trotzdem spielen</span>${folge('20 % Risiko',-1)}</button></div>`:G('Weiter','vP')),0,BILDER.bild('behandlung',K)); weg('vP',()=>A.verletzt(K,false)); if(l) weg('vS',()=>A.verletzt(K,true)); }
+function pause(K){ const p=K.liga.pause,s=p.spiele.filter(q=>q[1]>q[2]).length; zeige('<h2>Ohne dich</h2>'+tip(`<div class="stand eins"><b>${s}–${p.spiele.length-s}</b></div>`,`<div class="liste">${p.spiele.map(q=>`<div><i style="background:${hex(T(q[0]).jersey)}"></i><span>${T(q[0]).name}</span><b>${q[1]>q[2]?'S':'N'} ${q[1]}:${q[2]}</b></div>`).join('')}</div>`+warum(p.warum),'mitte')+`<p class="mitte"><span class="chip${p.rest>0?' rot':''}">${p.rest<=0?'Wieder fit':p.art==='schwer'?'Reha':'Noch '+nochSp(p.rest)}</span></p>`+energie(K)+G('Weiter','kW'),0,BILDER.bild('bank',K)); weg('kW',()=>R.weiter(K)); }
 
 /* ---------- Nach jedem Block: erst die Tabelle, dann die freien Tage ---------- */
 function block(K){ const L=K.liga,c=L.check,zu=L.nr>=LW.spiele,pl=A.platz(L),teil='b'+L.jahr+'.'+L.nr;
- if(gesehen===teil&&(L.wahl>0||echo)){ zeige(`<h2>${L.wahl>0?L.wahl+(L.wahl>1?' freie Tage':' freier Tag'):'Bereit'}</h2>`+energie(K)+wahl(K)+(L.wahl>0?'':G('Weiter','kW'))+spielerKnopf()); wahlKlick(K,block); if($('kW')) weg('kW',()=>{ echo=null; A.blockFertig(K); }); spielerKlick(K); return; }
+ if(gesehen===teil&&(L.wahl>0||echo)){ zeige(`<h2>${L.wahl>0?L.wahl+(L.wahl>1?' freie Tage':' freier Tag'):'Bereit'}</h2>`+energie(K)+wahl(K)+(L.wahl>0?'':G('Weiter','kW'))+drei(K),0,ZUHAUSE.bild(K)); wahlKlick(K,block); if($('kW')) weg('kW',()=>{ echo=null; A.blockFertig(K); }); dreiKlick(K); return; }
  zeige(`<h2>${zu?pl<=8?'Playoffs!':'Saison vorbei':'Platz '+pl}</h2>`+tabelle(K,T(L.team).conf,1)
-  +(c.von!==c.nach?tip(`<div class="karte" style="border-color:${LW.form[c.nach]>LW.form[c.von]?'#5dff9b':'#ff5a4a'}"><b><span>${c.nach} ${pfeil(LW.form[c.nach]-LW.form[c.von])}</span></b></div>`,c.text):'')+G('Weiter','kW')+spielerKnopf());
- klick('kW',()=>{ if(L.wahl>0){ gesehen=teil; block(K); } else { echo=null; A.blockFertig(K); sichern(); weiter(); } }); spielerKlick(K); }
+  +(c.von!==c.nach?tip(`<div class="karte" style="border-color:${LW.form[c.nach]>LW.form[c.von]?'#5dff9b':'#ff5a4a'}"><b><span>${c.nach} ${pfeil(LW.form[c.nach]-LW.form[c.von])}</span></b></div>`,c.text):'')+G('Weiter','kW')+drei(K),0,BILDER.bild('ansprache',K));
+ klick('kW',()=>{ if(L.wahl>0){ gesehen=teil; block(K); } else { echo=null; A.blockFertig(K); sichern(); weiter(); } }); dreiKlick(K); }
 
 /* ---------- Playoffs ---------- */
 const punkte=(I,z)=>'<div class="pkte">'+Array.from({length:z},(_,i)=>`<i class="${i<I.s?'s':''}"></i>`).join('')+'<span style="width:14px"></span>'+Array.from({length:z},(_,i)=>`<i class="${i<I.n?'n':''}"></i>`).join('')+'</div>';
@@ -91,17 +98,17 @@ const serienStand=(L,I)=>`<div class="stand"><span>${T(L.team).name}</span><b>${
 function po(K){ const L=K.liga,P=L.po,I=P.ich,t=T(I.g),z=LW.siege[P.runde-1],a=A.anpassung(K),p=R.plan(K),was=[p.milo?'Dein Mann: '+N.RIVALE.kurz:'',versK(K)].filter(Boolean).join(' · ');
  zeige(`<h2>${A.RUNDEN[P.runde-1]}</h2>`+tip(serienStand(L,I)+punkte(I,z),`Star: ${t.star.name.replace(/\.$/,'')}. ${t.text}`+baum(L),'mitte')+(was?`<p class="unter mitte">${was}</p>`:'')
   +(a?tip(`<div class="karte" style="border-color:var(--rot)"><b>Sie erwarten ${a.name}<i>${'●'.repeat(a.stufe)+'○'.repeat(3-a.stufe)}</i></b></div>`,a.text+(a.stud?' Du hast sie studiert, es trifft dich nur halb so hart.':'')):'')
-  +energie(K)+wahl(K)+(L.wahl>0?'':G('Tip-Off','kW'))+spielerKnopf()); wahlKlick(K,po); if($('kW')) weg('kW',()=>{ echo=null; R.start(K); }); spielerKlick(K); }
+  +energie(K)+wahl(K)+(L.wahl>0?'':G('Tip-Off','kW'))+drei(K),0,BILDER.bild('halle',K,P.runde===4?'finale':'')); wahlKlick(K,po); if($('kW')) weg('kW',()=>{ echo=null; R.start(K); }); dreiKlick(K); }
 function serie(K){ const L=K.liga,P=L.po,I=P.ich,s=P.vorbei==='sieg',titel=s&&P.runde===4;
- zeige(`<h2>${titel?'Meister!':s?'Serie gewonnen':'Ausgeschieden'}</h2>`+serienStand(L,I)+G('Weiter','kW')); if(titel&&ruf!==L.jahr){ ruf=L.jahr; Ton.jubel(1.4); Ton.perfekt(); SPIEL.rufe('Meister!',T(L.team).name,'#ffd23f'); } weg('kW',()=>A.serieFertig(K)); }
+ zeige(`<h2>${titel?'Meister!':s?'Serie gewonnen':'Ausgeschieden'}</h2>`+serienStand(L,I)+G('Weiter','kW'),0,BILDER.bild(s?'feier':'aus',K,titel?'':'sieg')); if(titel&&ruf!==L.jahr){ ruf=L.jahr; Ton.jubel(1.4); Ton.perfekt(); SPIEL.rufe('Meister!',T(L.team).name,'#ffd23f'); } weg('kW',()=>A.serieFertig(K)); }
 
 /* ---------- Saisonende ---------- */
 function rueckblick(K){ const L=K.liga,C=A.chronik(K),s=C.saisons[C.saisons.length-1],best=s.liga.scorer[0],raus=(s.spons||[]).filter(q=>!q.ok);
  zeige(`<h2>${s.titel?'Meister':L.jahr+'. Saison'}</h2><p class="unter">${s.s}–${s.n}${s.titel?'':' · '+poText(s)}</p>`+schnitt3(s.sum)
-  +`<div class="folgen"><span class="${s.plus<0?'minus':''}">Gesamt ${Math.floor(s.ges)} ${pfeil(s.plus)}</span><span class="${s.ziel.ok?'':'minus'}">Ziel ${s.ziel.ok?'geschafft':'verpasst'}</span>${raus.map(q=>`<span class="minus">${q.id} weg</span>`).join('')}</div>`+G('Ab in den Sommer','kW')+spielerKnopf()
-  +`<details class="mehr"><summary>Details</summary><div class="warum"><b class="null">Ziel</b><span>${s.ziel.text}</span>${(s.spons||[]).map(q=>`<b class="${q.ok?'':'minus'}">${q.id}</b><span>${q.text} (${q.stand})</span>`).join('')}<b class="null">Meister</b><span>${T(s.liga.meister).name}</span>${best?`<b class="null">Topscorer</b><span>${esc(best[0])}, ${k1(best[2])}</span>`:''}${s.milo.g?`<b class="null">${N.RIVALE.kurz}</b><span>${k1(s.milo.pkt/s.milo.g)} Punkte</span>`:''}</div>`+warum(L.ende.warum)+(s.po&&s.po.sum.sp?'<h3>Playoffs</h3>'+schnitt3(s.po.sum):'')+baum(L)+'</details>'); weg('kW',()=>A.sommer(K)); spielerKlick(K); }
+  +`<div class="folgen"><span class="${s.plus<0?'minus':''}">Gesamt ${Math.floor(s.ges)} ${pfeil(s.plus)}</span><span class="${s.ziel.ok?'':'minus'}">Ziel ${s.ziel.ok?'geschafft':'verpasst'}</span>${raus.map(q=>`<span class="minus">${q.id} weg</span>`).join('')}</div>`+G('Ab in den Sommer','kW')+drei(K)
+  +`<details class="mehr"><summary>Details</summary><div class="warum"><b class="null">Ziel</b><span>${s.ziel.text}</span>${(s.spons||[]).map(q=>`<b class="${q.ok?'':'minus'}">${q.id}</b><span>${q.text} (${q.stand})</span>`).join('')}<b class="null">Meister</b><span>${T(s.liga.meister).name}</span>${best?`<b class="null">Topscorer</b><span>${esc(best[0])}, ${k1(best[2])}</span>`:''}${s.milo.g?`<b class="null">${N.RIVALE.kurz}</b><span>${k1(s.milo.pkt/s.milo.g)} Punkte</span>`:''}</div>`+warum(L.ende.warum)+(s.po&&s.po.sum.sp?'<h3>Playoffs</h3>'+schnitt3(s.po.sum):'')+baum(L)+'</details>',0,BILDER.bild(s.titel?'feier':'sommer',K)); weg('kW',()=>A.sommer(K)); dreiKlick(K); }
 
 window.NBAUI={leer(){ echo=null; ruf=0; gesehen=''; }, // beim Wechsel des Spielstands
- angebot,vorsaison,nba,bericht,verletzt,pause,block,po,serie,rueckblick,spieler,bilanz:K=>bil(K.liga),
+ angebot,vorsaison,nba,bericht,verletzt,pause,block,po,serie,rueckblick,bilanz:K=>bil(K.liga),
  kurz(K){ const L=K.liga; return T(L.team).name+' · '+(K.sommer?'Sommer':L.po&&L.po.ich&&!L.fertig?'Playoffs':L.fertig?'Saisonende':Math.min(L.nr+1,LW.spiele)+'/'+LW.spiele); }};
 }

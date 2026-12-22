@@ -61,5 +61,5 @@ function bild(K,q){ const S=K.besitz,neu=q&&q.kauf,h=neu&&neu[0]==='wohnen'?neu[
  const paare=[...new Set([K.spieler.shoe,...S.klein.concat(q?q.klein:[]).map(B.gd.klein).filter(s=>s[1]==='schuh').map(s=>s[4])])].slice(0,h==='wg'?2:3);
  return '<svg viewBox="0 0 400 560" aria-hidden="true">'+H.hinten()+(H.strasse||strasse)()+H.innen()+r(H===HAUS.anwesen?130:0,470,H===HAUS.anwesen?270:400,9,'#6f629c',0)
   +trikot(H.trikot[0],H.trikot[1],team,K.spieler.num,H.trikot[2]||1)+(H.unter?H.unter():l(`M${x+10} ${y+4}v9M${x+w-10} ${y+4}v9`))+r(x,y,w,6,'#8a5a38',2)+oben+paare.map((c,i)=>schuh(H.schuhe[0]+i*24,H.schuhe[1]+(i%2)*1,hex(c))).reverse().join('')+`<ellipse cx="292" cy="529" rx="88" ry="6" fill="${O}" opacity=".35"/>`+bei(206,530,AUTOS[a]())+'</svg>'; }
-window.ZUHAUSE={bild,HAUS,AUTOS};
+window.ZUHAUSE={bild,HAUS,AUTOS,stift:{O,hex,r,f,p,k,l,bei,reihe,himmel,skyline,strasse,fenster,baum,pflanze,lampe,ball,pokal,sofa,tv,trikot,schuh}};
 }

@@ -45,7 +45,12 @@ for(const e of['contextmenu','gesturestart']) document.addEventListener(e,x=>x.p
 addEventListener('blur',()=>{ for(const k in keys) keys[k]=false; inp.id=null; }); document.addEventListener('visibilitychange',()=>{ if(document.hidden&&state==='play'&&!paused) pause(); });
 
 /* ---------- Ablauf ---------- */
-const params=()=>KA()?KAR.params():({ort:feld().ort,n:feld().n,tm:team().tm,st:{lay:SV.lay/100,mid:SV.mid/100,drei:SV.drei/100,drib:SV.drib/100,speed:SV.speed/100},lvl:clamp(SV.lvl/100+(art==='off'||art==='ohne'?n*.012:0),0,1),ohne:art==='ohne'&&state==='play'&&{}});
+/* Timing: Die ersten 30 eigenen Würfe messen, wie genau der Daumen auf diesem Handy ist (Streuung in ms). Danach steht der Wert fest, neu gemessen wird nur über die Einstellungen. Das grüne Feld wird im gleichen Verhältnis breiter (FELD in sim.js gilt für 15 ms) */
+const TIMING={wuerfe:30,start:30,grenze:[12,75]}, tim=()=>SV.timing||(SV.timing={e:[]});
+const streuung=e=>{ const s=e.slice().sort((a,b)=>a-b),q=p=>{ const x=p*(s.length-1),i=Math.floor(x); return lerp(s[i],s[Math.min(i+1,s.length-1)],x-i); }; return clamp((q(.4)/.524+q(.5)/.674+q(.6)/.842)/3,...TIMING.grenze); };
+const daumen=()=>{ const t=tim(),n=t.e.length; return t.ms||(n<5?TIMING.start:lerp(TIMING.start,streuung(t.e),n/TIMING.wuerfe)); };
+function messen(sek){ const t=tim(); if(t.ms||sek==null) return; t.e.push(Math.round(Math.abs(sek)*1000)); if(t.e.length>=TIMING.wuerfe){ t.ms=Math.round(streuung(t.e)); t.e=[]; } save(); }
+const params=()=>({...grund(),takt:daumen()/15}), grund=()=>KA()?KAR.params():({ort:feld().ort,n:feld().n,tm:team().tm,st:{lay:SV.lay/100,mid:SV.mid/100,drei:SV.drei/100,drib:SV.drib/100,speed:SV.speed/100},lvl:clamp(SV.lvl/100+(art==='off'||art==='ohne'?n*.012:0),0,1),ohne:art==='ohne'&&state==='play'&&{}});
 const uhrT=t=>{ const s=Math.ceil(Math.max(0,t)); return Math.floor(s/60)+':'+String(s%60).padStart(2,'0'); };
 function tafel(){ if(KA()){ const t=KAR.tafel(); $('pkt').textContent=t.pkt; $('pktL').textContent=t.name; $('ang').textContent=t.ang; return; } const P=art==='partie'; $('pkt').textContent=P?mein+':'+geg:art!=='def'?mein:geg; $('pktL').textContent=P?'Du : '+team().kurz:art!=='def'?'Punkte':'Kassiert'; $('ang').textContent=P?(ot?'OT':uhrT(gt)):(Math.min(n+1,RUNDEN))+'/'+RUNDEN; }
 const tippS=()=>side==='def'?[TIPPSD,'tippsD']:sim.ob?[TIPPSB,'tippsB']:[TIPPS,'tipps'];
@@ -72,7 +77,7 @@ function fazit(){ state='sum'; $('ruf').classList.remove('los'); for(const i of[
  [['fZahl',0],['fMehr',1]].forEach(([id,i])=>{ $(id).innerHTML=W[i].map(k=>`<div><b>${Z[k][0]}</b><span>${Z[k][1]}</span></div>`).join(''); }); $('fDet').open=false; $('noch').textContent=art==='partie'?'Revanche':'Nochmal'; $('fazit').hidden=false; n=0; ftN=0; side='off'; angriff(); }
 /* ---------- Anschluss für die Karriere (karriere_ui.js) ---------- */
 const hudWeg=()=>{ for(const i of['oben','wurf','block','tipp']) $(i).hidden=true; $('ruf').classList.remove('los'); };
-window.SPIEL={ rufe,tafel,get pausiert(){ return KA()&&state==='sum'; },
+window.SPIEL={ einstellungen:()=>einAuf('kar'), rufe,tafel,get pausiert(){ return KA()&&state==='sum'; },
  /* zurück ins Menü: Platz im Hintergrund, freies Spiel */
  menue(){ state='menu'; paused=false; art='partie'; zeigt=null; side='off'; n=0; ftN=0; hudWeg(); angriff(); },
  raus(){ if(KA()) SPIEL.menue(); },
@@ -105,14 +110,14 @@ for(const f of FELDER){ const b=document.createElement('button'); b.innerHTML=f.
 function orte(){ for(const b of $('orte').children) b.setAttribute('aria-pressed',b.value===feld().id); }
 karte(); orte();
 let statsVon='start'; const statsAuf=v=>{ statsVon=v; statsBau(); $(v).hidden=true; $('stats').hidden=false; $('stats').scrollTop=0; }; $('zuStats').onclick=()=>statsAuf('start'); $('fStats').onclick=()=>statsAuf('fazit'); $('sZu').onclick=()=>{ $('stats').hidden=true; $(statsVon).hidden=false; };
-function pause(){ paused=true; inp.id=null; $('ende').hidden=state!=='play'; $('ende').textContent=KA()?(KAR.offen?'Hauptmenü (Angriff verloren)':'Hauptmenü'):'Spiel abbrechen'; $('regler').hidden=KA(); $('ein').hidden=false; }
-let woher=null; const einAuf=v=>{ woher=v; $(v).hidden=true; $('ende').hidden=true; $('regler').hidden=v==='heim'; $('ein').hidden=false; };
+function pause(){ paused=true; tb(); inp.id=null; $('ende').hidden=state!=='play'; $('ende').textContent=KA()?(KAR.offen?'Hauptmenü (Angriff verloren)':'Hauptmenü'):'Spiel abbrechen'; $('regler').hidden=KA(); $('ein').hidden=false; }
+let woher=null; const einAuf=v=>{ woher=v; tb(); $(v).hidden=true; $('ende').hidden=true; $('regler').hidden=v!=='start'; $('ein').hidden=false; };
 const uebenAuf=an=>{ $('ueben').hidden=!an; $('los').hidden=$('startZ').hidden=an; };
 $('menuB').onclick=pause; $('los').onclick=()=>{ Ton.init(); Ton.klick(); serie('partie'); }; $('ubO').onclick=()=>{ Ton.init(); Ton.klick(); serie('off'); }; $('ubB').onclick=()=>{ Ton.init(); Ton.klick(); serie('ohne'); }; $('ubD').onclick=()=>{ Ton.init(); Ton.klick(); serie('def'); }; $('fMenu').onclick=()=>{ Ton.klick(); uebenAuf(false); state='menu'; $('fazit').hidden=true; $('start').hidden=false; }; $('noch').onclick=()=>{ Ton.klick(); serie(); }; $('zuEin').onclick=()=>einAuf('start'); $('zuUb').onclick=()=>{ Ton.klick(); uebenAuf(true); }; $('ubZu').onclick=()=>{ Ton.klick(); uebenAuf(false); }; $('zuEinH').onclick=()=>einAuf('heim'); $('zuFrei').onclick=()=>{ Ton.klick(); $('heim').hidden=true; $('start').hidden=false; }; $('zuHeim').onclick=()=>{ Ton.klick(); KAR.heim(); }; 
-$('einZu').onclick=()=>{ $('ein').hidden=true; if(state==='play'){ paused=false; Object.assign(sim.st,params().st); sim.lvl=params().lvl; } else $(woher||'start').hidden=false; };
+$('einZu').onclick=()=>{ $('ein').hidden=true; if(state==='play'){ paused=false; Object.assign(sim.st,params().st); sim.lvl=params().lvl; } else { $(woher||'start').hidden=false; if(woher==='kar') KAR.zurueck(); } };
 $('ende').onclick=()=>{ $('ein').hidden=true; paused=false; if(KA()){ KAR.weg(); return; } state='menu'; n=0; ftN=0; side='off'; for(const i of['oben','wurf','block','tipp']) $(i).hidden=true; $('start').hidden=false; angriff(); };
 for(const k of['lay','mid','drei','drib','speed','lvl','dauer']){ const e=$(k),o=e.nextElementSibling; e.value=SV[k]; o.textContent=SV[k]; e.oninput=()=>{ SV[k]=+e.value; o.textContent=e.value; save(); karte(); }; }
-const tb=()=>{ Ton.an=SV.ton; $('tonB').textContent='Ton: '+(SV.ton?'an':'aus'); $('handB').textContent='Wurf-Knopf: '+(SV.links?'links':'rechts'); document.body.classList.toggle('links',SV.links); }; tb(); $('tonB').onclick=()=>{ SV.ton=!SV.ton; save(); tb(); }; $('handB').onclick=()=>{ SV.links=!SV.links; save(); tb(); };
+const tb=()=>{ Ton.an=SV.ton; $('tonB').textContent='Ton: '+(SV.ton?'an':'aus'); $('handB').textContent='Wurf-Knopf: '+(SV.links?'links':'rechts'); document.body.classList.toggle('links',SV.links); const t=tim(); $('timB').textContent=t.ms?'Timing neu messen (± '+t.ms+' ms)':'Timing: '+t.e.length+' von '+TIMING.wuerfe+' Würfen'; $('timB').disabled=!t.ms; }; tb(); $('timB').onclick=()=>{ SV.timing={e:[]}; save(); tb(); }; $('tonB').onclick=()=>{ SV.ton=!SV.ton; save(); tb(); }; $('handB').onclick=()=>{ SV.links=!SV.links; save(); tb(); };
 function rufe(t,sub='',f='#fff'){ const e=$('ruf'); e.textContent=t; if(sub){ const s=document.createElement('small'); s.textContent=sub; e.append(s); } e.style.color=f; e.classList.remove('los'); void e.offsetWidth; e.classList.add('los'); }
 const pop=(p,t,c,big)=>floats.push({x:p.x,y:2.6+(p.y||0),z:p.z,t,c,l:1,big});
 const zeit=(s,d)=>{ if(!ruhig){ slow=s; slowT=d; } };
@@ -120,14 +125,15 @@ const zeit=(s,d)=>{ if(!ruhig){ slow=s; slowT=d; } };
 /* ---------- Ereignisse aus der Simulation ---------- */
 function ereignisse(){ const h=sim.hero; for(const e of sim.ev){ switch(e.type){
  case 'cross': Ton.cut(); B.burst(h.x,.1,h.z,3,['#fff4dc'],1.1); if(e.res==='ankle'){ st&&st.k++; Ton.ankle(); buzz([20,30,50]); zeit(.28,.5); rufe('Ankle Breaker!','','#ffd23f'); B.hype=1.6; B.ring(e.d.x,e.d.z,'#ffd23f'); } else if(e.res==='beat') buzz(14); break;
- case 'oppCross': Ton.cut(); if(e.res==='ankle'){ Ton.ankle(); if(e.d===h) buzz([20,30,50]); B.hype=1.6; } break;
+ case 'oppCross': Ton.cut(); if(e.res==='ankle'){ Ton.ankle(); B.hype=1.6; if(e.d===h){ Ton.ohh(); buzz([20,30,50]); zeit(.5,.4); B.hype=2.4; } } break;
+ case 'sturz': Ton.plumps(); buzz(60); shake(.3); B.burst(e.p.x,.1,e.p.z,12,['#fff4dc','#d9c7a8'],1.5); B.ring(e.p.x,e.p.z,'#ff8a7a'); break;
  case 'dreh': Ton.step(); break; case 'hesi': break; case 'oppFake': Ton.wurf(); break;
  case 'stopp': Ton.katsch(); buzz(12); break; case 'bjump': case 'reach': Ton.cut(); buzz(8); break;
  case 'foul': { const wir=sim.def; foul[sim.def?'def':'off']++; if(e.by===h) st.f++; Ton.pfiff(); buzz([30,40,30]); if(e.art==='reach'){ const bo=foul[sim.def?'def':'off']>=BONUS; rufe(wir?'Reach-In Foul':'Foul!',bo?'2 Freiwürfe':'Check Ball',wir?'#ff8a7a':'#8df0ff'); } else rufe(wir?'Foul beim Wurf':'Gefoult!','',wir?'#ff8a7a':'#8df0ff'); break; }
  case 'ftNext': break;
  case 'fake': Ton.wurf(); break;
  case 'windup': B.zoomShot=1; break;
- case 'shot': { Ton.wurf(); if(!sim.ft){ st.w++; if(e.three) st.w3++; } const G={perfekt:['Perfekt','#5dff9b'],gut:['Gut','#ffd23f'],'früh':['Zu früh','#ff8a7a'],'spät':['Zu spät','#ff8a7a']}[e.gr]; pop(e.lay?{x:h.x,y:-2.6,z:h.z+1.2}:h,G[0]+(e.c>.6?' · Bedrängt':''),G[1],1); if(e.gr==='perfekt'){ st.p++; Ton.perfekt(); buzz(22); B.ring(h.x,h.z,'#5dff9b'); zeit(.45,.09); hot=1; } else hot=0; meter={t:0,fr:1}; if(old&&e.w){ old.w=e.w; old.mp=old.pt+e.r; } break; }
+ case 'shot': { Ton.wurf(); messen(e.sek); if(!sim.ft){ st.w++; if(e.three) st.w3++; } const G={perfekt:['Perfekt','#5dff9b'],gut:['Gut','#ffd23f'],'früh':['Zu früh','#ff8a7a'],'spät':['Zu spät','#ff8a7a']}[e.gr]; pop(e.lay?{x:h.x,y:-2.6,z:h.z+1.2}:h,G[0]+(e.c>.6?' · Bedrängt':''),G[1],1); if(e.gr==='perfekt'){ st.p++; Ton.perfekt(); buzz(22); B.ring(h.x,h.z,'#5dff9b'); zeit(.45,.09); hot=1; } else hot=0; meter={t:0,fr:1}; if(old&&e.w){ old.w=e.w; old.mp=old.pt+e.r; } break; }
  case 'mshot': case 'oshot': Ton.wurf(); hot=0; break;
  case 'block': { Ton.block(); buzz(50); shake(.25); if(sim.def){ if(e.by===h){ st.b++; rufe('Block!','','#5dff9b'); zeit(.35,.18); } else pop(e.by,'Block','#5dff9b',1); Ton.jubel(1); B.hype=1.6; } else rufe('Geblockt','','#ff8a7a'); break; }
  case 'pass': Ton.wurf(); break; case 'catch': Ton.katsch(); break;

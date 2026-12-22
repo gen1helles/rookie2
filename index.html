@@ -103,8 +103,17 @@ input[type=text]{width:100%;min-height:48px;border:0;border-radius:14px;backgrou
 .wahlk.kurz button,.wahlk.wunsch b{display:flex;align-items:center;gap:14px}.wahlk.kurz span:first-child{flex:1}.wahlk em{font-style:normal;color:#0a6b46;white-space:nowrap}.wahlk em.minus{color:#b3261e}.wahlk.wunsch b{justify-content:space-between}.wahlk.wunsch small{display:none}.wahlk.wunsch button[aria-pressed=true] small{display:block;margin-top:4px}.wahlk.wunsch button{min-height:50px}
 .risiko,.staerke{display:inline-flex;gap:4px;align-items:center}.risiko i,.staerke i{width:12px;height:12px;border-radius:50%;background:#2a165026}.risiko.r0 .an{background:#1f7a58}.risiko.r1 .an{background:#b87400}.risiko.r2 .an{background:#b3261e}.staerke{min-height:30px}.staerke i{background:#ffffff2e}.staerke i.an{background:var(--gelb)}.karte .reihe{display:flex;align-items:center;gap:12px;margin-top:0}.karte .reihe .staerke{display:inline-flex;margin:0 0 0 auto;min-height:20px}
 .zahl.klein b{font-size:23px;min-height:30px;display:grid;place-items:center}.echo{margin-bottom:12px}#kar .zahl+.folgen{margin-top:14px;justify-content:center}.folgen .blitz{height:15px}
-.felder{display:grid;grid-template-columns:repeat(2,1fr);gap:8px;margin-top:4px}.felder button{min-height:66px;border-radius:14px;background:#343180;font-weight:700;font-size:15.5px;line-height:1.2;display:grid;place-items:center;align-content:center;gap:4px}.felder b{font:italic 800 25px/1 Kanit,sans-serif;color:var(--gelb);display:flex;align-items:center;gap:6px;min-height:26px}.dreiB{display:flex;align-items:flex-end;gap:4px;height:24px}.dreiB i{width:9px;border-radius:3px;background:var(--tuerkis)}
+.felder{display:grid;grid-template-columns:repeat(2,1fr);gap:8px;margin-top:4px}.felder button:last-child:nth-child(odd){grid-column:span 2}.felder button{min-height:66px;border-radius:14px;background:#343180;font-weight:700;font-size:15.5px;line-height:1.2;display:grid;place-items:center;align-content:center;gap:4px}.felder b{font:italic 800 25px/1 Kanit,sans-serif;color:var(--gelb);display:flex;align-items:center;gap:6px;min-height:26px}.dreiB{display:flex;align-items:flex-end;gap:4px;height:24px}.dreiB i{width:9px;border-radius:3px;background:var(--tuerkis)}
 .reiter{margin-bottom:12px}.reiter button{min-height:44px;font-size:15px}.stufen.drei{grid-template-columns:repeat(3,1fr);margin-top:12px}.tab div.grenze{border-bottom:3px solid var(--gelb)}.tab.nah div{grid-template-columns:24px 12px 1fr 52px;min-height:38px;font-size:17px}.stand.eins{grid-template-columns:1fr}.werte small.ab{color:#ff9a8c}.note .chip{font-size:17px;margin:0;padding:4px 12px}.note>div{font-size:17px}.konto{margin-bottom:10px}
+/* Statistiken und Symbole oben rechts (0.9.4) */
+.blatt button{touch-action:pan-y} /* sonst lässt sich eine Liste aus Knöpfen nicht scrollen */
+#ecke{position:fixed;z-index:4;right:12px;top:calc(10px + env(safe-area-inset-top));display:flex;gap:8px}#ecke button{width:48px;height:48px;border-radius:14px;background:var(--nacht);display:grid;place-items:center;box-shadow:0 4px 0 #0003}
+.dreier{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-top:14px}.dreier button{min-height:66px;border-radius:14px;background:#343180;padding:7px 4px 8px;line-height:1.12;display:grid;align-content:center;gap:3px}.dreier small{font-size:14px;color:#d9d3f5}.dreier b{font:italic 800 18px/1.1 Kanit,sans-serif;color:#fff}.dreier .pf,.abstand .pf{color:#5dff9b}.dreier .pf.ab{color:#ff9a8c}
+.zahl.vier{grid-template-columns:repeat(4,1fr)}.zahl.vier b{font-size:25px}.zahl.vier span{font-size:13.5px}#kar h3{display:flex}#kar h3 span{width:38px;text-align:right;font-size:14px;color:#d9d3f5}#kar h3 span:first-of-type{margin-left:auto}.liste.fuenf div{grid-template-columns:14px 1fr 28px 28px 28px;min-height:42px;line-height:1.15}.liste.fuenf b{text-align:right}.liste.fuenf small{display:block}.zahl+.felder{margin-top:20px}
+.tab.rang button{display:grid;grid-template-columns:32px 12px 1fr 52px;gap:8px;align-items:center;min-height:46px;padding:0 8px;font-size:17px;text-align:left;background:none;border-top:1px solid #ffffff1f}.tab.rang .ich{background:var(--gelb)}.tab.rang .milo{background:#2f4db0}.tab.rang .luecke{margin-top:16px}.abstand{text-align:right;font-weight:700;color:#d9d3f5;margin:6px 8px 4px}
+.gegen{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-bottom:14px}.gegen div{background:#2b2866;border-radius:14px;overflow:hidden;padding-bottom:9px;text-align:center}.gegen i{display:block;height:12px;margin-bottom:8px}.gegen b{display:block;font:italic 800 20px/1.1 Kanit,sans-serif;color:#fff;padding:0 6px}.gegen span{font-size:14px;color:#d9d3f5}
+.duell{display:grid;grid-template-columns:66px 1fr 66px;gap:14px 10px;align-items:center;text-align:center}.duell b{font:italic 800 27px/1 Kanit,sans-serif;color:#a9a3d8}.duell b.vorn{color:var(--gelb)}.duell span i{display:block;height:10px;border-radius:5px;background:#5b8cff;margin-top:4px;overflow:hidden}.duell span u{display:block;height:100%;background:var(--gelb)}
+.stand.plus{grid-template-columns:1fr auto 1fr}.stand.plus .pf{transform:rotate(90deg);color:#5dff9b;border-width:9px;border-top-width:0;border-bottom-width:13px}.stand.plus b:last-child{color:var(--gelb)}#kar.klein:has(.konto){max-height:70%}
 </style>
 </head>
 <body>
@@ -129,6 +138,7 @@ input[type=text]{width:100%;min-height:48px;border:0;border-radius:14px;backgrou
  <p class="v" id="best"></p>
 </section>
 <div id="haus" hidden><div id="hausB"></div><button id="hausK" aria-label="Zuhause ansehen"></button></div>
+<div id="ecke" hidden><button id="eHeim" aria-label="Hauptmenü"><svg viewBox="0 0 24 24" width="24" height="24" fill="currentColor" aria-hidden="true"><path d="M12 3 2 12h3v9h5v-6h4v6h5v-9h3z"/></svg></button><button id="eEin" aria-label="Einstellungen"><svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" aria-hidden="true"><path d="M4 7h9M19 7h1M4 17h1M11 17h9"/><circle cx="16" cy="7" r="2.6"/><circle cx="8" cy="17" r="2.6"/></svg></button></div>
 <section class="blatt" id="kar" hidden></section>
 <section class="blatt" id="start" hidden>
  <h2>Freies Spiel</h2>
@@ -142,7 +152,7 @@ input[type=text]{width:100%;min-height:48px;border:0;border-radius:14px;backgrou
 <section class="blatt" id="ein" hidden>
  <h2>Einstellungen</h2>
  <div id="regler">
- <label class="reg">Nah am Korb<input type="range" min="5" max="99" id="lay"><b></b></label>
+ <label class="reg">Korbleger &amp; Dunk<input type="range" min="5" max="99" id="lay"><b></b></label>
  <label class="reg">Midrange<input type="range" min="5" max="99" id="mid"><b></b></label>
  <label class="reg">Dreier<input type="range" min="5" max="99" id="drei"><b></b></label>
  <label class="reg">Dribbling<input type="range" min="5" max="99" id="drib"><b></b></label>
@@ -151,6 +161,7 @@ input[type=text]{width:100%;min-height:48px;border:0;border-radius:14px;backgrou
  <label class="reg">Minuten<input type="range" min="3" max="5" step="1" id="dauer"><b></b></label></div>
  <button class="leise" id="tonB">Ton: an</button>
  <button class="leise" id="handB">Wurf-Knopf: rechts</button>
+ <button class="leise" id="timB">Timing</button>
  <details id="hilfe"><summary>Steuerung</summary>
  <dl class="steu">
   <dt>Daumen ziehen</dt><dd>laufen und dribbeln</dd>
@@ -186,6 +197,7 @@ input[type=text]{width:100%;min-height:48px;border:0;border-radius:14px;backgrou
 <script src="story_nba.js"></script>
 <script src="karriere.js"></script>
 <script src="nba.js"></script>
+<script src="liga.js"></script>
 <script src="umfeld.js"></script>
 <script src="interviews.js"></script>
 <script src="geld.js"></script>
@@ -195,6 +207,7 @@ input[type=text]{width:100%;min-height:48px;border:0;border-radius:14px;backgrou
 <script src="ton.js"></script>
 <script src="karriere_ui.js"></script>
 <script src="zuhause.js"></script>
+<script src="bilder.js"></script>
 <script src="nba_ui.js"></script>
 <script src="geld_ui.js"></script>
 <script src="spiel.js"></script>

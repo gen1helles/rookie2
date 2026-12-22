@@ -123,7 +123,7 @@ Object.assign(Sim.prototype,{
  oppCut(d,h,sp){
   const a=this.ai,L=this.lvOf(h); this.side*=-1; this.cutT=0; this.burst=.34; a.dir*=-1; a.t=0; a.cuts++; let res='cut';
   if(dist(d,h)<2.4&&d.stun<=0&&!d.air){ const com=(d.vx*h.vx+d.vz*h.vz)/(sp||1), q=clamp(com/3.8,0,1.1)*(.55+.6*L)*[1,.8,.6][Math.min(2,a.cuts-1)];
-   if(com>1.1){ if(!this.ank&&com>3.6&&q>.72&&Math.random()<lerp(.03,.1,L)){ d.stun=1.2; d.fall=1.05; d.vx*=.5; d.vz*=.5; res='ankle'; this.ank=1; } else if(q>.42+Math.random()*.5){ d.stun=.28; res='beat'; } } }
+   if(com>1.1){ if(!this.ank&&com>3.6&&q>.72&&Math.random()<lerp(.03,.1,L)){ if(d===this.hero){ d.stun=d.fall=S.STURZ.ende; d.sturz={t:0,s:(d.vx*Math.cos(d.a)-d.vz*Math.sin(d.a))>0?-1:1}; d.vx*=.7; d.vz*=.7; } else { d.stun=1.2; d.fall=1.05; d.vx*=.5; d.vz*=.5; } res='ankle'; this.ank=1; } else if(q>.42+Math.random()*.5){ d.stun=.28; res='beat'; } } }
   this.emit('oppCross',{res,d});
  },
 
@@ -163,4 +163,4 @@ Object.assign(Sim.prototype,{
 Object.defineProperty(Sim.prototype,'knopf',{configurable:true,get(){ const b=this.ball,h=this.hero; if(b.st==='shot'||b.st==='loose') return 'reb'; if(this.shooter()) return 'block'; return hyp(b.x-h.x,b.z-h.z)<2.4?'steal':''; }});
 if(typeof window!=='undefined') Object.assign(window,{TEAMS,STUFEN,GEG});
 if(typeof module!=='undefined'){ module.exports={...S,GEG,TEAMS,STUFEN}; Object.assign(module.exports,require('./ohneball.js'),require('./zuege.js')); }
-})(typeof module!=='undefined'?require('./sim.js'):{Sim,DT,rimD,dist,hyp,clamp,rand,lerp,pick,HANG});
+})(typeof module!=='undefined'?require('./sim.js'):{Sim,DT,rimD,dist,hyp,clamp,rand,lerp,pick,HANG,STURZ});

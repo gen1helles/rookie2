@@ -364,7 +364,7 @@ frage('va5','start',WA,F=>['Letzte Saison machten Sie '+F.vorT+' Punkte im Schni
  ['Ich will vor allem besser verteidigen.',{coach:3,image:-1},co('Mir wird ganz warm ums Herz.')]],F=>F.vor&&F.vor.sum.sp>=8);
 
 /* Aus jeder Frage wird eine Szene wie in story.js */
-const fakten=K=>{ const F=X.um.fakten(K),c=F.college,v=F.vor; F.col=c&&c.sp?c.box.pkt/c.sp:0; F.colT=F.col.toFixed(1).replace('.',','); if(v){ F.vorR=v.po?X.nba.RUNDEN[v.po.runde-1]:''; F.altTeam=X.nba.team(v.team).name; F.vorT=(v.sum.sp?v.sum.box.pkt/v.sum.sp:0).toFixed(1).replace('.',','); } const T=X.nba.scorer(K); F.rang=T.findIndex(q=>q.ich)+1; F.erster=T[0]?T[0].name:''; return F; };
+const fakten=K=>{ const F=X.um.fakten(K),c=F.college,v=F.vor; F.col=c&&c.sp?c.box.pkt/c.sp:0; F.colT=F.col.toFixed(1).replace('.',','); if(v){ F.vorR=v.po?X.nba.RUNDEN[v.po.runde-1]:''; F.altTeam=X.nba.team(v.team).name; F.vorT=(v.sum.sp?v.sum.box.pkt/v.sum.sp:0).toFixed(1).replace('.',','); } const T=X.lg.rangliste(K); F.rang=T.findIndex(q=>q.ich)+1; F.erster=T[0]?T[0].name:''; return F; };
 for(const q of L) S0.SZENEN[q.id]={wer:'Interview',text:K=>q.q(fakten(K)).map(t=>[q.r,t]),wahl:q.a.map(a=>({t:K=>auf(a[0],fakten(K)),e:a[1],echo:K=>auf(a[2],fakten(K)),vers:a[3]?K=>auf(a[3],fakten(K)):null}))};
 X.fragen=L; X.fakten=fakten;
 if(node) module.exports=L;
