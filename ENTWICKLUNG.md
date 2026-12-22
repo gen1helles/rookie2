@@ -3,8 +3,9 @@ Bis 0.6 „Rookie 2“. Repo, Webadresse und Speicherschlüssel heißen weiter r
 Basketball fürs Handy (Hochformat, Android). Vorbilder: New Star Soccer (Karriere), NBA 2K (Shot-Meter), Sprössling (Joystick).
 Artifact „Rookie 2: Freiplatz“: https://claude.ai/artifact/C5nJLnTnkmKnosQZP1rNZN (öffentlich geteilt: keine privaten Notizen darin ablegen)
 
-## Stand: Prototyp 0.9.4 (22.12.2026)
-Neu in 0.9.4 (Gesamtauftrag Lukas nach seinem Test von 0.9): **leichter treffen und freikommen, schneller aufsteigen, ehrliche Statistik**, Tabelle, Meine Stats und Ranglisten mit eigenen Knöpfen, ein Bild je Ereignis. Laufende Stände bekommen den Schub nach dem Draft nachträglich und einmal das Angebot, die Saison neu zu starten (`neustart` in nba.js). `FORMAT` bleibt 3.
+## Stand: Prototyp 0.9.5 (22.12.2026)
+Neu in 0.9.5: **Die Partie auf dem Freiplatz läuft nach Rebounds und Steals ohne Schnitt weiter** (Abschnitt „Weiterspielen“). Halle, Karriere, Üben und Spielstände unverändert.
+0.9.4 (Gesamtauftrag Lukas nach seinem Test von 0.9): leichter treffen und freikommen, schneller aufsteigen, ehrliche Statistik, Tabelle, Meine Stats und Ranglisten mit eigenen Knöpfen, ein Bild je Ereignis. Laufende Stände bekommen den Schub nach dem Draft nachträglich und einmal das Angebot, die Saison neu zu starten (`neustart` in nba.js). `FORMAT` bleibt 3.
 0.9.3: aufgeräumte Oberfläche. 0.9.2: drei Spielstände im Hauptmenü.
 0.9.1: **Verträge mit Verhandlung, Gehalt, Betreuer, Wohnungen, Autos, Schuhe, geförderte Rookies, Zuhause als Hauptbildschirm.** Beschreibung unter „Verträge, Geld, Zuhause“. Stände seit 0.7 laufen weiter (`FORMAT` bleibt 3): Das Gehalt aller bisherigen Saisons wird nachgezahlt und darf einmal sofort verteilt werden.
 0.9.0: Beziehungen, Coach-Auftrag, Interviews, Sponsoren. 0.8.2: Werfen schwerer, Spielzüge der Gegner, weniger Text, Bewertung 1 bis 10. 0.8.1: Szenen ohne Ball. 0.8: NBA. 0.7: College, installierbare App, Name „Rookie: Legacy“ (kurz „Rookie“, Lukas will die „2“ nicht mehr).
@@ -45,6 +46,15 @@ Seit 22.12.2026 online über GitHub Pages: https://gen1helles.github.io/rookie2/
 - Ankle Breaker (`ANKLE`): Jeder weitere im selben Spiel klappt seltener (`anks`). Ein Crossover mit gutem Timing bringt immer mindestens einen Schritt Vorsprung. Milo und Stars sind einzeln stärker als ihr Team (`plus`).
 - **Vorteil** (`VOR` in karriere.js, `VORTEIL` in sim.js): Jeder dritte eigene Angriff beginnt mit einem Vorteil: Gegenspieler kommt zu spät, steht weit weg oder ist zu groß und langsam. Mindestens 4 eigene Angriffe pro Spiel.
 - **Selbst ausgespielt** (`STURZ` in sim.js, `p.sturz`): stolpern, rücklings hinfallen, sitzen, aufstehen, 1,3 s, dazu Raunen der Halle.
+
+## Weiterspielen (seit 0.9.5, nur Partie auf dem Freiplatz)
+`fluss.js`, Stellwerte `FL`, `new Sim({fluss:true})`, nur 3 gegen 3. Für das Turnier in 0.10 dieselbe Option setzen.
+- Ballgewinn (Defensiv-Rebound, Steal, abgefangener Pass) ruft `verloren()` statt `end()`: Am Ende des Schritts tauscht `wechsel()` O und D im selben Sim, alle laufen von ihrer Stelle weiter. A, B und `hero` bleiben gleich, `sim.def` kippt. Ereignis `wechsel` (`war` = Seite davor), `drehung()` in spiel.js zieht Seite, Knöpfe und Anzeige nach.
+- `raus` = Ball muss noch hinter die Dreierlinie, bis dahin kein Wurf und kein Screen. Die Linie leuchtet nur, wenn Lukas' Team heraus muss. Mitspieler passen zu Lukas, wenn er draußen frei steht, sonst dribbeln sie selbst heraus und warten kurz auf ihn (`auf`). Beim Gegner bringt ein Guard den Ball selbst, der Große passt.
+- Neue Plätze (`stell`): Aufstellung mit den kürzesten Wegen, nicht im Weg des Ballführers. Gegenspieler (`gegen`): kürzeste Wege.
+- Offensiv-Rebound: wie im Streetball sofort weiter, ohne heraus zu müssen, Shot Clock mindestens 7 s, die anderen stellen sich neu auf.
+- Check Ball mit Schnitt gibt es weiter nach Korb, Foul, Aus und Shot Clock, dazu am Ende der Uhr (`schluss`).
+- Test: `node dev/bots_fluss.js 40 0.3` (Partien, Gegner), prüft auch Zuordnung, Hänger und Würfe vor der Linie. Rund 45 Angriffe je 4 Minuten, nur noch 19 bis 21 Schnitte (vorher jeder Angriff). Heraus dauert es meist 1,3 s, höchstens 3,7 s.
 
 ## Spielzüge (seit 0.8.2)
 `zuege.js`, Stellwerte `SPZ`, Züge in `ZUEGE`: `geben` (Pass und Schnitt), `werfer` (am Block vorbei nach außen), `hand` (Übergabe), `hinter` (Schnitt hinter dem Verteidiger). Nur Halle.
@@ -192,10 +202,9 @@ Lukas' Auftrag vom 22.12.2026. Alles in `ohneball.js`, Stellwerte `OB`, Aufstell
    ~~0.8 NBA~~ fertig, Lukas testet.
    ~~0.8.1 Szenen ohne Ball~~, ~~0.8.2 College-Feedback~~ fertig, Lukas testet.
    ~~0.9 Beziehungen, Interviews, Sponsoren~~ fertig, Lukas testet.
-   ~~0.9.1 Verträge, Geld, Stab, Zuhause~~, ~~0.9.2 drei Spielstände~~, ~~0.9.3 aufgeräumte Oberfläche~~, ~~0.9.4 leichterer Einstieg~~ fertig, Lukas testet.
-   Als Nächstes 0.9.5: Freies Spiel auf dem Freiplatz läuft nach Offensiv- und Defensiv-Rebounds flüssig weiter, Ball erst hinter die Dreierlinie, alle stellen sich neu auf.
+   ~~0.9.1 Verträge, Geld, Stab, Zuhause~~, ~~0.9.2 drei Spielstände~~, ~~0.9.3 aufgeräumte Oberfläche~~, ~~0.9.4 leichterer Einstieg~~, ~~0.9.5 Weiterspielen auf dem Freiplatz~~ fertig, Lukas testet.
    Danach, erst nach Lukas' Test von 0.9.4: 0.10 MVP-Rennen als erster Reiter der Ranglisten, Extras (Hund bis Privatjet), Karriereende, Trades, Auszeichnungen, Hall of Fame, Markenzeichen ab Wert 90, Varianten der Gegner-Defense.
-7. Vorgemerkt: Nach Defensiv-Rebound oder Steal manchmal direkt weiterspielen (Idee Lukas). Freiplatz: Ball erst hinter die Dreierlinie, dann neuer Angriff. Halle: ab und zu ein Fastbreak in Überzahl.
+7. Vorgemerkt: Halle: nach Defensiv-Rebound oder Steal ab und zu ein Fastbreak in Überzahl (Idee Lukas). Auf dem Freiplatz seit 0.9.5 erledigt.
 8. **1.0 Karriere** (Entscheidungen von Lukas, 22.12.2026):
    - Einzelspieler-Karriere bis in die NBA, dort bis Titel und Hall of Fame. Reiner 3-gegen-3-Streetball werde schnell langweilig.
    - Rund 20 Spiele pro Saison. Gespielt werden Ausschnitte mit mehreren Angriffen, Offense und Defense, immer nur auf einen Korb. Eigene Leistung, Entscheidungen und Timing bestimmen die Statistik und teilweise den Ausgang. Es darf schiefgehen.
@@ -206,6 +215,11 @@ Lukas' Auftrag vom 22.12.2026. Alles in `ohneball.js`, Stellwerte `OB`, Aufstell
 Langfristige Ideen von Lukas: eigener Rebound-Wert als Stat; Mitspieler mit eigenen Werten (auch Defense) traden und verpflichten, eigenes Team aufstellen.
 
 ## Offen
+- Fragen zu 0.9.5:
+  1. Soll es auch nach einem Korb ohne Schnitt weitergehen, oder ist der kurze Check Ball dort gut?
+  2. Findest du dich nach dem Ballwechsel sofort zurecht, auch wenn du plötzlich verteidigst?
+  3. Bringen deine Mitspieler den Ball klug genug heraus?
+- Annahmen in 0.9.5, die Lukas ändern kann: Nach einem Offensiv-Rebound darf man sofort werfen; auch Steals und abgefangene Pässe laufen weiter; „Offense üben“ und „Defense üben“ bleiben bei einzelnen Angriffen.
 - Fragen zu 0.9.4:
   1. Triffst du nach den ersten 30 Würfen etwa jeden zweiten freien Dreier, oder ist es jetzt zu leicht?
   2. Kommst du oft genug frei, und passen Punkte und Quote am Ende zu dem, was du selbst gespielt hast?
