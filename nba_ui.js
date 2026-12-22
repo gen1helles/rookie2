@@ -1,7 +1,7 @@
 'use strict';
 /* Bildschirme der NBA. Regeln in nba.js, Bausteine aus karriere_ui.js (KARH). Jede Funktion heißt wie ihre Phase und bekommt den Spielstand K. */
 {
-const $=i=>document.getElementById(i), {mehr,fokusWahl,fokusKlick,urteil,zahlen6,hoch,besser,vertrauen,zeige,G,klick,esc,hex,kar,weiter,sichern,heim,neuKnopf}=KARH, R=KARRIERE, A=R.nba, LW=A.LW, N=NAMEN, T=A.team, k1=v=>v.toFixed(1).replace('.',','), sign=v=>(v>0?'+':v<0?'−':'')+Math.abs(v);
+const $=i=>document.getElementById(i), {mehr,fokusWahl,fokusKlick,urteil,zahlen6,hoch,besser,vertrauen,zeige,G,klick,esc,hex,kar,weiter,sichern,heim}=KARH, R=KARRIERE, A=R.nba, LW=A.LW, N=NAMEN, T=A.team, k1=v=>v.toFixed(1).replace('.',','), sign=v=>(v>0?'+':v<0?'−':'')+Math.abs(v);
 const weg=(id,f)=>klick(id,()=>{ f(); sichern(); weiter(); });
 const U=R.um; let echo=null, ruf=0; // echo: was die letzte Entscheidung gebracht hat (nur Anzeige)
 const bil=(L,id=L.team)=>L.st[id][0]+'–'+L.st[id][1], ROLLE={Bank:'Bankspieler',Starter:'Starter',Star:'Star'};
@@ -94,8 +94,9 @@ function rueckblick(K){ const L=K.liga,C=A.chronik(K),s=C.saisons[C.saisons.leng
   +`<div class="karte" style="border-color:#5b8cff"><b>Gesamt ${Math.floor(s.ges)}<i>${s.plus>=0?'+':'−'}${k1(Math.abs(s.plus))}</i></b><span>Deine Bewertung: ${R.NOTE(s.sum.sp?s.sum.note/s.sum.sp:6)}. ${f>.8?'Eine überragende Saison.':f>.2?'Besser als erwartet.':f>-.5?'So gut wie erwartet.':'Schwächer als erwartet.'}</span></div>`
   +(s.spons||[]).map(q=>`<div class="karte" style="border-color:${q.ok?'#5dff9b':'#ff5a4a'}"><b>${q.id}<i>${q.ok?'bleibt dabei':'steigt aus'}</i></b><span>${q.text}. Am Ende: ${q.stand}</span></div>`).join('')
   +G('Ab in den Sommer','kW')+mehr(warum(L.ende.warum)+(s.po&&s.po.sum.sp?'<h3>In den Playoffs</h3>'+schnitt(s.po.sum):'')+(m.length?'<h3>Das bleibt</h3><div class="liste">'+m.map(q=>`<div style="grid-template-columns:14px 1fr"><i style="background:${hex(T(q.art==='titel'?q.team:q.g||q.team).jersey)}"></i><span>${q.text}</span></div>`).join('')+'</div>':'')
-  +`<p class="unter" style="margin-top:14px">Meister: ${T(s.liga.meister).name}.${best?' Topscorer: '+esc(best[0])+' mit '+k1(best[2])+' Punkten.':''}${s.milo.g?' '+N.RIVALE.name+': '+k1(s.milo.pkt/s.milo.g)+' Punkte im Schnitt.':''}</p>`+baum(L)+knoepfe()+G('Neue Karriere beginnen','kN','leise'))); weg('kW',()=>A.sommer(K)); menueKlick(K); neuKnopf(); }
+  +`<p class="unter" style="margin-top:14px">Meister: ${T(s.liga.meister).name}.${best?' Topscorer: '+esc(best[0])+' mit '+k1(best[2])+' Punkten.':''}${s.milo.g?' '+N.RIVALE.name+': '+k1(s.milo.pkt/s.milo.g)+' Punkte im Schnitt.':''}</p>`+baum(L)+knoepfe())); weg('kW',()=>A.sommer(K)); menueKlick(K); }
 
-window.NBAUI={angebot,vorsaison,nba,bericht,verletzt,pause,block,po,serie,rueckblick,bilanz:K=>bil(K.liga),
+window.NBAUI={leer(){ echo=null; ruf=0; }, // beim Wechsel des Spielstands
+ angebot,vorsaison,nba,bericht,verletzt,pause,block,po,serie,rueckblick,bilanz:K=>bil(K.liga),
  kurz(K){ const L=K.liga,t=T(L.team).name; return K.sommer?'Sommer nach der '+L.jahr+'. Saison: Dein Vertrag wartet':K.phase==='spiel'?'Mitten im Spiel gegen '+R.gegner(R.plan(K)).name:L.fertig?t+', '+L.jahr+'. Saison beendet':L.po&&L.po.ich?t+', Playoffs: '+A.RUNDEN[L.po.runde-1]:t+', '+L.jahr+'. Saison, Spiel '+Math.min(L.nr+1,LW.spiele)+' von '+LW.spiele; }};
 }

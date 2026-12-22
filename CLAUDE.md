@@ -43,13 +43,13 @@ Lies zuerst ENTWICKLUNG.md. Mehr ist zum Einstieg nicht nötig.
 | `geld.js` | Verträge, Verhandlung, Gehalt, Betreuer, Besitz, geförderte Rookies ohne Grafik, Stellwerte `GW` |
 | `nba_ui.js`, `geld_ui.js` | Bildschirme der NBA; Vertrag, Geld und Zuhause |
 | `zuhause.js` | gezeichnete Wohnungen, Autos, Regal (SVG) |
-| `karriere_ui.js` | Bildschirme der Karriere, Speichern (`rookie2_karriere`) |
+| `karriere_ui.js` | Bildschirme der Karriere, drei Spielstände (`rookie2_karriere`, `_2`, `_3`) |
 | `app.js`, `sw.js` | Installieren, Offline-Betrieb, Updates |
 | `lib/` | `three` 0.160.0, Schrift Kanit, Lizenzen |
 | `spiel.js` | Ablauf, Joystick, Knöpfe, Shot-Meter, Texte, Speicher (`rookie2_v1`) |
 | `manifest.json`, `icon/` | App-Icon, Vorlage ist `icon/icon.svg` |
 | `dev/bots.js`, `dev/bots_def.js`, `dev/bots_ohne.js`, `dev/wurf_test.js` | Testspieler für das Balancing (Offense, Defense, ohne Ball, Trefferquoten) |
-| `dev/karriere_test.js`, `dev/nba_test.js`, `dev/test_karriere.py`, `dev/test_nba.py`, `dev/test_app.py`, `dev/pruefe.js` | Tests für Karriere (Bots, Browser), App und Vollständigkeit |
+| `dev/karriere_test.js`, `dev/nba_test.js`, `dev/test_karriere.py`, `dev/test_nba.py`, `dev/test_plaetze.py`, `dev/test_app.py`, `dev/pruefe.js` | Tests für Karriere (Bots, Browser), Spielstände, App und Vollständigkeit |
 | `dev/seite.py`, `dev/bildfolge.py`, `dev/test_partie.py` | Browser-Tests (ganze Partie ohne Bild), Bildfolgen für Animationen |
 
 Die Logik meldet Ereignisse über `sim.ev`; `spiel.js` macht daraus Ton, Text und Effekte.
