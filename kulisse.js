@@ -11,13 +11,15 @@ const Kulisse=(()=>{ let L={},lauf=0,welle=0,uhr=0,ruf=null,rufBis=0,seitRuf=9,h
  const chor=(n,v)=>{ schweig(); const h=Ton.leute(n,{v,streu:.02}); if(h&&h.g){ ruf=h; rufBis=performance.now()+7000; } };
  /* Eigene Melodie der Hallenorgel: Fünf Töne, für jede Karriere andere, die ganze Karriere über dieselben */
  const melodie=id=>{ let h=7; for(const c of String(id)) h=(h*31+c.charCodeAt(0))>>>0; const z=n=>{ h=(h*1103515245+12345)>>>0; return (h>>>8)%n; }, S=[0,2,4,7,9,12],R=[[0,.16,.32,.56,.72],[0,.24,.36,.48,.72],[0,.12,.24,.48,.84],[0,.24,.48,.6,.72]][z(4)],g=62+z(6); return R.map((b,i)=>[g+(i===4?12:S[z(5)]),b,i===4?.5:.11]); };
- function angriff(l){ L=l; hush=false; seitRuf++; schweig(); alt.clear(); if(!L.spiel||!L.halle||!L.wertung) return; const s=spannung(),wir=(L.def?1:-1)*fans()>0,p=KL.ruf[0]+KL.ruf[1]*s+KL.ruf[2]*(lauf*fans()>=KL.lauf?1:0);
-  if(L.ft){ if(wir){ Ton.pfiffe(.45); welle=Math.max(welle,.7); } else if(L.mvp&&zufall(.6)) chor('mvp',.6); return; } // Fremde Freiwürfe stören, eigene in Ruhe lassen
+ function angriff(l){ L=l; hush=false; seitRuf++; schweig(); alt.clear(); if(!L.spiel||!L.halle||!L.wertung) return; const s=spannung(),wir=(L.def?1:-1)*(L.fern!=null?-1:fans())>0,p=KL.ruf[0]+KL.ruf[1]*s+KL.ruf[2]*(lauf*fans()>=KL.lauf?1:0);
+  if(L.ft){ if(L.fern!=null&&!L.buh){ if(!L.def&&zufall(.5)) Ton.raunen(.3); return; } if(wir){ Ton.pfiffe(.45); welle=Math.max(welle,.7); } else if(L.mvp&&zufall(.6)) chor('mvp',.6); return; } // Fremde Freiwürfe stören, eigene in Ruhe lassen
   if(letzter()&&!L.def) return; if(L.brk){ welle=Math.max(welle,.8); return; }
   if(wir){ if((seitRuf>1||s>.6)&&zufall(p)){ seitRuf=0; chor(letzte==='defense'?(letzte='rhythmus'):(letzte='defense'),.34+.26*s); } } else if(!L.buh&&seitRuf>1&&zufall(KL.orgel+.2*s)){ seitRuf=0; chor('rhythmus',.36); } }
  /* Korb. wir: Lukas' Team. w: {pts, dunk, ich, ft, top (Poster, Logo-Dreier)} */
  function korb(wir,w){ const froh=(wir?1:-1)*fans()>0,s=spannung(),ende=L.spiel&&L.letzter; schweig(); if(!w.ft) lauf=wir?Math.max(0,lauf)+w.pts:Math.min(0,lauf)-w.pts; const n=lauf*fans()>=KL.lauf?.2:0;
   if(w.ft){ froh?Ton.jubel(.35+.4*s):Ton.raunen(.3+.3*s); return; }
+  // Auswärts jubelt der Gastgeber für seine Körbe, für Lukas die mitgereisten Fans: je bekannter, desto lauter
+  if(L.fern!=null&&!L.buh){ const v=(wir?L.fern:.7)*(.6+(w.pts>=3?.25:0)+(w.dunk?.35:0)+.35*s+(ende&&s>.2?.6:0)); if((w.dunk||w.top)&&L.halle) Ton.ohh(); Ton.jubel(kl(v,.25,1.5)); if(wir&&w.pts>=3) Ton.raunen(.2); return; }
   if(!froh){ Ton.raunen(.3+.4*s+(w.dunk?.15:0)+(ende?.3:0)); return; }
   const v=kl(.6+(w.pts>=3?.25:0)+(w.dunk?.35:0)+(wir&&!w.ich?-.05:0)+n+.35*s+(ende&&s>.2?.8:0),0,1.7); if((w.dunk||w.top)&&L.halle) Ton.ohh(); Ton.jubel(v);
   if(L.halle&&w.ich&&w.sieg&&L.star&&!L.buh) setTimeout(()=>Ton.orgel(melodie(L.id),.05),1500); }

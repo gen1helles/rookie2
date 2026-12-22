@@ -3,8 +3,9 @@ Bis 0.6 „Rookie 2“. Repo, Webadresse und Speicherschlüssel heißen weiter r
 Basketball fürs Handy (Hochformat, Android). Vorbilder: New Star Soccer (Karriere), NBA 2K (Shot-Meter), Sprössling (Joystick).
 Artifact „Rookie 2: Freiplatz“: https://claude.ai/artifact/C5nJLnTnkmKnosQZP1rNZN (öffentlich geteilt: keine privaten Notizen darin ablegen)
 
-## Stand: Prototyp 0.12.0 (22.12.2026), TEST 1 läuft nebenher
-Neu in 0.12.0: **Fünf neue Aktionen, Mitspieler und Gegner mit echten Spielzügen, besondere Lagen, Stars mit eigenem Stil.** Abschnitte „Aktionen und Stile“, „Zusammenspiel“, „Lagen im Spiel“. Keine neuen Knöpfe. `FORMAT` bleibt 4, laufende Spiele gehen weiter.
+## Stand: Prototyp 0.13.0 (22.12.2026), TEST 1 läuft nebenher
+Neu in 0.13.0: **Look und Atmosphäre.** Jede Halle sieht anders aus, das Publikum wächst mit der Bekanntheit, Playoffs und Finale wirken größer, Freiplatz und Zuhause folgen Tages- und Jahreszeit, Bildschirme gleiten ineinander. Abschnitt „Look und Atmosphäre“. Regeln, Schwierigkeit und `FORMAT` 4 unverändert, laufende Spiele gehen weiter.
+0.12.0: **Fünf neue Aktionen, Mitspieler und Gegner mit echten Spielzügen, besondere Lagen, Stars mit eigenem Stil.** Abschnitte „Aktionen und Stile“, „Zusammenspiel“, „Lagen im Spiel“. Keine neuen Knöpfe. `FORMAT` bleibt 4, laufende Spiele gehen weiter.
 0.11.1: **Startbildschirm mit Kacheln „Mein Leben“ und ein unübersehbarer Pokal** (Lukas: zu viel war unter „Meine Stats“ versteckt, der Pokal ging an ihm vorbei). Abschnitte „Texte und Bildschirme“ und „Blöcke und Pokal“. `FORMAT` bleibt 4, laufende Saisons gehen weiter, auch zwischen Halbfinale und Finale.
 0.11.0: **Spielgefühl.** Vibration, Korb mit beweglichem Netz, Ring und Brett, Zeitlupe und Wiederholung beim Siegwurf, Jubelgesten. Abschnitt „Spielgefühl“. Dazu Lukas' erste Rückmeldung zu 0.10.7 (Szenen in jedem Viertel, Viertelbalken, Horn, Shot Clock, Bewertung bei großer Statistik) und eine Anleitung zum Installieren für neue Spieler. `FORMAT` bleibt 4, laufende Spiele gehen mit der alten Aufteilung zu Ende.
 0.10.7: **Ereignisse, eine Geschichte pro Saison und Spiele mit besonderer Lage**, Abschnitt „Lebendige Saison“. Der Fastbreak beginnt in fünf Lagen, und die Verteidiger verhalten sich verschieden. Neu in den Einstellungen: **„Testdaten kopieren“** (`daten.js`), Lukas fügt den Text im Chat ein. Alte Stände laufen weiter, `FORMAT` bleibt 4.
@@ -155,7 +156,7 @@ Regeln und Stellwerte (`TW`) in `trade.js`, Bildschirme in `trade_ui.js`, Szenen
 - **Gerücht** nach Spiel 10: Der Coach zweifelt (Vertrauen unter 55) oder der Verein baut um (eher bei schlechter Tabelle oder im letzten Vertragsjahr). Bis Spiel 15 muss das Vertrauen eine Marke erreichen oder es braucht 3 Siege. Knapp verfehlt: Frist bis zum Sommer. Verpasste Spiele senken die Marke.
 - **Selbst fordern** (Meine Stats, Vertrag): zwei Wunschteams, Coach −12, Image −6, Chance 20 bis 90 %, im Schnitt 57 %. Antwort nach Spiel 15, vor der Saison sofort.
 - **Danach:** Coach 50, Team 45, der Vertrag läuft weiter, neuer Restspielplan (`planNeu`). `L.von` merkt sich Bilanz und altes Team für die Chronik. **Veto** nach 5 vollen Saisons im Verein.
-- **Ex-Verein** (`K.ex`, zwei weitere Saisons): immer Topspiel, gespielt in dessen Halle, das Publikum pfeift (`stimmung`). `Halle.verein(t)` färbt Bande und Fans.
+- **Ex-Verein** (`K.ex`, zwei weitere Saisons): immer Topspiel, gespielt in dessen Halle, das Publikum pfeift (`stimmung`). Farben der Halle: `Halle.richte`.
 - **Startbild** (`KAR.titel()` in karriere_ui.js): Freiplatz ohne Karriere, sonst College, eigene Halle und Trikots gegen den nächsten Gegner, im Sommer der eigene Freiplatz, als Meister Jubel, nach dem Karriereende allein bei Nacht. `foc.frei` in `Buehne.frame` schiebt das Bild über die Menükarte.
 - **Bots:** in 8 Karrieren 7 bis 16 Gerüchte, 1 bis 3 davon enden mit einem Trade. Seltene Zustände für die Browser-Tests: `ZEIT=40` vor `STAND`, `ZUSTAND=Datei` vor test_nba.py hebt sie auf.
 
@@ -203,6 +204,16 @@ Regeln in `karriere.js` (`FORM`, `NOTEN`, `SCHLUSS`), Anzeige in `karriere_ui.js
 - **Uhren:** Bei 0 ist der Angriff vorbei, auch mitten in der Wurfbewegung (`ablauf` in sim.js). Nur ein Ball in der Luft zählt noch. Das gilt für Shot Clock, Schlussphase und Spieluhr.
 - **Horn** nur bei abgelaufener Shot Clock und am Spielende, höchstens einmal je Angriff (`horn`). Sonst nirgends, auch nichts Ähnliches (Lukas zweimal: „zu oft, nervig“).
 - Test: `python3 dev/test_gefuehl.py Ordner [netz|jubel|sieg|brett] [frei|h5]`.
+
+## Look und Atmosphäre (seit 0.13.0)
+`atmo.js` entscheidet ohne Grafik, was zu sehen ist (Stellwerte `AT`), gezeichnet wird in halle.js, buehne.js und zuhause.js. Ändert nie etwas an Regeln oder Schwierigkeit. Enthält Überraschungen, nicht verraten.
+- **Hallen:** dreistellige Kennung je Team in `HALLEN` (Holz, Muster, Licht), Colleges in `COL`. `atmo.halle(K)` liefert die Beschreibung, `Halle.richte(H)` baut sie (ersetzt `verein`). Zone nie gelb und nie zu hell, sonst sieht man Ringe und Spieler schlecht (`zone`).
+- **Heim und auswärts** (`atmo.heim`): im Wechsel, nur Optik und Ton. Auswärts sieht man die Halle des Gegners. Dessen Publikum jubelt für ihn, für Lukas je nach Bekanntheit (`fern`, kulisse.js).
+- **Publikum:** `atmo.ruhm` (Image, Rolle, Titel, MVP) bestimmt besetzte Plätze, Trikots mit Lukas' Nummer und Schilder. Alle Körperteile teilen sich eine `instanceMatrix`, Jubeln kostet dadurch so viel wie in 0.12.
+- **Größe des Spiels** `stufe`: 0 normal, 1 Topspiel, 2 Playoffs und Pokalhalbfinale, 3 Finale. Nach dem Titel folgt die Feier in der Halle (`serie` in nba_ui.js).
+- **Zeit** (`atmo.zeit`): Uhrzeit vom Handy, Jahreszeit in der Karriere nach dem Spielplan, sonst nach dem Kalender. Licht des Freiplatzes: `TAG` und `JAHR` (buehne.js).
+- **Übergänge:** CSS in index.html (`@starting-style`), `zeige` in karriere_ui.js, `blende` in spiel.js beim Wechsel des Spielorts. Browser-Tests laufen ohne sie (Klasse `hart`), mit `window.__weich=1` sind sie an. `window.__datum` stellt Datum und Uhrzeit.
+- Gemessen am Rechner: 404 bis 565 Zeichenaufrufe und 198.000 bis 254.000 Dreiecke je Bild (0.12: 542 und 232.000), Halle umbauen 8 bis 21 ms. Auf dem Handy noch nicht gemessen.
 
 ## Blöcke und Pokal (seit 0.10.5, nur NBA)
 Lukas' Auftrag „Lebendigere Saison“, Teil 1. `block.js` (Topspiele, Pokal, Rhythmus, Blockziel, Schonen, Stellwerte `BW`), `angebote.js` (Angebote, Schuhkarton, Stellwerte `AW`; **enthält Überraschungen**), Bildschirme in `block_ui.js`.
@@ -336,7 +347,7 @@ Lukas' Auftrag vom 22.12.2026. Alles in `ohneball.js`, Stellwerte `OB`, Aufstell
    ~~0.9.1 Verträge, Geld, Stab, Zuhause~~, ~~0.9.2 drei Spielstände~~, ~~0.9.3 aufgeräumte Oberfläche~~, ~~0.9.4 leichterer Einstieg~~, ~~0.9.5 Weiterspielen auf dem Freiplatz~~, ~~0.9.6 mehr Pässe nach draußen~~ fertig, Lukas testet.
    ~~0.10.0 Sicherung, Karriereende, Hall of Fame, Auszeichnungen, MVP-Rennen, Dreierwettbewerb~~ fertig.
    ~~0.10.1 Trades, Startbild nach Karrierestand~~, ~~0.10.2 Freiplatz, Turnier, Kind, nächste Karriere~~, ~~0.10.3 Markenzeichen, Defense, Fastbreak, Extras, eigener Schuh~~ fertig.
-   ~~0.10.4 Klang~~ fertig. Danach laut Dauerauftrag ohne Freigabe: ~~0.10.5 Blöcke, Pokal, Geld~~ fertig, ~~0.10.6 Meine Leistung zählt sichtbar~~ fertig, ~~0.10.7 Ereignisse, besondere Lagen, Testdaten~~ fertig, ~~0.11 Spielgefühl~~ fertig, ~~0.11.1 Startbildschirm und Pokal~~ fertig, ~~0.12 Abwechslung, Spielzüge, Zusammenspiel~~ fertig, **TEST 1 und 2 laufen nebenher**, Siegquote erst mit mehr Testdaten anpassen, als Nächstes 0.13 Look und Atmosphäre, 1.0 Feinschliff.
+   ~~0.10.4 Klang~~ fertig. Danach laut Dauerauftrag ohne Freigabe: ~~0.10.5 Blöcke, Pokal, Geld~~ fertig, ~~0.10.6 Meine Leistung zählt sichtbar~~ fertig, ~~0.10.7 Ereignisse, besondere Lagen, Testdaten~~ fertig, ~~0.11 Spielgefühl~~ fertig, ~~0.11.1 Startbildschirm und Pokal~~ fertig, ~~0.12 Abwechslung, Spielzüge, Zusammenspiel~~ fertig, **TEST 1 und 2 laufen nebenher**, Siegquote erst mit mehr Testdaten anpassen, ~~0.13 Look und Atmosphäre~~ fertig, als Nächstes 1.0 Feinschliff (vorher bei Lukas nachfragen).
 7. ~~Fastbreak in der Halle~~ fertig (0.10.3).
 8. **1.0 Karriere** (Entscheidungen von Lukas, 22.12.2026):
    - Einzelspieler-Karriere bis in die NBA, dort bis Titel und Hall of Fame. Reiner 3-gegen-3-Streetball werde schnell langweilig.
@@ -348,6 +359,8 @@ Lukas' Auftrag vom 22.12.2026. Alles in `ohneball.js`, Stellwerte `OB`, Aufstell
 Langfristige Ideen von Lukas: eigener Rebound-Wert als Stat; Mitspieler mit eigenen Werten (auch Defense) traden und verpflichten, eigenes Team aufstellen.
 
 ## Offen
+- Fragen zu 0.13: Erkennst du auf jedem Boden Spieler und Ringe gut? Läuft es in vollen Hallen weiter flüssig? Stört es, dass das Publikum auswärts zum Gegner hält?
+- Annahmen in 0.13, die Lukas ändern kann: Auswärtsspiele finden sichtbar beim Gegner statt; die Tageszeit kommt von der Uhr des Handys; große Tage (Auftakt, Weihnachten, Pokalhalbfinale) sind daheim.
 - Fragen zu 0.12: Klappen die neuen Aktionen aus dem Laufen heraus, ohne dass du sie suchst? Lohnt sich Passen jetzt mehr? Stellen die Mitspieler zu oft oder zu selten Screens?
 - Annahmen in 0.12, die Lukas ändern kann: die Schwellen der Aktionen (58 bis 74); Führungen gehen selten verloren; ein verpasster Wurf nach dem Einwurf schadet der Bewertung wenig.
 - Fragen zu 0.11.1: Findest du auf dem Startbildschirm alles, oder ist es jetzt zu voll? Ist der Pokal klar genug? Zeigt der rote Punkt das Richtige?

@@ -8,6 +8,11 @@ const ANSICHT={
  flut:{grund:0x2a2558,oben:0x9aa6ff,unten:0x14113a,hemi:.55,sonne:0xffeecb,sk:1.3,pos:[-6,14,3],rand:10,b:10.9,h:20.6,q:17.5,z:5.4,zq:4.3}, // Freiplatz bei Nacht mit Flutlicht
  regen:{grund:0x8a86a8,oben:0xc9d2ec,unten:0x4a4678,hemi:1.7,sonne:0xdfe6ff,sk:1.05,pos:[-4,15,5],rand:10,b:10.9,h:20.6,q:17.5,z:5.4,zq:4.3},
  halle:{grund:0x1a1842,oben:0xfff4e6,unten:0x6a62a8,hemi:1.8,sonne:0xfff2dc,sk:2.3,pos:[-4,16,6],rand:11,b:13.2,h:22,q:19,z:6.2,zq:4.8}};
+/* Freiplatz nach Tageszeit (abend = wie immer) und Jahreszeit. Ränder und Wiese wechseln die Farbe, im Winter liegt neben dem Feld Schnee. */
+const TAG={abend:{},morgen:{grund:0xf0c79a,oben:0xfff0dc,unten:0x7f8ac8,hemi:1.7,sonne:0xffe2b0,sk:2.4,pos:[10,11,2]},tag:{grund:0xeebb7c,oben:0xf4f8ff,unten:0x8a8fd0,hemi:1.9,sonne:0xfff6e0,sk:2.6,pos:[-4,17,4]},nacht:{grund:0x2b2350,oben:0x8a94ea,unten:0x241d52,hemi:1.05,sonne:0xffd79a,sk:1.35,pos:[4,12,3]}};
+const JAHR={fruehling:{sand:0xd69560,wiese:0x74c26a,laub:[0x6cc070,0xf2a3c4],hell:1},sommer:{sand:0xd69560,wiese:0x5cab6a,laub:null},herbst:{sand:0xc98a58,wiese:0xa9a352,laub:[0xe08a34,0xc9502e,0xe8b23a]},winter:{sand:0xc3cde2,wiese:0xc9d3e6,laub:[0xc9d5ea,0xb2c2dc],kalt:1}};
+const FREIL=new Map();
+function freiLicht(Z){ const k=Z.tag+Z.jahr; if(Z.tag==='abend'&&Z.jahr!=='winter') return ANSICHT.frei; let A=FREIL.get(k); if(!A){ A={...ANSICHT.frei,...TAG[Z.tag]}; if(JAHR[Z.jahr].kalt){ A.grund=Z.tag==='nacht'?0x3a3a72:Z.tag==='abend'?0xc8a8bc:0xb9c4da; A.hemi*=.9; A.sk*=.84; } FREIL.set(k,A); } return A; }
 function bodenTex(){
  const PX=72,W=20,D=19,c=document.createElement('canvas'); c.width=W*PX; c.height=D*PX; const g=c.getContext('2d'); g.scale(PX,PX); g.translate(W/2,5.2); // Ursprung = Ring
  g.fillStyle='#e8a765'; g.fillRect(-W/2,-5.2,W,D); const rn=(()=>{let s=7;return()=>(s=(s*16807)%2147483647)/2147483647})();
@@ -31,7 +36,7 @@ class Buehne{
   this.cam=new THREE.PerspectiveCamera(26,1,1,90); this.dpr=Math.min(2,devicePixelRatio||1);
   const S=this.scene, F=this.frei=new THREE.Group(); S.add(F); S.add(this.hemi=new THREE.HemisphereLight(0xffe6c8,0x6a5aa8,1.75)); const sun=this.sun=new THREE.DirectionalLight(0xffdca8,2.5); sun.position.set(-9,13,5); sun.target.position.set(0,0,3.6); S.add(sun,sun.target); sun.castShadow=true; const q=sun.shadow; q.mapSize.set(1536,1536); q.camera.left=-10; q.camera.right=10; q.camera.top=9; q.camera.bottom=-9; q.camera.near=1; q.camera.far=34; q.bias=-.0006; q.normalBias=.03; q.radius=3;
   const b=bodenTex(), fl=new THREE.Mesh(new THREE.PlaneGeometry(b.W,b.D),new THREE.MeshLambertMaterial({map:b.t})); fl.rotation.x=-Math.PI/2; fl.position.set(0,0,b.D/2-5.2); fl.receiveShadow=true; F.add(fl); this.boden=fl;
-  const g2=new THREE.Mesh(new THREE.PlaneGeometry(70,60),new THREE.MeshLambertMaterial({color:0xd69560})); g2.rotation.x=-Math.PI/2; g2.position.set(0,-.02,2); g2.receiveShadow=true; F.add(g2);
+  const g2=new THREE.Mesh(new THREE.PlaneGeometry(70,60),new THREE.MeshLambertMaterial({color:0xd69560})); g2.rotation.x=-Math.PI/2; g2.position.set(0,-.02,2); g2.receiveShadow=true; F.add(g2); this.sand=g2;
   const add=(geo,mat,x,y,z,o,o2)=>{ const m=new THREE.Mesh(geo,mat); m.position.set(x,y,z); m.castShadow=true; if(o){ const k=new THREE.Mesh(o,OUTM); m.add(k); } (o2||S).add(m); return m; }, box=(a,b,c,e=0)=>new THREE.BoxGeometry(a+e,b+e,c+e);
   // Korb
   const st=toon(0x2b2d6e),re=toon(0xff5a36),po=toon(0xffc93c); this.teile={mast:st,ring:re,polster:po}; // hof.js färbt sie um add(new THREE.CylinderGeometry(.12,.14,3.3,14),st,0,1.65,-1.75,new THREE.CylinderGeometry(.15,.17,3.3,14),F); add(box(.13,.13,1.0),st,0,3.35,-1.02,box(.13,.13,1.0,.05),F); add(box(.5,1.7,.42),po,0,.85,-1.75,box(.5,1.7,.42,.06),F);
@@ -42,7 +47,7 @@ class Buehne{
   const pm=toon(0x4b3d6b),ZA=this.zaun=new THREE.Group(); F.add(ZA); for(let i=-5;i<=5;i++) add(new THREE.CylinderGeometry(.06,.06,2.6,8),pm,i*2,1.3,-4.6,null,ZA); add(box(20.4,.09,.09),pm,0,2.6,-4.6,null,ZA); add(box(20.4,.09,.09),pm,0,.15,-4.6,null,ZA);
   { const c=document.createElement('canvas'); c.width=c.height=32; const g=c.getContext('2d'); g.strokeStyle='rgba(75,61,107,.8)'; g.lineWidth=2.5; g.beginPath(); g.moveTo(0,0); g.lineTo(32,32); g.moveTo(32,0); g.lineTo(0,32); g.stroke(); const t=new THREE.CanvasTexture(c); t.wrapS=t.wrapT=THREE.RepeatWrapping; t.repeat.set(66,8.5); const m=new THREE.Mesh(new THREE.PlaneGeometry(20,2.5),new THREE.MeshBasicMaterial({map:t,transparent:true,side:THREE.DoubleSide,depthWrite:false})); m.position.set(0,1.35,-4.6); ZA.add(m); }
   // Wiese und Bäume
-  const gr=new THREE.Mesh(new THREE.PlaneGeometry(70,14),new THREE.MeshLambertMaterial({color:0x5cab6a})); gr.rotation.x=-Math.PI/2; gr.position.set(0,.0,-12.4); gr.receiveShadow=true; F.add(gr);
+  const gr=new THREE.Mesh(new THREE.PlaneGeometry(70,14),new THREE.MeshLambertMaterial({color:0x5cab6a})); gr.rotation.x=-Math.PI/2; gr.position.set(0,.0,-12.4); gr.receiveShadow=true; F.add(gr); this.wiese=gr;
   this.baeume=[]; const tree=(x,z,s,c)=>{ const T=new THREE.Group(); F.add(T); this.baeume.push(T); add(new THREE.CylinderGeometry(.16*s,.22*s,1.6*s,8),toon(0x7a4a3a),x,.8*s,z,null,T); for(const[a,b2,d,e]of[[0,2.1,0,1.05],[.7,1.7,.3,.75],[-.65,1.75,.2,.8],[.1,2.8,-.1,.7]]) add(new THREE.IcosahedronGeometry(e*s,2),toon(c),x+a*s,b2*s,z+d*s,new THREE.IcosahedronGeometry(e*s+.05,2),T); };
   tree(-5.6,-7.6,1.25,0x3f9a63); tree(-1.4,-8.6,1.45,0x56b36b); tree(3.4,-7.7,1.2,0x35916a); tree(7.6,-8.2,1.4,0x56b36b); tree(-9.8,1.5,1.3,0x3f9a63); tree(10.2,3.4,1.35,0x56b36b);
   // Bänke und Zuschauer
@@ -70,8 +75,16 @@ class Buehne{
  /* Ausbau des Freiplatzes (hof.js), P aus KARRIERE.platz.bild(K), null = der Platz aus dem freien Spiel */
  hof(P,o){ if(!this.hofT){ if(!P) return; this.hofT=new Hof(this); } this.hofT.zeige(P,o); }
  /* Spielort wechseln: 'frei', 'nacht', 'flut', 'regen' oder 'halle' */
- ort(o){ this.wo=o; const A=ANSICHT[o]; if(this.A===A) return; this.A=A; if(o==='halle'&&!this.hl){ this.hl=new Halle(); this.scene.add(this.hl.g); } this.frei.visible=o!=='halle'; for(const f of this.fans) f.G.visible=f.da&&o!=='nacht'; if(this.hl) this.hl.g.visible=o==='halle';
+ /* H: Halle aus KARRIERE.atmo, Z: {tag, jahr} für den Freiplatz (null = Sommerabend) */
+ ort(o,H,Z){ this.wo=o; if(o!=='halle') this.jahreszeit(Z?Z.jahr:'sommer'); this.nachts=o==='nacht'||o==='flut'||o==='frei'&&!!Z&&Z.tag==='nacht'; const A=o==='halle'?hallenLicht(H):o==='frei'&&Z?freiLicht(Z):ANSICHT[o]; if(this.A===A) return; this.A=A; if(o==='halle'&&!this.hl){ this.hl=new Halle(); this.scene.add(this.hl.g); } this.frei.visible=o!=='halle'; for(const f of this.fans) f.G.visible=f.da&&o!=='nacht'; if(this.hl) this.hl.g.visible=o==='halle';
   this.scene.background.set(A.grund); this.hemi.color.set(A.oben); this.hemi.groundColor.set(A.unten); this.hemi.intensity=A.hemi; this.sun.color.set(A.sonne); this.sun.intensity=A.sk; this.fin=0; if(this.lk) this.lk.material.opacity=0; this.sun.position.set(...A.pos); this.sun.target.position.z=3.6; this.sw=0; const c=this.sun.shadow.camera; c.left=-A.rand; c.right=A.rand; c.updateProjectionMatrix(); }
+ /* Jahreszeit auf dem Freiplatz: Farben der Bäume und Wiese, ein Rahmen aus Laub oder Schnee um das Feld, im Winter ein Schneemann. j = null heißt Sommer. */
+ jahreszeit(j){ if(this.jz===j||!this.jz&&j==='sommer') return; this.jz=j; const J=JAHR[j],f=new THREE.Color(); this.sand.material.color.set(J.sand); this.wiese.material.color.set(J.wiese); let n=0; this.baeume.forEach((T,b)=>T.traverse(m=>{ if(!m.isMesh||m.geometry.type!=='IcosahedronGeometry'||m.material===OUTM) return; if(m.std==null) m.std=m.material.color.getHex(); m.material.color.set(J.laub?J.laub[(n++*2+b)%J.laub.length]:m.std); }));
+  const rahmen=j!=='sommer'; if(rahmen&&!this.saum){ const h=(x0,z0,w,d)=>{ const m=new THREE.Mesh(new THREE.PlaneGeometry(w,d),this.saumM||(this.saumM=new THREE.MeshLambertMaterial({color:JAHR.winter.sand}))); m.rotation.x=-Math.PI/2; m.position.set(x0,.006,z0); m.receiveShadow=true; return m; }; this.saum=new THREE.Group(); this.saum.add(h(-8.75,4.3,2.5,19),h(8.75,4.3,2.5,19),h(0,-3.75,15,2.9),h(0,14.4,20,8)); this.frei.add(this.saum); }
+  if(this.saum){ this.saum.visible=j==='winter'; }
+  // Verstreutes: Blätter im Herbst, Blüten im Frühling, kleine Schneehaufen im Winter. Alles neben dem Feld.
+  if(rahmen&&!this.streu){ const m=this.streu=new THREE.InstancedMesh(new THREE.CircleGeometry(1,6),new THREE.MeshLambertMaterial({color:0xffffff}),150); m.receiveShadow=true; this.frei.add(m); } if(this.streu){ this.streu.visible=rahmen; if(rahmen){ const M=new THREE.Matrix4(),q=new THREE.Quaternion(),e=new THREE.Euler(),C={herbst:[0xe08a34,0xc9502e,0xe8b23a,0x9a4a2a],fruehling:[0xf7bcd4,0xffffff,0xf2a3c4],winter:[0xdce5f4,0xb3bfd8]}[j]; let s=9; const rn=()=>(s=(s*16807)%2147483647)/2147483647; for(let i=0;i<150;i++){ let x,z; do{ x=-10+rn()*20; z=-5+rn()*18; }while(x>-7.7&&x<7.7&&z>-2.5&&z<10.6); const g=j==='winter'?.1+rn()*.28:.06+rn()*.07; q.setFromEuler(e.set(-Math.PI/2,0,rn()*6)); M.compose(V(x,.012+i*.00005,z),q,V(g*(1+rn()*.6),g,1)); this.streu.setMatrixAt(i,M); this.streu.setColorAt(i,f.set(C[i%C.length])); } this.streu.instanceMatrix.needsUpdate=true; this.streu.instanceColor.needsUpdate=true; } }
+  if(j==='winter'&&!this.mann){ const G=this.mann=new THREE.Group(),w=toon(0xffffff),k=toon(0x241a3a); for(const [r,y] of[[.42,.36],[.31,.92],[.23,1.36]]) part(new THREE.SphereGeometry(r,16,12),w,new THREE.SphereGeometry(r+.03,14,10),G).position.y=y; const n=part(new THREE.ConeGeometry(.045,.24,8),toon(0xff8a2a),null,G); n.position.set(0,1.36,.31); n.rotation.x=Math.PI/2; for(const s of[-1,1]) part(new THREE.SphereGeometry(.034,8,6),k,null,G).position.set(s*.085,1.44,.2); const b=part(new THREE.TorusGeometry(.222,.04,8,20),toon(0xff5a4a),null,G); b.position.y=1.5; b.rotation.x=Math.PI/2; const s1=part(new THREE.TorusGeometry(.25,.055,8,20),toon(0x1cbcab),null,G); s1.position.y=1.15; s1.rotation.x=Math.PI/2; const ba=part(new THREE.SphereGeometry(.15,14,10),toon(0xff8a2a),new THREE.SphereGeometry(.174,12,8),G); ba.position.set(.5,.15,.2); G.position.set(-1.5,0,-3.05); G.rotation.y=.3; this.frei.add(G); } if(this.mann) this.mann.visible=j==='winter'; }
  /* Schnee über dem Freiplatz */
  schnee(an){ if(an&&!this.sn){ const n=220,P=new Float32Array(n*3); for(let i=0;i<n;i++){ P[i*3]=rand(-9,9); P[i*3+1]=rand(0,9); P[i*3+2]=rand(-6,11); } const G=new THREE.BufferGeometry(); G.setAttribute('position',new THREE.BufferAttribute(P,3)); this.sn=new THREE.Points(G,new THREE.PointsMaterial({color:0xffffff,size:.13,transparent:true,opacity:.9,depthWrite:false})); this.sn.frustumCulled=false; this.scene.add(this.sn); } if(this.sn) this.sn.visible=!!an; }
  gold(an){ this.ball.material.map=this.maps[+an]; }
@@ -84,14 +97,14 @@ class Buehne{
  burst(x,y,z,n,cols,f=3){ const c=new THREE.Color(); for(let i=0;i<n;i++){ const q=this.ps[this.pi]; c.set(pick(cols)); this.pm.setColorAt(this.pi,c); this.pi=(this.pi+1)%this.pn; q.l=rand(.5,1); q.p.set(x,y,z); q.v.set(rand(-1,1)*f,rand(.2,1.2)*f,rand(-1,1)*f); q.r=rand(0,6); } this.pm.instanceColor.needsUpdate=true; }
  ring(x,z,col){ this.wt=0; this.wave.position.x=x; this.wave.position.z=z; this.wave.material.color.set(col); }
  /* Kurz dunkel in der Halle: zwei Flackerer, dann nur ein Lichtkegel auf (x,z), nach FINSTER Sekunden wieder hell. Nur Bild, das Spiel läuft weiter. */
- finster(){ if(this.A===ANSICHT.halle) this.fin=1e-4; }
+ finster(){ if(this.wo==='halle') this.fin=1e-4; }
  kegel(dt,x,z){ const A=this.A,t=this.fin+=dt; if(!this.lk){ this.lk=new THREE.Mesh(new THREE.CircleGeometry(1.5,36),new THREE.MeshBasicMaterial({color:0xfff0c0,transparent:true,opacity:0,depthWrite:false,blending:THREE.AdditiveBlending})); this.lk.rotation.x=-Math.PI/2; this.lk.position.y=.021; this.scene.add(this.lk); }
   const aus=t>=FINSTER, h=aus?1:t<.12||t>.24&&t<.34?.4:t<.5?1:t>FINSTER-.35&&Math.sin(t*50)>0?.85:.34; this.hemi.intensity=A.hemi*h; this.sun.intensity=A.sk*(h<1?h*.7:1); this.lk.position.x=x; this.lk.position.z=z; this.lk.material.opacity=h<.5&&t>.5?.34:0; if(aus) this.fin=0; }
  frame(dt,t,foc){
   // Kamera: folgt weich, Korb bleibt immer im Bild
   const land=this.w>this.h, k=1-Math.exp(-dt*3.2); this.cx+=(foc.x-this.cx)*k; this.cz+=(foc.z-this.cz)*k; this.tz+=(foc.zoom-this.tz)*(1-Math.exp(-dt*2.6)); this.shake*=Math.exp(-dt*9);
   const phi=.98, A=this.A, vis=(land?A.q:Math.max(A.h,A.b/this.cam.aspect))/this.tz, d=vis/(2*Math.tan(26*Math.PI/360)), tz=(land?A.zq:A.z)+this.cz, sx=(Math.random()-.5)*this.shake, sy=(Math.random()-.5)*this.shake;
-  if(this.A===ANSICHT.halle){ const w=Math.max(0,this.cz-.5); if(w!==this.sw){ this.sw=w; this.sun.position.z=A.pos[2]+w; this.sun.target.position.z=3.6+w; } } // Fastbreak: Die Schatten wandern mit
+  if(this.wo==='halle'){ const w=Math.max(0,this.cz-.5); if(w!==this.sw){ this.sw=w; this.sun.position.z=A.pos[2]+w; this.sun.target.position.z=3.6+w; } } // Fastbreak: Die Schatten wandern mit
   this.cam.position.set(this.cx+sx,.8+Math.sin(phi)*d+sy,tz+Math.cos(phi)*d); this.cam.lookAt(this.cx+sx,.8+sy,tz);
   // Hauptmenü: Bild so weit hochschieben, dass der eigene Spieler über der Menükarte steht (foc.frei = deren Oberkante)
   const c=this.cam; if(c.view&&c.view.enabled) c.clearViewOffset(); if(foc.frei&&!land){ c.updateMatrixWorld(); const y=this.proj(foc.hx,0,foc.hz).y+16-foc.frei; if(y>0) c.setViewOffset(this.w,this.h,0,y,this.w,this.h); }
@@ -100,7 +113,7 @@ class Buehne{
   if(this.fin) this.kegel(dt,foc.hx,foc.hz);
   // Brett, Ring, Netz (korb.js)
   this.korb.takt(dt,this.ball.position);
-  this.hype=Math.max(0,this.hype-dt); if(!this.frei.visible) this.hl.update(t,this.hype); else for(const f of this.fans){ const j=this.hype>0?Math.abs(Math.sin(t*8+f.s))*.3*Math.min(1,this.hype*2):0; f.G.position.y=f.y+j; f.G.rotation.y=clamp((this.ball.position.x-f.G.position.x)*.08,-.6,.6); f.G.rotation.z=Math.sin(t*1.7+f.s)*.03; }
+  this.hype=Math.max(0,this.hype-dt); if(!this.hype&&this.hl) this.hl.wer=0; if(!this.frei.visible) this.hl.update(t,this.hype,dt); else for(const f of this.fans){ const j=this.hype>0?Math.abs(Math.sin(t*8+f.s))*.3*Math.min(1,this.hype*2):0; f.G.position.y=f.y+j; f.G.rotation.y=clamp((this.ball.position.x-f.G.position.x)*.08,-.6,.6); f.G.rotation.z=Math.sin(t*1.7+f.s)*.03; }
   if(this.hofT&&this.frei.visible) this.hofT.update(dt,t,this.hype);
   if(this.sn&&this.sn.visible){ const q=this.sn.geometry.attributes.position,a=q.array; for(let i=0;i<a.length;i+=3){ a[i]+=Math.sin(t*.8+i)*dt*.3; a[i+1]-=dt*(.8+i%5*.12); if(a[i+1]<0) a[i+1]=9; } q.needsUpdate=true; }
   if(this.wt<1){ this.wt+=dt*2.2; const s=1+this.wt*2.6; this.wave.scale.set(s,s,1); this.wave.material.opacity=Math.max(0,.85*(1-this.wt)); }
