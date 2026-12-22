@@ -20,7 +20,14 @@ AUF="document.querySelectorAll('#kar details').forEach(d=>{d.open=true})"
 
 # Grenze aus ENTWICKLUNG.md: höchstens 20 sichtbare Wörter je Bildschirm. Dialoge, Tabellen und Listen, die drei Statistik-Knöpfe, Zahlen und Einheiten zählen nicht.
 WORTE="""()=>{ const b=[...document.querySelectorAll('.blatt')].find(e=>!e.hidden); if(!b) return []; const w=document.createTreeWalker(b,4),R=[]; for(let t;t=w.nextNode();){ const e=t.parentElement; if(!e.checkVisibility()||e.closest('.blase,.dreier,.wahlk.ich,.rede,.tab,.liste,.picks,.steu,.wer,.v')) continue; R.push(...(t.data.match(/[A-Za-zÄÖÜäöüß][A-Za-zÄÖÜäöüß.’-]+/g)||[]).filter(x=>!/^(Mio|Tsd|Min)\\.?$/.test(x))); } return R; }"""
+# Was rechts oder links aus dem Bild ragt (ohne Bilder und bewusst abgeschnittene Teile)
+BREIT="""()=>{ const R=[],W=innerWidth; for(const b of document.querySelectorAll('.blatt')) if(!b.hidden){ if(b.scrollWidth>b.clientWidth+1) R.push('Blatt '+b.scrollWidth+'>'+b.clientWidth); for(const e of b.querySelectorAll('*')){ if(e.closest('svg')||!e.checkVisibility()) continue; const r=e.getBoundingClientRect(); if(r.width&&(r.right>W-6||r.left<6)) R.push(e.tagName+' '+(e.textContent||'').trim().slice(0,30)); else if(!e.children.length&&e.scrollWidth>e.clientWidth+2&&e.clientWidth&&getComputedStyle(e).display!=='inline') R.push('eng '+e.tagName+' '+e.textContent.trim().slice(0,30)); } } return R.slice(0,4); }"""
+def breit(pg,name):
+    w=pg.evaluate(BREIT)
+    if w: print('ZU BREIT',name,' | '.join(w))
+    return w
 def worte(pg,name,grenze=20):
+    breit(pg,name)
     w=pg.evaluate(WORTE)
     if len(w)>grenze: print('ZU VIEL TEXT',name,len(w),' '.join(w))
     return len(w)

@@ -3,8 +3,9 @@ Bis 0.6 „Rookie 2“. Repo, Webadresse und Speicherschlüssel heißen weiter r
 Basketball fürs Handy (Hochformat, Android). Vorbilder: New Star Soccer (Karriere), NBA 2K (Shot-Meter), Sprössling (Joystick).
 Artifact „Rookie 2: Freiplatz“: https://claude.ai/artifact/C5nJLnTnkmKnosQZP1rNZN (öffentlich geteilt: keine privaten Notizen darin ablegen)
 
-## Stand: Prototyp 0.10.2 (22.12.2026)
-Neu in 0.10.2: **Der Freiplatz lässt sich im Sommer in sechs Stufen ausbauen, dazu ein Turnier 3 gegen 3, das Kind vom Freiplatz und die nächste Karriere auf demselben Platz.** Abschnitt „Freiplatz und Sommer“. Alte Stände laufen weiter, auch beendete, `FORMAT` bleibt 3. Es folgen 0.10.3 Markenzeichen, Defense, Fastbreak, Extras und 0.10.4 lebendigere Saison. Dann TEST 1.
+## Stand: Prototyp 0.10.3 (22.12.2026)
+Neu in 0.10.3: **Markenzeichen ab Wert 90, vier Varianten der Gegner-Defense, Fastbreak in der Halle, Luxus-Extras und der eigene Schuh.** Abschnitt „Markenzeichen, Defense, Fastbreak“. Bildschirme passen jetzt auch mit den längsten Texten in die Breite. Alte Stände laufen weiter, `FORMAT` bleibt 3. Es folgen 0.10.4 Sound und 0.10.5 lebendigere Saison, dann TEST 1.
+0.10.2: **Der Freiplatz lässt sich im Sommer in sechs Stufen ausbauen, dazu ein Turnier 3 gegen 3, das Kind vom Freiplatz und die nächste Karriere auf demselben Platz.** Abschnitt „Freiplatz und Sommer“. Alte Stände laufen weiter, auch beendete, `FORMAT` bleibt 3.
 0.10.1: Trades (Gerücht, selbst fordern, Vetorecht, Ex-Verein), Hauptmenü zeigt den Stand der gewählten Karriere.
 0.10.0: Spielstände sichern und laden, Alter, Karriereende, Hall of Fame, Auszeichnungen, MVP-Rennen, All-Star-Wahl, Dreierwettbewerb.
 0.9.6: Absturz behoben (eigener Screen nach einem Ballwechsel ließ das Spiel auf dem Freiplatz einfrieren). Mitspieler bringen den Ball auf dem Freiplatz meist per Pass heraus, auch zu einem anderen freien Mitspieler.
@@ -143,6 +144,14 @@ Regeln und Stellwerte (`PW`) in `platz.js`, Bildschirme in `platz_ui.js`, Ausseh
 - **Bots:** Turniersieg rund 50 % bei 20 ms Streuung, 20 bis 30 % bei 45 ms, Star mit Wert 90 rund 60 %. `node dev/turnier_test.js 40 3 70` (Partien je Runde, Stufe, Wert; `REGEL=regen` davor). Browser: `python3 dev/test_platz.py Ordner bau` (dazu `turnier`, `szene`, `ende`, gleichzeitig mit je eigenem `PORT`).
 - **Geld in Testkarrieren:** Star immer bis Stufe 6, Starter 2 bis 6. Reine Bankkarrieren kamen nicht vor (gerechnet etwa 70 Mio. in 14 Jahren, Flutlicht kostet bis dahin 17 Mio.).
 
+## Markenzeichen, Defense, Fastbreak (seit 0.10.3, nur Halle)
+- **Markenzeichen** (`MZ` in sim.js, Texte in `schuh.js`): Ein Wert ab 90 schaltet eine Aktion frei. Dreier: Logo-Dreier, 1,2 m hinter der Linie ohne Abzug für die Entfernung, nach dem ersten Treffer rückt der Gegenspieler auf. Ballhandling: zweiter Crossover direkt nach dem ersten, hinter dem Rücken. Korbleger & Dunk: Dunk auch über einen Verteidiger im Weg. Einmaliger Bildschirm (Phase `mz`), danach mit ★ unter den Werten.
+- Der Schwerpunkt zieht seitdem auch im Spiel Zuwachs zu sich (`LW.fokus`), die Summe bleibt gleich. Bots, die immer dasselbe trainieren, erreichen 90 etwa in Saison 5 bis 7.
+- **Defense** (`varianten.js`, Stellwerte `VAR`, `new Sim({vari})`): eng, absinken, doppeln, Doppeln antäuschen. Nur an der Haltung erkennbar (`d.hal`). 45 % Lieblingsvariante des Teams (`TEAMS[].lieb`), echtes Doppeln höchstens in jedem 5. Angriff, freier Mann wechselt (`zuletzt`), gegen Stars etwas öfter.
+- **Fastbreak** (`fastbreak.js`, Stellwerte `FB`, `new Sim({brk:{art}})`): nur nach eigenem Steal oder eigenem Block, zusätzlicher Angriff (`S.fb`). Drei Lagen: allein, 2 gegen 1, Verfolger im Nacken. Danach spielt man normal weiter, wenn nichts daraus wird. Die zweite Hälfte der Halle entsteht erst dann (`Halle.lang`).
+- **Bots, Punkte je Angriff:** eng 1,2, absinken 1,0 bis 1,2, doppeln 1,2, Finte 1,15, im Mittel wie vorher. Fastbreak allein 2,0, Verfolger 1,5, 2 gegen 1 1,4.
+- Tests: `python3 dev/test_lagen.py Ordner [fb|vari|mz] [Art]` (Bildfolgen), `VAR=eng N=5 node dev/bots.js 300`, `BRK=jagd`, Werte mit `ST`. Bildschirme: Teil `x` in dev/test_nba.py, `BREITE=390` davor prüft eine andere Handybreite.
+
 ## Neben dem Feld (seit 0.9, nur NBA)
 Lukas' Auftrag vom 22.12.2026. Regeln und Stellwerte (`UM`) in `umfeld.js`, 76 Fragen in `interviews.js`, Marken `SPONSOREN` in `namen.js`. **`interviews.js` ist ein Spoiler wie die Story.**
 - **Drei Werte, 0 bis 100:** `K.coach` (Rolle, Minuten, Crunch Time: Bank ab 55, Starter ab 25, Star immer), `K.team` (Pässe zu Lukas, Güte der Blöcke, wie oft man übersehen wird: `wir.spiel`, `wir.block` in sim.js, `uebersehen`), `K.image` (Sponsoren, später Verträge und All-Star). `K.team` wirkt nicht mehr auf Quote und Defense der Mitspieler, auch am College nicht.
@@ -151,8 +160,9 @@ Lukas' Auftrag vom 22.12.2026. Regeln und Stellwerte (`UM`) in `umfeld.js`, 76 F
 - **Interviews:** nur mit Anlass (`anlass`), höchstens 5 je Saison und 2 in den Playoffs, 2 Spiele Abstand, jede Frage 2 Saisons gesperrt. Eine Szene der Story geht vor. Alle Zahlen und Namen kommen aus `fakten()`. Jede Antwort bringt etwas und kostet woanders, höchstens 3 Punkte. `dev/nba_test.js` prüft diese Regeln und ob die Frage zum Ergebnis passt.
 - **Versprechen** (`K.vers`): Sieg oder Punktezahl im nächsten Spiel, ±8 Image.
 - **Sponsoren** (`K.spons`, höchstens 2): Angebote (`K.angebot`, Phase `angebot`) nach Spiel 5 und 10 und vor der Saison, ab Image 35, drei Klassen (ab 0 / 55 / 70). Die Bedingung gilt für den Saisonschnitt, wie ihn die Statistik zeigt. Geschafft = läuft weiter, zahlt 20 % mehr und verlangt mehr. Verfehlt = Ende nach der Saison. Gezahlt wird je Block ein Viertel auf `K.geld` (Tausend Dollar). Zwei Verträge zusammen bringen 1 bis 10 Mio. je Saison.
+- **Eigener Schuh** (`schuh.js`, Stellwerte `SH`, `K.schuh`, Phase `schuh`): ab Image 80 und einer All-Star-Wahl, einmal je Karriere. Farbe und Sohle wählt Lukas, man sieht beides an der Figur (`sohle`). Bezahlt wird je Block nach Verkauf (Image und Form), 3 bis 6 Mio. je Saison. Das Ziel steht unter „Sponsoren“. Gute Bots schaffen ihn in Saison 3 bis 5, schwache nie.
 - **Rivale:** `K.milo` von −50 (Feindschaft, er spielt stärker, Duelle bringen mehr Image) bis 50 (Respekt). Knappes Duell +2, klares −2.
-- Für später gespeichert: `saisons[].bez` und `saisons[].spons`. Noch offen: Trade-Risiko am Coach-Wert, Signature Shoe ab Image 80 und einer All-Star-Wahl, der Rivale als Mitspieler oder Redner.
+- Für später gespeichert: `saisons[].bez` und `saisons[].spons`. Noch offen: der Rivale als Mitspieler.
 - Bot-Richtwerte nach dem ersten Jahr, Coach / Team / Image: gut 67 / 74 / 58, mittel 60 / 66 / 51, schwach 29 / 53 / 30. Aufträge erfüllen die Bots zu gut der Hälfte, ohne sie zu kennen.
 
 ## Verträge, Geld, Zuhause (seit 0.9.1, nur NBA)
@@ -160,12 +170,13 @@ Lukas' Aufträge vom 22.12.2026. Regeln und Stellwerte (`GW`) in `geld.js`, Bild
 - **Ablauf im Sommer:** Rückblick, `K.sommer` (Phase `vertrag` oder `verlaengern`), `neueSaison`, `K.kasse` (Phase `geld`), Szenen, Vorsaison. Im ersten Jahr kommt das Geld nach den Ankunftsszenen.
 - **Vertrag** `K.vertrag`: Rookie 3 Jahre, 2 bis 8 Mio. nach Pick. Danach Angebote: eigenes Team (`treue`, ab Coach 25), Geld beim schwachen Team, kleinere Rolle beim Titelkandidaten (`huerde`: Aufstieg verlangt 5 Punkte mehr Gesamtwert), mit Berater ein viertes. Milos Team fragt nie an. Beim neuen Verein stehen Coach und Team auf 50 und 45. Ein Jahr vor Ende gibt es eine Verlängerung mit 10 % weniger Gehalt (`folge`, gilt nach dem laufenden Vertrag).
 - **Verhandeln:** 2 Wünsche je Sommer (nicht je Team), 1 Bluff. `risiko()` liefert Wahrscheinlichkeit, Stufe (ab 22 / 45 %) und den stärksten Grund, der zur Stufe passt. Nein = 10 % weniger Gehalt und letztes Wort, bei hohem Risiko in 40 % ist das Angebot weg. Aufgeflogener Bluff: halb weg, halb 15 % weniger. Sind alle weg: 1 Jahr Mindestgehalt beim schwächsten Team. Ab 33 fallen Angebote weg (`GW.absage`), ohne Angebot ist die Karriere vorbei.
-- **Geld:** Gehalt kommt im Sommer im Voraus, dann der Unterhalt (reicht es nicht, wird das Anwesen verkauft). `K.kasse` ist ein Entwurf, erst „Fertig“ bucht. Betreuer gelten eine Saison (`K.stab`), der Berater wirkt beim Vertrag am Ende dieser Saison.
+- **Geld:** Gehalt kommt im Sommer im Voraus, dann der Unterhalt (reicht es nicht, wird verkauft: Jet, Yacht, Haus am Meer, Anwesen). `K.kasse` ist ein Entwurf, erst „Fertig“ bucht. Betreuer gelten eine Saison (`K.stab`), der Berater wirkt beim Vertrag am Ende dieser Saison.
 - **Analyst:** Die Schwäche des direkten Gegenspielers in Topspielen (`schwaeche`: Dreier, Pump Fake, Crossover) gilt immer, er verrät sie nur. Mit Testspielern gemessen, alle drei wirken. Nur Topspiele der Saison, in den Playoffs hilft Stufe 2 gegen die Anpassung (25 % schwächer).
 - **Geförderter Rookie** (`K.talente`): nach 2 bis 3 bezahlten Jahren Teamstärke +4 und eigene Figur auf dem Feld. Wer den Verein wechselt, trifft ihn dort später als Gegner. Ab dem zweiten Jahr.
 - **Besitz** `K.besitz`: Image und Coach ändern sich nur beim ersten Kauf. Verkauf jederzeit zum halben Preis. Neue Sachen: ein Eintrag in `WOHNEN`, `AUTO` oder `KLEIN` (namen.js), dazu eine Zeichnung in `HAUS` oder `AUTOS`.
 - **Zuhause** liegt vor jedem Saisonspiel, in der Vorsaison und im Sommer über dem Blatt (dritter Wert von `zeige`), Antippen öffnet die Übersicht. Playoffs und Berichte zeigen weiter den Platz.
-- Bots nach 10 Jahren: Gehalt meist 30 bis 55 Mio., viele sparen über 80 Mio. an. Dafür sind die Extras in 0.10 gedacht.
+- Bots nach 10 Jahren: Gehalt meist 30 bis 55 Mio., viele sparen über 80 Mio. an.
+- **Extras** (`EXTRA` in geld.js, `K.besitz.extra`, ab dem zweiten Jahr): Hund, Spielzimmer und Uhren zählen nicht als großer Kauf. Haus am Meer +5 Energie je Block; Yacht Team +5 je Sommer, Image −5 nach verfehltem Vereinsziel; Jet: Topspiele kosten 5 Energie weniger, Team −5 je Sommer. Unterhalt 10 %. Eigenes Bild am Meer (`ZUHAUSE.meer`).
 
 ## Szenen ohne Ball (seit 0.8.1)
 Lukas' Auftrag vom 22.12.2026. Alles in `ohneball.js`, Stellwerte `OB`, Aufstellungen `SZ`. `new Sim({ohne:{art,blind}})`, nur Halle. `sim.ohne` = Lukas hatte den Ball noch nicht, `sim.blind` = er wird übersehen, `sim.kontaktH` = er hatte ihn.
@@ -241,9 +252,9 @@ Lukas' Auftrag vom 22.12.2026. Alles in `ohneball.js`, Stellwerte `OB`, Aufstell
    ~~0.9 Beziehungen, Interviews, Sponsoren~~ fertig, Lukas testet.
    ~~0.9.1 Verträge, Geld, Stab, Zuhause~~, ~~0.9.2 drei Spielstände~~, ~~0.9.3 aufgeräumte Oberfläche~~, ~~0.9.4 leichterer Einstieg~~, ~~0.9.5 Weiterspielen auf dem Freiplatz~~, ~~0.9.6 mehr Pässe nach draußen~~ fertig, Lukas testet.
    ~~0.10.0 Sicherung, Karriereende, Hall of Fame, Auszeichnungen, MVP-Rennen, Dreierwettbewerb~~ fertig.
-   ~~0.10.1 Trades, Startbild nach Karrierestand~~, ~~0.10.2 Freiplatz, Turnier, Kind, nächste Karriere~~ fertig.
-   Danach laut Dauerauftrag ohne Freigabe: 0.10.3 und 0.10.4 (siehe Stand), TEST 1, 0.11 Spielgefühl und Sound, 0.12 Abwechslung, TEST 2, 0.13 Look und Atmosphäre, 1.0 Feinschliff.
-7. Vorgemerkt: Halle: nach Defensiv-Rebound oder Steal ab und zu ein Fastbreak in Überzahl (Idee Lukas). Auf dem Freiplatz seit 0.9.5 erledigt.
+   ~~0.10.1 Trades, Startbild nach Karrierestand~~, ~~0.10.2 Freiplatz, Turnier, Kind, nächste Karriere~~, ~~0.10.3 Markenzeichen, Defense, Fastbreak, Extras, eigener Schuh~~ fertig.
+   Danach laut Dauerauftrag ohne Freigabe: 0.10.4 Sound, 0.10.5 lebendigere Saison, TEST 1, 0.11 Spielgefühl und Sound, 0.12 Abwechslung, TEST 2, 0.13 Look und Atmosphäre, 1.0 Feinschliff.
+7. ~~Fastbreak in der Halle~~ fertig (0.10.3).
 8. **1.0 Karriere** (Entscheidungen von Lukas, 22.12.2026):
    - Einzelspieler-Karriere bis in die NBA, dort bis Titel und Hall of Fame. Reiner 3-gegen-3-Streetball werde schnell langweilig.
    - Rund 20 Spiele pro Saison. Gespielt werden Ausschnitte mit mehreren Angriffen, Offense und Defense, immer nur auf einen Korb. Eigene Leistung, Entscheidungen und Timing bestimmen die Statistik und teilweise den Ausgang. Es darf schiefgehen.
@@ -254,6 +265,8 @@ Lukas' Auftrag vom 22.12.2026. Alles in `ohneball.js`, Stellwerte `OB`, Aufstell
 Langfristige Ideen von Lukas: eigener Rebound-Wert als Stat; Mitspieler mit eigenen Werten (auch Defense) traden und verpflichten, eigenes Team aufstellen.
 
 ## Offen
+- Fragen zu 0.10.3: Erkennst du an der Haltung, was die Defense vorhat? Fühlt sich der Fastbreak schnell genug an? Kommt das erste Markenzeichen früh genug?
+- Annahmen in 0.10.3, die Lukas ändern kann: Hund, Spielzimmer und Uhren zählen nicht als großer Kauf; der Hund lässt sich nicht verkaufen; Yacht und Jet wirken jeden Sommer; der Schwerpunkt zählt auch im Spiel.
 - Fragen zu 0.10.2: Ist das Turnier zu leicht oder zu schwer? Lohnt sich der Ausbau neben Wohnung und Auto? Machen die Sonderregeln einen Unterschied?
 - Annahmen in 0.10.2, die Lukas ändern kann: Punkte 1 und 2 wie beim Streetball; nach einer Niederlage ist das Turnier vorbei; das Kind spielt ab 16 mit; wer weder Hall of Fame, Freiplatz noch Verein geprägt hat, endet als „Echter Profi“.
 - Fragen zu 0.10.1: Kommen Gerüchte zu oft oder zu selten? Ist der Preis für eine Forderung (Coach −12, Image −6) spürbar? Wirkt das Spiel beim Ex-Verein anders?
@@ -267,6 +280,6 @@ Langfristige Ideen von Lukas: eigener Rebound-Wert als Stat; Mitspieler mit eige
 - Zu 0.9.4: Trifft er nach 30 Würfen etwa jeden zweiten freien Dreier? Passen Punkte und Quote zum Gespielten? Sind die Coach-Ziele machbar?
 - Zu 0.9 bis 0.9.3: Fällt die Wahl zwischen Angeboten schwer? Ist das Geld knapp genug? Verändert der Coach-Auftrag das Spiel? Merkt er ohne Ruf, dass er verteidigt?
 - Zu 0.8: Sind Spielzüge und Haltung des Verteidigers erkennbar? Ist die Anpassung in den Playoffs spürbar?
-- Auf Lukas' Handy noch nicht geprüft: schwarzer Streifen oben, Halle ruckelfrei nach 15 Minuten, Offline-Start, Teilen der Sicherung.
+- Auf Lukas' Handy noch nicht geprüft: schwarzer Streifen oben (seit 0.10.3 wechselt die installierte App beim ersten Tippen in den Vollbildmodus, `app.js`, ungetestet), Halle ruckelfrei nach 15 Minuten, Offline-Start, Teilen der Sicherung.
 - Schließt Android die App im Hintergrund, während ein Angriff pausiert ist, gilt er als verloren.
 - Die Bots reagieren gleichmäßiger als ein Mensch.

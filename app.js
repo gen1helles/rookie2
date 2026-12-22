@@ -10,6 +10,9 @@ let beruehrt=false; addEventListener('pointerdown',()=>{ beruehrt=true; },{once:
 const tausche=()=>{ if(reg&&reg.waiting){ laedt=true; reg.waiting.postMessage('jetzt'); } };
 const bereit=()=>{ if(!reg||!reg.waiting||!sw.controller) return; $('neuB').hidden=false; if(!beruehrt) tausche(); };
 $('neuB').onclick=tausche;
+/* Installiert lässt Android neben der Kamera einen schwarzen Streifen frei. Echtes Vollbild (geht erst nach einer Berührung) nutzt mit viewport-fit=cover auch diesen Platz. */
+const streifen=()=>matchMedia('(display-mode: fullscreen)').matches&&!document.fullscreenElement&&screen.height-innerHeight>12&&innerHeight>innerWidth;
+let voll=0; addEventListener('pointerup',()=>{ const e=document.documentElement; if(voll>2||!e.requestFullscreen||!streifen()) return; voll++; e.requestFullscreen({navigationUI:'hide'}).catch(()=>{}); },true);
 if(sw&&/^https?:$/.test(location.protocol)) addEventListener('load',async()=>{ try{
  reg=await sw.register('sw.js',{updateViaCache:'none'}); bereit();
  reg.addEventListener('updatefound',()=>{ const n=reg.installing; n&&n.addEventListener('statechange',()=>{ if(n.state==='installed') bereit(); }); });

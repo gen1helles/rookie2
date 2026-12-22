@@ -22,7 +22,8 @@ function bandeTex(){ const c=document.createElement('canvas'); c.width=1024; c.h
 class Halle{
  constructor(){
   const G=this.g=new THREE.Group(), add=(geo,mat,x,y,z,o,p=G)=>{ const m=new THREE.Mesh(geo,mat); m.position.set(x,y,z); if(o) m.add(new THREE.Mesh(o,OUTM)); p.add(m); return m; }, box=(a,b,c,e=0)=>new THREE.BoxGeometry(a+e,b+e,c+e);
-  const b=parkettTex(), fl=add(new THREE.PlaneGeometry(b.W,b.D),new THREE.MeshLambertMaterial({map:b.t}),0,0,b.D/2+b.Z0); fl.rotation.x=-Math.PI/2; fl.receiveShadow=true;
+  const b=parkettTex(), fm=new THREE.MeshLambertMaterial({map:b.t}), fl=add(new THREE.PlaneGeometry(b.W,b.D),fm,0,0,b.D/2+b.Z0); fl.rotation.x=-Math.PI/2; fl.receiveShadow=true;
+  this.neben={b,fm,add,box};
   // Fahrbarer Hallenkorb
   const st=toon(0x2b2d6e), pol=toon(0xff5a36); for(const m of [add(box(1.15,.95,1.5),pol,0,.5,-3.55,box(1.15,.95,1.5,.06)), add(box(.3,2.3,.3),st,0,2,-3.35,box(.3,2.3,.3,.06))]) m.castShadow=true;
   const arm=add(box(.18,.18,2.95),st,0,3.3,-1.95,box(.18,.18,2.95,.06)); arm.castShadow=true; const str=add(box(.1,.1,2.5),st,0,2.7,-2.3); str.rotation.x=-.42;
@@ -40,6 +41,12 @@ class Halle{
   // Ränge im Halbdunkel, damit das Feld heraussticht
   plaetze.forEach((p,i)=>{ for(let j=0;j<3;j++) this.teile[j+2].setColorAt(i,k.set(pick(F[j])).multiplyScalar(.62)); }); this.fans=plaetze.map(p=>({p,s:Math.random()*9})); this.m=new THREE.Matrix4(); this.alt=-1; this.setze(0,0); this.kenn='';
  }
+ /* Die andere Hälfte für den Fastbreak: Boden (dieselbe Zeichnung, um die Mittellinie gedreht), Tribünen, Bande und Fans. Entsteht beim ersten Fastbreak, sonst unsichtbar. */
+ lang(an){
+  if(!this.hinten){ if(!an) return; const {b,fm,add,box}=this.neben,H=this.hinten=new THREE.Group(),M=HALLE_MITTE,l=b.D+b.Z0-M,L=2*M-b.Z0-M; this.g.add(H); const pg=new THREE.PlaneGeometry(b.W,L),uv=pg.attributes.uv,v0=1-(M-b.Z0)/b.D; for(let i=0;i<uv.count;i++) uv.setY(i,v0+uv.getY(i)*(1-v0)); const fl=add(pg,fm,0,.004,M+L/2,null,H); fl.rotation.x=-Math.PI/2; fl.rotation.z=Math.PI; fl.receiveShadow=true;
+   const st=[toon(0x3a3780),toon(0x45429a)],dk=toon(0x1f1c4d),bm=new THREE.MeshBasicMaterial({map:this.bt}); for(const s of[-1,1]){ for(let i=0;i<2;i++) add(box(.95,.5*(i+1),17),st[i%2],s*(10.6+i*.95),.25*(i+1),23,null,H); add(box(.14,.62,16),s>0?[dk,bm,dk,dk,dk,dk]:[bm,dk,dk,dk,dk,dk],s*9.7,.31,20.4,null,H); }
+   const T=this.teile.slice(2).map(t=>{ const m=new THREE.InstancedMesh(t.geometry,t.material,68); m.frustumCulled=false; H.add(m); return m; }),q=new THREE.Matrix4(),k=new THREE.Color(); let n=0; for(const s of[-1,1]) for(let i=0;i<2;i++) for(let j=0;j<17;j++){ q.makeRotationY(-s*Math.PI/2); q.setPosition(s*(10.65+i*.95),.5*(i+1),15+j*.95+rand(-.08,.08)); const f=Math.floor(Math.random()*this.fans.length); T.forEach((t,a)=>{ t.setMatrixAt(n,q); this.teile[a+2].getColorAt(f,k); t.setColorAt(n,k); }); n++; } }
+  this.hinten.visible=!!an; }
  /* Wem gehört die Halle? Bande und gut die Hälfte der Fans tragen die Farben. Ohne t wie im freien Spiel */
  verein(t){ const id=t?t.kurz:''; if(id===this.kenn) return; this.kenn=id; bandeMal(this.bt.image,t); this.bt.needsUpdate=true; const k=new THREE.Color(),T=this.teile[2]; this.fans.forEach((f,i)=>{ T.setColorAt(i,k.set(t&&Math.random()<.6?t.jersey:pick([0xff6f59,0xffd23f,0x35d0ba,0xf7f0df,0x9b6bff,0xff9f43])).multiplyScalar(.62)); }); T.instanceColor.needsUpdate=true; }
  setze(t,h){ const M=this.m; this.fans.forEach((f,i)=>{ const j=h>0?Math.abs(Math.sin(t*8+f.s))*.3*Math.min(1,h*2):0,[x,y,z,r]=f.p; M.makeRotationY(r); M.setPosition(x,y+j,z); for(const T of this.teile) T.setMatrixAt(i,M); }); for(const T of this.teile) T.instanceMatrix.needsUpdate=true; }

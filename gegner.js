@@ -13,14 +13,14 @@ const GEG={
  reachFoul:[.2,.3],                                       // Foulchance beim ersten danebengegangenen Griff, Zuschlag je weiterem im selben Angriff
  blockFoul:[.3,.55], ft:[.55,.85]                           // Block verfehlt und Körperkontakt: von vorn / von hinten; Freiwurfquote
 };
-/* Gegnerteams. Farben fürs Trikot, text fürs Menü, tm = Abweichungen vom neutralen Stil (Erklärung bei TM0 in sim.js). */
+/* Gegnerteams. lieb = Lieblingsvariante in der Defense (varianten.js). Farben fürs Trikot, text fürs Menü, tm = Abweichungen vom neutralen Stil (Erklärung bei TM0 in sim.js). */
 const TEAMS=[
- {id:'hooks',name:'Red Hooks',kurz:'HKS',text:'Können alles ein bisschen. Guter Einstieg.',jersey:0xff4657,shorts:0x4a1f4f,num:'#ffffff',tm:{}},
- {id:'rain',name:'Rainmakers',kurz:'RAIN',text:'Werfen Dreier, sobald sie Platz haben. Schwach unter dem Korb.',jersey:0x3f7bff,shorts:0xffffff,num:'#ffffff',tm:{mut:.2,drei:.09,zwei:.02,lay:-.08,zug:{drive:.6,screen:.45,pass:.55,fake:.45,step:.75},reb:-.25,block:-.12,ring:-.2}},
- {id:'bull',name:'Bulldozers',kurz:'BULL',text:'Drücken zum Korb und holen Rebounds. Von draußen harmlos.',jersey:0xf6f4ff,shorts:0x22305c,num:'#22305c',tm:{tempo:.98,mut:-.25,drei:-.14,zwei:-.05,lay:.02,kontakt:.35,kraft:.16,zug:{drive:1.7,fake:.4,pass:.06,screen:.22},cuts:.5,reb:.45,fuss:.97,foul:1.5}},
- {id:'pick',name:'Pickpockets',kurz:'PICK',text:'Greifen ständig nach dem Ball und doppeln gern. Dann ist oft jemand frei.',jersey:0xff8a2b,shorts:0x26242e,num:'#26242e',tm:{poke:1.5,hand:.15,voll:.75,kurz:.2,rot:-.3,foul:1.3,biss:.12,drei:-.04,zwei:-.03}},
- {id:'fast',name:'Fast Lane',kurz:'FAST',text:'Schnell am Ball, viele Crossover. Klein, deshalb schwach am Brett.',jersey:0xff8fc7,shorts:0x4b1237,num:'#4b1237',tm:{tempo:1.07,ruhe:.4,cuts:2.2,zug:{drive:1.2,fake:.3,screen:.12,pass:.3},fuss:1.05,reb:-.25,block:-.15,biss:.12,lay:.02}},
- {id:'wall',name:'Brick Wall',kurz:'WALL',text:'Machen den Korb dicht und fallen selten auf Fakes rein. Langsame Beine.',jersey:0xa3adbd,shorts:0x23262e,num:'#23262e',tm:{tempo:.95,ruhe:1.5,zug:{drive:.8,screen:.9,fake:.6,pass:.2},fuss:.93,voll:.3,kurz:.15,ring:.18,block:.1,biss:-.3,reb:.1,poke:.6}}
+ {id:'hooks',lieb:'eng',name:'Red Hooks',kurz:'HKS',text:'Können alles ein bisschen. Guter Einstieg.',jersey:0xff4657,shorts:0x4a1f4f,num:'#ffffff',tm:{}},
+ {id:'rain',lieb:'sink',name:'Rainmakers',kurz:'RAIN',text:'Werfen Dreier, sobald sie Platz haben. Schwach unter dem Korb.',jersey:0x3f7bff,shorts:0xffffff,num:'#ffffff',tm:{mut:.2,drei:.09,zwei:.02,lay:-.08,zug:{drive:.6,screen:.45,pass:.55,fake:.45,step:.75},reb:-.25,block:-.12,ring:-.2}},
+ {id:'bull',lieb:'eng',name:'Bulldozers',kurz:'BULL',text:'Drücken zum Korb und holen Rebounds. Von draußen harmlos.',jersey:0xf6f4ff,shorts:0x22305c,num:'#22305c',tm:{tempo:.98,mut:-.25,drei:-.14,zwei:-.05,lay:.02,kontakt:.35,kraft:.16,zug:{drive:1.7,fake:.4,pass:.06,screen:.22},cuts:.5,reb:.45,fuss:.97,foul:1.5}},
+ {id:'pick',lieb:'doppel',name:'Pickpockets',kurz:'PICK',text:'Greifen ständig nach dem Ball und doppeln gern. Dann ist oft jemand frei.',jersey:0xff8a2b,shorts:0x26242e,num:'#26242e',tm:{poke:1.5,hand:.15,voll:.75,kurz:.2,rot:-.3,foul:1.3,biss:.12,drei:-.04,zwei:-.03}},
+ {id:'fast',lieb:'finte',name:'Fast Lane',kurz:'FAST',text:'Schnell am Ball, viele Crossover. Klein, deshalb schwach am Brett.',jersey:0xff8fc7,shorts:0x4b1237,num:'#4b1237',tm:{tempo:1.07,ruhe:.4,cuts:2.2,zug:{drive:1.2,fake:.3,screen:.12,pass:.3},fuss:1.05,reb:-.25,block:-.15,biss:.12,lay:.02}},
+ {id:'wall',lieb:'sink',name:'Brick Wall',kurz:'WALL',text:'Machen den Korb dicht und fallen selten auf Fakes rein. Langsame Beine.',jersey:0xa3adbd,shorts:0x23262e,num:'#23262e',tm:{tempo:.95,ruhe:1.5,zug:{drive:.8,screen:.9,fake:.6,pass:.2},fuss:.93,voll:.3,kurz:.15,ring:.18,block:.1,biss:-.3,reb:.1,poke:.6}}
 ];
 /* Schwierigkeit: Stärke des Gegners 0..99 */
 const STUFEN=[['Rookie',10],['Profi',30],['All-Star',60],['Legende',90]];
@@ -163,5 +163,5 @@ Object.assign(Sim.prototype,{
 // Was der Knopf gerade tut: 'reb', 'block', 'steal' oder '' (zu weit weg). Getter überstehen Object.assign nicht, deshalb hier.
 Object.defineProperty(Sim.prototype,'knopf',{configurable:true,get(){ const b=this.ball,h=this.hero; if(b.st==='shot'||b.st==='loose') return 'reb'; if(this.shooter()) return 'block'; return hyp(b.x-h.x,b.z-h.z)<2.4?'steal':''; }});
 if(typeof window!=='undefined') Object.assign(window,{TEAMS,STUFEN,GEG});
-if(typeof module!=='undefined'){ module.exports={...S,GEG,TEAMS,STUFEN}; Object.assign(module.exports,require('./ohneball.js'),require('./zuege.js'),require('./fluss.js')); }
+if(typeof module!=='undefined'){ module.exports={...S,GEG,TEAMS,STUFEN}; Object.assign(module.exports,require('./ohneball.js'),require('./zuege.js'),require('./fluss.js'),require('./varianten.js'),require('./fastbreak.js')); }
 })(typeof module!=='undefined'?require('./sim.js'):{Sim,DT,rimD,dist,hyp,clamp,rand,lerp,pick,HANG,STURZ});

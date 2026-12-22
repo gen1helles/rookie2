@@ -120,6 +120,8 @@ const LISTE=[
  {id:['n_poErst'],an:'po',wenn:()=>true},
  {id:['n_poMilo'],an:'serie',jedes:1,wenn:(K,L)=>L.po.ich.g===L.milo.team},
  {id:['n_finale'],an:'serie',jedes:1,wenn:(K,L)=>L.po.runde===4},
+ {id:['x_hund2'],an:'spiel',wenn:(K,L)=>!!K.merk.hund&&L.jahr>K.gesehen.x_hund&&L.nr>=6},
+ {id:['x_hund3'],an:'ende',wenn:(K,L)=>!!K.merk.hund&&L.po.meister===L.team,mit:1},
  {id:['n_ende1'],an:'ende',wenn:(K,L)=>L.jahr===1,mit:1},
  {id:['n_titelNetz'],an:'ende',wenn:(K,L)=>L.po.meister===L.team&&titelVorher(K)===1},
  {id:['n_titel2'],an:'ende',jedes:1,wenn:(K,L)=>L.po.meister===L.team&&titelVorher(K)>1},

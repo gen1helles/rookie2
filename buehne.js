@@ -70,7 +70,7 @@ class Buehne{
  hof(P,o){ if(!this.hofT){ if(!P) return; this.hofT=new Hof(this); } this.hofT.zeige(P,o); }
  /* Spielort wechseln: 'frei', 'nacht', 'flut', 'regen' oder 'halle' */
  ort(o){ const A=ANSICHT[o]; if(this.A===A) return; this.A=A; if(o==='halle'&&!this.hl){ this.hl=new Halle(); this.scene.add(this.hl.g); } this.frei.visible=o!=='halle'; for(const f of this.fans) f.G.visible=f.da&&o!=='nacht'; if(this.hl) this.hl.g.visible=o==='halle';
-  this.scene.background.set(A.grund); this.hemi.color.set(A.oben); this.hemi.groundColor.set(A.unten); this.hemi.intensity=A.hemi; this.sun.color.set(A.sonne); this.sun.intensity=A.sk; this.sun.position.set(...A.pos); const c=this.sun.shadow.camera; c.left=-A.rand; c.right=A.rand; c.updateProjectionMatrix(); }
+  this.scene.background.set(A.grund); this.hemi.color.set(A.oben); this.hemi.groundColor.set(A.unten); this.hemi.intensity=A.hemi; this.sun.color.set(A.sonne); this.sun.intensity=A.sk; this.sun.position.set(...A.pos); this.sun.target.position.z=3.6; this.sw=0; const c=this.sun.shadow.camera; c.left=-A.rand; c.right=A.rand; c.updateProjectionMatrix(); }
  /* Schnee über dem Freiplatz */
  schnee(an){ if(an&&!this.sn){ const n=220,P=new Float32Array(n*3); for(let i=0;i<n;i++){ P[i*3]=rand(-9,9); P[i*3+1]=rand(0,9); P[i*3+2]=rand(-6,11); } const G=new THREE.BufferGeometry(); G.setAttribute('position',new THREE.BufferAttribute(P,3)); this.sn=new THREE.Points(G,new THREE.PointsMaterial({color:0xffffff,size:.13,transparent:true,opacity:.9,depthWrite:false})); this.sn.frustumCulled=false; this.scene.add(this.sn); } if(this.sn) this.sn.visible=!!an; }
  gold(an){ this.ball.material.map=this.maps[+an]; }
@@ -87,6 +87,7 @@ class Buehne{
   // Kamera: folgt weich, Korb bleibt immer im Bild
   const land=this.w>this.h, k=1-Math.exp(-dt*3.2); this.cx+=(foc.x-this.cx)*k; this.cz+=(foc.z-this.cz)*k; this.tz+=(foc.zoom-this.tz)*(1-Math.exp(-dt*2.6)); this.shake*=Math.exp(-dt*9);
   const phi=.98, A=this.A, vis=(land?A.q:Math.max(A.h,A.b/this.cam.aspect))/this.tz, d=vis/(2*Math.tan(this.cam.fov*Math.PI/360)), tz=(land?A.zq:A.z)+this.cz, sx=(Math.random()-.5)*this.shake, sy=(Math.random()-.5)*this.shake;
+  if(this.A===ANSICHT.halle){ const w=Math.max(0,this.cz-.5); if(w!==this.sw){ this.sw=w; this.sun.position.z=A.pos[2]+w; this.sun.target.position.z=3.6+w; } } // Fastbreak: Die Schatten wandern mit
   this.cam.position.set(this.cx+sx,.8+Math.sin(phi)*d+sy,tz+Math.cos(phi)*d); this.cam.lookAt(this.cx+sx,.8+sy,tz);
   // Hauptmenü: Bild so weit hochschieben, dass der eigene Spieler über der Menükarte steht (foc.frei = deren Oberkante)
   const c=this.cam; if(c.view&&c.view.enabled) c.clearViewOffset(); if(foc.frei&&!land){ c.updateMatrixWorld(); const y=this.proj(foc.hx,0,foc.hz).y+16-foc.frei; if(y>0) c.setViewOffset(this.w,this.h,0,y,this.w,this.h); }

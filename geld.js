@@ -15,13 +15,15 @@ const GW={
  fragen:2, risiko:{gehalt:.3,laenger:.15,kuerzer:.12,rolle:.42,mit:.18}, stufe:[.22,.45], // Nachforderungen je Sommer; Grundrisiko; ab hier mittel / hoch
  mehr:1.15, runter:.9, weg:.4, bluff:{basis:.5,echt:-.25,leer:.1,mehr:1.2,runter:.85,weg:.5}, mit:[.8,3], // Folgen; Mitspieler: Gehalt und Teamstärke
  absage:{ab:33,p:1.05,jahr:.13,Bank:0,Starter:.15,Star:.35,form:.1},   // Ab diesem Alter bleibt jedes Angebot nur mit dieser Wahrscheinlichkeit, je Jahr weniger
- physio:[0,3,6], analyst:[1,1,.75], schwach:{drei:.45,fake:.4,cross:.17}, essen:5, talent:[2,3], talentTeam:4, verkauf:.5, unterhalt:.1};
+ physio:[0,3,6], analyst:[1,1,.75], schwach:{drei:.45,fake:.4,cross:.17}, essen:5, meer:5, jet:5, yacht:-5, talent:[2,3], talentTeam:4, verkauf:.5, unterhalt:.1};
 /* Betreuer: Name, was Stufe 1 und 2 bringen */
 const STAB={physio:['Physio','Erholung bringt +3 Energie','Erholung bringt +6 Energie'],trainer:['Trainer','Zwei Schwerpunkte statt einem','Dazu Schwerpunkte in der Saison wechseln'],berater:['Berater','Ein Vertragsangebot mehr','Dazu ein Wunsch mehr beim Verhandeln'],analyst:['Analyst','Verrät vor Topspielen eine Schwäche deines Gegners','Dazu stellen sie sich in den Playoffs weniger auf dich ein']}, STUFE=[0,2000,8000];
 /* Große Anschaffungen: [Kennung, Name, Preis, Image, Coach, Satz]. Höchstens eine je Sommer. */
 const WOHNEN=[['wg','WG-Zimmer',0,0,0,'Drei Mitbewohner, ein Bad.'],['wohnung','Wohnung',2000,1,0,'Endlich ein eigenes Bad.'],['loft','Loft',8000,2,0,'Ganz oben, mit Blick über die Stadt.'],['villa','Villa',20000,3,0,'Pool, Palmen, Kamin.'],['anwesen','Anwesen',45000,4,0,'Mit eigenem Court: ein Training je Block kostet keine Energie. Unterhalt 4,5 Mio. $ im Jahr.']];
 const AUTO=[['rost','Rostlaube vom Onkel',0,0,0,'Springt meistens an.'],['flitzer','Gebrauchter Sportflitzer',1000,1,0,'Die Tür ist von einem anderen Auto.'],['gelaende','Geländewagen',3000,1,0,'Das ganze Team passt rein. Fast.'],['limo','Luxuslimousine',6000,2,0,'So leise, dass du einschläfst.'],['super','Supersportwagen',12000,5,-5,'Alle drehen sich um. Der Coach auch.']];
-const GROSS={wohnen:WOHNEN,auto:AUTO}, UNTERHALT=['anwesen'], sache=(art,id)=>GROSS[art].find(q=>q[0]===id), klein=id=>N.KLEIN.find(q=>q[0]===id);
+/* Extras: letzter Wert = Team, einmal beim Kauf und dann jeden Sommer. Bis NEBENBEI zählen sie nicht als große Anschaffung. Wirkung in der Saison: meer (Energie je Block), jet (Topspiele kosten weniger), yacht (Image nach verfehltem Vereinsziel) */
+const EXTRA=[['hund','Hund',1000,1,0,'Schläft auf deinem Trikot.',0],['spiel','Spielzimmer',2000,1,0,'Ein echter Automat.',0],['uhren','Uhrensammlung',5000,2,0,'Acht Uhren, und du kommst trotzdem zu spät.',0],['meer','Haus am Meer',20000,3,0,'Nach jedem Block mehr Energie.',0],['yacht','Yacht',30000,4,0,'Jeden Sommer ein Ausflug mit dem Team.',5],['jet','Privatjet',40000,4,0,'Topspiele kosten weniger Energie.',-5]], NEBENBEI=5000;
+const GROSS={wohnen:WOHNEN,auto:AUTO,extra:EXTRA}, UNTERHALT=[['extra','jet'],['extra','yacht'],['extra','meer'],['wohnen','anwesen']], sache=(art,id)=>GROSS[art].find(q=>q[0]===id), nebenbei=id=>sache('extra',id)[2]<=NEBENBEI, klein=id=>N.KLEIN.find(q=>q[0]===id);
 
 /* ---------- Gehalt ---------- */
 const rund=v=>Math.round(v/500)*500, rookie=p=>rund(p?GW.rookie[0]+(GW.rookie[1]-GW.rookie[0])*Math.pow(1-(p-1)/59,1.5):GW.rookie[0]);
@@ -79,25 +81,28 @@ const talentVon=(K,team,reif)=>K.talente.find(t=>t.team===team&&!!t.reif===!!rei
 function neuerRookie(K){ const L=K.liga,da=K.talente.map(t=>t.name); let n; do n=pick(N.VOR)+' '+pick(N.NACH); while(da.includes(n)); let num; do num=String(3+Math.floor(Math.random()*90)); while(num===K.spieler.num||num===A.team(L.team).star.num); return {name:n,team:L.team,n:0,ziel:pick(GW.talent),bez:0,reif:0,look:{skin:pick([0xf0c19a,0xe0aa7d,0xc98658,0x8a5638,0x7d4c31]),hair:pick(['band','zopf','afro','iro','dutt','glatze']),hairCol:0x241a1a,shoe:0xffffff,num}}; }
 
 /* ---------- Das Geld verteilen ---------- */
-const hat=(K,art,id)=>K.besitz[art].includes(id), pflicht=K=>K.besitz.wohnen.filter(i=>UNTERHALT.includes(i)).reduce((s,i)=>s+sache('wohnen',i)[2]*GW.unterhalt,0);
+const hat=(K,art,id)=>K.besitz[art].includes(id), teuer=K=>UNTERHALT.filter(q=>hat(K,...q)), unterhalt=(art,id)=>UNTERHALT.some(q=>q[1]===id)?sache(art,id)[2]*GW.unterhalt:0, pflicht=K=>teuer(K).reduce((s,q)=>s+unterhalt(...q),0); // verkauft wird in der Reihenfolge von UNTERHALT
 /* Gehalt für die ganze Saison kommt im Voraus. Dann der Unterhalt: Reicht das Geld nicht, wird verkauft. */
-function oeffne(K,gehalt=K.vertrag.gehalt,text){ const E=[[text||'Gehalt',gehalt]],alt=K.stab; K.geld+=gehalt; let u=pflicht(K); while(u>K.geld){ const id=K.besitz.wohnen.find(i=>UNTERHALT.includes(i)),v=verkaufe(K,'wohnen',id); E.push([sache('wohnen',id)[1]+' verkauft, Unterhalt zu teuer',v]); u=pflicht(K); } if(u){ K.geld-=u; E.push(['Unterhalt',-u]); }
- K.kasse={ein:E,stab:{physio:0,trainer:0,berater:0,analyst:0},essen:0,rookie:0,kauf:null,klein:[],kand:K.liga.jahr>1&&!talentVon(K,K.liga.team,0)?neuerRookie(K):null}; for(const k in alt) if(alt[k]&&STUFE[alt[k]]<=frei(K)) K.kasse.stab[k]=alt[k]; }
-const kosten=q=>Object.values(q.stab).reduce((s,n)=>s+STUFE[n],0)+(q.essen+q.rookie)*MIO+(q.kauf?sache(...q.kauf)[2]:0)+q.klein.reduce((s,i)=>s+klein(i)[3],0)+(q.platz||0), frei=K=>K.geld-kosten(K.kasse);
+function oeffne(K,gehalt=K.vertrag.gehalt,text){ const E=[[text||'Gehalt',gehalt]],alt=K.stab; K.geld+=gehalt; let u=pflicht(K); while(u>K.geld){ const [art,id]=teuer(K)[0],v=verkaufe(K,art,id); E.push([sache(art,id)[1]+' verkauft, Unterhalt zu teuer',v]); u=pflicht(K); } if(u){ K.geld-=u; E.push(['Unterhalt',-u]); }
+ for(const id of K.besitz.extra){ const s=sache('extra',id),a=K.team; if(!s[6]) continue; K.team=clamp(a+s[6],0,100); if(K.team!==a&&K.liga) (K.liga.notiz=K.liga.notiz||[]).push((id==='yacht'?'Ausflug auf deiner Yacht: Team +':'Du fliegst allein, das Team im Bus: Team −')+Math.abs(K.team-a)+'.'); }
+ K.kasse={ein:E,stab:{physio:0,trainer:0,berater:0,analyst:0},essen:0,rookie:0,kauf:null,klein:[],extra:[],kand:K.liga.jahr>1&&!talentVon(K,K.liga.team,0)?neuerRookie(K):null}; for(const k in alt) if(alt[k]&&STUFE[alt[k]]<=frei(K)) K.kasse.stab[k]=alt[k]; }
+const kosten=q=>Object.values(q.stab).reduce((s,n)=>s+STUFE[n],0)+(q.essen+q.rookie)*MIO+(q.kauf?sache(...q.kauf)[2]:0)+q.extra.reduce((s,i)=>s+sache('extra',i)[2],0)+q.klein.reduce((s,i)=>s+klein(i)[3],0)+(q.platz||0), frei=K=>K.geld-kosten(K.kasse);
 /* q.platz: Preis der nächsten Ausbaustufe des Freiplatzes, eine je Sommer (platz.js). Auswahl ändern: f bekommt eine Kopie. Reicht das Geld nicht, bleibt alles, wie es war. */
 function waehle(K,f){ const q=JSON.parse(JSON.stringify(K.kasse)); f(q); if(kosten(q)>K.geld) return false; K.kasse=q; return true; }
 function kasseFertig(K){ const q=K.kasse,L=K.liga,B=K.besitz,F=[]; if(!q||frei(K)<0) return; K.geld-=kosten(q); K.stab=q.stab; if(!q.stab.trainer) L.fokus2=null; const plus=(k,d,n)=>{ const a=K[k]; K[k]=clamp(a+d,0,100); if(K[k]!==a) F.push(n+(K[k]>a?' +':' −')+Math.abs(K[k]-a)); };
  if(q.essen) plus('team',GW.essen,'Team'); if(q.rookie){ let t=talentVon(K,L.team,0); if(!t&&q.kand) K.talente.push(t=q.kand); if(t) t.bez=1; }
- if(q.kauf){ const [art,id]=q.kauf,s=sache(art,id); B[art].push(id); B.an[art]=id; if(!B.war.includes(id)){ B.war.push(id); if(s[3]) plus('image',s[3],'Image'); if(s[4]) plus('coach',s[4],'Coach'); if(art==='wohnen') A.moment(K,'besitz','Umzug: '+s[1]); } }
+ for(const [art,id] of [...q.extra.map(i=>['extra',i]),...(q.kauf?[q.kauf]:[])]){ const s=sache(art,id); B[art].push(id); if(art!=='extra') B.an[art]=id; if(s[6]) plus('team',s[6],'Team'); if(!B.war.includes(id)){ B.war.push(id); if(s[3]) plus('image',s[3],'Image'); if(s[4]) plus('coach',s[4],'Coach'); if(art==='wohnen') A.moment(K,'besitz','Umzug: '+s[1]); else if(art==='extra'&&!nebenbei(id)) A.moment(K,'besitz','Gekauft: '+s[1]); if(id==='hund'){ K.szenen.push('x_hund'); K.gesehen.x_hund=L.jahr; } } }
  for(const id of q.klein){ B.klein.push(id); trage(K,id); } if(q.platz) X.platz.gebaut(K); K.kasse=null; if(F.length&&!L.los) (L.notiz=L.notiz||[]).push('Dein Geld wirkt: '+F.join(', ')+'.'); }
 /* Schuhe und Ärmel anziehen. Kennung 'schuh0' und 'arm0' sind die Sachen vom Anfang, 'arm1' ist ohne Ärmel. */
-function trage(K,id){ const B=K.besitz,s=klein(id); if(id==='schuh0'){ B.an.schuh=id; K.spieler.shoe=B.shoe0; } else if(id==='arm0'||id==='arm1'){ B.an.arm=id; if(id==='arm1') K.spieler.sleeve=0; else delete K.spieler.sleeve; } else if(s&&B.klein.includes(id)){ B.an[s[1]]=id; K.spieler[s[1]==='schuh'?'shoe':'sleeve']=s[4]; } }
-function nutze(K,art,id){ if(hat(K,art,id)) K.besitz.an[art]=id; }
+function trage(K,id){ const B=K.besitz,s=klein(id); if(id==='sig'||id==='schuh0'||s&&s[1]==='schuh') delete K.spieler.sohle; if(id==='sig'){ if(K.schuh){ B.an.schuh=id; K.spieler.shoe=K.schuh.farbe; K.spieler.sohle=K.schuh.sohle; } } else if(id==='schuh0'){ B.an.schuh=id; K.spieler.shoe=B.shoe0; } else if(id==='arm0'||id==='arm1'){ B.an.arm=id; if(id==='arm1') K.spieler.sleeve=0; else delete K.spieler.sleeve; } else if(s&&B.klein.includes(id)){ B.an[s[1]]=id; K.spieler[s[1]==='schuh'?'shoe':'sleeve']=s[4]; } }
+function nutze(K,art,id){ if(art!=='extra'&&hat(K,art,id)) K.besitz.an[art]=id; }
 const erloes=(art,id)=>sache(art,id)[2]*GW.verkauf;
-function verkaufe(K,art,id){ const B=K.besitz; if(!hat(K,art,id)||!sache(art,id)[2]) return 0; B[art]=B[art].filter(i=>i!==id); if(B.an[art]===id) B.an[art]=GROSS[art].filter(q=>B[art].includes(q[0])).pop()[0]; const e=erloes(art,id); K.geld+=e; return e; }
+function verkaufe(K,art,id){ const B=K.besitz; if(!hat(K,art,id)||!sache(art,id)[2]||id==='hund') return 0; // den Hund verkauft man nicht
+  B[art]=B[art].filter(i=>i!==id); if(B.an[art]===id) B.an[art]=GROSS[art].filter(q=>B[art].includes(q[0])).pop()[0]; const e=erloes(art,id); K.geld+=e; return e; }
 
 /* ---------- Wirkung in der Saison ---------- */
 const physio=K=>GW.physio[K.stab.physio];
+const jeBlock=K=>hat(K,'extra','meer')?GW.meer:0, topspiel=K=>hat(K,'extra','jet')?GW.jet:0;
 /* Eigener Court: ein Training je Block ohne Energie */
 const gratis=K=>hat(K,'wohnen','anwesen')&&K.liga.court!==K.liga.block;
 /* Schwäche des direkten Gegenspielers in Topspielen der Saison. Sie gilt immer, auch ohne Analyst, er verrät sie nur. */
@@ -106,9 +111,9 @@ function schwaeche(K){ const L=K.liga; if(L.po||!L.plan[L.nr]||!L.plan[L.nr].top
 
 /* ---------- Speicher: Stände bis 0.9.0 ----------
    Das Gehalt aller bisherigen Saisons wird nachgezahlt, und das Geld darf einmal sofort verteilt werden. */
-function lade(K){ if(!K.stab) K.stab={physio:0,trainer:0,berater:0,analyst:0}; if(!K.talente) K.talente=[]; if(!K.besitz) K.besitz={wohnen:['wg'],auto:['rost'],klein:[],war:['wg','rost'],shoe0:K.spieler.shoe,an:{wohnen:'wg',auto:'rost',schuh:'schuh0',arm:'arm0'}}; if(K.sommer===undefined) K.sommer=null; if(K.kasse===undefined) K.kasse=null;
+function lade(K){ if(!K.stab) K.stab={physio:0,trainer:0,berater:0,analyst:0}; if(!K.talente) K.talente=[]; if(!K.besitz) K.besitz={wohnen:['wg'],auto:['rost'],klein:[],war:['wg','rost'],shoe0:K.spieler.shoe,an:{wohnen:'wg',auto:'rost',schuh:'schuh0',arm:'arm0'}}; if(K.sommer===undefined) K.sommer=null; if(K.kasse===undefined) K.kasse=null; if(!K.besitz.extra) K.besitz.extra=[]; if(K.kasse&&!K.kasse.extra) K.kasse.extra=[];
  const V=K.vertrag; if(V.gehalt==null){ V.gehalt=rookie(V.pick); V.typ='rookie'; V.huerde=0; V.folge=null; const L=K.liga; if(L){ if(L.notiz) L.notiz=L.notiz.filter(t=>!/verlängert/.test(t)); oeffne(K,V.gehalt*L.jahr,L.jahr>1?'Gehalt aus '+L.jahr+' Saisons':'Gehalt'); if(['nba','vorsaison'].includes(K.phase)&&!K.spiel) K.phase='geld'; } } }
 
-X.gd={GW,STAB,STUFE,GROSS,SCHWACH,ORD,rookie,markt,rolleBei,rang,klasse,staerke,angebote,risiko,wuensche,fordere,sommer,verlaengere,unterschreibe,talente,talentVon,hat,pflicht,oeffne,kosten,frei,waehle,kasseFertig,trage,nutze,verkaufe,erloes,sache,klein,physio,gratis,schwaeche,jahreT,dollar,lade};
+X.gd={GW,STAB,STUFE,GROSS,SCHWACH,ORD,rookie,markt,rolleBei,rang,klasse,staerke,angebote,risiko,wuensche,fordere,sommer,verlaengere,unterschreibe,talente,talentVon,hat,pflicht,oeffne,kosten,frei,waehle,kasseFertig,trage,nutze,verkaufe,erloes,sache,klein,nebenbei,unterhalt,jeBlock,topspiel,physio,gratis,schwaeche,jahreT,dollar,lade};
 if(node) module.exports=X;
 })(typeof window!=='undefined'?window:globalThis);

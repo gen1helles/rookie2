@@ -94,6 +94,6 @@ const steht=K=>K.ende&&K.ende.stufe>1?denkmal(erinnerung(K)):K.erbe?denkmal(K.er
 const bild=K=>{ const P=von(K),T=K.liga&&K.liga.tu; return {stufe:P.stufe,boden:P.stufe>=2?{nr:String(K.spieler.num),...P.boden}:null,name:P.name,kette:kette(K),denkmal:steht(K),kind:K.kind&&K.liga&&!K.ende?{look:K.kind.look,alter:alter(K)}:null,gast:P.stufe>=4&&T&&T.gast||[]}; };
 
 const lade=K=>{ von(K); if(K.liga&&K.liga.so==null) K.liga.so=K.liga.los?3:0; };
-X.platz={PW,REGELN,RUNDE,TYPEN,regel,von,naechste,gebaut,angesehen,kette,legende,alter,kind,inNba,nah,kindNba,stark,schritt,typ,waehlbar,mitmachen,nimm,los,gegner,farben,koepfe,params,wert,live,korb,vorbei,weiter,verlassen,naechstes,kindSpieler,erbe,steht,bild,lade};
+X.platz={trainer:K=>A.team(K.liga.team).coach,PW,REGELN,RUNDE,TYPEN,regel,von,naechste,gebaut,angesehen,kette,legende,alter,kind,inNba,nah,kindNba,stark,schritt,typ,waehlbar,mitmachen,nimm,los,gegner,farben,koepfe,params,wert,live,korb,vorbei,weiter,verlassen,naechstes,kindSpieler,erbe,steht,bild,lade};
 if(node){ module.exports=X; require('./story_platz.js'); }
 })(typeof window!=='undefined'?window:globalThis);
