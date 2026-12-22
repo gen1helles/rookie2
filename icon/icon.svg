@@ -13,6 +13,11 @@
   <ellipse cx="180" cy="142" rx="58" ry="30" transform="rotate(-38 180 142)" fill="#ffd9a0" opacity=".85"/>
   <g fill="none" stroke="#3b1a12" stroke-width="13"><path d="M256 70V442M70 256H442"/><path d="M118 96Q214 256 118 416M394 96Q298 256 394 416"/></g>
  </g>
- <path id="z" d="M170 214C170 146 214 112 262 112C318 112 352 148 352 196C352 238 326 266 288 300L256 330H354V398H160V340L240 262C266 236 278 220 278 200C278 184 270 174 256 174C240 174 232 188 232 214Z" transform="translate(0 2)" fill="#ffd23f" stroke="#140a2e" stroke-width="34" stroke-linejoin="round" paint-order="stroke"/>
- <path d="M188 200C192 152 224 130 262 130C296 130 322 146 331 172C314 152 290 146 262 148C226 150 204 170 200 200Z" fill="#fff4dc"/>
+ <g id="krone" stroke-linejoin="round" transform="translate(256 262) rotate(-7) translate(-256 -262)">
+  <path d="M150 336 132 190 200 246 256 150 312 246 380 190 362 336Z" fill="#ffd23f" stroke="#140a2e" stroke-width="34" paint-order="stroke"/>
+  <path d="M150 336 132 190 200 246 256 150 312 246 380 190 362 336Z" fill="#ffd23f"/>
+  <path d="M256 150 312 246 380 190 362 336H256Z" fill="#f5b82e"/>
+  <path d="M147 312H365L362 346H150Z" fill="#fff4dc" stroke="#140a2e" stroke-width="10"/>
+  <g stroke="#140a2e" stroke-width="10"><circle cx="132" cy="184" r="19" fill="#ff5a36"/><circle cx="256" cy="142" r="22" fill="#1cbcab"/><circle cx="380" cy="184" r="19" fill="#ff5a36"/></g>
+ </g>
 </svg>

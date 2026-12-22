@@ -1,7 +1,8 @@
 {
-  "name": "Rookie 2: Legacy",
-  "short_name": "Rookie 2",
-  "description": "Basketball fürs Handy: 3 gegen 3 auf dem Freiplatz, 5 gegen 5 in der Halle.",
+  "id": "/rookie2/",
+  "name": "Rookie: Legacy",
+  "short_name": "Rookie",
+  "description": "Basketball fürs Handy: vom Freiplatz ans College und in die NBA.",
   "lang": "de",
   "start_url": "./",
   "scope": "./",

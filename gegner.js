@@ -27,7 +27,7 @@ const STUFEN=[['Rookie',10],['Profi',30],['All-Star',60],['Legende',90]];
 const L2=(p,l)=>lerp(p[0],p[1],l);
 
 Object.assign(Sim.prototype,{
- defReset(){ this.wait=.9; this.sperre=0; this.nah=0; this.halt=0; this.griffe=0; if(this.zufall) this.mlvl=rand(.1,.8); this.ai={st:'set',t:0,dur:(L2(GEG.ruhe,this.lvl)+rand(0,.6))*this.tm.ruhe,dir:1,x:rand(-1.6,1.6),z:rand(6.2,6.9)+this.C.r3-6.1,stop:0,cuts:0,hw:rand(.35,.8),geduld:.25,gelegt:0,sah:0,zuege:0}; },
+ defReset(){ this.wait=.9; this.sperre=0; this.nah=0; this.halt=0; this.griffe=0; if(this.zufall) this.mlvl=clamp(rand(.1,.8)+this.wir.def,0,1); this.ai={st:'set',t:0,dur:(L2(GEG.ruhe,this.lvl)+rand(0,.6))*this.tm.ruhe,dir:1,x:rand(-1.6,1.6),z:rand(6.2,6.9)+this.C.r3-6.1,stop:0,cuts:0,hw:rand(.35,.8),geduld:.25,gelegt:0,sah:0,zuege:0}; },
 
  /* ---------- 1. Eigene Defense ---------- */
  /* Gegner in der Wurfbewegung (auch Pump Fake) in Reichweite */
@@ -42,7 +42,7 @@ Object.assign(Sim.prototype,{
  /* Griff nach dem Ball: sicher ist er nur, wenn der Ball beim Handwechsel vor dem Körper ist. Daneben = kurz aus der Position. */
  griff(){
   const h=this.hero,b=this.ball,p=b.holder,l=this.lvl; if(!p||!this.O.includes(p)) return; const g=dist(p,h);
-  if(g<GEG.stealWeite){ const offen=p===this.H&&this.cutT<GEG.stealFenster&&!p.shot, q=offen?L2(GEG.stealGut,l):L2(GEG.stealSonst,l)+(p===this.H?0:.08); if(Math.random()<q){ this.steal(h); return; } }
+  if(g<GEG.stealWeite){ const offen=p===this.H&&this.cutT<GEG.stealFenster&&!p.shot, q=offen?L2(GEG.stealGut,l):L2(GEG.stealSonst,l)+(p===this.H?0:.08); if(Math.random()<q*(.6+.8*this.st.def)){ this.steal(h); return; } }
   if(g<GEG.stealWeite){ if(Math.random()<GEG.reachFoul[0]+GEG.reachFoul[1]*this.griffe++){ this.reachFoul(h); return; } }
   h.stun=.5; const k=g||1; h.vx=(p.x-h.x)/k*2.4; h.vz=(p.z-h.z)/k*2.4; this.emit('reachMiss');
   if(p===this.H&&!p.shot&&g<2) this.zieh(true);
@@ -150,7 +150,7 @@ Object.assign(Sim.prototype,{
   const d=hyp(s.sx,s.sz),c=this.contest(m),three=!s.lay&&!this.ft&&this.isThree(m),rd=rimD(m)||1; let by=null;
   for(const q of this.D){ if(!q.air||q.reb||q.y<GEG.blockHoehe||(q===this.hero&&q.vy<GEG.blockSpaet)) continue; // zu früh gesprungen: schon auf dem Weg nach unten
    const g=dist(q,m); if(g>GEG.blockWeite) continue;
-   const vor=((q.x-m.x)*-m.x+(q.z-m.z)*-m.z)/((g||1)*rd)>-.25; let k=q===this.hero?(g<1.05?.8:.5):c>.72?.05+.2*this.mlvl:0; if(!vor) k*=.4; if(s.dunk) k*=.6; if(Math.random()<k){ by=q; break; } }
+   const vor=((q.x-m.x)*-m.x+(q.z-m.z)*-m.z)/((g||1)*rd)>-.25; let k=q===this.hero?(g<1.05?.8:.5):c>.72?.05+.2*this.mlvl:0; if(q===this.hero) k*=.75+.5*this.st.def; if(!vor) k*=.4; if(s.dunk) k*=.6; if(Math.random()<k){ by=q; break; } }
   s.done=1; s.rel=this.t; s.hang=0;
   if(by){ this.swat(m,s,by); return; }
   { const q=this.hero,g=dist(q,m); if(!this.ft&&q.air&&!q.reb&&g<.95){ const vor=((q.x-m.x)*-m.x+(q.z-m.z)*-m.z)/((g||1)*rd)>-.1; if(Math.random()<GEG.blockFoul[vor?0:1]) this.shootFoul(q,three); } this.kontakt(m,s.lay,three); }
