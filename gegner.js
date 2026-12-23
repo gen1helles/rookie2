@@ -168,5 +168,5 @@ Object.assign(Sim.prototype,{
 // Was der Knopf gerade tut: 'reb', 'block', 'steal' oder '' (zu weit weg). Getter überstehen Object.assign nicht, deshalb hier.
 Object.defineProperty(Sim.prototype,'knopf',{configurable:true,get(){ const b=this.ball,h=this.hero; if(b.st==='shot'||b.st==='loose') return 'reb'; if(this.shooter()) return 'block'; return hyp(b.x-h.x,b.z-h.z)<2.4?'steal':''; }});
 if(typeof window!=='undefined') Object.assign(window,{TEAMS,STUFEN,GEG});
-if(typeof module!=='undefined'){ module.exports={...S,GEG,TEAMS,STUFEN}; Object.assign(module.exports,require('./spannung.js'),require('./ohneball.js'),require('./zuege.js'),require('./fluss.js'),require('./varianten.js'),require('./fastbreak.js'),require('./moves.js'),require('./zusammen.js'),require('./lehre.js')); }
+if(typeof module!=='undefined'){ module.exports={...S,GEG,TEAMS,STUFEN}; Object.assign(module.exports,require('./spannung.js'),require('./ohneball.js'),require('./zuege.js'),require('./fluss.js'),require('./varianten.js'),require('./fastbreak.js'),require('./moves.js'),require('./zusammen.js'),require('./lehre.js'),require('./klug.js')); }
 })(typeof module!=='undefined'?require('./sim.js'):{Sim,DT,rimD,dist,hyp,clamp,rand,lerp,pick,HANG,STURZ});

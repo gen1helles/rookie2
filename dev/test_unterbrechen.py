@@ -1,4 +1,4 @@
-# Nichts geht verloren: Anruf, App-Wechsel, Zurück-Geste und Neustart in jeder Spielart (Karriere, freie Partie, Turnier, Dreierwettbewerb), dazu Finger auf dem Wurf-Knopf, Zeitraffer, Absturz und Update.
+# Nichts geht verloren: Anruf, App-Wechsel, Zurück-Geste und Neustart in jeder Spielart (Karriere, freie Partie, Turnier, Dreierwettbewerb, Got Next), dazu Finger auf dem Wurf-Knopf, Zeitraffer, Absturz und Update.
 # Aufruf: test_unterbrechen.py [Ordner für Bilder]
 import os,sys,json,subprocess; sys.path.insert(0,os.path.dirname(os.path.abspath(__file__)))
 from seite import *
@@ -69,6 +69,8 @@ with sync_playwright() as p:
     K=ST['turnier:frage']; lade(K); pg.click('#kW'); pg.query_selector('#wer') and [pg.click('#wer button >> nth=%d'%i) for i in range(2) if not ev("()=>{const b=document.getElementById('kW'); return !b.disabled}")]; pg.click('#kW'); pg.click('#kW') if not spielt() else 0; mitten(); pruefe('Turnier','[KAR.K.liga.tu.m,KAR.K.liga.tu.g,KAR.K.liga.tu.side]',lambda: pg.click('#kLos'))
     lade(ST['dreier']); pg.click('#kW'); WURF="()=>{ const r=__G.B.r.render; __G.B.r.render=()=>{}; for(let i=0;i<700&&__G.pts<3&&!__G.sim.over;i++){ const s=__G.sim,h=s.hero; if(!h.shot) s.press(); else if(!h.shot.done&&h.shot.mp>.795) s.release(); __G.schritt(1/60); } __G.B.r.render=r; }"; ev(WURF); assert spielt()
     pruefe('Dreierwettbewerb','[__G.pts,__G.sim.wett.st,__G.sim.wett.zeit>5]',lambda: pg.click('#kLos'))
+    # Got Next (Vorschau über die Einstellungen)
+    ev("KAR.heim(),localStorage.clear()"); neu(); auf=lambda: (pg.click('#zuEinH'),pg.click('#gnB')); auf(); pg.click('[data-t=slasher]'); pg.click('#kW'); mitten(); pruefe('Got Next','[GNUI.G.m,GNUI.G.g,GNUI.G.side,GNUI.G.nr,JSON.stringify(__G.sim.gn.mem.b.profil)]',auf)
     # Einstieg: eine Lernszene und danach das freie Spiel bis 11, vom Titelbildschirm aus
     for nr,seite in((2,'off'),(7,'off')):
         ev("a=>{ KAR.heim(); localStorage.clear(); localStorage.rookie2_einstieg=JSON.stringify({v:2,teil:'spiel',nr:a[0],vers:0,kann:{},plan:['laufen','def','werfen','frei','pass','frei','cross'],frei:0,sieg:null,S:{st:'spiel',m:3,g:1,side:a[1],ft:0,foul:{off:0,def:0}}}); }",[nr,seite]); neu(); pg.click('#jetzt'); assert spielt(); ev('window.__stick=()=>({x:.7,z:-.3,m:1})'); lauf(40); ev('window.__stick=()=>({x:0,z:0,m:0})'); lauf(5); pruefe('Einstieg %d'%nr,"(({nr,S})=>[nr,S.m,S.g,S.side])(JSON.parse(localStorage.rookie2_einstieg))",lambda: pg.click('#jetzt'))
