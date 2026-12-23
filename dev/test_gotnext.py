@@ -1,10 +1,10 @@
-# Got Next im Browser. Aufruf: test_gotnext.py Ordner [bilder|spiel] [Spiel 0..2]. bilder: jeder Bildschirm als Bild mit Wortzahl. spiel: eine ganze Partie mit dem Testspieler (Klug), alle paar Sekunden ein Bild (TAKT=Sekunden, STUFE=1..5 statt der vorgesehenen), dazu bei jedem Zuruf
+# Platzhirsch im Browser (BREITE, HOEHE). Aufruf: test_gotnext.py Ordner [bilder|spiel] [Spiel 0..2]. bilder: jeder Bildschirm als Bild mit Wortzahl. spiel: eine ganze Partie mit dem Testspieler (Klug), alle paar Sekunden ein Bild (TAKT=Sekunden, STUFE=1..5 statt der vorgesehenen), dazu bei jedem Zuruf
 import sys,os,json
 sys.path.insert(0,os.path.dirname(os.path.abspath(__file__)))
 from seite import *
 O=sys.argv[1]; T=sys.argv[2] if len(sys.argv)>2 else 'bilder'; NR=int(sys.argv[3]) if len(sys.argv)>3 else 0; os.makedirs(O,exist_ok=True)
 with sync_playwright() as p:
-    b,pg,errs=open_page(p,390,800,1.5)
+    b,pg,errs=open_page(p,int(os.environ.get('BREITE','390')),int(os.environ.get('HOEHE','800')),1.5)
     def bild(n):
         pg.evaluate("__G.schritt(1/60)"); pg.wait_for_timeout(250); w=worte(pg,n); pg.screenshot(path=f'{O}/{n}.png'); print(n,w,'Wörter')
     def tipp(s): pg.evaluate("s=>document.querySelector(s).click()",s)
@@ -18,7 +18,8 @@ with sync_playwright() as p:
             if nr==0:
                 pg.evaluate("()=>{ GNUI.G.m=9; GNUI.G.g=15; GNUI.G.st='aus'; localStorage.setItem('rookie2_gotnext',JSON.stringify(GNUI.G)); KARH.heim(); GNUI.auf(); }"); bild('4_verloren'); tipp('#kW')
             pg.evaluate("m=>{ GNUI.G.m=15; GNUI.G.g=m; GNUI.G.st=GNUI.G.nr==2?'ende':'sieg'; localStorage.setItem('rookie2_gotnext',JSON.stringify(GNUI.G)); KARH.heim(); GNUI.auf(); }",[9,3,14][nr]); bild(f'5_nach{nr+1}')
-            if nr<2: tipp('[data-i]:not([disabled])')
+            if nr<2:
+                tipp('[data-i][aria-pressed=false]:not([disabled])') if nr==0 else None; bild(f'5b_anderer{nr+1}'); tipp('#kT')
         tipp('#kW'); bild('6_neu')
     if T=='spiel': # ART=klug|rechts|... Gewohnheit des Testspielers, TEST=1 schaltet die Testansicht ein
         pg.evaluate('s=>{ window.__stufe=s; }',int(os.environ.get('STUFE','0')))
@@ -35,5 +36,6 @@ with sync_playwright() as p:
             if r.get('ende'): break
             pg.wait_for_timeout(30); pg.screenshot(path=f'{O}/s{i:03}{"_ruf" if r.get("ruf") else ""}.png'); i+=1
         pg.wait_for_timeout(400); print('Ende',pg.evaluate("()=>[GNUI.G.st,GNUI.G.m,GNUI.G.g,document.getElementById('kar').innerText.slice(0,40),JSON.stringify(GNUI.G.mem.b.r)]"),i,'Bilder')
+    pg.wait_for_timeout(1700); print(pg.evaluate("()=>DATEN.text().split('\\n').filter(z=>/^Platzhirsch|^Fehler/.test(z)).join('\\n')"))
     if errs: print('FEHLER',errs[:5])
     b.close()

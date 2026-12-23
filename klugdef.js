@@ -5,7 +5,7 @@
 (S=>{
 const {Sim,rimD,dist,hyp,clamp,rand,lerp,KG,STILE,quote}=S;
 /* nah: so weit wird die Lieblingsseite zugestellt (m). hilfe: ab so viel Vorsprung (m) gilt der Mann als geschlagen. zurueck: so schnell muss er wieder davor sein, sonst wird getauscht. ecke: Platz des Mannes am Korb in der Zone. falle: Abstand beim Doppeln, seit: seitlich. finte: Sekunden hin, Pause */
-const DW={seite:.95,wippt:.42,raus:.8,sieht:.17,hand:.6,warte:.9,hart:.85,geschlagen:.25,zurueck:.42,zone:{mann:.5,tief:1.15,seit:.34},falle:{ab:.88,seit:.72,warte:.25},finte:{hin:[.35,.6],pause:[1.1,2.4]},tausch:.12,trance:[2.5,6]};
+const DW={seite:.95,wippt:.3,raus:.8,sieht:.17,hand:.6,warte:.9,hart:.85,geschlagen:.25,zurueck:.42,zone:{mann:.5,tief:1.15,seit:.34},falle:{ab:.88,seit:.72,warte:.4},finte:{hin:[.35,.6],pause:[1.1,2.4]},tausch:.12,trance:[2.5,6]};
 
 Object.assign(Sim.prototype,{
  kgDArt(){ const T=this.D[0].team,G=this.gn; return G.mem&&G.mem[T].plan||STILE[G.stil[T]].d.art||'mann'; },
@@ -21,8 +21,8 @@ Object.assign(Sim.prototype,{
    else if(m===ball) z=passt||this.catchT<.8&&this.catchT<this.t-1&&dist(d,ball)>1.7?this.kgRaus(d,ball,rea):this.kgAmBall(d,ball,rea,L,S0,art,dt);
    else if(art==='zone'&&d===this.kgAnker(d0)) z=this.kgAnkerOrt(d,ball,rea);
    else z=this.kgDaneben(d,m,ball,rea,L,S0,art);
-   if((k.ft-=dt)<0){ k.ft=rand(.7,1.6); const w=rand(0,6.28),q=L.schl*Math.sqrt(Math.random()); k.fx=Math.cos(w)*q; k.fz=Math.sin(w)*q; } if(!passt&&rimD(d)>1.6){ z.x+=k.fx; z.z+=k.fz; } if(m!==ball&&(this.kh.d!==d||dist(d,ball)>1.6)){ const r=hyp(z.x,z.z)||1,w=Math.sin(this.t*2+d.nr*1.7)*DW.wippt; z.x+=z.z/r*w; z.z-=z.x/r*w; }
-   /* wer nicht am Ball ist, bleibt auf den Füßen */ if(z.mx) mx*=z.mx; if(d.poke){ d.vx*=.97; d.vz*=.97; } else this.steer(d,z.x,z.z,mx,acc,dt,6); this.turn(d,z.a??Math.atan2(ball.x-d.x,ball.z-d.z),dt,d.stun>0?3:11);
+   if((k.ft-=dt)<0){ k.ft=rand(.7,1.6); const w=rand(0,6.28),q=L.schl*Math.sqrt(Math.random()); k.fx=Math.cos(w)*q; k.fz=Math.sin(w)*q; } if(!passt&&rimD(d)>1.6){ z.x+=k.fx; z.z+=k.fz; } if(m!==ball&&(this.kh.d!==d||dist(d,ball)>1.6)){ const r=hyp(z.x,z.z)||1,w=Math.sin(this.t*2+d.nr*1.7)*DW.wippt*(this.kgStarr(d,dt)>.35?3:1); z.x+=z.z/r*w; z.z-=z.x/r*w; }
+   /* wer nicht am Ball ist, bleibt auf den Füßen */ if(z.mx) mx*=z.mx; if(z.tr&&art!=='falle'&&!(k.starr>.35)){ const [a,b,c]=KG.dtrab; mx*=lerp(a,1,clamp((hyp(z.x-d.x,z.z-d.z)-b)/(c-b),0,1)); } if(d.poke){ d.vx*=.97; d.vz*=.97; } else this.steer(d,z.x,z.z,mx,acc,dt,6); this.turn(d,z.a??Math.atan2(ball.x-d.x,ball.z-d.z),dt,d.stun>0?3:11);
    if((m===ball||d.poke)&&!passt&&!this.raus) this.kgGriff(d,ball,dt,L); } },
  /* Am Ball: zwischen Mann und Korb. Gegen Lukas wirkt hier das Gedächtnis: Lieblingsseite zu, enger beim Stepback, tiefer gegen den Zug */
  kgAmBall(d,h,rea,L,S0,art){
@@ -44,7 +44,7 @@ Object.assign(Sim.prototype,{
   // Er zieht immer zum Korb: Die Hilfe steht schon bereit, am liebsten die vom schwächsten Werfer auf der Seite, die er mag
   const frueh=Math.max(x('nah')*.8,Math.max(x('rechts'),x('links'))*.7,L.hilf<=.02?.12:0); if(frueh>.05&&!this.raus&&d===this.kgHelferWahl(ball)&&rb>3.4){ const sg=x('rechts')-x('links'),zx=b.x*.45-b.z/rb*sg*DW.warte*-1,zz=Math.max(1.2,b.z*.45+b.x/rb*sg*DW.warte*-1); tx=lerp(tx,zx,frueh*.9); tz=lerp(tz,zz,frueh*.9); }
   // zieht der Ballführer, sinken alle ein Stück mit
-  if(rb<4.6&&!this.raus){ const k=.8-.12*(1-w); tx*=k; tz*=k; } return {x:tx,z:tz,mx:.98}; },
+  if(rb<4.6&&!this.raus){ const k=.8-.12*(1-w); tx*=k; tz*=k; } return {x:tx,z:tz,mx:.98,tr:1}; },
  /* Wer hilft: nicht der vom besten Werfer in der Ecke, sondern der den kürzesten Weg hat */
  kgHelferWahl(ball){ let w=null,bv=99; const q={x:ball.x*.4,z:Math.max(.9,ball.z*.4)}; for(const d of this.D){ if(d.man===ball||this.kgIch(d)||d.stun>0||d.fall>0) continue; const v=dist(d,q)+(d.man.w.drei-.5)*2.2+(this.isThree(d.man)?0:-.4)-(d.eig==='turm'?.6:0); if(v<bv){ bv=v; w=d; } } return w; },
  /* Hilfe und Rotation */

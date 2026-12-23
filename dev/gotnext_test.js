@@ -1,4 +1,4 @@
-// Got Next ohne Bild: node dev/gotnext_test.js Anzahl [klug|wechsel|rechts ...] [shooter|slasher|playmaker]. Spielt die Serie mit den echten Regeln (gotnext.js): Siegquote, Angriffe, Dauer je Spiel; nach einer Niederlage geht es trotzdem weiter
+// Platzhirsch ohne Bild: node dev/gotnext_test.js Anzahl [klug|wechsel|rechts ...] [shooter|slasher|playmaker]. Spielt die Serie mit den echten Regeln (gotnext.js): Siegquote, Angriffe, Dauer je Spiel; nach einer Niederlage geht es trotzdem weiter
 const S=require('../gegner.js'),{Sim}=S,{GOTNEXT:N}=require('../gotnext.js'),{bot}=require('./labor_bots.js'),P=require('../schnapp.js'),n=+process.argv[2]||40,art=process.argv[3]||'klug',typ=process.argv[4];
 const Z=N.GW.spiele.map(()=>({w:0,a:0,t:0,d:0,ev:{},m:0,g:0})); let klemmt=0;
 for(let i=0;i<n;i++){ const G=N.neu(); N.waehle(G,typ||['shooter','slasher','playmaker'][i%3]); G.st='crew';
