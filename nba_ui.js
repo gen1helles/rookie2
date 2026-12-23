@@ -41,7 +41,7 @@ function leben(K){ if(!K.blick){ K.blick={}; for(const k in STAND) gesehn(K,k); 
  const Z=B.filter(q=>daIst(K,q[0])); if(!Z.length) return '';
  return `<div class="dreier leben n${Z.length}">`+Z.map(q=>`<button data-s="${q[0]}" class="k_${q[0]}${neuDa(K,q[0])?' neu':''}${Date.now()-(glanz[q[0]]||0)<GLANZ?' glanz':''}"><b>${q[1]}</b><small>${q[2]}</small></button>`).join('')+'</div>'; }
 /* Neue Karrieren beginnen ohne diese Kacheln (K.kach: schon gezeigte, fehlt bei Ständen bis 0.14 = alle). Jede kommt, wenn sie zum ersten Mal zählt, und leuchtet kurz auf. Ab dem zweiten Jahr sind alle da. */
-const WANN={bez:(K,n)=>n>=2,haus:(K,n)=>n>=5,vertrag:(K,n)=>n>=10||K.spons.length>0,vitrine:(K,n)=>n>=5&&R.ruhm.vermaechtnis(K).punkte>0,chronik:(K,n)=>n>=15,platz:()=>false}, GLANZ=2600, glanz={};
+const WANN={bez:(K,n)=>n>=2,haus:(K,n)=>n>=5,vertrag:(K,n)=>n>=10||K.spons.length>0,vitrine:(K,n)=>HINWEIS.kennt(K,'hof')||n>=5&&R.ruhm.vermaechtnis(K).punkte>0,chronik:(K,n)=>n>=15,platz:()=>false}, GLANZ=2600, glanz={};
 function daIst(K,k){ const L=K.kach; if(!L) return true; if(!L.includes(k)&&(K.liga.jahr>1||WANN[k](K,K.liga.nr))){ L.push(k); gesehn(K,k); glanz[k]=Date.now(); sichern(); } return L.includes(k); }
 const beide=K=>drei(K)+leben(K), blick=(k,f)=>K=>{ gesehn(K,k); sichern(); f(K); };
 const SEITEN={bez:blick('bez',K=>seiteUmfeld(K,weiter)),haus:blick('haus',K=>NBAUI.seiteZuhause(K,0,0,weiter)),platz:blick('platz',K=>NBAUI.seitePlatz(K,weiter)),vertrag:blick('vertrag',K=>seiteVertraege(K,'v')),vitrine:blick('vitrine',K=>NBAUI.seiteVitrine(K,weiter)),chronik:blick('chronik',K=>seiteChronik(K,'sum',weiter)),tab:K=>seiteTabelle(K),stat:K=>seiteStats(K),rang:K=>seiteRang(K,R.ruhm.mvpPlatz(K)?'mvp':(LG.beste(K)||{k:'pkt'}).k)}, kacheln=(K,S)=>{ for(const b of kar.querySelectorAll('[data-s]')) b.onclick=()=>{ Ton.init(); Ton.klick(); S[b.dataset.s](K); }; }, dreiKlick=K=>kacheln(K,SEITEN);
@@ -73,7 +73,7 @@ function seiteChronik(K,r,zu){ const C=A.chronik(K),B=C.summe.liga.box,c=C.colle
   mom:()=>C.momente.length?'<div class="liste">'+[...C.momente].reverse().slice(0,40).map(m=>`<div style="grid-template-columns:14px 1fr"><i style="background:${hex(T(m.art==='titel'?m.team:m.g||m.team).jersey)}"></i><span>${m.text} <small>${m.j}. Saison</small></span></div>`).join('')+'</div>':'<p>Noch keine.</p>'};
  seite('<h2>Chronik</h2>'+tabs([['sum','Gesamt'],['jahre','Saisons'],['best','Rekorde'],['mom','Momente']],r)+H[r](),zu); tabKlick(v=>seiteChronik(K,v,zu)); }
 function seiteUmfeld(K,zu){ const m=K.milo, v=m<=U.UM.rivale.feind?'Feindschaft: Er spielt härter gegen dich.':m>=U.UM.rivale.freund?'Respekt: Ihr versteht euch.':'Ihr geht euch aus dem Weg.',c=K.liga.check;
- seite('<h2>Beziehungen</h2>'+balken('Coach','Bestimmt Rolle, Minuten und Schlussphase. Zurzeit etwa '+A.minuten(K)+' Minuten.'+(c&&c.von===c.nach?' '+c.text:''),K.coach)+balken('Team','Mehr Pässe zu dir, bessere Blöcke.',K.team)+balken('Image','Lockt Sponsoren an.',K.image)
+ seite('<h2 class="mitI">Beziehungen'+HINWEIS.knopf('bez')+'</h2>'+balken('Coach','Bestimmt Rolle, Minuten und Schlussphase. Zurzeit etwa '+A.minuten(K)+' Minuten.'+(c&&c.von===c.nach?' '+c.text:''),K.coach)+balken('Team','Mehr Pässe zu dir, bessere Blöcke.',K.team)+balken('Image','Lockt Sponsoren an.',K.image)
   +tip(`<div class="en"><span>${N.RIVALE.kurz}</span><div class="bahn"><em class="milo" style="left:${3+(m+50)*.94}%"></em></div></div>`,v),zu); }
 
 /* ---------- Angebot eines Sponsors ---------- */
@@ -138,6 +138,6 @@ function rueckblick(K){ const L=K.liga,C=A.chronik(K),s=C.saisons[C.saisons.leng
   +`<details class="mehr"><summary>Details</summary><div class="warum"><b class="null">Ziel</b><span>${s.ziel.text}</span>${(s.spons||[]).map(q=>`<b class="${q.ok?'':'minus'}">${q.id}</b><span>${q.text} (${q.stand})</span>`).join('')}<b class="null">Meister</b><span>${T(s.liga.meister).name}</span>${best?`<b class="null">Topscorer</b><span>${esc(best[0])}, ${k1(best[2])}</span>`:''}${s.milo.g?`<b class="null">${N.RIVALE.kurz}</b><span>${k1(s.milo.pkt/s.milo.g)} Punkte</span>`:''}</div>`+warum(L.ende.warum)+(s.po&&s.po.sum.sp?'<h3>Playoffs</h3>'+schnitt3(s.po.sum):'')+baum(L)+'</details>',0,BILDER.bild(s.titel?'feier':'sommer',K)); weg('kW',()=>A.rueck(K)); KARTE.hoer(K); dreiKlick(K); }
 
 window.NBAUI={BLITZ,leer(){ echo=null; ruf=0; gesehen=''; }, // beim Wechsel des Spielstands
- gesehn,pokal,POKAL,angebot,vorsaison,nba,bericht,verletzt,pause,block,po,serie,rueckblick,seiteChronik,bilanz:K=>K.ende?K.ende.titel+' Titel':bil(K.liga),
+ gesehn,oeffne:(K,k)=>SEITEN[k](K),pokal,POKAL,angebot,vorsaison,nba,bericht,verletzt,pause,block,po,serie,rueckblick,seiteChronik,bilanz:K=>K.ende?K.ende.titel+' Titel':bil(K.liga),
  kurz(K){ const L=K.liga; return K.ende?(K.ende.stufe>1?R.ruhm.ENDEN[K.ende.art]:'Karriereende'): T(L.team).name+' · '+(K.sommer?'Sommer':L.po&&L.po.ich&&!L.fertig?'Playoffs':L.fertig?'Saisonende':Math.min(L.nr+1,LW.spiele)+'/'+LW.spiele); }};
 }

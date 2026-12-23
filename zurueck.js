@@ -4,7 +4,7 @@
 {
 const $=i=>document.getElementById(i), offen=i=>!$(i).hidden, druck=i=>{ $(i).click(); return true; };
 function zurueck(){
- if(AUFTRITT.da&&!offen('ein')){ AUFTRITT.druck(); return true; } if(offen('inst')) return druck('instZ'); if(offen('ein')) return druck('einZu'); if(SPIEL.laeuft){ SPIEL.pause(); return true; }
+ if(AUFTRITT.da&&!offen('ein')){ AUFTRITT.druck(); return true; } if(offen('inst')) return druck('instZ'); if(offen('info')) return druck('iO'); if(offen('ein')) return druck('einZu'); if(SPIEL.laeuft){ SPIEL.pause(); return true; }
  if(offen('stats')) return druck('sZu'); if(offen('fazit')) return druck('fMenu'); if(offen('start')) return druck(offen('ueben')?'ubZu':'zuHeim');
  if(offen('kar')){ if(EINSTIEG.wahl) return false; const b=[...$('kar').querySelectorAll('button')].find(b=>!b.disabled&&(b.dataset.zu||/^(Zurück|Abbrechen|Verwerfen)$/.test(b.textContent.trim()))); b?b.click():KAR.heim(); return true; }
  return !!$('kNein')&&druck('kNein'); }

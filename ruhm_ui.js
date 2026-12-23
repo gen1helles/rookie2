@@ -33,7 +33,7 @@ function inhalt(K){ const V=H.vermaechtnis(K),g=A.chronik(K).geschenke; return (
 const kopf=(K,plus)=>{ const p=H.vermaechtnis(K).punkte; return tip(`<div class="stand eins"><b>${p}${plus>0?`<small>+${plus}</small>`:''}</b></div>`,inhalt(K),'mitte')+leiste(p); };
 function vitrine(K){ const L=K.liga; zeige('<h2>Vermächtnis</h2>'+kopf(K,L.vmPlus)+(L.tour?G('Karriere beenden','kE'):G('Ab in den Sommer','kW')+(H.darf(K)?G('Karriere beenden','kF','leise'):'')),0,BILDER.bild('vitrine',K));
  if(L.tour) weg('kE',()=>H.beende(K)); else weg('kW',()=>A.sommer(K)); if($('kF')) klick('kF',()=>frage(K,'Wirklich aufhören?','Du trittst ohne Abschiedstour ab.','Karriere beenden',()=>H.beende(K),()=>vitrine(K))); }
-const seiteVitrine=(K,zu)=>{ zeige('<h2>Vermächtnis</h2>'+kopf(K)+G('Zurück','kW'),0,BILDER.bild('vitrine',K)); klick('kW',zu); };
+const seiteVitrine=(K,zu)=>{ zeige('<h2 class="mitI">Vermächtnis'+HINWEIS.knopf('hof')+'</h2>'+kopf(K)+G('Zurück','kW'),0,BILDER.bild('vitrine',K)); klick('kW',zu); };
 /* Rückfrage vor einem Schritt, der gilt */
 function frage(K,titel,text,ja,tu,zu){ zeige(`<h2>${titel}</h2><p>${text}</p>`+G(ja,'kJ')+G('Zurück','kZ','leise'),0,ZUHAUSE.bild(K)); weg('kJ',tu); klick('kZ',zu); }
 const tourFrage=(K,zu)=>frage(K,'Abschiedstour?','Danach ist deine Karriere vorbei. Das gilt.','Ankündigen',()=>H.ankuendigen(K),zu);
