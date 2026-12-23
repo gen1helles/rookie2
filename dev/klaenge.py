@@ -1,6 +1,6 @@
 # Baut die Klangdateien in klang/. Aufruf: python3 dev/klaenge.py Quellen [Name ...]   (braucht numpy, scipy, ffmpeg)
 # Quellen (Ordner): applaus_gross.flac und applaus_klein.flac aus dem npm-Paket @fastmotion/sfx (sounds/celebration, CC0),
-#   481964.mp3 (Freesound, ahriik, CC0: ruhige Siedlung) für frei, 640635.mp3 (Freesound, soundofsong, CC0: ferner Verkehr bei Nacht) für nacht, jubel.wav aus dem Ubuntu-Paket tuxmath-data (cheer.wav, gemeinfrei; vorn trötet bis 1,4 s eine echte Fan-Tröte, nur über quellen() benutzen), dazu Stimmen aus pico2wave und flite:
+#   481964.mp3 (Freesound, ahriik, CC0: ruhige Siedlung) für frei, 640635.mp3 (Freesound, soundofsong, CC0: ferner Verkehr bei Nacht) für nacht, 396309.mp3 (cribbler, CC0) für den Ball draußen, 505628.mp3 (Blankened, CC0) für den Ball in der Halle, 244348.mp3 (reedhos, CC0) für den Ring, 324247.mp3 (PerMagnusLindborg, CC0) für das Brett, jubel.wav aus dem Ubuntu-Paket tuxmath-data (cheer.wav, gemeinfrei; vorn trötet bis 1,4 s eine echte Fan-Tröte, nur über quellen() benutzen), dazu Stimmen aus pico2wave und flite:
 #   b_*.wav = je 20 bis 30 s Geplauder je Sprecher, w1_ bis w10_*.wav = M, V, P, Dee, fence, Yeah, Woo, Let's go, Come on, Oh.
 # Alles andere ist gerechnet. Schleifen laufen nahtlos: vorn und hinten hängt je RAND Sekunden Überhang, kulisse.js spielt nur die Mitte.
 import sys,os,glob,subprocess,numpy as np
@@ -151,43 +151,39 @@ def regen():
     for i in range(1100): m=np.arange(int(.03*SR))/SR; f=r.uniform(700,3200); dazu(B,np.sin(2*np.pi*f*(1+m*4)*m)*np.exp(-m/r.uniform(.002,.007)),r.uniform(0,s),r.uniform(.2,1.6),r.uniform(-1,1),True)
     schreib('regen',B,-24,56,True)
 # ---------- Spielgeräusche: alle in einer Datei, je RASTER Sekunden ein Klang (Reihenfolge = FX in ton.js) ----------
-RASTER=1.2; FX=['boden_h1','boden_h2','boden_h3','boden_f1','boden_f2','boden_f3','netz1','netz2','netz3','ring1','ring2','ring3','brett1','brett2','dunk','schuh1','schuh2','schuh3','schuh4','schuh5','kies1','kies2','schritt1','schritt2','fang1','fang2','pfiff','hupe','block','klatsch','boden_h4','boden_h5','boden_h6','boden_f4','boden_f5','boden_f6']
+RASTER=1.2; FX=['ball1','ball2','ball3','ball4','ball5','ballh','netz1','netz2','netz3','ring1','ring2','ring3','ring4','ring5','brett','dunk','schuh1','schuh2','schuh3','schuh4','schuh5','kies1','kies2','schritt1','schritt2','fang1','fang2','pfiff','hupe','block','klatsch']
 def ton(f,d,n,f2=None,p=0): t=np.arange(n)/SR; w=np.linspace(f,f2,n) if f2 else f; return np.sin(2*np.pi*np.cumsum(np.full(n,w) if np.isscalar(w) else w)/SR+p)*np.exp(-t/d)
-def aufschlag(i,halle):
-    # Ein Basketball klingt dumpf und kurz: breiter Stoß (rund 12 ms Kontakt) mit viel Körper zwischen 150 und 700 Hz, dazu das leichte Klatschen der genoppten Haut.
-    # Kein klarer Ton: Bis 1.0.6 klang bei 930 Hz die Luft im Ball als Sinus nach, auf Handylautsprechern (kaum Bass) blieb davon nur ein metallisches Pling.
-    r=np.random.default_rng(100+i+(50 if halle else 0)); n=int(.9*SR); t=np.arange(n)/SR; q=1+r.uniform(-.06,.06); z=lambda lo,hi,d,a: band(r.standard_normal(n),lo,hi)*np.clip(t/a,0,1)*np.exp(-t/d)/.4
-    x=(.95 if halle else .75)*ton(104*q,.03 if halle else .024,n,78*q)*np.clip(t/.002,0,1)
-    for f,g,d in ((168,.5,.024),(236,.55,.021),(322,.62,.018),(437,.6,.015),(571,.5,.012),(742,.36,.009)): x+=g*ton(f*q*r.uniform(.96,1.04),d*(1.25 if halle else 1),n,f*q*.93,p=r.uniform(0,.9))*np.clip(t/.0015,0,1)
-    x+=.4*z(200,800,.02,.002)+(.26 if halle else .36)*z(700,2200,.008,.001)+(.1 if halle else .2)*z(2000,5200,.004,.0006)
-    for k in range(5): x+=.022*ton(r.uniform(820,1080),.012,n,p=r.uniform(0,6)) # die Luft im Ball, unscharf und leise
-    x=np.tanh(1.3*x/np.max(np.abs(x)))
-    if halle: return .9*x+.34*falte(x,hall(r,.9,3200,.016))[:n]
-    e=band(x,120,1800); y=.95*x; m=int(.011*SR); y[m:]+=.12*e[:n-m]; return y+.07*falte(x,hall(r,.3,2600,.02))[:n]
+def ohr(y): z=band(y,250); return np.sqrt(uniform_filter1d(z**2,int(.06*SR)).max())+1e-9 # Lautheit auf einem Handylautsprecher: ab 250 Hz, lauteste 60 ms
+def schlaege(quelle,zeiten,lang,aus,tief,laut): # Einzelne Treffer aus einer echten Aufnahme: genau am Anschlag geschnitten, alle gleich laut (Lukas hat sie auf einer Hörseite gewählt, 1.0.6.3)
+    x=band(lies(Q+'/'+quelle+'.mp3'),tief); L=[]
+    for z in zeiten:
+        a=int((z-.03)*SR); s=np.abs(x[max(0,a):a+int(.12*SR)]); a=max(0,max(0,a)+int(np.argmax(s>.15*s.max()))-int(.004*SR)); y=x[a:a+int(lang*SR)].copy(); m=int(aus*SR); y[-m:]*=np.cos(np.linspace(0,np.pi/2,m))**2; m=int(.003*SR); y[:m]*=np.linspace(0,1,m)
+        y*=laut/ohr(y); L.append(np.pad(np.tanh(y/.95)*.95 if np.max(np.abs(y))>.95 else y,(0,int(.9*SR)-len(y))))
+    return L
 def fx():
     r=np.random.default_rng(16); n=int(.9*SR); t=np.arange(n)/SR; Z=np.zeros(int(.1*SR)); R={}
     rau=lambda lo,hi,d,a=.0008: band(r.standard_normal(n),lo,hi)*np.exp(-t/d)*np.clip(t/a,0,1); mit=lambda x,rt,g: x+g*falte(x,hall(r,rt,5000,.018))[:n]/1.0
     nor=lambda x,s: x*s/np.max(np.abs(x))
-    # Ball am Boden: sechs Aufschläge je Boden, damit beim Dribbeln nicht immer derselbe kommt
-    for i in range(6): R['boden_h%d'%(i+1)]=nor(aufschlag(i,True),.8); R['boden_f%d'%(i+1)]=nor(aufschlag(i,False),.8)
+    for name,L in (('ball',schlaege('396309',(2.118,2.75,3.635,4.407,5.144),.32,.2,45,.08)),('ballh',schlaege('505628',(.041,),.24,.12,45,.08)),('ring',schlaege('244348',(.167,1.719,3.205,4.557,5.928),.7,.35,90,.14)),('brett',schlaege('324247',(.027,),.55,.3,70,.14))):
+        for i,y in enumerate(L): R[name+(str(i+1) if len(L)>1 else '')]=y
     for i in range(3):
         q=1+.05*(i-1); an=np.clip(t/.0012,0,1)
         # Netz: Schnüre reiben kurz nacheinander am Ball, dann schlägt das Netz nach
         z=np.zeros(n); 
         for k in range(60): a=int(SR*(.012+.2*r.beta(1.6,2.6))); m=int(.02*SR); z[a:a+m]+=band(r.standard_normal(m),2200,8500)*np.exp(-np.arange(m)/SR/.0035)*r.uniform(.3,1)
         w=band(r.standard_normal(n),1500,6500)*np.exp(-((t-.07)/.05)**2)*1.1+band(r.standard_normal(n),900,3200)*np.exp(-((t-.21)/.035)**2)*.45; R['netz%d'%(i+1)]=nor(mit(z+w,.8,.2),.62)
-        # Ring: Stahl mit leicht verstimmten Paaren (schwebt), dazu das Klappern der Halterung
+        # Ring und Brett, gerechnet: stecken seit 1.0.6.2 nur noch im Dunk. Stahl mit leicht verstimmten Paaren (schwebt), dazu das Klappern der Halterung
         x=sum(g*(ton(f*q*(1+.03*(i-1)),d,n)+.7*ton(f*q*1.007*(1+.03*(i-1)),d*.9,n,p=1)) for f,g,d in ((318,.7,.16),(508,1,.2),(837,.75,.17),(1262,.5,.12),(1935,.34,.08),(2870,.2,.05),(4100,.1,.03))); x=x*an+.9*ton(142,.04,n)+.8*rau(700,3800,.008)
         for k in range(3): a=int(SR*(.05+.045*k+r.uniform(0,.02))); x[a:]+=.35/(k+1)*(rau(1200,5000,.006)+.4*ton(1262*q,.03,n))[:n-a]
-        R['ring%d'%(i+1)]=nor(mit(x,.9,.28),.62)
+        R['_ring%d'%(i+1)]=nor(mit(x,.9,.28),.62)
     for i in range(2):
         q=1+.06*i; x=np.clip(t/.001,0,1)*(1.0*ton(124*q,.05,n)+.7*ton(214*q,.045,n)+.45*ton(377*q,.03,n)+.25*ton(980*q,.02,n))+.6*rau(400,2400,.009)
         for k in range(5): a=int(SR*(.03+.03*k)); x[a:]+=.18/(k+1)*rau(1500,4500,.005)[:n-a]
-        R['brett%d'%(i+1)]=nor(mit(x,.9,.3),.72); R['schritt%d'%(i+1)]=nor(mit(.9*ton(88*q,.02,n)+.35*rau(300,1500,.008,.002),.7,.25),.4); R['fang%d'%(i+1)]=nor(mit(.6*ton(210*q,.018,n)+.3*ton(760*q,.02,n)+rau(600,3200,.009),.7,.16),.5)
+        R['_brett%d'%(i+1)]=nor(mit(x,.9,.3),.72); R['schritt%d'%(i+1)]=nor(mit(.9*ton(88*q,.02,n)+.35*rau(300,1500,.008,.002),.7,.25),.4); R['fang%d'%(i+1)]=nor(mit(.6*ton(210*q,.018,n)+.3*ton(760*q,.02,n)+rau(600,3200,.009),.7,.16),.5)
         x=np.zeros(n)
         for k in range(26): a=int(SR*(.004+.11*r.beta(1.3,1.8))); m=int(.012*SR); x[a:a+m]+=band(r.standard_normal(m),900,5200)*np.exp(-np.arange(m)/SR/.003)*r.uniform(.2,1)
         R['kies%d'%(i+1)]=nor(x+.5*rau(500,2500,.035,.01),.34)
-    x=R['ring2']*1.1+1.5*np.clip(t/.002,0,1)*ton(74,.16,n,46)+R['brett1']*.8
+    x=R['_ring2']*1.1+1.5*np.clip(t/.002,0,1)*ton(74,.16,n,46)+R['_brett1']*.8
     for k in range(7): a=int(SR*(.07+.052*k)); x[a:]+=.42*.72**k*(rau(900,4200,.009)+.6*ton(508,.05,n)+.4*ton(1262,.04,n))[:n-a]
     R['dunk']=nor(np.tanh(1.2*mit(x,1.0,.3)),.92)
     # Quietschen: Gummi haftet und rutscht im schnellen Wechsel (Sägezahn, der Ton springt)

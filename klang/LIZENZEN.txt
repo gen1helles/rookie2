@@ -4,8 +4,12 @@ Aufnahmen
 - Applaus groß und klein: SFX Kit by Wyzowl, aus dem npm-Paket @fastmotion/sfx 0.7.0. CC0 1.0 (gemeinfrei).
 - Umgebung am Freiplatz: „Quiet Neighborhood Ambience“ von ahriik, freesound.org/people/ahriik/sounds/481964. CC0 1.0.
 - Umgebung bei Nacht: Verkehr in der Ferne von soundofsong, freesound.org/people/soundofsong/sounds/640635. CC0 1.0.
+- Ball draußen: „Basketball bounce“ von cribbler, freesound.org/people/cribbler/sounds/396309. CC0 1.0.
+- Ball in der Halle: „BasketballBounce“ von Blankened, freesound.org/people/Blankened/sounds/505628. CC0 1.0.
+- Ring: „basketball“ von reedhos, freesound.org/people/reedhos/sounds/244348. CC0 1.0.
+- Brett: „Basketball backboard“ von PerMagnusLindborg, freesound.org/people/PerMagnusLindborg/sounds/324247. CC0 1.0.
 - Jubel: cheer.wav aus Tux, of Math Command (Ubuntu-Paket tuxmath-data). Gemeinfrei laut debian/copyright.
 
 Erzeugt
 - Stimmengewirr, Rufe und Sprechchöre: viele übereinandergelegte Computerstimmen (SVOX Pico, Flite).
-- Alles andere (Ball, Netz, Ring, Schuhe, Pfeife, Hupe, Regen, Musik) ist gerechnet.
+- Alles andere (Netz, Dunk, Schuhe, Pfeife, Hupe, Regen, Musik) ist gerechnet.
