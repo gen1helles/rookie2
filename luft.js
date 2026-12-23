@@ -77,11 +77,11 @@ const LUFT=(()=>{
    o: {jubel(f,art,dauer), bank(wir,art,dauer)}. Den Jubel nach einem Korb macht feier in spiel.js */
 const GEFUEHL=(()=>{
  const TRAU=['kopfH','huefte','aerger','knie'], z=(sim,figs,p)=>p?figs[sim.all.indexOf(p)]:null, zeig=(f,m,d)=>{ if(f) f.miene(m,d); };
- let foul=null;
+ let foul=null, wand=null; // letztes Foul, letzter Block
  function nach(e,sim,figs,o){ if(sim.lehre||sim.solo) return; const F=p=>z(sim,figs,p),h=sim.hero,wir=!sim.def,geste=(p,a,d)=>{ const f=F(p); if(f&&!(f.cheer>0)&&!(p.fall>0)&&!p.sturz) o.jubel(f,a,d); };
   switch(e.type){
    case 'rim': case 'air': zeig(F(sim.ball.by),e.type==='air'?'oh':'trau',1.1); break;
-   case 'block': zeig(F(e.by),'schrei',1.6); zeig(F(e.p),'oh',1); sim.wand=e.by; o.bank(e.by.team==='a','jubel',1.4); break;
+   case 'block': zeig(F(e.by),'schrei',1.6); zeig(F(e.p),'oh',1); wand={p:e.by,sim,t:sim.t}; o.bank(e.by.team==='a','jubel',1.4); break;
    case 'steal': zeig(F(e.d),'stolz',1.4); zeig(F(sim.H),'oh',1); break;
    case 'poster': zeig(F(e.d),'schmerz',2); o.bank(wir,'jubel',2.6); break;
    case 'cross': if(e.res==='ankle'){ zeig(F(e.d),'schmerz',1.6); zeig(F(h),'stolz',1.4); o.bank(true,'jubel',1.5); } else if(e.res==='beat') zeig(F(e.d),'oh',.7); break;
@@ -92,7 +92,7 @@ const GEFUEHL=(()=>{
      o.bank(ich.team==='a',gr?'jubel':'klatsch',gr?2.2:1.3); if(gr) o.bank(ich.team!=='a','kopf',1.6); break; }
    case 'end': { const w=e.why; if(sim.ft||w==='score'||w==='wett') break;
      if(w==='foul'){ if(foul){ geste(foul.by,pick(e.art==='reach'?['unschuld','meld','kopfH']:['unschuld','unschuld','kopfH','meld']),1.6); zeig(F(foul.by),pick(['oh','trau']),1.6); if(e.art==='shooting'&&foul.w.team!==foul.by.team){ const f=F(foul.w); if(f) f.nachher=[LU.taumel,pick(['klatsch','brust'])]; } } break; }
-     const by=e.by||null, v=sim.last&&!sim.def&&!sim.last.mate?h:sim.ball.by&&sim.O.includes(sim.ball.by)?sim.ball.by:sim.H; if(sim.wand&&by!==h){ geste(sim.wand,'finger',1.4); zeig(F(sim.wand),'stolz',1.4); } else if(by&&(w==='steal'||w==='intercept')){ zeig(F(by),'schrei',1.3); if(by!==h) geste(by,'faust',1.1); }
+     const by=e.by||null, v=sim.last&&!sim.def&&!sim.last.mate?h:sim.ball.by&&sim.O.includes(sim.ball.by)?sim.ball.by:sim.H; if(wand&&wand.sim===sim&&sim.t-wand.t<4&&by!==h){ geste(wand.p,'finger',1.4); zeig(F(wand.p),'stolz',1.4); } else if(by&&(w==='steal'||w==='intercept')){ zeig(F(by),'schrei',1.3); if(by!==h) geste(by,'faust',1.1); }
      if(!(e.aus&&!sim.last)){ zeig(F(v),w==='clock'?'wut':'trau',1.4); if(!v.reb&&Math.random()<.75) geste(v,pick(w==='clock'?['kopfH','unschuld']:TRAU),1.3); } o.bank(v.team!=='a','klatsch',1.3); break; }
    case 'wechsel': if(e.by) zeig(F(e.by),'stolz',1.2); break;
   } }
