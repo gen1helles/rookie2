@@ -40,6 +40,6 @@ with sync_playwright() as p:
             lade(K); worte(pg,n); foto('vertrag_'+n); i=ev("w=>KAR.K.sommer.angebote.findIndex(o=>KARRIERE.we.wert(KAR.K,o.t)===w)",'heim' if n=='heimk' else 'sup'); pg.click('.angeb button[value="%d"]'%i); worte(pg,n+' angebot'); foto('angebot_'+n); pg.locator('.tip',has_text='Titel zählt').locator('summary').click(); foto('angebot_%s_info'%n)
         lade(ST['nba:beliebt']); W=ev("KARRIERE.trade.teams(KAR.K).sort((a,b)=>!!KARRIERE.we.wert(KAR.K,b)-!!KARRIERE.we.wert(KAR.K,a)).slice(0,2)"); ev("()=>{ NBAUI.tradeFordern(KAR.K,()=>{}); }"); print(W,[ev("t=>KARRIERE.we.wert(KAR.K,t)",w) for w in W])
         for w in W:
-            pg.click('#kar [role=tab] >> nth=%d'%(0 if ev("t=>KARRIERE.nba.team(t).conf",w)=='O' else 1)) if not pg.locator('[data-t=%s]'%w).count() else None; pg.click('[data-t=%s]'%w)
+            pg.click('#kTabs button >> nth=%d'%(0 if ev("t=>KARRIERE.nba.team(t).conf",w)=='O' else 1)) if not pg.locator('[data-t=%s]'%w).count() else None; pg.click('[data-t=%s]'%w)
         breit(pg,'fordern'); foto('fordern')
     print('Fehler:',errs or 'keine'); sys.exit(1 if errs else 0)
