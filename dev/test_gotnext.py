@@ -1,4 +1,4 @@
-# Platzhirsch im Browser (BREITE, HOEHE). Aufruf: test_gotnext.py Ordner [bilder|spiel|halt] [Spiel 0..6]. halt: 50-mal mitten im Spiel und auf den Karten neu starten, alles muss gleich bleiben. bilder: jeder Bildschirm als Bild mit Wortzahl. spiel: eine ganze Partie mit dem Testspieler (Klug), alle paar Sekunden ein Bild (TAKT=Sekunden, STUFE=1..5 statt der vorgesehenen), dazu bei jedem Zuruf
+# Platzhirsch im Browser (BREITE, HOEHE). Aufruf: test_gotnext.py Ordner [bilder|spiel|serie|halt] [Spiel 0..6]. serie: tippt sich durch ganze Serien (dritter Wert = Zufallszahl), der Testspieler spielt. halt: 50-mal mitten im Spiel und auf den Karten neu starten, alles muss gleich bleiben. bilder: jeder Bildschirm als Bild mit Wortzahl. spiel: eine ganze Partie mit dem Testspieler (Klug), alle paar Sekunden ein Bild (TAKT=Sekunden, STUFE=1..5 statt der vorgesehenen), dazu bei jedem Zuruf
 import sys,os,json
 sys.path.insert(0,os.path.dirname(os.path.abspath(__file__)))
 from seite import *
@@ -38,7 +38,7 @@ with sync_playwright() as p:
             if st=='aus': tipp('#kN'); tipp('#kW'); tipp('[data-t=shooter]')
             if st=='sieg' and i%9!=8: tipp('[data-i="1"]'); tipp('#kW')
         print('Neu gestartet',zahl)
-    if T=='spiel': # ART=klug|rechts|... Gewohnheit des Testspielers, TEST=1 schaltet die Testansicht ein
+    if T in('spiel','serie'): # ART=klug|rechts|... Gewohnheit des Testspielers, TEST=1 schaltet die Testansicht ein
         pg.evaluate('s=>{ window.__stufe=s; }',int(os.environ.get('STUFE','0')))
         pg.evaluate('''async nr=>{ const q=async f=>await (await fetch('dev/'+f)).text(), lad=(t,r)=>{ const m={exports:{}}; new Function('module','require','process',t)(m,r,{env:{}}); return m.exports; }, W=x=>({Sim,DT,rimD,dist,hyp,clamp,rand,TEAMS});
           const D=lad((await q('bots_def.js')).replace(/if\\(require\\.main[\\s\\S]*/,''),W), B=lad(await q('labor_bots.js'),x=>x.includes('bots_def')?D:W()); __G.SV.tipps=__G.SV.tippsD=9;
@@ -47,8 +47,25 @@ with sync_playwright() as p:
           const G=GOTNEXT.neu(); GOTNEXT.waehle(G,window.__typ||'slasher',GNUI.R||{}); G.nr=nr; for(const q of G.team) for(const k in q.w) q.w[k]=Math.min(90,q.w[k]+nr*5); for(const k in G.w) G.w[k]=Math.min(95,G.w[k]+nr*4); G.vor=Object.keys(GOTNEXT.VOR).slice(0,nr); if(window.__stufe) GOTNEXT.GW.stufe[nr]=window.__stufe; GOTNEXT.dran(G,{}); localStorage.setItem('rookie2_gotnext',JSON.stringify(G)); GNUI.auf(); document.getElementById('kW').click(); }''',NR)
         pg.evaluate("a=>{ window.__art=a; }",os.environ.get('ART','klug'))
         os.environ.get('STUFE') and print('Stufe',os.environ['STUFE'])
+        if T=='serie':
+            import random; random.seed(NR); pg.evaluate("()=>{ GOTNEXT.GW.schnitt=[30,32,34,36,38,40,44]; KARH.heim(); localStorage.removeItem('rookie2_gotnext'); GNUI.auf(); }"); weg=[]
+            for i in range(120):
+                st=pg.evaluate('GNUI.G.st'); weg.append(st)
+                if st=='spiel':
+                    for k in range(400):
+                        r=pg.evaluate("()=>{ for(let k=0;k<240&&GNUI.G.st==='spiel';k++) __G.schritt(1/60); return [GNUI.G.st,GNUI.G.m,GNUI.G.g,GNUI.G.erg[GNUI.G.erg.length-1],__G.state]; }"); pg.wait_for_timeout(5)
+                        if r[0]!='spiel': break
+                    print(k,r); assert r[0]!='spiel','hängt'
+                    pg.wait_for_timeout(50); continue
+                worte(pg,st); K=pg.query_selector_all('#kar [data-i],#kar [data-t]')
+                if K: K[random.randrange(len(K))].evaluate('b=>b.click()')
+                if random.random()<.15 and pg.query_selector('#kM'): tipp('#kM'); tipp('#kZ')
+                q=pg.query_selector('#kT') or pg.query_selector('#kW')
+                if q: q.evaluate('b=>b.click()')
+                if st=='ende': break
+            print(' '.join(weg)); pg.evaluate('__echt()'); T='fertig'
         takt=float(os.environ.get('TAKT','3')); i=0; T0=0
-        while i<int(os.environ.get('MAX','60')):
+        while T=='spiel' and i<int(os.environ.get('MAX','60')):
             r=pg.evaluate('''takt=>{ for(let k=0;k<takt*60;k++){ if(__G.state!=='play') return {ende:1}; const s=__G.sim; let z=null; const st=s.emit; __G.schritt(1/60); const m=s.gn&&s.gn.mem.b; if(m&&m.ruf!==window.__ruf&&m.ruf>=0&&!s.def){ window.__ruf=m.ruf; for(let j=0;j<16;j++) __G.schritt(1/60); __male(); return {ruf:1,n:window.__n,p:__G.pts+':'+__G.geg}; } window.__ruf=m?m.ruf:null; } __male(); return {n:window.__n,p:__G.pts+':'+__G.geg}; }''',takt)
             if r.get('ende'): break
             pg.wait_for_timeout(30); pg.screenshot(path=f'{O}/s{i:03}{"_ruf" if r.get("ruf") else ""}.png'); i+=1

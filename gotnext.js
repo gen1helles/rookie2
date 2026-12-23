@@ -7,7 +7,7 @@
 (S=>{
 const {leerMem,leerProfil,leerPz,MW,clamp,CREWS,FINALE,KEYS}=S, V=2;
 const GW={ziel:15,letztes:21,matchball:3,spiele:7, // Game Point ab ziel - matchball
- schnitt:[48,55,60,64,69,76,83],stufe:[1,2,2,3,4,4,5],hart:{von:1,bis:5,p:.6,plus:6,st:1}, // schwere Crew: ab welchem Spiel, wie oft, wie viel stärker
+ schnitt:[48,55,60,65,70,77,85],stufe:[1,2,2,3,4,4,5],hart:{von:1,bis:5,p:.6,plus:6,st:1}, // schwere Crew: ab welchem Spiel, wie oft, wie viel stärker
  rolle:[7,-2,-5],stark:7,mates:3, // Abstand zum Schnitt der Crew; ab so viel Vorsprung kommt der Star mit; Denkstufe der eigenen Mitspieler
  max:95,rib:1,spot:3,vorwissen:6.6,alt:.8,wieder:.5,champ:.5}; // vorwissen: Gewicht je Gruppe im Gedächtnis des letzten Gegners, alt: so viel zählen frühere Spiele der Serie
 const TYP={shooter:{name:'Shooter',w:[56,68,72,62,56,60,48,58]},slasher:{name:'Slasher',w:[72,56,48,68,56,58,52,70]},playmaker:{name:'Playmaker',w:[58,60,56,70,74,60,48,54]}};
@@ -30,7 +30,7 @@ const zieh=(L,r,n=1,gew=()=>1)=>{ const R=[...L],Z=[]; while(Z.length<n&&R.lengt
 
 /* ---------- Mannschaften ---------- */
 /* Crew eines Angebots in der Stärke von Spiel nr */
-function crew(G,a=G.wer,nr=G.nr){
+function crew(G,a=G.wer,nr=G.nr){ nr=Math.min(nr,GW.spiele-1); // nach dem siebten Sieg läuft die letzte Szene noch weiter
  const E=FINALE[a.id],c=E||CREWS[a.id],s=GW.schnitt[nr]+(a.hart?GW.hart.plus:0),st=Math.min(5,GW.stufe[nr]+(a.hart?GW.hart.st:0)); let leute=a.leute||c.leute;
  leute=leute.map((p,i)=>{ const f=p.form.reduce((x,y)=>x+y,0)/8; return {name:p.name,eig:p.eig,star:i===0?1:0,look:p.look,w:W(p.form.map(x=>s+GW.rolle[i]+x-f))}; }); if(a.alt) leute[1]={...leute[1],...a.alt};
  return {...c,...(a.farbe?{farbe:a.farbe}:{}),id:a.id,hart:a.hart?1:0,st,schnitt:s,leute,stil:a.stil||c.stil}; }
