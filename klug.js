@@ -8,14 +8,14 @@
 (S=>{
 const {Sim,DT,rimD,dist,hyp,clamp,rand,lerp,pick,FELD,BLOCK,ANKLE,FOUL,HANG,REB,STURZ}=S, TAU=Math.PI*2;
 /* Stufen 1 bis 5. rea: So alt ist das Bild, das jemand von den Gegnern hat (s). irr: so oft schätzt er eine Lage falsch ein. abst: Abstimmungsfehler in der Defense. ged: Stärke des Gedächtnisses. jagd: greift Schwachpunkte an.
-   hilf: So spät kommt die Hilfe (s). rot: rotiert richtig. mut: ab so vielen erwarteten Punkten wirft er zu Beginn der Shot Clock (am Ende .7). fein: Streuung beim Schätzen. blind: so viel von der Bedrängung übersieht er vor dem eigenen Wurf. vorl: Vorlieben [Zug, Wurf aus der Mitte, Dreier], schwache Teams wählen damit schlechtere Würfe. vors: Abzug für unsichere Pässe. beisst: fällt auf Pump Fakes herein. cut: sieht freie Wege. schl: So viele Meter steht er in der Defense falsch */
+   hilf: So spät kommt die Hilfe (s). rot: rotiert richtig. klar: hilft erst, wenn es sein muss. mut: ab so vielen erwarteten Punkten wirft er zu Beginn der Shot Clock (am Ende .7). fein: Streuung beim Schätzen. blind: so viel von der Bedrängung übersieht er vor dem eigenen Wurf. vorl: Vorlieben [Zug, Wurf aus der Mitte, Dreier], schwache Teams wählen damit schlechtere Würfe. vors: Abzug für unsichere Pässe. beisst: fällt auf Pump Fakes herein. cut: sieht freie Wege. lauf: Tempo beim Herauslaufen zum Werfer. schl: So viele Meter steht er in der Defense falsch */
 const KG={stufen:[null,
- {rea:.35,irr:.35,abst:.30,ged:0,  jagd:0, hilf:.42,rot:0,mut:.88,blind:.7,vorl:[.34,.27,-.26],vors:.3,fein:.16,beisst:.5,schl:.75, cut:.35},
- {rea:.30,irr:.25,abst:.20,ged:.35,jagd:.3,hilf:.30,rot:.4,mut:.98,blind:.42,vorl:[.21,.22,-.18],vors:.9,fein:.12,beisst:.38,schl:.5,cut:.5},
- {rea:.25,irr:.16,abst:.12,ged:.6, jagd:.8,hilf:.16,rot:1,mut:1.06,blind:.22,vorl:[.08,.12,-.12],vors:1.5,fein:.08,beisst:.26,schl:.28,cut:.7},
- {rea:.21,irr:.10,abst:.07,ged:.85,jagd:1, hilf:.08,rot:1,mut:1.11,blind:.1,vorl:[.1,0,-.1],vors:2,fein:.05,beisst:.16,schl:.14,cut:.85},
- {rea:.18,irr:.05,abst:.04,ged:1,  jagd:1.2,hilf:.0,rot:1,mut:1.15,blind:0,vorl:[.12,0,-.12],vors:2.2,fein:.03,beisst:.09,schl:.06,cut:1}],
- lust:.04, zweite:.2, frei:[.12,.04], raus:.75, takt:.17, ende:.9, warten:.1,                             // Wert möglicher Fouls beim Wurf; so gern holt er statt zu warten einen Block; Wert der Chance auf den eigenen Rebound; Tempo beim Herauslaufen zum Werfer; Sekunden zwischen zwei Entscheidungen; Schwelle kurz vor Schluss; so viel weniger als die Schwelle ist Warten wert
+ {rea:.35,irr:.35,abst:.30,ged:0,  jagd:0, hilf:.42,rot:0,mut:.84,blind:.7,vorl:[.34,.27,-.26],vors:.3,fein:.16,beisst:.5,schl:1,lauf:.6, cut:.35},
+ {rea:.30,irr:.25,abst:.20,ged:.35,jagd:.3,hilf:.30,rot:.4,mut:.98,blind:.42,vorl:[.21,.22,-.18],vors:.9,fein:.12,beisst:.38,schl:.76,lauf:.68,cut:.5},
+ {rea:.25,irr:.16,abst:.12,ged:.6, jagd:.8,hilf:.16,rot:1,mut:1.06,blind:.3,vorl:[.06,.15,-.15],vors:1.4,fein:.08,beisst:.26,schl:.5,lauf:.78,cut:.7},
+ {rea:.21,irr:.10,abst:.07,ged:.85,jagd:1, hilf:.08,rot:1,mut:1.05,blind:.18,vorl:[.07,.08,-.11],vors:1.9,fein:.05,beisst:.16,schl:.27,lauf:.89,cut:.85},
+ {rea:.18,irr:.05,abst:.04,ged:1,  jagd:1.2,hilf:.04,rot:1,klar:1,mut:1.11,blind:0,vorl:[.12,0,-.12],vors:2.2,fein:.03,beisst:.09,schl:.05,lauf:1,cut:1}],
+ lust:.04, zweite:.2, frei:[.12,.04], takt:.17, ende:.9, warten:.1,                             // Wert möglicher Fouls beim Wurf; so gern holt er statt zu warten einen Block; Wert der Chance auf den eigenen Rebound; Sekunden zwischen zwei Entscheidungen; Schwelle kurz vor Schluss; so viel weniger als die Schwelle ist Warten wert
  tempo:[4.35,1.5], acc:[21,8], dacc:[17,7], dtempo:1.03,   // Lauftempo wie bei Lukas: Grundwert, Zuschlag nach Athletik; Beschleunigung mit und ohne Ball
  T:{wurf:.64,lay:.44,step:.24}, gap:{weit:1.75,linie:1.38,mitte:1.02,korb:.82},
  spots:[[5.85,1],[-5.85,1],[5.15,3.9],[-5.15,3.9],[2.7,6.3],[-2.7,6.3],[0,6.95]], kurz:[[2.3,.9],[-2.3,.9]],

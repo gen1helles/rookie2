@@ -5,7 +5,7 @@
 (S=>{
 const {Sim,rimD,dist,hyp,clamp,rand,lerp,KG,STILE,quote}=S;
 /* nah: so weit wird die Lieblingsseite zugestellt (m). hilfe: ab so viel Vorsprung (m) gilt der Mann als geschlagen. zurueck: so schnell muss er wieder davor sein, sonst wird getauscht. ecke: Platz des Mannes am Korb in der Zone. falle: Abstand beim Doppeln, seit: seitlich. finte: Sekunden hin, Pause */
-const DW={seite:.95,raus:.62,sieht:.32,hand:.6,warte:.9,hart:.85,geschlagen:.25,zurueck:.42,zone:{tief:1.15,seit:.34},falle:{ab:.88,seit:.72,warte:.25},finte:{hin:[.35,.6],pause:[1.1,2.4]},tausch:.12,trance:[2.5,6]};
+const DW={seite:.95,raus:.8,sieht:.32,hand:.6,warte:.9,hart:.85,geschlagen:.25,zurueck:.42,zone:{tief:1.15,seit:.34},falle:{ab:.88,seit:.72,warte:.25},finte:{hin:[.35,.6],pause:[1.1,2.4]},tausch:.12,trance:[2.5,6]};
 
 Object.assign(Sim.prototype,{
  kgDArt(){ const T=this.D[0].team,G=this.gn; return G.mem&&G.mem[T].plan||STILE[G.stil[T]].d.art||'mann'; },
@@ -28,12 +28,12 @@ Object.assign(Sim.prototype,{
   const s=this.sicht(h,rea),r=hyp(s.x,s.z)||1,ux=-s.x/r,uz=-s.z/r,rd=rimD(h)||1,G=KG.gap,C=this.C; const x=k=>this.kgGew?this.kgGew(d.team,k):0, wurf=h.w.drei; let gap=r>C.r3+1.3?G.weit:r>C.r3-.3?lerp(G.linie+.35,G.linie-.2,clamp((wurf-.4)*2.5,0,1)):r>2.5?G.mitte:G.korb;
   if(!this.raus){ const eng=x('drei')*.4+x('step')*.4+x('cross')*.25,tief=x('nah')*.4+x('zug')*.12; if(r>C.r3-.5) gap+=tief-eng; else if(r>2.6) gap+=tief*.4-x('mid')*.25; gap+=(S0.nah||0)+(art==='eng'?-.32:0); } gap=Math.max(gap,.74);
   if(this.kgGew){ const w=S.MW.wach,o=h.vx*-uz+h.vz*ux; d.k.wach=this.raus?0:Math.min(.55,x('step')*w.step+x('cross')*w.cross+(o>1?x('rechts'):o<-1?x('links'):0)*w.seite); } const seite=this.raus?0:(x('rechts')-x('links'))*DW.seite*clamp((r-2.2)/2,0,1); d.hal=x('step')+x('drei')>.7&&!this.raus&&r>C.r3-.4?'eng':'';
-  if(h.shot&&!h.shot.lay&&h.shot.t>(L.rea*.6+DW.sieht)*(1-.75*Math.max(x('drei'),x('step'),x('cross')))) return {x:h.x+ux*.72,z:h.z+uz*.72,mx:lerp(DW.raus,1.05,Math.max(x('drei'),x('step'),x('cross'))),a:Math.atan2(h.x-d.x,h.z-d.z)}; // sieht den Wurf erst nach seiner Reaktionszeit
+  if(h.shot&&!h.shot.lay&&h.shot.t>(L.rea*.6+DW.sieht)*(1-.75*Math.max(x('drei'),x('step'),x('cross')))) return {x:h.x+ux*.72,z:h.z+uz*.72,mx:lerp(DW.raus*L.lauf,1.05,Math.max(x('drei'),x('step'),x('cross'))),a:Math.atan2(h.x-d.x,h.z-d.z)}; // sieht den Wurf erst nach seiner Reaktionszeit
   if(rimD(d)>rd-.12&&rd>1.2){ const k=Math.max(.6,rd-1.5)/rd; return {x:h.x*k,z:h.z*k,mx:1.02,a:Math.atan2(h.x-d.x,h.z-d.z)}; } // geschlagen: zurück zwischen Mann und Korb
   const z={x:s.x+ux*gap+(-uz)*seite,z:s.z+uz*gap+ux*seite,a:Math.atan2(h.x-d.x,h.z-d.z)},hart=Math.max(x('nah'),x('zug')*.7); // erwartet er den Zug, weicht er nicht zurück, sondern hält dagegen
   if(hart>.3&&!this.raus&&rd<C.r3-.2&&hyp(d.vx,d.vz)<3.5) d.breit=1; if(hart>0&&!this.raus&&rd<C.r3-.2&&rd>1.5&&dist(d,h)<1.35){ const q=(z.x-d.x)*ux+(z.z-d.z)*uz; if(q>0){ z.x-=ux*q*hart*DW.hart; z.z-=uz*q*hart*DW.hart; } } return z; },
  /* Ball ist unterwegs oder gerade angekommen: herauslaufen, zum guten Werfer eng, zum schwachen mit Abstand */
- kgRaus(d,m,rea){ const b=this.ball,r=rimD(m)||1; if(b.st==='pass'&&b.t<rea*.8) return this.kgDaneben(d,m,b.from||m,rea,this.kgL(d),{}, 'mann'); const q=b.st==='pass'?b.p1:m,g=rimD(q)>5?lerp(1.65,.95,clamp((m.w.drei-.38)*3,0,1)):1,rr=rimD(q)||1; return {x:q.x*(1-g/rr),z:q.z*(1-g/rr),mx:KG.raus,a:Math.atan2(m.x-d.x,m.z-d.z)}; },
+ kgRaus(d,m,rea){ const b=this.ball,r=rimD(m)||1; if(b.st==='pass'&&b.t<rea*.8) return this.kgDaneben(d,m,b.from||m,rea,this.kgL(d),{}, 'mann'); const q=b.st==='pass'?b.p1:m,g=rimD(q)>5?lerp(1.65,.95,clamp((m.w.drei-.38)*3,0,1)):1,rr=rimD(q)||1; return {x:q.x*(1-g/rr),z:q.z*(1-g/rr),mx:this.kgL(d).lauf,a:Math.atan2(m.x-d.x,m.z-d.z)}; },
  /* Ohne Ball: zwischen Mann und Ball absinken. Schwache Werfer lässt man stehen. weg: Passweg zustellen */
  kgDaneben(d,m,ball,rea,L,S0,art){
   const s=this.sicht(m,rea+.06),b=this.sicht(ball,rea),r=hyp(s.x,s.z)||1,bx=b.x-s.x,bz=b.z-s.z,l=hyp(bx,bz)||1,rb=hyp(b.x,b.z),x=k=>this.kgGew?this.kgGew(d.team,k):0; const w=clamp((m.w.drei-.36)*2.4,0,1);
@@ -47,13 +47,14 @@ Object.assign(Sim.prototype,{
  /* Wer hilft: nicht der vom besten Werfer in der Ecke, sondern der den kürzesten Weg hat */
  kgHelferWahl(ball){ let w=null,bv=99; const q={x:ball.x*.4,z:Math.max(.9,ball.z*.4)}; for(const d of this.D){ if(d.man===ball||this.kgIch(d)||d.stun>0||d.fall>0) continue; const v=dist(d,q)+(d.man.w.drei-.5)*2.2+(this.isThree(d.man)?0:-.4)-(d.eig==='turm'?.6:0); if(v<bv){ bv=v; w=d; } } return w; },
  /* Hilfe und Rotation */
- kgHilfe(dt,d0,h,L,S0,art){
+ kgHilfe(dt,d0,h,L,S0,art){ const T=d0.team;
   const K=this.kh,rd=rimD(h)||1,b=this.ball; if(b.st==='pass'||this.raus){ if(K.art){ K.art=''; K.d=null; } K.t=0; return; }
   const zuK=-(h.x*h.vx+h.z*h.vz)/rd,weg=d0.fall>0||d0.stun>.12||rimD(d0)>rd-DW.geschlagen||dist(d0,h)>1.9,beat=rd<this.C.r3+.2&&weg&&(zuK>1.2||rd<3.2);
   if(!beat){ K.t=Math.max(0,K.t-dt*2); if(K.art==='da'&&(rd>5||zuK<-.5||(rimD(d0)<rd-.6&&dist(d0,h)<1.5))){ if(d0!==K.d&&!K.rot) {} K.art=''; K.d=null; K.rot=0; } if(K.t<=0) K.err=0; return; }
   K.t+=dt; if(K.art==='da') { this.kgRotiert(K,d0,h,L); return; } if(!K.err) K.err=Math.random()<L.abst?2:1; // 2: Abstimmungsfehler, die Hilfe kommt zu spät
   if(K.t<L.hilf*(1-(S0.ring||0)*.5)+(K.err===2?.45:0)) return; if(h.shot&&!h.shot.lay) return;
-  let d=art==='zone'?this.kgAnker(d0):this.kgHelferWahl(h); if(!d||this.kgIch(d)||d===d0) return; const gut=this.kgWurf(d.man,d.man,{T:.8,cs:1}),korb=2*quote('nah',h.w.lay,.3,1.4); if(L.rot>=1&&gut>korb+.15&&rd>3.4) return; // lieber beim starken Werfer bleiben, bis es nicht mehr anders geht
+  let d=art==='zone'?this.kgAnker(d0):this.kgHelferWahl(h); if(!d||this.kgIch(d)||d===d0) return; const gut=this.kgWurf(d.man,d.man,{T:.8,cs:1}),korb=2*quote('nah',h.w.lay,.3,1.4); if(L.rot>=1&&gut>korb+.15&&rd>3.4) return; if(L.klar&&!(this.kgGew&&this.kgGew(T,'nah')>.3)){ const q={x:h.x/rd*1.5,z:Math.max(.5,h.z/rd*1.5)}; if((dist(d,q)-.5)/this.kgTempo(d)+.06<(rd-2.1)/Math.max(3,zuK)) return; } // hilft erst im letzten Moment, dann bleibt niemand unnötig frei
+  // lieber beim starken Werfer bleiben, bis es nicht mehr anders geht
   K.art='da'; K.d=d; K.rot=0; K.t0=this.t; this.helper=d; this.emit('help',{d}); },
  /* Der Helfer hat übernommen: Der Dritte nimmt den Gefährlicheren, der Geschlagene den anderen */
  kgRotiert(K,d0,h,L){
