@@ -183,6 +183,14 @@ Am Ball in `spannung.js` (`SP`, nur bei `new Sim({star})`, also in der eigenen D
 - **Übergänge:** CSS in index.html (`@starting-style`), `zeige` in karriere_ui.js, `blende` in spiel.js beim Wechsel des Spielorts. Browser-Tests laufen ohne sie (Klasse `hart`), mit `window.__weich=1` sind sie an. `window.__datum` stellt Datum und Uhrzeit.
 - Gemessen am Rechner: 404 bis 565 Zeichenaufrufe und 198.000 bis 254.000 Dreiecke je Bild (0.12: 542 und 232.000), Halle umbauen 8 bis 21 ms. Auf dem Handy noch nicht gemessen.
 
+## Weihnachten (seit 1.0.7)
+`fest.js`, **enthält Überraschungen, nicht verraten**. `FEST.an()` prüft das Datum (24. bis 26.12., `window.__datum` stellt es), `platzBau` ruft `B.fest(an)` und `B.fe.spiel(st)` (neue Partie = neues Objekt), Körbe meldet `B.fe.korb`. Nur Bild und Ton.
+- **Licht:** `FEST.LICHT` ersetzt an diesen Tagen die Werte in `freiLicht`, die Jahreszeit ist immer Winter, auch im Sommerturnier. Der Schnee am Boden bekommt eine hellere Farbe und danach die alte zurück.
+- **Lampen:** alle in einer `InstancedMesh`, der Schein in einem `Points` (höchstens 420). `lampen(s,tr)` hängt sie je nach Ausbaustufe auf. Mützen der Zuschauer sind je ein Teil (`hutGeo`), auf der Tribüne eine `InstancedMesh`, die `hof.sitz` mitbewegt. Rund 20 % mehr Zeichenaufrufe als sonst, weniger als in der Halle.
+- **Mützen der Spieler:** `Figur.muetze` in `aussehen()`, beim Erstellen der Figur aus. Dutt und Iro verschwinden darunter (`oben`).
+- **Karte:** `FEST.rahmen` malt über die fertige Karte und bleibt in den freien 44 Pixeln am Rand.
+- Test: `python3 dev/test_fest.py Ordner [ort|besuch|platz|karte|aus]`. Jeder andere Browser-Test läuft mit `DATUM=2026-12-24T18:30` davor an Weihnachten.
+
 ## Blöcke und Pokal (seit 0.10.5, nur NBA)
 Lukas' Auftrag „Lebendigere Saison“, Teil 1. `block.js` (Topspiele, Pokal, Rhythmus, Blockziel, Schonen, Stellwerte `BW`), `angebote.js` (Angebote, Schuhkarton, Stellwerte `AW`; **enthält Überraschungen**), Bildschirme in `block_ui.js`.
 - **Topspiele** `topspiele(L,b)` liegen auf festen Plätzen (`slot`), dadurch folgen nie mehr als zwei gewöhnliche Spiele. Getauscht werden ganze Runden im Block, sobald der Block davor gespielt ist. Block 1 Auftakt, Block 2 Pokal-Halbfinale und Weihnachtsspiel, Block 3 Pokalfinale nach einem Sieg im Halbfinale, Block 4 der Kampf um die Playoffs.
