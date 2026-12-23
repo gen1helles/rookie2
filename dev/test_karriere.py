@@ -46,7 +46,7 @@ if __name__=='__main__':
         gesehen.add(t)
         if k['phase']=='draft':
             pg.click('#kW'); pg.wait_for_selector('#kW.gross',timeout=60000); bild('draftende'); pg.click('#kW')
-        elif pg.query_selector('#kar [data-i]'): pg.click('#kar [data-i="%d"]'%(i%3))
+        elif pg.query_selector('#kar [data-i]'): pg.click('#kar [data-i="%d"]'%(i%len(pg.query_selector_all('#kar [data-i]'))))
         else: pg.click('#kW')
         pg.wait_for_timeout(30)
     bild('ende'); pg.click('#kar .mehr summary'); e=pg.evaluate("()=>{const K=KAR.K;return [K.spiele.map(s=>s.m+':'+s.gg+' N'+s.note+' '+s.box.pkt+'P'),K.nba,K.coach,K.team,K.milo,KARRIERE.gesamt(K.werte)]}"); print(e)

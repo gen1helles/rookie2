@@ -5,9 +5,9 @@
    zeig 1: Der Computer macht es vor (bot). vers: wievielter Versuch, ab dem dritten wird geholfen. ok: Die Sache hat geklappt (gesetzt in lehreEv). ziel: Platz für den blauen Ring.
    Wer hier nichts zu tun hat, steht still, in den Übungen steht er weit draußen (park). Fouls, Ballverluste und die Shot Clock gibt es nur in der Defense-Szene. */
 const {Sim,rimD,dist,hyp,clamp}=S;
-/* h: Lukas, d: sein Verteidiger, m: der erste Mitspieler, jeweils [x,z]. lauf: Der Verteidiger bewegt sich normal, mit: der Mitspieler auch */
+/* h: Lukas, d: sein Verteidiger, m: der erste Mitspieler, jeweils [x,z]. lauf: Der Verteidiger bewegt sich normal, mit: der Mitspieler auch, leb: die anderen beiden Paare bewegen sich um ihren Platz, damit es wie ein Spiel aussieht */
 const LEHRE={
- laufen:{h:[0,8.1],d:[4.4,6.6],ziel:[.3,2.1]}, werfen:{h:[0,4.7],d:[4.2,2.2]}, cross:{h:[0,7.6],d:[0,6],lauf:1}, pass:{h:[1.2,7.4],d:[1,6],m:[-1.8,1.2],lauf:1,mit:1}, def:{},
+ laufen:{h:[0,8.1],d:[4.4,6.6],ziel:[.3,2.1],leb:1}, werfen:{h:[0,4.7],d:[4.2,2.2],leb:1}, cross:{h:[0,7.6],d:[0,6],lauf:1,leb:1}, pass:{h:[1.2,7.4],d:[1,6],m:[-1.8,1.2],lauf:1,mit:1,leb:1}, def:{},
  euro:{h:[-1.6,7.2],d:[.1,1.15],zug:1}, float:{h:[1.6,8],d:[0,1.2],zug:1}, nah:{h:[1.4,7.4],d:[.1,1.2],zug:1}, step:{h:[0,8.2],d:[0,6.4],lauf:1,zug:1}, dreh:{h:[0,8.2],d:[0,6.4],lauf:1,zug:1}, ball:{h:[1.2,7.4],d:[1,5.9],lauf:1,zug:1}, drei:{h:[0,8.1],d:[4,3],zug:1}, lob:{h:[1.6,7.6],d:[5,6.8],m:[-5.2,3.7],mit:1,zug:1}
 };
 const FOLGE=['laufen','werfen','cross','pass','def'], NAH=3.05; // NAH: Ab hier zeigt die erste Szene den Wurf-Knopf
@@ -25,8 +25,9 @@ Object.assign(Sim.prototype,{
   if(l.art==='lob'&&this.mine&&!h.shot) this.lehreLob(dt); if(l.zeig) this.lehreBot(); if(b.st==='loose'&&b.t>.4) this.end('miss'); if(l.zeig&&l.t>9) this.end('miss'); },
  /* Alley-oop: Der Mitspieler läuft immer wieder zum Korb */
  lehreLob(dt){ const l=this.lehre,m=this.O[1]; if(m.act==='cut'||hyp(m.x-m.spot[0],m.z-m.spot[1])>.5) return; if((l.warte-=dt)>0) return; l.warte=1.1; m.act='cut'; m.actT=0; },
- /* Wer nichts zu tun hat, bleibt stehen */
- lehreHalt(){ const a=LEHRE[this.lehre.art]; if(this.def||a.lauf&&a.mit&&this.over) return; for(const p of this.all) if(p.park||!this.over&&p!==this.hero&&!(p===this.D[0]&&a.lauf)&&!(p===this.O[1]&&a.mit)) p.vx=p.vz=0; },
+ /* Wer nichts zu tun hat, bleibt stehen. Mit leb pendelt er langsam um seinen Platz, der Verteidiger bleibt bei seinem Mann. */
+ lehreLeb(p){ const l=this.lehre,q=p.lz0||(p.lz0=[p.x,p.z]),u=p.seed+l.t*.9,m=p.man; const x=m?q[0]+(m.x-(m.lz0||[m.x])[0])*.8:q[0]+Math.sin(u)*.75,z=m?q[1]+(m.z-(m.lz0||[0,m.z])[1])*.8:q[1]+Math.cos(u*.8)*.55; p.vx=clamp((x-p.x)*2.2,-1.5,1.5); p.vz=clamp((z-p.z)*2.2,-1.5,1.5); },
+ lehreHalt(){ const a=LEHRE[this.lehre.art]; if(this.def||a.lauf&&a.mit&&this.over) return; for(const p of this.all) if(p.park||!this.over&&p!==this.hero&&!(p===this.D[0]&&a.lauf)&&!(p===this.O[1]&&a.mit)) a.leb&&p!==this.D[0]?this.lehreLeb(p):p.vx=p.vz=0; },
  lehreEv(type,e){ const l=this.lehre,k=l.art,h=this.hero; if(l.ok) return;
   if(type==='score'?(k==='laufen'||k==='werfen')&&e.by===h:type==='cross'?k==='cross'&&e.res==='ankle'||e.mv===k||k==='ball'&&e.doppel&&e.res!=='cut':type==='pass'?k==='pass':type==='move'?e.k===k&&e.p===h:type==='lob'?k==='lob'&&e.by===h:type==='shot'?k==='drei'&&e.logo||k==='nah'&&e.poster:type==='end'&&k==='def'){ l.ok=1; l.pt=0; } },
  /* Geht der Wurf in der Lernszene auf jeden Fall rein? ar: so weit daneben */

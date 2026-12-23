@@ -9,9 +9,11 @@ with sync_playwright() as p:
     b=p.chromium.launch(executable_path='/opt/pw-browsers/chromium' if os.path.exists('/opt/pw-browsers/chromium') else None,args=['--use-gl=angle','--use-angle=swiftshader','--enable-unsafe-swiftshader','--ignore-gpu-blocklist']); U='http://127.0.0.1:%d/index.html'%srv.server_port
     for name,ua,init,da in FALL:
         c=b.new_context(viewport={'width':390,'height':780},user_agent=ua,has_touch=True,service_workers='block',device_scale_factor=1); g=c.new_page(); errs=[]; g.on('pageerror',lambda e:errs.append(str(e))); g.add_init_script('window.__test=true;window.__neu=1;'+init); g.goto(U); g.wait_for_function('window.__G',timeout=60000)
-        # Neue Spieler sind sofort auf dem Feld, die Anleitung kommt danach
-        assert not g.is_visible('#inst'); neu=g.is_visible('#skip'); assert neu==(name!='stand'),name
-        if neu: g.click('#skip')
+        # Neue Spieler sehen den Titelbildschirm (die App auf dem iPhone gleich die Wahl). Auf iPhone und in eingebauten Browsern kommt die Anleitung vor der Karriere, auf Android erst im Hauptmenü danach
+        assert not g.is_visible('#inst'); neu=g.evaluate('EINSTIEG.offen'); assert neu==(name!='stand'),name; assert g.is_visible('#auf')==(neu and name!='app'),name
+        if neu and name!='app': g.click('#jetzt'); g.click('#skip')
+        if neu: g.click('#kW')
+        if name=='android': assert not g.is_visible('#inst'); g.click('#kW'); g.click('#kW'); g.fill('#kName','A'); g.click('#kOk'); g.click('#eHeim')
         an=g.is_visible('#inst'); print(name,'sichtbar',an,'|',g.inner_text('#instI').replace('\n',' / ') if an else '','| breit',g.evaluate("document.querySelector('#instI').scrollWidth>innerWidth")); assert an==bool(da),name
         if an:
             assert len(g.inner_text('#instI').split())<=20
@@ -22,7 +24,7 @@ with sync_playwright() as p:
             if g.locator('#instL').count(): g.click('#instL'); g.wait_for_timeout(200); print('  Knopf:',g.inner_text('#instL'))
             g.click('#instZ')
         g.goto(U); g.wait_for_function('window.__G',timeout=60000); assert not g.is_visible('#inst'),name+' kommt wieder'
-        if neu: assert g.is_visible('#kName'),name; g.click('#kZu')
+        if neu and name!='android': g.click('#kW'); g.click('#kW'); g.click('#kW'); assert g.is_visible('#kName'),name; g.click('#kZu')
         g.click('#zuEinH'); v=g.is_visible('#instB'); print('  Einstellungen:',v); assert v==(name not in('app','desktop'))
         if v:
             if D and name=='iphone': g.screenshot(path=f'{D}/inst_einstellungen.png')

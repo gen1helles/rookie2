@@ -91,7 +91,7 @@ function naechstes(K){ const T=K.liga.tu; if(T.st!=='ergebnis') return; if(T.gew
 const kindSpieler=K=>{ const k=kind(K),n=k.look.num; return {name:k.name,num:vergeben(n)?[...'2345689'].find(q=>q!==K.spieler.num):n,skin:k.look.skin,hair:k.look.hair,hairCol:k.look.hairCol,shoe:k.look.shoe}; };
 const STATUE=['unsterblich','hof','platz'], denkmal=E=>({art:STATUE.includes(E.art)?'statue':'wand',name:E.name,look:E.look,jersey:E.jersey,shorts:E.shorts,numCol:E.numCol});
 const erinnerung=K=>{ const t=A.team(K.ende.team),s=K.spieler; return {id:K.id,name:s.name,look:{skin:s.skin,hair:s.hair,hairCol:s.hairCol,shoe:s.shoe,num:s.num},art:K.ende.art,punkte:K.ende.punkte,jersey:t.jersey,shorts:t.shorts,numCol:t.num}; };
-function erbe(K,sp){ const Q=X.neu(sp),P=von(K); Q.erbe=erinnerung(K); Q.platz=null; Object.assign(von(Q),{stufe:P.stufe,boden:P.boden&&{nr:String(K.spieler.num),...P.boden},name:P.name}); return Q; }
+function erbe(K,sp){ const Q=X.neu(sp),P=von(K); Q.merk={}; Q.szenen=[...STORY.PROLOG_ERBE]; Q.erbe=erinnerung(K); Q.platz=null; Object.assign(von(Q),{stufe:P.stufe,boden:P.boden&&{nr:String(K.spieler.num),...P.boden},name:P.name}); return Q; }
 /* Wer steht am Platz? Nach dem Karriereende man selbst, sonst der Vorgänger */
 const steht=K=>K.ende&&K.ende.stufe>1?denkmal(erinnerung(K)):K.erbe?denkmal(K.erbe):null;
 /* Alles, was man vom Platz sieht (hof.js) */

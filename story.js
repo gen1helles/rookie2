@@ -8,6 +8,15 @@
 const N=G.NAMEN||require('./namen.js'), letztes=K=>K.spiele[K.spiele.length-1], gew=K=>letztes(K).m>letztes(K).gg, stark=K=>letztes(K).note>=7.6;
 const MI=N.RIVALE.kurz, PI=N.COACH, LE='Lena Storm', BEN='Big Ben', RI='Rico';
 const SZENEN={
+ /* Kurzer Beginn (PROLOG): je Szene ein, zwei Sätze, dann wird gespielt. „dook“ kommt vor dem ersten Duell. */
+ deal:{wer:'Letzter Sommer',text:()=>['Du und Milo Vance, jeden Abend auf dem Freiplatz.',[MI,'Wer von uns zuerst in die NBA kommt, hängt hier ein echtes Netz auf. Deal?']],wahl:[{t:'Deal!'}]},
+ deal_n:{wer:'Am selben Abend',text:()=>[[MI,'College? Alter! Und danach die NBA.'],[MI,'Wer von uns zuerst dort ist, hängt hier ein echtes Netz auf. Deal?']],wahl:[{t:'Deal!'}]},
+ pike:{wer:'Herbst. Dein erstes College-Spiel',text:()=>[[PI,'Pike, dein Coach. Spielst du gut, spielst du viel.'],[PI,'Also. Warum bist du hier?']],wahl:[
+  {t:'Ich will gewinnen.',e:{coach:4},echo:[[PI,'Gut. Dann geh raus und tu es.']]},
+  {t:'Ich will in die NBA.',e:{hype:2,coach:-3},echo:[[PI,'Aha. Heute spielst du erst mal in Millbrook.']]},
+  {t:'Ich will besser werden.',e:{coach:2,team:3},echo:[[PI,'Das höre ich hier selten. Raus mit dir.']]}]},
+ dook:{wer:'Der nächste Gegner',text:()=>['Dook, das beste College-Team im Land. Im Sommer hatten sie noch einen Platz frei.','Milo hat ihn bekommen. Du hast ihm gratuliert, aber er drehte sich um und ging.']},
+ /* Der lange Beginn: Kinder vom Freiplatz (PROLOG_ERBE) und Karrieren bis 0.16 */
  prolog1:{wer:'Letzter Sommer',text:()=>['Du und Milo Vance. Jeden Abend auf dem Freiplatz, bis das Licht ausgeht.',[MI,'Alter, am Korb hängt seit Jahren nur eine rostige Kette.'],[MI,'Wer von uns zuerst in die NBA kommt, hängt ein echtes Netz auf. Deal?'],'Ihr schlagt ein.']},
  prolog1_n:{wer:'Am selben Abend',text:()=>['Alle sind weg. Nur du und Milo Vance seid noch da, bis das Licht ausgeht.',[MI,'Alter, am Korb hängt seit Jahren nur eine rostige Kette.'],[MI,'Wer von uns zuerst in die NBA kommt, hängt ein echtes Netz auf. Deal?'],'Ihr schlagt ein.']},
  prolog2:{wer:'Ein paar Wochen später',text:()=>['Dook ruft an, das beste College-Team im Land. Sie haben noch einen Platz frei.','Milo bekommt ihn. Du gratulierst ihm, aber er dreht sich um und geht.','Du landest in Millbrook. In der Halle tropft es durchs Dach.']},
@@ -47,7 +56,8 @@ const SZENEN={
 /* Welche Szenen nach Spiel n (1..8) kommen */
 const NACH={1:['nach1'],2:['vorDook'],3:['handschlag'],4:['pikeNett'],5:['anruf'],6:['nachricht'],7:['vorFinale'],8:['umschlag','draftVor']};
 /* Nach dem allerersten Spiel (einstieg.js), noch ohne Karriere */
-const FR='Die Frau am Zaun', EIN={wer:'Nach dem Spiel',sieg:['Am Zaun steht eine Frau und schreibt etwas in ein kleines Heft.',[FR,'Ganz schön frech gespielt. Ich suche Leute fürs College.'],[FR,'Wie heißt du?']],aus:['Am Zaun steht eine Frau und schreibt etwas in ein kleines Heft.',[FR,'Verloren. Aber du wolltest jeden Ball haben. So jemanden suche ich fürs College.'],[FR,'Wie heißt du?']]};
-G.STORY={EIN,SZENEN,NACH,PROLOG:['prolog1','prolog2','prolog3'],EPILOG:['netz']};
+const FR='Die Frau am Zaun', EIN={wer:'Nach dem Spiel',sieg:[[FR,'Frech gespielt! Ich suche Leute fürs College.'],[FR,'Du stehst jetzt auf meiner Liste. Wie heißt du?']],aus:[[FR,'Verloren. Aber du wolltest jeden Ball haben.'],[FR,'So jemanden suche ich fürs College. Wie heißt du?']],
+ /* übersprungen oder gerade erst in der App */ frei:[[FR,'Hey, du mit dem Ball! Ich suche Leute fürs College.'],[FR,'Wie heißt du?']]};
+G.STORY={EIN,SZENEN,NACH,NACH_KURZ:{2:['dook','vorDook']},PROLOG:['deal','pike'],PROLOG_ERBE:['prolog1','prolog2','prolog3'],EPILOG:['netz']};
 if(typeof module!=='undefined') module.exports=G.STORY;
 })(typeof window!=='undefined'?window:globalThis);
