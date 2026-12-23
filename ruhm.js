@@ -36,13 +36,13 @@ function rennen(K){ const L=K.liga,alt=L.mvp,da=oben(K),sort=(a,b)=>b[1]-a[1]||(
 const mvpPlatz=(K,L=K.liga)=>L.mvp?L.mvp.findIndex(q=>q[0]==='ich')+1:0;
 
 /* ---------- All-Star-Wahl nach Block 2 ---------- */
-const imageVon=(K,id)=>{ const I=RW.allstar; if(id==='ich') return K.image; if(id==='milo') return Math.min(I.milo[2],I.milo[0]+I.milo[1]*K.liga.jahr); const w=id[3]; if(w==='2') return I.duo; if(w) return I.andere[0]+I.andere[1]*LG.person(K,id).g; return I.star[0]+I.star[1]*A.team(id).star.s; };
+const imageVon=(K,id)=>{ const I=RW.allstar; if(id==='ich') return K.image; if(id==='milo') return Math.min(I.milo[2],I.milo[0]+I.milo[1]*K.liga.jahr); const w=id[3]; if(w==='2') return (X.st.zweiter(id.slice(0,3))||{}).key==='leb'?I.duo:I.star[0]+I.star[1]*(X.st.zweiter(id.slice(0,3))||{s:6}).s; if(w) return I.andere[0]+I.andere[1]*LG.person(K,id).g; return I.star[0]+I.star[1]*A.team(id).star.s; };
 const wahlWert=(w,image)=>50*clamp((w-RW.allstar.von)/(RW.allstar.bis-RW.allstar.von),0,1.1)+image/2;
 function allstar(K){ const L=K.liga,vorn=(L.mvp||[]).slice(0,3).map(q=>q[0]),R=LG.rangliste(K).map(q=>({id:q.id,team:q.team,w:wahlWert(statWert(K,q.id),imageVon(K,q.id))+(vorn.includes(q.id)?200:0)})).sort((a,b)=>b.w-a.w), wahl=c=>R.filter(q=>A.team(q.team).conf===c), meine=wahl(A.team(L.team).conf), p=meine.findIndex(q=>q.id==='ich')+1;
  L.as={O:wahl('O').slice(0,RW.allstar.n).map(q=>q.id),W:wahl('W').slice(0,RW.allstar.n).map(q=>q.id),platz:p,neu:1}; if(p&&p<=RW.allstar.n){ gewinne(K,'as'); if(!L.verl) L.drei={geg:feld(K),an:0,ich:null}; } }
 
 /* ---------- Dreierwettbewerb ---------- 25 Bälle, der letzte jeder Station zählt doppelt, höchstens 30 Punkte */
-function feld(K){ const L=K.liga,z=(id,p)=>({id,name:LG.person(K,id).name,team:LG.person(K,id).team,p}), Q=A.IDS.filter(i=>i!==L.team).map(i=>[i,{rain:.56,fast:.5}[A.team(i).stil]||.43]).map(([i,p])=>[i,p+A.team(i).star.s*.008+(A.team(i).star.pos==='c'?-.12:0)+(i==='GSW'?.06:0)]).sort((a,b)=>b[1]+Math.random()*.12-a[1]-Math.random()*.12).slice(0,RW.dreier.n).map(([i,p])=>z(i,p)); if([...L.as?[...L.as.O,...L.as.W]:[]].includes('milo')) Q[Q.length-1]=z('milo',.53);
+function feld(K){ const L=K.liga,z=(id,p)=>({id,name:LG.person(K,id).name,team:LG.person(K,id).team,p}), Q=A.IDS.filter(i=>i!==L.team).map(i=>[i,{rain:.56,fast:.5}[A.team(i).stil]||.43]).map(([i,p])=>[i,p+A.team(i).star.s*.008+(A.team(i).star.pos==='c'?-.12:0)+(A.team(i).star.key==='GSW'?.06:0)]).sort((a,b)=>b[1]+Math.random()*.12-a[1]-Math.random()*.12).slice(0,RW.dreier.n).map(([i,p])=>z(i,p)); if([...L.as?[...L.as.O,...L.as.W]:[]].includes('milo')) Q[Q.length-1]=z('milo',.53);
  for(const q of Q){ q.n=0; for(let i=0;i<25;i++) if(Math.random()<q.p) q.n+=i%5===4?2:1; } return Q; }
 /* Ergebnis eintragen. Bei Gleichstand steht der eigene Name vorn. */
 function dreierFertig(K,n){ const L=K.liga,D=L.drei,C=A.chronik(K); if(!D||D.ich!=null) return; D.ich=n; D.platz=1+D.geg.filter(q=>q.n>n).length; D.rek=!C.wurf3||n>C.wurf3.v?1:0; if(D.rek) C.wurf3={v:n,j:L.jahr}; if(D.platz===1) gewinne(K,'drei',1); }
@@ -54,7 +54,7 @@ function defVon(K,id){ const L=K.liga; if(id==='ich'){ const m=meine(K); return 
 /* Kandidaten für den Rookie des Jahres im ersten Jahr: du, der Rivale und je ein junger Spieler der schwächsten Teams */
 const rookies=K=>['milo',...A.IDS.slice(0,8).map(t=>t+'c')];
 /* Nach der regulären Saison */
-function ehren(K){ const L=K.liga,R=LG.rangliste(K),da=R.some(q=>q.ich); L.ehren=L.ehren||{}; L.geehrt=1; if(!da) return; if(L.mvp[0][0]==='ich') gewinne(K,'mvp'); if(R[0].ich) gewinne(K,'top'); const ich=defVon(K,'ich'); L.def=[ich,Math.max(...R.filter(q=>!q.ich).map(q=>defVon(K,q.id)))].map(v=>Math.round(v*10)/10); if(L.def[0]>=L.def[1]) gewinne(K,'dpoy');
+function ehren(K){ const L=K.liga,R=LG.rangliste(K),da=R.some(q=>q.ich); L.ehren=L.ehren||{}; L.geehrt=1; if(!da) return; if(L.mvp[0][0]==='ich'){ gewinne(K,'mvp'); X.leg.melde(K,['mvp']); } if(R[0].ich) gewinne(K,'top'); const ich=defVon(K,'ich'); L.def=[ich,Math.max(...R.filter(q=>!q.ich).map(q=>defVon(K,q.id)))].map(v=>Math.round(v*10)/10); if(L.def[0]>=L.def[1]) gewinne(K,'dpoy');
  if(L.jahr===1){ const w=wertVon(LG.werte(K,'ich')); if(!rookies(K).some(id=>statWert(K,id)>w)) gewinne(K,'roy'); } }
 /* Finals-MVP nach dem Titel: im Finale besser als beide Stars */
 const finWert=s=>wertVon([je(s,'pkt'),je(s,'a'),je(s,'r'),je(s,'s')]);
