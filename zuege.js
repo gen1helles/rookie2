@@ -38,8 +38,8 @@ const wahl=W=>{ let r=Math.random()*Object.values(W).reduce((a,b)=>a+b,0),k; for
 Object.assign(Sim.prototype,{
  /* Start eines gegnerischen Angriffs: Wer hat den Ball, und welchen Zug laufen sie? */
  szGegner(){
-  this.clock=lerp(...SPZ.uhr,this.tq); this.sz=null; const stern=this.O.slice(1).find(p=>p.stil)||(this.O[0].stil?this.O[0]:null); const ich=Math.random()<SPZ.start; if(ich&&Math.random()<SPZ.solo) return; const O=this.O,s=Math.random()<.5?1:-1, Z={geben:1,werfer:1,hand:1,hinter:1,hoerner:1,treppe:1,kreuz:1,spanisch:1,...this.tm.spiel},ZS=this.stl(stern).zuege; for(const k in ZS) Z[k]=(Z[k]||0)+ZS[k]; const art=wahl(Z), rest=[O[1],O[3],O[4]].sort(()=>Math.random()-.5), rolle={c:O[2]};
-  rolle[ich?'b':wahl(SPZ.meiner)]=O[0]; if(stern&&stern!==O[0]&&stern.i!==2){ rest.splice(rest.indexOf(stern),1); const L=['b','s','w'].filter(r=>!rolle[r]); rolle[!rolle.b&&Math.random()<SPZ.stern?'b':L[L.length-1]]=stern; } for(const r of ['b','w','s','e']) if(!rolle[r]) rolle[r]=rest.pop();
+  this.clock=lerp(...SPZ.uhr,this.tq); this.sz=null; const stern=this.star&&!this.star.kalt?this.O[this.star.i]:this.O.slice(1).find(p=>p.stil)||(this.O[0].stil?this.O[0]:null); const O=this.O,M=this.hero.man,ich=Math.random()<(this.istStar(M)?this.SP.start:SPZ.start); if(ich&&Math.random()<SPZ.solo) return; const s=Math.random()<.5?1:-1, Z={geben:1,werfer:1,hand:1,hinter:1,hoerner:1,treppe:1,kreuz:1,spanisch:1,...this.tm.spiel},ZS=this.stl(stern).zuege; for(const k in ZS) Z[k]=(Z[k]||0)+ZS[k]; const art=wahl(Z), rest=[O[0],O[1],O[3],O[4]].filter(p=>p!==M).sort(()=>Math.random()-.5), rolle={c:O[2]};
+  rolle[ich?'b':wahl(SPZ.meiner)]=M; if(stern&&stern!==M&&stern.i!==2){ rest.splice(rest.indexOf(stern),1); const L=['b','s','w'].filter(r=>!rolle[r]); rolle[!rolle.b&&Math.random()<(this.istStar(stern)?this.SP.ball:SPZ.stern)?'b':L[L.length-1]]=stern; } for(const r of ['b','w','s','e']) if(!rolle[r]) rolle[r]=rest.pop();
   this.szBau(art,s,rolle); const ort=ZUEGE[art].ort; for(const r in rolle){ const p=rolle[r]; p.x=ort[r][0]*s+rand(-.25,.25); p.z=ort[r][1]+rand(-.2,.2); p.spot=[p.x,p.z]; }
   this.H=rolle.b; for(const d of this.D){ const p=d.man,r=rimD(p)||1,g=p===this.H?1.9:Math.min(1.5,r*.6); d.x=p.x-p.x/r*g; d.z=p.z-p.z/r*g; } Object.assign(this.ball,{st:'drib',holder:this.H,x:this.H.x,z:this.H.z}); this.ai.x=this.H.x; this.ai.z=this.H.z;
  },
@@ -57,6 +57,7 @@ Object.assign(Sim.prototype,{
   const z=this.sz,b=this.ball; if(!z||this.phase!=='live') return; if(this.over||b.st==='shot'||b.st==='loose'||this.clock<3){ this.szEnde(); return; } if(b.st==='pass') return;
   const p=b.holder,d=rimD(p),c=this.contest(p),big=p.i===2; if(z.wartet){ z.wartet=0; if(z.schluss||z.q&&z.q.dann){ this.szEnde(z.q&&!z.schluss&&z.q.dann); return; } this.szWeiter(); if(this.sz!==z) return; } else if(z.i<0) this.szWeiter();
   if(p.hold>.16&&(d<2.4&&c<.78||!big&&c<(this.isThree(p)?.46+this.dtmO.mut*.6:.14)&&d<this.C.r3+.9&&p.hold>.14)){ this.szEnde(); this.def?this.wurf(p):this.mateWurf(p,d,c); return; }
+  if(this.star&&this.def&&this.spSolo(p)){ if(p!==this.H) this.neuerH(p); this.szEnde('zieh'); return; }
   z.t+=dt; const q=z.q; if((z.blick-=dt)<=0&&p.hold>.25){ z.blick=SPZ.blick; const m=this.szFrei(p); if(m){ z.schluss=1; this.szPass(p,m); return; } }
   if(z.zu&&z.t>q.ab){ const m=z.zu,l=this.lane(p,m),k=this.contest(m),spaet=z.t>q.ab+(q.bis-q.ab)*.65; if(q.hand?dist(p,m)<1.35:q.nah?rimD(m)<3.6&&l>.55&&k<lerp(...SPZ.unten,this.guete):l>SPZ.bahn&&k<SPZ.zu||spaet&&l>SPZ.mut&&Math.random()<dt*2.5){ this.szPass(p,m,q.hand); return; } }
   if(z.t>q.bis) this.szWeiter();
