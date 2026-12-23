@@ -1,11 +1,12 @@
 # Baut die Klangdateien in klang/. Aufruf: python3 dev/klaenge.py Quellen [Name ...]   (braucht numpy, scipy, ffmpeg)
 # Quellen (Ordner): applaus_gross.flac und applaus_klein.flac aus dem npm-Paket @fastmotion/sfx (sounds/celebration, CC0),
-#   jubel.wav aus dem Ubuntu-Paket tuxmath-data (cheer.wav, gemeinfrei), dazu Stimmen aus pico2wave und flite:
+#   jubel.wav aus dem Ubuntu-Paket tuxmath-data (cheer.wav, gemeinfrei; vorn trötet bis 1,4 s eine echte Fan-Tröte, nur über quellen() benutzen), dazu Stimmen aus pico2wave und flite:
 #   b_*.wav = je 20 bis 30 s Geplauder je Sprecher, w1_ bis w10_*.wav = M, V, P, Dee, fence, Yeah, Woo, Let's go, Come on, Oh.
 # Alles andere ist gerechnet. Schleifen laufen nahtlos: vorn und hinten hängt je RAND Sekunden Überhang, kulisse.js spielt nur die Mitte.
 import sys,os,glob,subprocess,numpy as np
 from concurrent.futures import ProcessPoolExecutor
-from scipy.signal import butter,sosfilt,sosfiltfilt,resample_poly
+from scipy.signal import butter,sosfilt,sosfiltfilt,stft,istft
+from scipy.ndimage import median_filter
 SR=32000; RAND=.15; Q=sys.argv[1]; ZIEL=os.path.join(os.path.dirname(os.path.dirname(os.path.abspath(__file__))),'klang')
 def lies(f):
     r=subprocess.run(['ffmpeg','-v','error','-i',f,'-ac','1','-ar',str(SR),'-f','f32le','-'],capture_output=True,check=True).stdout
@@ -68,6 +69,7 @@ def chor(dauer,anz,F,ton,laut,rng,streu=.07,hauch=.12,lage=((105,190),(190,330))
             fk=k*f0; a=sum(g/(1+((fk-Fz[j]*sk)/bw)**2) for j,(g,bw) in enumerate(((1,75),(.75,95),(.32,140),(.16,220))))*k**-.55; y+=np.interp(t,u,a)*np.sin(k*ph+rng.uniform(0,6.28))
         y+=hauch*band(rng.standard_normal(n),700,3800)*rms(y)*2; y*=np.interp(t,np.linspace(0,1,len(laut)),laut); y=np.tanh(1.4*y/(np.max(np.abs(y))+1e-9)); dazu(B,y,abs(rng.normal(0,streu)),rng.uniform(.35,1),rng.uniform(-.9,.9))
     return B
+WEIT=((95,260),(170,440))
 OO=((480,430,390),(900,780,700),(2300,2250,2200),(3200,3200,3200)); AA=((620,680,560),(1050,1020,900),(2400,2400,2350),(3300,3300,3300)); UU=((310,330,320),(720,680,660),(2200,2200,2200),(3100,3100,3100)); JE=((330,560,760,720),(2100,1850,1500,1400),(2800,2600,2450,2450),(3500,3500,3500,3500)); EI=((300,300),(2250,2300),(2950,3000),(3600,3600)); EE=((560,600),(1800,1750),(2550,2550),(3500,3500))
 def klatscher(rng,hart=1): n=int(.05*SR); t=np.arange(n)/SR; f=rng.uniform(900,2100); return hart*(band(rng.standard_normal(n),f*.6,f*1.9)*np.exp(-t/rng.uniform(.006,.012)))
 def koerner(quelle,n,rng,dichte,lang,rate): # aus kurzen Stücken einer Aufnahme wird ein endloses Rauschen der Menge
@@ -75,7 +77,10 @@ def koerner(quelle,n,rng,dichte,lang,rate): # aus kurzen Stücken einer Aufnahme
     for i in range(int(n/SR*dichte)):
         l=int(rng.uniform(*lang)*SR); r=rng.uniform(*rate); a=rng.integers(0,len(quelle)-int(l*r)-2); x=tempo(quelle[a:a+int(l*r)],r); x=x*np.hanning(len(x)); dazu(B,x,rng.uniform(0,n/SR),1,rng.uniform(-.8,.8),True)
     return B
-def quellen(): return (lambda j,g,k:(j/rms(j),g/rms(g[:int(3*SR)]),k/rms(k)))(lies(Q+'/jubel.wav'),lies(Q+'/applaus_gross.flac'),lies(Q+'/applaus_klein.flac'))
+def ohne_ton(x,ab=5): # Einzelne Töne (Tröten, Pfiffe) auf den Pegel des Rauschens daneben drücken
+    f,t,Z=stft(x,SR,nperseg=2048,noverlap=1536); A=np.abs(Z)+1e-9; M=median_filter(A,(41,1)); return istft(Z*np.minimum(1,M*10**(ab/20)/A),SR,nperseg=2048,noverlap=1536)[1][:len(x)]
+JAB=1.45 # Lukas fand die Tröte nach Körben nervig (1.0.2): Der Jubel beginnt erst hinter ihr
+def quellen(): return (lambda j,g,k:(j/rms(j),g/rms(g[:int(3*SR)]),k/rms(k)))(ohne_ton(lies(Q+'/jubel.wav')[int(JAB*SR):]),lies(Q+'/applaus_gross.flac'),lies(Q+'/applaus_klein.flac'))
 # ---------- Kulisse ----------
 def menge():
     r=np.random.default_rng(1); s=18; n=s*SR; B=gerede(n,s,110,r,plauderer()); B/=rms(B); W=wort(7)+wort(6)
@@ -85,23 +90,24 @@ def menge():
     
     S=np.array([sosfiltfilt(butter(1,900,'high',fs=SR,output='sos'),np.r_[c[-SR:],c,c[:SR]])[SR:-SR] for c in B]); B=np.array([sosfiltfilt(butter(1,170,'high',fs=SR,output='sos'),np.r_[c[-SR:],c,c[:SR]])[SR:-SR] for c in B])+1.6*S; schreib('menge',B,-21,64,True) # Handylautsprecher geben unter 300 Hz fast nichts wieder
 def laut():
-    r=np.random.default_rng(2); s=12; n=s*SR; j,g,_=quellen(); B=koerner(j[int(1.5*SR):int(3.7*SR)],n,r,16,(.5,1.1),(.84,1.12)); B/=rms(B); C=koerner(g[int(.3*SR):int(3.6*SR)],n,r,9,(.4,1),(.9,1.1)); B+=.55*C/rms(C); G=gerede(n,s,40,r,plauderer(),(.5,1)); B+=.35*G/rms(G)
+    r=np.random.default_rng(2); s=12; n=s*SR; j,g,_=quellen(); B=koerner(j[int(.05*SR):int(2.25*SR)],n,r,16,(.5,1.1),(.84,1.12)); B/=rms(B); C=koerner(g[int(.3*SR):int(3.6*SR)],n,r,9,(.4,1),(.9,1.1)); B+=.55*C/rms(C); G=gerede(n,s,40,r,plauderer(),(.5,1)); B+=.35*G/rms(G)
     schreib('laut',raum(B,r,1.5,.35,True),-19,64,True)
-def _jubel(name,seed,pfeif,rate,ton):
-    r=np.random.default_rng(seed); n=int(4.6*SR); B=np.zeros((2,n)); j,g,_=quellen(); x=tempo(j[int(.12*SR):] if pfeif else j[int(1.45*SR):],rate); y=tempo(j[int(1.5*SR):int(3.9*SR)],rate*1.07)
+# Chor im Jubel: viele Stimmen auf eigener Höhe, die kaum gleitet. Steigt der Ton gemeinsam an, klingt es wie eine Sirene.
+def _jubel(name,seed,rate,ton):
+    r=np.random.default_rng(seed); n=int(4.6*SR); B=np.zeros((2,n)); j,g,_=quellen(); x=tempo(j,rate); y=tempo(j[int(.05*SR):int(2.45*SR)],rate*1.07)
     for q,t,p in ((x,0,-.35),(y,.05,.4),(tempo(y,.93),1.2,.1)): q=q.copy(); m=int(.03*SR); q[:m]*=np.linspace(0,1,m); q*=np.linspace(1,.5,len(q)); dazu(B,q,t,1,p)
-    dazu(B,g,.35,.7,-.5); dazu(B,tempo(g,1.05),.5,.7,.5); C=chor(1.15,44,JE,ton,(.2,1,.95,.5,0),r); C=C/rms(C[:,:SR])*1.25; B[:,:C.shape[1]]+=C
+    dazu(B,g,.35,.7,-.5); dazu(B,tempo(g,1.05),.5,.7,.5); C=chor(1.5,60,JE,ton,(.3,1,.95,.6,0),r,.2,.3,WEIT); C=C/rms(C[:,:SR])*.7; B[:,:C.shape[1]]+=C
     W=wort(7)+wort(6)+wort(8)
     for i in range(16): w=np.tanh(1.5*tempo(W[r.integers(len(W))],r.uniform(.85,1.25))); dazu(B,w,.1+r.exponential(.6),r.uniform(.3,.7),r.uniform(-.9,.9))
     B=raum(B,r,1.6,.34)[:,:int(5.2*SR)]; schreib(name,B*huell(B.shape[1],.05,1.3,1.15),-19,72)
-def jubel1(): _jubel('jubel1',3,True,1.0,(.95,1.25,1.2,.95))
-def jubel2(): _jubel('jubel2',4,False,.93,(1.05,1.35,1.25,1))
+def jubel1(): _jubel('jubel1',3,1.0,(1,1.03,1,.93))
+def jubel2(): _jubel('jubel2',4,.93,(1.02,1.04,1,.92))
 def jubelk(): # die paar Leute am Freiplatz
     r=np.random.default_rng(5); B=np.zeros((2,int(2.6*SR))); k=quellen()[2]; dazu(B,k,.12,.8,.2); W=wort(6)+wort(7)+wort(8); 
     for i in range(7): dazu(B,np.tanh(1.6*tempo(W[r.integers(len(W))],r.uniform(.88,1.2))),abs(r.normal(.05,.22)),r.uniform(.35,.7),r.uniform(-.8,.8))
-    C=chor(.8,7,JE,(.95,1.25,1.05),(.3,1,.8,0),r); C=C/rms(C)*.8; B[:,:C.shape[1]]+=C; B=raum(B,r,.35,.12); schreib('jubelk',B*huell(B.shape[1],.01,1.2,.5),-20,56)
+    C=chor(.8,9,JE,(1,1.03,.93),(.3,1,.8,0),r,.12,.3,WEIT); C=C/rms(C)*.5; B[:,:C.shape[1]]+=C; B=raum(B,r,.35,.12); schreib('jubelk',B*huell(B.shape[1],.01,1.2,.5),-20,56)
 def ohh():
-    r=np.random.default_rng(6); C=chor(1.5,64,OO,(.95,1.28,1.2,.85),(.15,1,1,.6,0),r,.09); C/=rms(C); j=quellen()[0]; dazu(C,j[int(1.5*SR):int(3.2*SR)]*np.hanning(int(1.7*SR)),.25,.35); B=raum(C,r,1.7,.4); schreib('ohh',B[:,:int(3.4*SR)]*huell(int(3.4*SR),.02,1.4,.6)[:B.shape[1]],-20,64)
+    r=np.random.default_rng(6); C=chor(1.5,64,OO,(1.06,1.08,1,.86),(.15,1,1,.6,0),r,.12); C/=rms(C); j=quellen()[0]; dazu(C,j[int(.05*SR):int(1.75*SR)]*np.hanning(int(1.7*SR)),.25,.35); B=raum(C,r,1.7,.4); schreib('ohh',B[:,:int(3.4*SR)]*huell(int(3.4*SR),.02,1.4,.6)[:B.shape[1]],-20,64)
 def raunen():
     r=np.random.default_rng(7); C=chor(1.15,56,AA,(1.12,1.05,.86,.72),(.2,1,.8,.4,0),r,.1); C/=rms(C); B=raum(C,r,1.6,.45); schreib('raunen',B[:,:int(2.8*SR)]*huell(int(2.8*SR),.02,1.1,.5)[:B.shape[1]],-22,56)
 def buh():
@@ -131,7 +137,7 @@ def mvp(): _ruf('mvp',11,((1,0),(2,.55),(3,1.1)),2.1,(),((EE,.3,(1,1,.95)),(EI,.
 def applaus():
     r=np.random.default_rng(12); n=int(5*SR); B=np.zeros((2,n)); j,g,_=quellen()
     for t,p,q in ((0,-.5,1),(.2,.5,1.04),(1.1,-.2,.95),(1.4,.3,1.08)): dazu(B,tempo(g,q)*np.minimum(1,np.arange(int(len(g)/q))/(.4*SR)),t,1,p)
-    dazu(B,j[int(1.5*SR):]*np.hanning(len(j)-int(1.5*SR)),.6,.35); B=raum(B,r,1.5,.3)[:,:int(5.4*SR)]; schreib('applaus',B*huell(B.shape[1],.3,2.6,.9),-20,64)
+    dazu(B,j*np.hanning(len(j)),.6,.35); B=raum(B,r,1.5,.3)[:,:int(5.4*SR)]; schreib('applaus',B*huell(B.shape[1],.3,2.6,.9),-20,64)
 # ---------- Freiplatz ----------
 def _wind(n,r,hi,tiefe): x=np.fft.irfft(np.fft.rfft(r.standard_normal(n))*(lambda f:1/np.maximum(40,f)*(f<hi*4)/(1+(f/hi)**4))(np.fft.rfftfreq(n,1/SR)),n); t=np.arange(n)/n; return x/rms(x)*(1+tiefe*np.sin(2*np.pi*t*2+r.uniform(0,6))*np.sin(2*np.pi*t*3))
 def frei():

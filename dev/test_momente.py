@@ -28,7 +28,10 @@ with sync_playwright() as p:
         with pg.expect_download() as d: pg.click('#kD')
         im=Image.open(d.value.path()); print('gespeichert',d.value.suggested_filename,im.size,os.path.getsize(d.value.path())//1024,'KB'); pg.click('#kW'); assert pg.query_selector('#kTeil')
         ev("()=>{ window.__sh=[]; navigator.canShare=()=>true; navigator.share=o=>{ __sh.push([o.text,o.files[0].type,o.files[0].size>50000]); return Promise.reject(new DOMException('','AbortError')); }; }"); pg.click('#kTeil'); pg.wait_for_selector('#kT:not([disabled])'); foto('bildschirm_teilen'); pg.click('#kT'); print('geteilt',ev('__sh')); pg.click('#kW')
-        pg.click('[data-s=stat]'); foto('stats'); pg.click('#kTeil'); pg.wait_for_selector('#kBild:not([hidden])'); pg.click('#kW'); assert pg.query_selector('#kM'); lade(college(5)); pg.click('#kSp'); foto('college_spieler'); pg.click('#kTeil'); pg.wait_for_selector('#kBild:not([hidden])'); pg.click('#kW'); assert pg.query_selector('.felder')
+        for n,K in (('nba',ST['nba:mitte']),('college',college(5)),('college0',college(0)),('serie',ST['serie:titel']),('rueckblick',ST['rueckblick:meister'])): # Zeichen oben links zwischen den Spielen
+            lade(K); ev('AUFTRITT.weg()'); bilder(3); foto('ecke_'+n); assert pg.is_visible('#eTeil')==bool(pg.query_selector('.dreier,#kSp') and not pg.query_selector('#kTeil')),n
+            if pg.is_visible('#eTeil'): h=pg.inner_text('#kar'); q=pg.locator('#eTeil').bounding_box(),pg.locator('#eHeim').bounding_box(); assert q[0]['y']==q[1]['y'] and q[0]['height']==q[1]['height']; pg.click('#eTeil'); pg.wait_for_selector('#kBild:not([hidden])'); assert not pg.is_visible('#eTeil'); pg.click('#kW'); assert pg.inner_text('#kar')==h and pg.is_visible('#eTeil'),n
+        lade(ST['nba:mitte']); pg.click('[data-s=stat]'); foto('stats'); pg.click('#kTeil'); pg.wait_for_selector('#kBild:not([hidden])'); pg.click('#kW'); assert pg.query_selector('#kM'); lade(college(5)); pg.click('#kSp'); foto('college_spieler'); pg.click('#kTeil'); pg.wait_for_selector('#kBild:not([hidden])'); pg.click('#kW'); assert pg.query_selector('.felder')
     def ablauf(n,zeiten):
         t=0
         for z in zeiten: pg.wait_for_timeout(int(z*1000)-t); t=int(z*1000); bilder(2); foto('%s_%02d'%(n,z*10))
