@@ -10,12 +10,12 @@ const {Sim,DT,rimD,dist,hyp,clamp,rand,lerp,pick,FELD,BLOCK,ANKLE,FOUL,HANG,REB,
 /* Stufen 1 bis 5. rea: So alt ist das Bild, das jemand von den Gegnern hat (s). irr: so oft schätzt er eine Lage falsch ein. abst: Abstimmungsfehler in der Defense. ged: Stärke des Gedächtnisses. jagd: greift Schwachpunkte an.
    hilf: So spät kommt die Hilfe (s). rot: rotiert richtig. mut: ab so vielen erwarteten Punkten wirft er zu Beginn der Shot Clock (am Ende .7). fein: Streuung beim Schätzen. beisst: fällt auf Pump Fakes herein. cut: sieht freie Wege. schl: So viele Meter steht er in der Defense falsch */
 const KG={stufen:[null,
- {rea:.35,irr:.35,abst:.30,ged:0,  jagd:0, hilf:.42,rot:0,mut:.9,fein:.16,beisst:.5,schl:.75, cut:.35},
- {rea:.30,irr:.25,abst:.20,ged:.35,jagd:.3,hilf:.30,rot:.4,mut:1.01,fein:.12,beisst:.38,schl:.5,cut:.5},
- {rea:.25,irr:.16,abst:.12,ged:.6, jagd:.8,hilf:.16,rot:1,mut:1.12,fein:.08,beisst:.26,schl:.28,cut:.7},
- {rea:.21,irr:.10,abst:.07,ged:.85,jagd:1, hilf:.08,rot:1,mut:1.22,fein:.05,beisst:.16,schl:.14,cut:.85},
- {rea:.18,irr:.05,abst:.04,ged:1,  jagd:1.2,hilf:.0,rot:1,mut:1.3,fein:.03,beisst:.09,schl:.06,cut:1}],
- lust:.04, zweite:.2, frei:[.12,.04], vorsicht:1.3, raus:.8, takt:.17, ende:.8, warten:.1,                             // Wert möglicher Fouls beim Wurf; so gern holt er statt zu warten einen Block; Wert der Chance auf den eigenen Rebound; Abzug für unsichere Pässe; Tempo beim Herauslaufen zum Werfer; Sekunden zwischen zwei Entscheidungen; Schwelle kurz vor Schluss; so viel weniger als die Schwelle ist Warten wert
+ {rea:.35,irr:.35,abst:.30,ged:0,  jagd:0, hilf:.42,rot:0,mut:.88,fein:.16,beisst:.5,schl:.75, cut:.35},
+ {rea:.30,irr:.25,abst:.20,ged:.35,jagd:.3,hilf:.30,rot:.4,mut:.98,fein:.12,beisst:.38,schl:.5,cut:.5},
+ {rea:.25,irr:.16,abst:.12,ged:.6, jagd:.8,hilf:.16,rot:1,mut:1.06,fein:.08,beisst:.26,schl:.28,cut:.7},
+ {rea:.21,irr:.10,abst:.07,ged:.85,jagd:1, hilf:.08,rot:1,mut:1.11,fein:.05,beisst:.16,schl:.14,cut:.85},
+ {rea:.18,irr:.05,abst:.04,ged:1,  jagd:1.2,hilf:.0,rot:1,mut:1.15,fein:.03,beisst:.09,schl:.06,cut:1}],
+ lust:.04, zweite:.2, frei:[.12,.04], vorsicht:2, raus:.75, takt:.17, ende:.9, warten:.1,                             // Wert möglicher Fouls beim Wurf; so gern holt er statt zu warten einen Block; Wert der Chance auf den eigenen Rebound; Abzug für unsichere Pässe; Tempo beim Herauslaufen zum Werfer; Sekunden zwischen zwei Entscheidungen; Schwelle kurz vor Schluss; so viel weniger als die Schwelle ist Warten wert
  tempo:[4.35,1.5], acc:[21,8], dacc:[17,7], dtempo:1.03,   // Lauftempo wie bei Lukas: Grundwert, Zuschlag nach Athletik; Beschleunigung mit und ohne Ball
  T:{wurf:.64,lay:.44,step:.24}, gap:{weit:1.75,linie:1.2,mitte:1.02,korb:.82},
  spots:[[5.85,1],[-5.85,1],[5.15,3.9],[-5.15,3.9],[2.7,6.3],[-2.7,6.3],[0,6.95]], kurz:[[2.3,.9],[-2.3,.9]],
@@ -213,8 +213,8 @@ Object.assign(Sim.prototype,{
    if(zug&&!k.rutsch){ k.rutsch=1; k.zt=0; } if(!zug) k.rutsch=0; }
   if(!k.z||k.zt<=0){ const bel=this.O.filter(q=>q!==p&&q!==H&&q.k.z).map(q=>q.k.z); k.z=this.kgPlatz(p,H,bel,0); p.spot=k.z; k.zt=rand(1.1,2); }
   // am Platz nie einfrieren: in kleinen Schritten dorthin, wo die Bahn frei ist
-  tx=k.z[0]; tz=k.z[1]; if(hyp(tx-p.x,tz-p.z)<.7){ const w=Math.sin(this.t*1.7+p.seed*3)*.62,r=hyp(tx,tz)||1; tx+=tz/r*w; tz-=tx/r*w*.8; v=2.2; }
-  if(zug) v=max*.95; this.steer(p,tx,tz,v,15,dt,3.2); this.kgBlick(p,zuB,dt); },
+  tx=k.z[0]; tz=k.z[1]; if(hyp(tx-p.x,tz-p.z)<1.15){ if((k.wt=(k.wt||0)-dt)<=0){ k.wt=rand(.75,1.25); k.ww=-(Math.sign(k.ww||(p.seed>.5?1:-1)))*rand(.55,.95); } const w=k.ww,r=hyp(k.z[0],k.z[1])||1; tx=k.z[0]+k.z[1]/r*w; tz=Math.max(.4,k.z[1]-k.z[0]/r*w*.85); v=2.5; }
+  if(zug) v=max*.95; this.steer(p,tx,tz,v,15,dt,v<2.6?5:3.2); this.kgBlick(p,zuB,dt); },
  kgBlick(p,a,dt){ const sp=hyp(p.vx,p.vz); this.turn(p,sp>2.6?Math.atan2(p.vx,p.vz):a,dt,9); },
  /* Block am Ball stellen, danach abrollen oder nach außen (Werfer) */
  kgBlock(m,dt,max){
