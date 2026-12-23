@@ -199,7 +199,7 @@ function ereignisse(){ const h=sim.hero; for(const e of sim.ev){ switch(e.type){
  case 'shot': { Ton.wurf(); aufWurf(); if(!sim.lehre&&slow===1) messen(e.sek); if(!sim.ft){ st.w++; if(e.three) st.w3++; } const G={perfekt:['Perfekt','#5dff9b'],gut:['Gut','#ffd23f'],'früh':['Zu früh','#ff8a7a'],'spät':['Zu spät','#ff8a7a']}[e.gr]; pop(e.lay?{x:h.x,y:-2.6,z:h.z+1.2}:h,G[0]+(e.c>.6?' · Bedrängt':''),G[1],1); if(e.gr==='perfekt'){ st.p++; Ton.perfekt(); buzz(VIB.gruen); B.ring(h.x,h.z,'#5dff9b'); zeit(.45,.09); hot=1; } else hot=0; meter={t:0,fr:1}; if(old&&e.w){ old.w=e.w; old.mp=old.pt+e.r; } break; }
  case 'mshot': aufWurf(); case 'oshot': Ton.wurf(); hot=0; break;
  case 'block': { Ton.block(); if(!sim.def) buzz(30); else if(e.by===h) buzz(VIB.block); shake(.25); if(sim.def){ if(e.by===h){ st.b++; rufe('Block!','','#5dff9b'); zeit(.35,.18); } else pop(e.by,'Block','#5dff9b',1); Kulisse.regung(1); B.hype=1.6; } else { rufe('Geblockt','','#ff8a7a'); Kulisse.regung(-.45); } break; }
- case 'pass': Ton.wurf(); break; case 'catch': Ton.katsch(); break;
+ case 'pass': Ton.zuspiel(); break; case 'catch': Ton.katsch(); break;
  case 'call': Ton.ruf(); break; case 'switch': break; case 'screen': case 'haengt': Ton.katsch(); break; case 'blind': pop(e.m,'Übersieht dich','#ff8a7a'); break;
  case 'poke': Ton.warn(); pop(e.d,'!','#ff5d5d',1); break; case 'pokeMiss': if(e.out) Ton.cut(); break; case 'reachMiss': Ton.cut(); break;
  case 'steal': Ton.steal(); buzz(60); break;
@@ -213,8 +213,8 @@ function ereignisse(){ const h=sim.hero; for(const e of sim.ev){ switch(e.type){
    if(sim.ft){ Kulisse.korb(true,{pts:np,ft:1}); break; }
    const sieg=aufTor(e,np); Kulisse.korb(true,{pts:e.pts,dunk:e.dunk,ich,sieg,top:ich&&(sim.last.logo||sim.last.poster)}); if(!buh()){ B.hype=1.7; if(B.hl) B.hl.wer=auswaerts()&&!sieg&&KAR.stimmung()!==2?1:0; } B.burst(0,2.7,0,e.pts===3||e.dunk?34:20,['#ffd23f','#ff6f59','#1cbcab','#fff4dc']); if(ich&&sim.last.logo){ LA.logo=1; B.hype=2.4; } const kaputt=ich&&e.dunk&&brett(); rufe(kaputt?'Zerschmettert!':sieg&&ich?'Siegwurf!':ich&&sim.last.poster?'Poster!':ich&&sim.last.logo?'Logo-Dreier!':sim.last.lob&&e.dunk?'Alley-oop!':e.dunk?({tomahawk:'Tomahawk!',windmuehle:'Windmill!'}[e.dunk]||'Dunk!'):'+'+np,andOne?'And-One':TU()&&!tur.gn&&e.dunk&&np>1?'+2':ich||!sim.kontaktH?'':sim.last.pick?'Screen-Assist':'Assist',e.pts===3?'#ffd23f':'#fff'); feier(FA,e,np,sieg); if(sim.last.lob&&!sieg&&!sim.sf&&(ich||sim.passer===h)&&Math.random()<.6){ sim.brust=ich?sim.passer:e.by; next=Math.max(next,2.5); } break; }
  case 'wechsel': if(e.war) gewinn(e.why,e,1); else if(e.why!=='rebound') rufe(e.why==='steal'?'Ball weg':'Abgefangen','','#ff8a7a'); drehung(); break;
- case 'zuruf': blasen=[{p:e.p,t:e.text,l:1.9}]; Ton.ruf(); break;
- case 'raus': pop(h,'Erst raus','#ffd23f'); break; case 'draussen': if(!sim.def) Ton.klick(); break;
+ case 'zuruf': blasen=[{p:e.p,t:e.text,l:1.9}]; break;
+ case 'raus': pop(h,'Erst raus','#ffd23f'); break; case 'draussen': break;
  case 'wurfBall': ballOff=lastBall=null; if(sim.wett.art==='dreier'){ B.staenderBall(sim.wett.st,sim.wett.ball); wett.ball(mein,sim.wett.st); Ton.katsch(); } break; case 'station': Ton.step(); break;
  case 'end': { const w=e.why,D=sim.def; if(w==='wett'){ next=2; if(wett.art==='dreier'){ Ton.pfiff(); wett.ball(mein,4); } break; } if(w==='clock'||sirene()) horn(); if(art==='partie'&&!ot&&gt<SCHLUSS_REST){ if(w!=='foul') gt=0; else if(!e.ft) gt=SCHLUSS_REST; } next=w==='score'?sim.sieg?2.6:1.75:w==='ft'?.7:e.aus?.7:1.35; if(e.aus) pop({x:sim.ball.x,y:-2,z:sim.ball.z},'Aus','#fff4dc',1);
    if(w==='foul'&&e.ft&&!D&&sim.last&&!sim.last.mate){ st.w--; if(sim.last.three) st.w3--; }
