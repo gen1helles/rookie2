@@ -53,7 +53,9 @@ function schritt(K){ const L=K.liga,P=von(K); if(L.jahr<2||L.so===3) return fals
    kann: ein Wort. gross: Center. tr: Stärken als Mitspieler (sim.js, mit), spiel: passt dir gern zu. tm: Stil als Gegner */
 const TYPEN=[
  {id:'opa',tr:{drei:.17,tempo:.88},tm:stil('rain',{tempo:.94})},{id:'tina',tr:{tempo:1.13,lay:.06},tm:stil('fast')},{id:'schrank',gross:1,tr:{reb:.35,lay:.08,tempo:.93},tm:stil('bull')},{id:'krake',tr:{hand:.22,tempo:1.04},tm:stil('pick')},
- {id:'dj',tr:{mid:.15,drei:.09},tm:stil('rain',{mut:.35,drei:.04,zwei:.07})},{id:'doktor',tr:{spiel:.7,mid:.06,hand:.08},tm:stil('hooks',{ruhe:.8,rot:.15})},{id:'wand',gross:1,tr:{block:.28,reb:.2},tm:stil('wall')},{id:'kalle',tr:{lay:.17,reb:.25},tm:stil('bull',{tempo:1.05,cuts:1})}].map(t=>({...N.STRASSE[t.id],...t}));
+ {id:'dj',tr:{mid:.15,drei:.09},tm:stil('rain',{mut:.35,drei:.04,zwei:.07})},{id:'doktor',tr:{spiel:.7,mid:.06,hand:.08},tm:stil('hooks',{ruhe:.8,rot:.15})},{id:'wand',gross:1,tr:{block:.28,reb:.2},tm:stil('wall')},{id:'kalle',tr:{lay:.17,reb:.25},tm:stil('bull',{tempo:1.05,cuts:1})},
+ {id:'conny',tr:{drei:.15,hand:.05},tm:stil('rain',{tempo:1.03})},{id:'manni',gross:1,tr:{lay:.14,reb:.2,tempo:.92},tm:stil('bull',{tempo:.95})},{id:'lotte',tr:{tempo:1.1,hand:.08},tm:stil('fast',{cuts:1})},{id:'gerda',tr:{mid:.19,tempo:.9},tm:stil('hooks',{tempo:.93,zwei:.06})},
+ {id:'schatten',tr:{hand:.2,lay:.05},tm:stil('pick',{tempo:1.04})},{id:'lars',gross:1,tr:{block:.25,reb:.22},tm:stil('wall',{drei:.03})},{id:'paul',tr:{spiel:.65,tempo:1.06},tm:stil('hooks',{rot:.12})},{id:'emma',tr:{mid:.12,drei:.12},tm:stil('rain',{mut:.3,zwei:.05})}].map(t=>({...N.STRASSE[t.id],...t}));
 const KUMPEL=[{id:'sunny',tr:{}},{id:'ben',gross:1,tr:{}}].map(t=>({...N.STRASSE[t.id],...t}));
 /* Dazu kommen besondere Leute, sobald es sie gibt */
 function typ(K,id){ if(id==='kind'){ const x=Math.min(8,alter(K)-PW.kind.mit+1)*.02; return {id,name:K.kind.name,kann:alter(K)+' Jahre',look:K.kind.look,tr:{drei:x,mid:x,lay:x,tempo:1+x/4}}; } if(id==='milo') return {id,name:N.RIVALE.kurz,kann:'Alles',look:N.RIVALE.look,tr:{drei:.12,mid:.12,lay:.1,hand:.08},tm:stil('fast',{drei:.05})}; if(id==='alt'){ const e=K.erbe; return {id,name:e.name,kann:e.art,look:e.look,tr:{drei:.16,mid:.16,lay:.06,spiel:.6,tempo:.9}}; } return TYPEN.find(t=>t.id===id)||KUMPEL.find(t=>t.id===id); }
@@ -63,9 +65,11 @@ const waehlbar=K=>[...KUMPEL.map(t=>t.id),...(K.erbe?['alt']:[]),...(K.kind&&alt
 /* ---------- Turnier ---------- */
 function mitmachen(K,ja){ const L=K.liga,T=L.tu; if(T.st!=='frage') return; if(!ja){ T.st='fertig'; return; } T.st='wahl'; T.ja=1; L.en=clamp(L.en-PW.energie,0,100); }
 const kopf=weg=>{ let l; do l={skin:pick([0xf0c19a,0xe0aa7d,0xc98658,0x8a5638,0x7d4c31]),hair:pick(['band','zopf','afro','iro','dutt','glatze']),hairCol:pick([0x241a1a,0x7a3b20,0xb5532a]),shoe:pick([0xffffff,0x1cbcab,0xffd23f]),num:String(2+Math.floor(Math.random()*90))}; while(weg.includes(l.num)); weg.push(l.num); return l; };
-/* Runde 1 ist ein alter Bekannter, wenn es schon einen gibt. Danach kommen die, die man noch nicht geschlagen hat, von leicht nach schwer. */
-function nimm(K,ids){ const L=K.liga,T=L.tu,P=von(K); if(T.st!=='wahl'||ids.length!==2) return; T.wahl=P.mit=ids; P.teil++; P.regel=T.regel; const neu=TYPEN.map(t=>t.id).filter(i=>!P.typen.includes(i)), alt=misch(P.typen.filter(i=>!ids.includes(i)&&i!=='milo')), Q=[alt.length?alt.shift():neu.shift()]; while(Q.length<3) Q.push(neu.length?neu.shift():alt.shift()||'opa');
- if(P.stufe>=3&&P.teil>=3&&!P.typen.includes('milo')) Q[2]='milo'; T.geg=Q.map(id=>{ const w=[typ(K,id).look.num]; return {id,k:[kopf(w),kopf(w)]}; }); T.nr=0; T.erg=[]; T.neu=[]; T.m=T.g=0; T.st='karte'; }
+/* Wer geschlagen ist, gehört zu dir und steht nicht mehr drüben (Lukas). Gegner sind also neue Gesichter, zuerst die, gegen die man zuletzt nicht gespielt hat. Erst wenn alle geschlagen sind, kommen Bekannte, nie die gewählten Mitspieler. */
+function neueGegner(K,ids,n){ const P=von(K),war=i=>(P.zuletzt||[]).includes(i)?1:0,frei=TYPEN.map(t=>t.id).filter(i=>!ids.includes(i)),z=L=>L.sort((a,b)=>war(a)-war(b)); return [...z(frei.filter(i=>!P.typen.includes(i))),...z(misch(frei.filter(i=>P.typen.includes(i))))].slice(0,n); }
+const team3=(K,id)=>{ const w=[typ(K,id).look.num]; return {id,k:[kopf(w),kopf(w)]}; };
+function nimm(K,ids){ const L=K.liga,T=L.tu,P=von(K); if(T.st!=='wahl'||ids.length!==2) return; T.wahl=P.mit=ids; P.teil++; P.regel=T.regel; const Q=neueGegner(K,ids,3);
+ if(P.stufe>=3&&P.teil>=3&&!P.typen.includes('milo')) Q[2]='milo'; T.geg=Q.map(id=>team3(K,id)); T.nr=0; T.erg=[]; T.neu=[]; T.m=T.g=0; T.st='karte'; }
 function los(K){ const T=K.liga.tu; if(T.st!=='karte') return; Object.assign(T,{st:'spiel',m:0,g:0,side:'off',ft:0,foul:{off:0,def:0},offen:0}); }
 const gegner=K=>{ const T=K.liga.tu; return typ(K,T.geg[T.nr].id); };
 /* Trikots der Gegner: jede Runde eine andere Farbe */
@@ -82,7 +86,7 @@ function korb(K,wir,pts,dunk){ const T=K.liga.tu,n=wert(T,pts,dunk); T[wir?'m':'
 const vorbei=T=>T.m>=PW.ziel||T.g>=PW.ziel;
 /* Nach einem Angriff: o = sim.over, side = wer zuletzt angegriffen hat (off = wir), foul = Teamfouls (das 4. gibt einen Freiwurf). Ein Freiwurf, nach einem Foul beim Wurf von draußen zwei. */
 function weiter(K,o,side,foul,bonus){ const T=K.liga.tu,reach=o.why==='foul'&&!o.ft; T.offen=0; T.foul={...foul}; T.ft=o.ft?(o.ft>2?2:1):reach&&foul[side]>=bonus?1:0; T.side=T.ft||reach||o.why==='score'&&T.regel==='bleibt'?side:side==='off'?'def':'off'; if(vorbei(T)) ende(K); }
-function ende(K){ const T=K.liga.tu,P=von(K),sieg=T.m>=PW.ziel; T.erg.push([T.m,T.g]); T.st='ergebnis'; T.ft=T.offen=0; T.gew=sieg?1:0; const id=T.geg[T.nr].id; if(sieg&&!P.typen.includes(id)){ P.typen.push(id); T.neu.push(id); T.frisch=id; } else T.frisch='';
+function ende(K){ const T=K.liga.tu,P=von(K),sieg=T.m>=PW.ziel; T.erg.push([T.m,T.g]); T.st='ergebnis'; T.ft=T.offen=0; T.gew=sieg?1:0; const id=T.geg[T.nr].id; P.zuletzt=T.geg.slice(0,T.nr+1).map(q=>q.id); if(sieg&&!P.typen.includes(id)){ P.typen.push(id); T.neu.push(id); T.frisch=id; } else T.frisch='';
  if(sieg&&T.nr===2){ T.sieg=1; P.siege++; K.image=clamp(K.image+PW.image,0,100); A.moment(K,'platz','Turniersieg auf dem Freiplatz',P.siege); legendeNeu(K); } if(id==='milo'){ T.milo=1; K.milo=clamp(K.milo+4,-50,50); } }
 function naechstes(K){ const T=K.liga.tu; if(T.st!=='ergebnis') return; if(T.gew&&T.nr<2){ T.nr++; T.st='karte'; } else T.st='fertig'; }
 
@@ -97,7 +101,9 @@ const steht=K=>K.ende&&K.ende.stufe>1?denkmal(erinnerung(K)):K.erbe?denkmal(K.er
 /* Alles, was man vom Platz sieht (hof.js) */
 const bild=K=>{ const P=von(K),T=K.liga&&K.liga.tu,n=naechste(K); return {stufe:P.stufe,bau:n&&topf(K)&&!K.ende?Math.max(1,Math.floor(4*topf(K)/n[1])):0,boden:P.stufe>=2?{nr:String(K.spieler.num),...P.boden}:null,name:P.name,kette:kette(K),denkmal:steht(K),kind:K.kind&&K.liga&&!K.ende?{look:K.kind.look,alter:alter(K)}:null,gast:P.stufe>=4&&T&&T.gast||[]}; };
 
-const lade=K=>{ von(K); if(K.liga&&K.liga.so==null) K.liga.so=K.liga.los?3:0; };
+/* Laufendes Turnier von vor 1.0.4: Wer schon zu dir gehört, wird in den Runden ausgetauscht, die noch nicht begonnen haben */
+function tausche(K){ const T=K.liga&&K.liga.tu,P=von(K); if(!T||!T.geg||!['karte','spiel','ergebnis'].includes(T.st)) return; for(let i=T.st==='karte'?T.nr:T.nr+1;i<3;i++) if(P.typen.includes(T.geg[i].id)||T.wahl.includes(T.geg[i].id)){ const n=neueGegner(K,[...T.wahl,...T.geg.map(q=>q.id)],1)[0]; if(n&&!P.typen.includes(n)) T.geg[i]=team3(K,n); } }
+const lade=K=>{ von(K); if(K.liga&&K.liga.so==null) K.liga.so=K.liga.los?3:0; tausche(K); };
 X.platz={trainer:K=>A.team(K.liga.team).coach,PW,REGELN,RUNDE,TYPEN,regel,von,naechste,topf,fehlt,oeffnet,eroeffne,zahle,gebaut,angesehen,kette,legende,alter,kind,inNba,nah,kindNba,stark,schritt,typ,waehlbar,mitmachen,nimm,los,gegner,farben,koepfe,params,wert,live,korb,vorbei,weiter,naechstes,kindSpieler,erbe,steht,bild,lade};
 if(node){ module.exports=X; require('./story_platz.js'); }
 })(typeof window!=='undefined'?window:globalThis);

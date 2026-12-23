@@ -1,8 +1,8 @@
-# Teilen-Karte und große Momente: python3 dev/test_momente.py Ordner [karte|draft|sieg|titel|hof|ton]. Bilder je Moment und je Karrierestand, prüft Überspringen, Zurück-Geste, Neustart, einmaliges Erscheinen, Teilen und Speichern.
+# Teilen-Karte und große Momente: python3 dev/test_momente.py Ordner [karte|meister|draft|sieg|titel|hof|ton]. Bilder je Moment und je Karrierestand, prüft Überspringen, Zurück-Geste, Neustart, einmaliges Erscheinen, Teilen und Speichern.
 import os,sys,json,subprocess,io,base64,struct; sys.path.insert(0,os.path.dirname(os.path.abspath(__file__)))
 from seite import *
 from PIL import Image
-OUT=sys.argv[1]; T=sys.argv[2:] or ['karte','draft','sieg','titel','hof']; os.makedirs(OUT,exist_ok=True); BR=int(os.environ.get('BREITE','390')); HO=int(os.environ.get('HOEHE','800'))
+OUT=sys.argv[1]; T=sys.argv[2:] or ['karte','meister','draft','sieg','titel','hof']; os.makedirs(OUT,exist_ok=True); BR=int(os.environ.get('BREITE','390')); HO=int(os.environ.get('HOEHE','800'))
 def stand(was,art,jahre,wo): return json.loads(subprocess.run(['node',os.path.join(ROOT,'dev/nba_test.js'),'1',art,jahre,wo,'schnell'],env={**os.environ,'STAND':was,'ALTER':'36','ZEIT':'60'},stdout=subprocess.PIPE,stderr=subprocess.DEVNULL,text=True).stdout)
 MERK=os.environ.get('ZUSTAND')
 if MERK and os.path.exists(MERK): ST=json.load(open(MERK))
@@ -32,6 +32,14 @@ with sync_playwright() as p:
             lade(K); ev('AUFTRITT.weg()'); bilder(3); foto('ecke_'+n); assert pg.is_visible('#eTeil')==bool(pg.query_selector('.dreier,#kSp') and not pg.query_selector('#kTeil')),n
             if pg.is_visible('#eTeil'): h=pg.inner_text('#kar'); q=pg.locator('#eTeil').bounding_box(),pg.locator('#eHeim').bounding_box(); assert q[0]['y']==q[1]['y'] and q[0]['height']==q[1]['height']; pg.click('#eTeil'); pg.wait_for_selector('#kBild:not([hidden])'); assert not pg.is_visible('#eTeil'); pg.click('#kW'); assert pg.inner_text('#kar')==h and pg.is_visible('#eTeil'),n
         lade(ST['nba:mitte']); pg.click('[data-s=stat]'); foto('stats'); pg.click('#kTeil'); pg.wait_for_selector('#kBild:not([hidden])'); pg.click('#kW'); assert pg.query_selector('#kM'); lade(college(5)); pg.click('#kSp'); foto('college_spieler'); pg.click('#kTeil'); pg.wait_for_selector('#kBild:not([hidden])'); pg.click('#kW'); assert pg.query_selector('.felder')
+    if 'meister' in T: # Meister-Karte: gleich nach dem Finale, im Rückblick, später in der Chronik, auch mit einem Titel aus der Zeit vor 1.0.4
+        def karte(n,j): D=ev("j=>KARRIERE.karte.meister(KAR.K,j)",j); print(n,json.dumps(D,ensure_ascii=False)); d=ev("j=>KARTE.male(KAR.K,j).toDataURL('image/jpeg',.9)",j); open(OUT+'/meister_'+n+'.jpg','wb').write(base64.b64decode(d.split(',')[1])); return D
+        def auf(knopf,n): pg.click(knopf); pg.wait_for_selector('#kBild:not([hidden])'); assert pg.inner_text('#kar h2')=='Meister-Karte'; worte(pg,'meister'); foto('meister_'+n); pg.click('#kW')
+        lade(ST['serie:titel']); ev('AUFTRITT.weg()'); j=ev('KAR.K.liga.jahr'); neu(); pg.mouse.click(200,300) if not ev(ZEIG) else None; pg.wait_for_selector('#kTeil'); a=karte('frisch',j); assert 'Meister' in json.dumps(ev('KARRIERE.karte.erfolge(KAR.K)')),'Titel fehlt auf der normalen Karte'; auf('#kTeil','serie'); assert pg.inner_text('#kar h2')=='Meister!'
+        ev('()=>{ KARRIERE.nba.serieFertig(KAR.K); KARH.sichern(); }'); b2=karte('danach',j); assert {**a,'fmvp':0}=={**b2,'fmvp':0},'Karte ändert sich mit Weiter'; assert len(a['weg'])==4 and a['best'] and a['weg'][3]['s']==3
+        lade(ST['rueckblick:meister']); auf('#kTeil','rueckblick'); K=json.loads(json.dumps(ST['rueckblick:meister'])); ZUR="()=>NBAUI.seiteChronik(KAR.K,'jahre',KARH.weiter)"; ev(ZUR); foto('meister_chronik'); breit(pg,'chronik'); auf('[data-m]','aus_chronik'); assert pg.query_selector('[data-m]')
+        S=[s for s in K['chronik']['saisons'] if s['titel']][-1]; S['po'].pop('weg',0); S['po'].pop('best',0); lade(K); D=karte('nachgetragen',S['j']); assert D['weg'][3]['s']==3 and D['best'],'Titel dieser Saison wird nicht nachgetragen'
+        ev("j=>{ const e=KAR.K.chronik.saisons.find(s=>s.j===j); delete e.po.weg; delete e.po.best; }",S['j']); D=karte('alt',S['j']); assert len(D['weg'])==4 and D['weg'][3]['s'] is None and D['weg'][0]['s']==2 and not D['best']
     def ablauf(n,zeiten):
         t=0
         for z in zeiten: pg.wait_for_timeout(int(z*1000)-t); t=int(z*1000); bilder(2); foto('%s_%02d'%(n,z*10))

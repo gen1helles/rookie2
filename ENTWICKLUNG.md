@@ -4,11 +4,12 @@ Online: https://gen1helles.github.io/rookie2/ (jeder Merge in `main` erscheint d
 
 **Wie etwas gebaut ist, steht je Bereich in `TECHNIK.md`.** Nicht am Stück lesen: `grep -n "^##" TECHNIK.md`, dann nur den passenden Abschnitt. Neue Technik dort eintragen, hier nur Stand, Regeln und Offenes.
 
-## Stand: Version 1.0.3 (23.12.2026), „Mehr Spannung“
+## Stand: Version 1.0.4 (23.12.2026), „Meister-Karte“
 - **Freies Spiel** auf dem Freiplatz (3 gegen 3) und in der Halle (5 gegen 5), Übungen, sechs Gegnerteams, vier Stufen.
 - **Karriere:** College, Draft, NBA mit Playoffs, Pokal, Trades, Verträgen, Geld, Beziehungen, Auszeichnungen, Karriereende und nächster Generation. Drei Spielstände.
 - **Neu in 1.0.2:** Jubel ohne Tröte (sie steckte in der Aufnahme, bei etwa jedem zweiten Korb), Jubel und „Ohh“ steigen nicht mehr wie eine Sirene an. Teilen-Zeichen oben links zwischen den Spielen (NBA und College).
 - **Neu in 1.0.3 (nur NBA):** Gegnerischer Star gefährlicher, mit eigener Form (glüht, kühlt ab, wenn Lukas ihn stoppt). Riskante Pässe zum Abfangen. Auszeit des Gegners nach einem Lauf, eigene Form -1. Eigene Punkte im Zeitraffer -15 %. Blitzszenen zeigen Fehlwürfe, Blocks und Ballverluste nach echter Quote. Bedrängte „gut“-Würfe fallen öfter, Trefferquote gleich. Testdaten bleiben über alle Versionen.
+- **Neu in 1.0.4:** Eigene Meister-Karte zum Teilen (Team mit Pokal, Playoff-Schnitt, bestes Spiel, Weg zum Titel), auch für frühere Titel unter Chronik, Saisons. „Meister“ fehlte auf der normalen Karte, solange man nicht „Weiter“ getippt hatte. Vertragsangebote nennen die Teamstärke beim Wort (neue Saison, mit Lukas und dem letzten Ergebnis, der Meister ist mindestens „Stark“; die Spiele werden davon nicht schwerer). Vereinsziel nach einem Titel ist „Titel verteidigen“, auch in laufenden Saisons; verpasst kostet es ab dem Conference-Finale fast nichts und zeigen mit einem Pfeil, dass man sie antippen kann (rechts = neue Seite, unten = klappt auf). Im Sommerturnier spielen Geschlagene mit dir und nicht mehr gegen dich, dafür gibt es neue Gegner. Beim Verhandeln stehen Angebot (mit Anfangswert) und Risiko-Text immer da, von Lukas so gewollt, auch über 20 Wörter.
 - `FORMAT` ist 4, Stände seit 0.8 laufen weiter.
 - Reihenfolge der Versionen: 0.7 College, 0.8 NBA, 0.9 Beziehungen und Geld, 0.10 Karriere komplett, 0.11 Spielgefühl, 0.12 Aktionen und Spielzüge, 0.13 Look, 0.14 nichts geht verloren, 0.15 Einstieg, 0.16 Teilen-Karte, große Momente, Blitzszenen. Einzelheiten in den Pull Requests.
 
@@ -23,7 +24,7 @@ Online: https://gen1helles.github.io/rookie2/ (jeder Merge in `main` erscheint d
 - Wenig Pop-ups, aber Hinweise zu Wichtigem, das man sonst nicht findet (Karriereziel, Freiplatz). Nicht überladen, manches soll man selbst entdecken. Dunks so häufig lassen. Kein Zurück in der Karriere. Team- und Starnamen leicht ironisch abgewandelt, statt Logos nur Farben.
 - Er will Überraschungen, auch beim Mitentwickeln: nie ankündigen, auch nicht in Versionshinweisen.
 - Passen nur als Wischen vom Wurf-Knopf erklären. Im Tutorial keine Zeitlupe. Horn nur bei Shot Clock und Spielende, nirgends sonst Tröten oder Sirenen, auch nicht im Publikum. Kein Quietschen auf Parkett. Vibration so dezent lassen.
-- Kein Hinweis auf Titelverteidiger, Favoriten oder das Team, das ihn hinausgeworfen hat. Teamstärke über Jahre bleibt.
+- Kein Hinweis auf Titelverteidiger (Ausnahme: das eigene Vereinsziel), Favoriten oder das Team, das ihn hinausgeworfen hat. Teamstärke über Jahre bleibt.
 - Star nach 2 bis 3 guten Saisons, 2 bis 3 MVP-Titel in sehr guten Karrieren, Hall of Fame erreichbar.
 
 ## Texte und Bildschirme (Auftrag Lukas, gilt vor allen anderen Aufträgen)
@@ -50,6 +51,7 @@ Online: https://gen1helles.github.io/rookie2/ (jeder Merge in `main` erscheint d
 **Fragen, sobald Lukas getestet hat:** Sind die Spiele jetzt spannend oder zu schwer (Ziel als Star 12 bis 14 Siege von 20)? Sieht er riskante Pässe rechtzeitig? Fühlt sich der glühende Star gefährlich an? Ist das erste Spiel bis 11 zu lang? Erkennt er in den drei Blitzszenen, was passiert? Sind die großen Momente lang genug? Lohnt sich Passen?
 
 **Annahmen, die Lukas ändern kann:**
+- 1.0.4: Bei der Teamstärke zählt Lukas zur Hälfte, sonst wäre für einen Star jedes Team Titelkandidat. Die Meister-Karte ersetzt im Rückblick der Meistersaison die normale; bei Titeln von vor 1.0.4 fehlen Finalergebnis und bestes Spiel.
 - 1.0.3: Spannung nur in der NBA, College und Freiplatz unverändert; Lukas deckt den Star selbst, wenn der auf dem Flügel spielt (nicht in Alltagsspielen der ersten Saison); höchstens zwei Auszeiten je Spiel und nur, wenn er heiß ist.
 - 1.0.1: Pokal, Trades, Sponsoren, Moves-Freischaltung und Abschied bekommen keinen Hinweis, weil ihr Bildschirm genügt oder man sie selbst entdecken soll; bestehende Stände sehen nur Hinweise zu Dingen, die sie noch nicht genutzt haben.
 - 1.0: „Unsterblich“ ab 400 Punkten; Dunks von Mitspielern und Gegnern unverändert; Grafik wird nur bei Rucklern einfacher.

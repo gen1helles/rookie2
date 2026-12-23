@@ -33,7 +33,8 @@ const need=(rolle,r)=>LW.rolle[rolle][0]+(r-LW.teams[0])*LW.rolleTeam;
 const rolleBei=(K,r)=>{ const g=X.gesamt(K.werte); return g>=need('Star',r)?'Star':g>=need('Starter',r)?'Starter':'Bank'; };
 function markt(K,rolle,f=1){ const g=X.gesamt(K.werte),B=GW.gehalt, b=rolle==='Star'?lerp(B.Star,B.Superstar,clamp((g-GW.superstar[0])/(GW.superstar[1]-GW.superstar[0]),0,1)):B[rolle]; return clamp(rund(b*f*(1+form(K)*GW.form+(K.image-50)*GW.image)),GW.mindest,GW.max); }
 const rang=(r,id,plus=0)=>1+A.IDS.filter(i=>i!==id&&r[i]>r[id]+plus).length, klasse=n=>n<=6?'Titelkandidat':n<=13?'Stark':n<=21?'Mittelfeld':'Schwach';
-const staerke=(K,o)=>{ const n=rang(K.sommer.r,o.t,o.mit?GW.mit[1]:0); return {n,text:klasse(n)}; };
+/* Teamstärke eines Angebots: mit dir in dieser Rolle, die letzte Saison zählt mit (Wunsch von Lukas). Nur Anzeige. */
+const staerke=(K,o)=>{ const p=A.stand(K,K.sommer.r,o.t,o.rolle,A.IDS,o.mit?GW.mit[1]:0),n=A.istMeister(K,o.t)?Math.min(p,13):p; return {n,text:klasse(n)}; };
 const maxJ=K=>Math.min(K.liga.alter+1>=GW.alt[0]?GW.alt[1]:4,X.ruhm.RW.ende.max-K.liga.alter); // mit 40 ist Schluss
 const dauer=(K,art)=>Math.min(maxJ(K),pick(GW.jahre[art]));
 
@@ -60,7 +61,7 @@ function wuensche(K,o){ const S=K.sommer,R=[]; if(o.zu) return R; if(S.fragen>0)
  if(S.bluff) R.push(['bluff','Bluffen','„Ich habe ein besseres Angebot.“ Klappt es: '+dollar(hoeher(o,GW.bluff.mehr))]); return R; }
 const hoeher=(o,f)=>Math.min(GW.max,Math.max(o.gehalt+500,rund(o.gehalt*f))), jahreT=n=>n+(n===1?' Jahr':' Jahre'), dollar=t=>X.um.dollar(t);
 /* Forderung stellen. Gibt {ok,text} zurück. Geht es schief, sinkt das Gehalt oder das Angebot ist weg. */
-function fordere(K,o,art){ const S=K.sommer,bl=art==='bluff',z=risiko(K,o,art); if(o.zu||(bl?!S.bluff:S.fragen<1)) return null; if(bl) S.bluff=0; else { S.fragen--; o.fragen++; } const nm=A.team(o.t).name;
+function fordere(K,o,art){ const S=K.sommer,bl=art==='bluff',z=risiko(K,o,art); if(o.zu||(bl?!S.bluff:S.fragen<1)) return null; o.erst=o.erst||{gehalt:o.gehalt,jahre:o.jahre,rolle:o.rolle}; if(bl) S.bluff=0; else { S.fragen--; o.fragen++; } const nm=A.team(o.t).name;
  if(Math.random()>=z.p){ if(art==='gehalt') o.gehalt=hoeher(o,GW.mehr); else if(bl) o.gehalt=hoeher(o,GW.bluff.mehr); else if(art==='laenger') o.jahre++; else if(art==='kuerzer') o.jahre--; else if(art==='rolle'){ o.rolle=ORD[ORD.indexOf(o.rolle)+1]; o.huerde=0; } else { o.mit=1; o.gehalt=rund(o.gehalt*GW.mit[0]); }
   return S.echo={ok:1,t:o.t,text:bl?'Sie glauben dir und legen etwas drauf.':'Sie sind einverstanden.'}; }
  if(Math.random()<(bl?GW.bluff.weg:z.stufe===2?GW.weg:0)){ S.angebote=S.angebote.filter(q=>q!==o); if(!S.angebote.length) S.angebote=[mindest(K)]; return S.echo={ok:0,weg:1,t:o.t,text:(bl?'Der Bluff fliegt auf. ':'Das war zu viel. ')+'Die '+nm+' sind raus.'}; }
@@ -109,10 +110,12 @@ const kosten=q=>Object.keys(q.stab).reduce((s,k)=>s+stabPreis(q,k),0)+q.ang.redu
 /* q.platz: Einzahlung in die nächste Ausbaustufe des Freiplatzes (platz.js). Auswahl ändern: f bekommt eine Kopie. Geht es nicht (Geld, dieselbe Sache doppelt), bleibt alles, wie es war. */
 const probe=(K,f)=>{ const q=JSON.parse(JSON.stringify(K.kasse)); f(q); return kosten(q)>K.geld||q.ang.some(a=>a.sache&&q.kauf.some(z=>z[1]===a.sache[1]))||(q.platz||0)>X.platz.fehlt(K)?null:q; };
 function waehle(K,f){ const q=probe(K,f); if(q) K.kasse=q; return !!q; }
+/* „Image +1, Image +1“ wird „Image +2“ */
+function zusammen(F){ const M=new Map(); for(const t of F){ const q=/^(.+) ([+−-])(\d+)$/.exec(t); if(!q){ M.set(t,null); continue; } M.set(q[1],(M.get(q[1])||0)+(q[2]==='+'?1:-1)*q[3]); } return [...M].filter(([,v])=>v!==0).map(([k,v])=>v==null?k:k+' '+(v<0?'−':'+')+Math.abs(v)); }
 function kasseFertig(K){ const q=K.kasse,L=K.liga,B=K.besitz,F=[]; if(!q||frei(K)<0) return; K.geld-=kosten(q); K.stab=q.stab; { const b=q.saison&&!q.frisch?q.bez:q.stab; L.stabZ=Object.fromEntries(Object.keys(b).map(k=>[k,Math.max(b[k],q.stab[k])])); } if(!q.stab.trainer) L.fokus2=null; const plus=(k,d,n)=>{ const a=K[k]; K[k]=clamp(a+d,0,100); if(K[k]!==a) F.push(n+(K[k]>a?' +':' −')+Math.abs(K[k]-a)); };
  if(q.essen) plus('team',GW.essen,'Team'); if(q.rookie){ let t=talentVon(K,L.team,0); if(!t&&q.kand) K.talente.push(t=q.kand); if(t) t.bez=1; }
  for(const [art,id] of [...q.extra.map(i=>['extra',i]),...q.kauf,...q.ang.filter(a=>a.sache).map(a=>a.sache)]){ const s=sache(art,id); B[art].push(id); if(K.sparziel&&K.sparziel[1]===id) K.sparziel=null; if(art!=='extra') B.an[art]=id; if(s[6]) plus('team',s[6],'Team'); if(!B.war.includes(id)){ B.war.push(id); if(s[3]) plus('image',s[3],'Image'); if(s[4]) plus('coach',s[4],'Coach'); if(art==='wohnen') A.moment(K,'besitz','Umzug: '+s[1]); else if(art==='extra'&&!nebenbei(id)) A.moment(K,'besitz','Gekauft: '+s[1]); if(id==='hund'){ K.szenen.push('x_hund'); K.gesehen.x_hund=L.jahr; } } }
- for(const id of q.klein){ B.klein.push(id); trage(K,id); } for(const a of q.ang) X.an.wirke(K,a,plus,F); if(q.platz) X.platz.zahle(K,q.platz,1); K.kasse=null; if(q.saison){ L.wirkt=F; K.phase=q.zu||'block'; if(K.phase!=='block'&&K.szenen.length) A.weiter(K); } else if(F.length) (L.notiz=L.notiz||[]).push('Dein Geld wirkt: '+F.join(', ')+'.'); }
+ for(const id of q.klein){ B.klein.push(id); trage(K,id); } for(const a of q.ang) X.an.wirke(K,a,plus,F); if(q.platz) X.platz.zahle(K,q.platz,1); K.kasse=null; F.splice(0,F.length,...zusammen(F)); if(q.saison){ L.wirkt=F; K.phase=q.zu||'block'; if(K.phase!=='block'&&K.szenen.length) A.weiter(K); } else if(F.length) (L.notiz=L.notiz||[]).push('Dein Geld wirkt: '+F.join(', ')+'.'); }
 /* Schuhe und Ärmel anziehen. Kennung 'schuh0' und 'arm0' sind die Sachen vom Anfang, 'arm1' ist ohne Ärmel. */
 function trage(K,id){ const B=K.besitz,s=klein(id); if(id==='sig'||id==='schuh0'||s&&s[1]==='schuh') delete K.spieler.sohle; if(id==='sig'){ if(K.schuh){ B.an.schuh=id; K.spieler.shoe=K.schuh.farbe; K.spieler.sohle=K.schuh.sohle; } } else if(id==='schuh0'){ B.an.schuh=id; K.spieler.shoe=B.shoe0; } else if(id==='arm0'||id==='arm1'){ B.an.arm=id; if(id==='arm1') K.spieler.sleeve=0; else delete K.spieler.sleeve; } else if(B.karton.includes(id)){ const k=N.KARTON.find(q=>q[0]===id); B.an.schuh=id; K.spieler.shoe=k[3]??B.shoe0; K.spieler.sohle=k[4]; } else if(s&&B.klein.includes(id)){ B.an[s[1]]=id; K.spieler[s[1]==='schuh'?'shoe':'sleeve']=s[4]; } }
 function nutze(K,art,id){ if(art!=='extra'&&hat(K,art,id)) K.besitz.an[art]=id; }

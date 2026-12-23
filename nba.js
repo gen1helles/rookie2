@@ -26,7 +26,8 @@ const LW={
  erwartet:{Bank:[.2,54],Starter:[.38,58],Star:[.6,72]}, erwartetWert:.014, stufe:2.4, schnitt:[5,6,7.5], // Was von dir bei diesem Gesamtwert erwartet wird (0 = ordentliches Spiel), je Punkt mehr wird mehr verlangt; Punkte auf der Skala 1 bis 10; Saisonschnitt schwach / Erwartung erfüllt / überragend
  gipfel:[87,89], hoch:[90,3],                                           // Zwischen diesen Gesamtwerten läuft das Wachstum aus; höchstens 3 Werte über 90
  teamCoach:2, milo:.2, star:[.03,.02],  // Wirkung von „Team“; so viel stärker als ihr Team sind Milo und Stars (Grundwert, je Klasse)
- ziel:{ok:12,nein:-12}, anp:[0,.5,.8,1], studiert:.5,                     // Vereinsziel; Anpassung in den Playoffs nach Stufe; Gegner studieren
+ ruf:{ich:.5,meister:4,finale:2,sieg:.25},                        // letzte Saison zählt bei Anzeige und Vereinsziel: Titel, Finale, je Sieg über der Hälfte
+ ziel:{ok:12,nein:-12,titel:[-12,-6,-6,-3,0]}, anp:[0,.5,.8,1], studiert:.5,                     // Vereinsziel (titel: Titel nicht verteidigt, je erreichter Runde); Anpassung in den Playoffs nach Stufe; Gegner studieren
  siege:[2,2,2,3],
  gejagt:{lvl:.03,r:2.5,max:5}};                                          // Wer schon Titel hat, wird in den Playoffs gejagt: so viel stärker spielen dort alle je Titel, höchstens so oft
 const RUNDEN=['Erste Runde','Conference-Halbfinale','Conference-Finale','Finale'], CONF={O:'Eastern Conference',W:'Western Conference'}, AKT={nah:'Zug zum Korb',mid:'Midrange',drei:'Dreier',pass:'Pässe'};
@@ -97,7 +98,13 @@ function rollencheck(K,sommer){ const L=K.liga,g=X.gesamt(K.werte),i=ORDNUNG.ind
 
 /* ---------- Vereinsziel ---------- */
 const phi=x=>1/(1+Math.exp(-1.7*x));
-function neuesZiel(K){ const L=K.liga,c=team(L.team).conf,ich=L.r[L.team]+beitrag(K), e=L.plan.reduce((s,p)=>s+phi((ich-L.r[p.g])*LW.abstand/LW.zufall),0), rang=IDS.filter(i=>team(i).conf===c).sort((a,b)=>L.r[b]-L.r[a]).indexOf(L.team)+1, W=[{art:'siege',n:clamp(Math.round(e+.8),4,16)}], g=X.gesamt(K.werte), hoch=ORDNUNG[ORDNUNG.indexOf(L.rolle)+1];
+/* Wie stark ein Team dasteht, nur für Anzeige und Vereinsziel (die Spiele rechnen weiter mit r): Stärke, letzte Saison und mit rolle auch du selbst, zur Hälfte, sonst wäre für einen Star jedes Team Titelkandidat. Platz unter ids, der Meister ist mindestens „Stark“. */
+const ruf=(K,t)=>{ const S=chronik(K).saisons,e=S[S.length-1]; return !e?0:(e.liga.meister===t?LW.ruf.meister:e.liga.finale.includes(t)?LW.ruf.finale:0)+(e.team===t?(e.s-LW.spiele/2)*LW.ruf.sieg:0); };
+const istMeister=(K,t)=>{ const S=chronik(K).saisons,e=S[S.length-1]; return !!e&&e.liga.meister===t; };
+function stand(K,r,t,rolle,ids=IDS,plus=0){ const ich=r[t]+ruf(K,t)+(rolle?beitrag(K,rolle)*LW.ruf.ich:0)+plus; return 1+ids.filter(i=>i!==t&&r[i]+ruf(K,i)>ich).length; }
+/* Der Meister will den Titel wieder (Lukas). Verpasst kostet je nach Runde wenig oder nichts, sonst wäre jeder Meister im Jahr danach im Nachteil. */
+const verteidigen=()=>({art:'po',n:5,tv:1,text:'Titel verteidigen'}), verfehlt=L=>L.ziel.tv?LW.ziel.titel[L.po.dabei?L.po.erreicht:0]:LW.ziel.nein;
+function neuesZiel(K){ const L=K.liga; if(istMeister(K,L.team)) return verteidigen(); const c=team(L.team).conf,ich=L.r[L.team]+beitrag(K), e=L.plan.reduce((s,p)=>s+phi((ich-L.r[p.g])*LW.abstand/LW.zufall),0), rang=stand(K,L.r,L.team,'',IDS.filter(i=>team(i).conf===c)), W=[{art:'siege',n:clamp(Math.round(e+.8),4,16)}], g=X.gesamt(K.werte), hoch=ORDNUNG[ORDNUNG.indexOf(L.rolle)+1];
  if(hoch&&braucht(L,hoch)-g<4) W.push({art:'rolle',n:hoch}); if(rang>=5&&rang<=9) W.push({art:'po',n:1}); if(rang>=3&&rang<=5) W.push({art:'po',n:2}); if(rang<=2) W.push({art:'po',n:3}); if(rang===1&&L.r[L.team]>58) W.push({art:'po',n:5});
  const z=pick(W); z.text=z.art==='siege'?z.n+' Siege holen':z.art==='rolle'?(z.n==='Star'?'Zum Star des Teams werden':'Starter werden'):['','Playoffs erreichen','Zweite Playoff-Runde erreichen','Conference-Finale erreichen','Finale erreichen','Meister werden'][z.n]; return z; }
 /* 1 geschafft, 0 offen, -1 verpasst */
@@ -250,18 +257,22 @@ const anpassung=K=>{ const P=K.liga.po; if(!P||!P.anp) return null; return {art:
 /* Nach der Serie weiter: nächste Runde, Titel oder Saisonende */
 function serieFertig(K){ const L=K.liga,P=L.po,sieg=P.vorbei==='sieg'; P.vorbei=''; if(sieg&&P.runde<4){ rundeZu(L); energie(L,LW.energie.poRunde); P.erreicht=P.runde; meineSerie(K); K.szenen=STORY.szenen(K,'serie'); return weiter(K); } if(!sieg) P.raus=P.runde; while(!P.meister) rundeZu(L); fertig(K); weiter(K); }
 
+/* Für die Meister-Karte: der Weg durch die Playoffs [[Gegner, Siege, Niederlagen], ...] und das beste eigene Spiel darin [Punkte, Gegner]. Geht auch schon vor serieFertig, dann kommt das Finale aus P.ich. */
+function poWeg(L){ const P=L.po,W=(P.alt||[]).map(R=>R.find(q=>q[0]===L.team||q[1]===L.team)).filter(Boolean).map(([a,b,x,y])=>a===L.team?[b,x,y]:[a,y,x]); if(W.length<4&&P.vorbei==='sieg') W.push([P.ich.g,P.ich.s,P.ich.n]); return W; }
+const poBest=L=>L.spiele.filter(q=>q[10]>0).reduce((m,q)=>!m||q[5]>m[0]?[q[5],q[0]]:m,null);
+
 /* ---------- Saisonende ---------- */
-function fertig(K){ const L=K.liga,P=L.po,C=chronik(K),st=L.st[L.team],z=zielStand(K,1),T=X.lg.rangliste(K),c0=K.coach; L.fertig=1; K.coach=clamp(K.coach+(z>0?LW.ziel.ok:LW.ziel.nein),0,100); if(z>0) moment(K,'ziel','Vereinsziel erreicht: '+L.ziel.text);
+function fertig(K){ const L=K.liga,P=L.po,C=chronik(K),st=L.st[L.team],z=zielStand(K,1),T=X.lg.rangliste(K),c0=K.coach; L.fertig=1; K.coach=clamp(K.coach+(z>0?LW.ziel.ok:verfehlt(L)),0,100); if(z>0) moment(K,'ziel','Vereinsziel erreicht: '+L.ziel.text);
  const e={j:L.jahr,alter:L.alter,team:L.team,...(L.von?{von:L.von}:{}),rolle:L.rolle,rolle0:L.rolle0,s:st[0],n:st[1],platz:L.platz,sum:L.sum,po:P.dabei?{runde:P.raus||4,sum:L.posum,fin:L.fin}:null,titel:P.meister===L.team?1:0,finale:P.finale.includes(L.team)?1:0,ziel:{text:L.ziel.text,ok:z>0?1:0},aus:L.aus,gehalt:K.vertrag.gehalt,ges:X.gesamt(K.werte),plus:gewachsen(K),form:leistung(L),werte:{...K.werte},rang:T.findIndex(q=>q.ich)+1,
   milo:{team:L.milo.team,g:L.milo.g,pkt:L.milo.pkt,s:L.st[L.milo.team][0]},liga:{meister:P.meister,finale:P.finale,scorer:T.slice(0,5).map(q=>[q.name,q.team,Math.round(q.s*10)/10,q.ich?1:0]),beste:IDS.map(i=>[i,L.st[i][0]]).sort((a,b)=>b[1]-a[1]).slice(0,4)}};
- C.saisons.push(e); const warum=X.um.saisonende(K,e); X.ruhm.finale(K); e.ehren=L.ehren||{}; e.mvp=X.ruhm.mvpPlatz(K); e.bez={coach:K.coach,team:K.team,image:K.image,milo:K.milo}; e.spons=X.um.abrechnung(K); L.ende={coach:[c0,K.coach],ziel:z,warum}; K.szenen=STORY.szenen(K,'ende'); }
+ if(e.titel) Object.assign(e.po,{weg:poWeg(L),best:poBest(L)}); C.saisons.push(e); const warum=X.um.saisonende(K,e); X.ruhm.finale(K); e.ehren=L.ehren||{}; e.mvp=X.ruhm.mvpPlatz(K); e.bez={coach:K.coach,team:K.team,image:K.image,milo:K.milo}; e.spons=X.um.abrechnung(K); L.ende={coach:[c0,K.coach],ziel:z,warum}; K.szenen=STORY.szenen(K,'ende'); }
 /* Formate der Liga aus älteren Versionen hier nachziehen. Neue Felder immer mit Vorgabe, damit Stände aus 0.8 in 0.9 und 0.10 weiterlaufen. */
-function lade(K){ const alt=K.schub==null; K.gesehen=K.gesehen||{}; chronik(K); if(!K.liga.fokus) K.liga.fokus=K.training||'drei'; X.um.lade(K); X.gd.lade(K); X.platz.lade(K); schub(K); X.lg.lade(K); X.ruhm.lade(K); X.sh.lade(K); X.bl.lade(K); X.er.lade(K); if(alt&&K.liga.los&&K.liga.nr&&!K.liga.fertig&&!K.sommer) K.neustart=1; }
+function lade(K){ const alt=K.schub==null; K.gesehen=K.gesehen||{}; chronik(K); if(!K.liga.fokus) K.liga.fokus=K.training||'drei'; X.um.lade(K); X.gd.lade(K); X.platz.lade(K); schub(K); X.lg.lade(K); X.ruhm.lade(K); X.sh.lade(K); X.bl.lade(K); X.er.lade(K); { const L=K.liga; if(L.ziel&&!L.fertig&&!L.von&&!L.ziel.tv&&istMeister(K,L.team)) L.ziel=verteidigen(); const e=L.fertig&&L.po&&L.po.alt&&K.chronik.saisons.find(s=>s.j===L.jahr); if(e&&e.titel&&e.po&&!e.po.weg) Object.assign(e.po,{weg:poWeg(L),best:poBest(L)}); } if(alt&&K.liga.los&&K.liga.nr&&!K.liga.fertig&&!K.sommer) K.neustart=1; }
 
 /* Rückblick und Vitrine sind zwei Bildschirme, ehrung zeigt eine Auszeichnung nach der anderen */
 function rueck(K){ const L=K.liga,C=chronik(K),p=X.ruhm.vermaechtnis(K).punkte; L.rueck=1; L.vmPlus=C.vm==null&&L.jahr>1?0:p-(C.vm||0); C.vm=p; weiter(K); } // vmPlus: neue Vermächtnispunkte dieser Saison
 function geehrt(K){ const L=K.liga; if(K.phase==='allstar') L.as.neu=0; else if(K.phase==='dreier') L.drei.weg=1; else L.ehrNeu.shift(); weiter(K); }
 
-X.nba={stern,runde,nachRunde,energie,beitrag,planNeu,umzug,szenen:STORY.szenen,rueck,geehrt,luft,neustart,fokus,fokusse,erholung,moment,MASS,LW,RUNDEN,CONF,AKT,IDS,team,plan,params,koepfe,start,abpfiff,weiter,darfCrunch,wachse,gewachsen,leistung,erwartet,antritt,losGehts,sommer,tabelle,platz,klasse,minuten,zone,gruen,kosten,rollencheck,braucht,zielStand,verletzt,pausiere,entscheide,blockFertig,serieFertig,anpassung,chronik,lade,paare,simuliere,zahl};
+X.nba={stand,istMeister,poWeg,poBest,stern,runde,nachRunde,energie,beitrag,planNeu,umzug,szenen:STORY.szenen,rueck,geehrt,luft,neustart,fokus,fokusse,erholung,moment,MASS,LW,RUNDEN,CONF,AKT,IDS,team,plan,params,koepfe,start,abpfiff,weiter,darfCrunch,wachse,gewachsen,leistung,erwartet,antritt,losGehts,sommer,tabelle,platz,klasse,minuten,zone,gruen,kosten,rollencheck,braucht,zielStand,verletzt,pausiere,entscheide,blockFertig,serieFertig,anpassung,chronik,lade,paare,simuliere,zahl};
 if(node) module.exports=X;
 })(typeof window!=='undefined'?window:globalThis);

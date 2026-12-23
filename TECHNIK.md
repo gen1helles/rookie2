@@ -112,7 +112,7 @@ Regeln und Stellwerte (`TW`) in `trade.js`, Bildschirme in `trade_ui.js`, Szenen
 Regeln und Stellwerte (`PW`) in `platz.js`, Bildschirme in `platz_ui.js`, Aussehen in `hof.js`. **`story_platz.js` ist ein Spoiler.** Ab dem zweiten NBA-Jahr, nach dem Geldverteilen: neue Stufe (Phase `ausbau`), Szene mit dem Kind, Turnier (Phase `turnier`). `L.so` hält fest, wie weit der Sommer ist.
 - **Ausbau:** Preise nach Lukas' Liste, zusammen 77 Mio. Eingezahlt wird jederzeit und in Teilen (`platz.zahle`, Kachel „Freiplatz“) oder beim Geldverteilen im Sommer (`q.platz`), das Geld bleibt im Topf (`P.topf`). Ist er voll, eröffnet die Stufe im nächsten Sommer (`eroeffne`), höchstens eine je Sommer (`P.auf`), weiter einzahlen geht erst danach. Den Stand zeigt eine Baustelle in vier Größen (`bild(K).bau`, `Hof.baustelle`). Den Boden gestaltet man aus 5 Farben und 4 Motiven. `platz.bild(K)` sagt `hof.js`, was zu sehen ist. Freies Spiel und Hauptmenü ohne Karriere behalten den alten Platz.
 - **Turnier:** Korb 1 Punkt, von draußen 2, Freiwurf 1, bis 7. Wer verliert, ist raus. Weiterspielen über `fluss:true`. Der Stand (`L.tu`) wird nach jedem Korb gespeichert, Schließen im Angriff bringt dem Gegner 1 Punkt. Teilnahme: Saisonstart mit 90 Energie.
-- **Mitspieler** mit Stärken: `mit` in sim.js (Wurf, Tempo, Rebound, Hände, Block). Zwei Kumpel, dazu geschlagene Gegner (`STRASSE` in namen.js, 8 Typen).
+- **Mitspieler** mit Stärken: `mit` in sim.js (Wurf, Tempo, Rebound, Hände, Block). Zwei Kumpel, dazu geschlagene Gegner (`STRASSE` in namen.js, 16 Typen). Wer geschlagen ist, tritt nicht mehr als Gegner an, solange es neue Gesichter gibt (`neueGegner`), gewählte Mitspieler nie.
 - **Sonderregeln** in `REGELN`: Regen, Dunks doppelt, wer trifft, behält den Ball. Neue dort eintragen, drei weitere sind vorgesehen.
 - **Kind** (`K.kind`): 12 Jahre jünger, ab 16 im Turnier wählbar, mit 20 in der NBA, zu 45 % im eigenen Team.
 - **Nächste Karriere** (`erbe`): übernimmt Stufe, Boden und Namen, keine Werte, keine Mitspieler. `K.erbe` merkt sich den Vorgänger: Statue ab Hall of Fame oder als Freiplatz-Legende, sonst Wandbild. Ohne freien Spielstand wird gefragt, bevor die alte Karriere ersetzt wird (letzte 5 im Archiv).
@@ -210,12 +210,13 @@ Lukas' Auftrag „Lebendigere Saison“, Teil 2. Regeln in `ereignisse.js` (Stel
 
 ## Teilen-Karte und große Momente (seit 0.16)
 - **Karte** (`karte.js` Daten, `karte_ui.js` Bild): 1080 × 1440, JPEG. Figur im Trikot, Name, Team, Jahr, Schnitt, bestes Spiel, 3 größte Erfolge (Reihenfolge in `erfolge`), davor die beste Platzierung, im College die Draft-Prognose. Vom Karriereende steht nur „Hall of Fame“ darauf, sonst nichts aus der Story.
+- **Meister-Karte** (seit 1.0.4: `KARTE.seite(K, zurück, Saison)`, Daten `karte.meister`, Bild `maleMeister`): eigenes Plakat mit Team und Pokal, Playoff-Schnitt, bestem Spiel und dem Weg durch die vier Runden. Erreichbar auf dem Bildschirm mit dem Pokal, im Rückblick der Meistersaison und jederzeit unter Chronik, Saisons. Weg und bestes Spiel stehen in `saisons[].po` (`weg`, `best`); ältere Titel holen den Weg aus den Momenten, was fehlt, bleibt weg. Der Titel zählt erst nach „Weiter“ in der Chronik, bis dahin hilft `frisch(K)`.
 - **Wo:** Zeichen oben links zwischen den Spielen (`#eTeil`, `KARTE.ecke(K)` nach `zeige`, das es sonst ausblendet), „Karte teilen“ in Meine Stats, am College unter „Spieler“, dazu das Symbol oben rechts nach Draft, Titel, Saison und am Karriereende. Kein eigenes Pop-up.
 - **Teilen** nur auf Antippen über das Menü des Handys, Link aus `og:url`. Kann der Browser keine Bilder teilen, bleibt „Als Bild speichern“. Es wird nichts hochgeladen.
 - **Figur als Bild** (`portraet`): zeichnet mit dem Renderer des Spiels in ein Zwischenbild. `internalFormat='RGBA8'` muss bleiben, sonst ist das Bild leer.
 - **Große Momente** (`auftritt.js`, `K.gross`): Draft, erster Siegwurf (eigener Korb, höchstens 3 Punkte Vorsprung, liegt über der Wiederholung), erste Meisterschaft (über der Pokalszene), Hall of Fame. Rund 5 s, Antippen oder Zurück überspringt. Verpasstes kommt nicht nach, der nächste passende Moment zählt als erster; „Dein erster“ steht nur da, wenn es stimmt.
 - **Klang:** `MELODIE` in ton.js, selbst erzeugt, kein Horn.
-- Test: `python3 dev/test_momente.py Ordner [karte|draft|sieg|titel|hof|ton]`. Andere Browser-Tests zeigen die Momente nur mit `window.__auftritt`.
+- Test: `python3 dev/test_momente.py Ordner [karte|meister|draft|sieg|titel|hof|ton]`. Andere Browser-Tests zeigen die Momente nur mit `window.__auftritt`.
 
 ## Nichts geht verloren (seit 0.14)
 - **Pause von selbst** (`weggeschaut` in spiel.js): App verdeckt, Anruf, anderes Fenster. Nach „Weiter“ steht die Szene noch 1,5 s (`HALT`), dabei zählt es herunter. Liegt der Finger dabei auf dem Wurf-Knopf (`pointercancel`), geht der Wurf nicht los (`absetzen` in sim.js). Zeitraffer und Draft warten im Hintergrund.
@@ -253,6 +254,7 @@ Lukas' Auftrag vom 22.12.2026. Regeln und Stellwerte (`UM`) in `umfeld.js`, 76 F
 - Bot-Richtwerte nach dem ersten Jahr, Coach / Team / Image: gut 67 / 74 / 58, mittel 60 / 66 / 51, schwach 29 / 53 / 30. Aufträge erfüllen die Bots zu gut der Hälfte, ohne sie zu kennen.
 
 ## Verträge, Geld, Zuhause (seit 0.9.1, nur NBA)
+- **Teamstärke** (seit 1.0.4: `nba.stand`, Stellwerte `LW.ruf`): nur für die Anzeige der Angebote und das Vereinsziel. Die Spiele und das Risiko beim Verhandeln rechnen weiter mit `r` ohne den eigenen Spieler. `o.erst` merkt sich das Angebot vor dem ersten Wunsch.
 Lukas' Aufträge vom 22.12.2026. Regeln und Stellwerte (`GW`) in `geld.js`, Bildschirme in `geld_ui.js`, Zeichnungen in `zuhause.js`. Beträge in Tausend Dollar.
 - **Ablauf im Sommer:** Rückblick, `K.sommer` (Phase `vertrag` oder `verlaengern`), `neueSaison`, `K.kasse` (Phase `geld`), Szenen, Vorsaison. Im ersten Jahr kommt das Geld nach den Ankunftsszenen.
 - **Vertrag** `K.vertrag`: Rookie 3 Jahre, 2 bis 8 Mio. nach Pick. Danach Angebote: eigenes Team (`treue`, ab Coach 25), Geld beim schwachen Team, kleinere Rolle beim Titelkandidaten (`huerde`: Aufstieg verlangt 5 Punkte mehr Gesamtwert), mit Berater ein viertes. Milos Team fragt nie an. Beim neuen Verein stehen Coach und Team auf 50 und 45. Ein Jahr vor Ende gibt es eine Verlängerung mit 10 % weniger Gehalt (`folge`, gilt nach dem laufenden Vertrag).
