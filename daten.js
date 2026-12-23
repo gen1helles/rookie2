@@ -20,7 +20,7 @@ function ereignis(K,e,s){ const S=K.spiel,h=s.hero; if(!A||A.s!==s) A={s,fake:0,
  for(let i=vor.vl;i<S.vl.length;i++){ const a=S.vl[i][2]; if(a>0) G.gut++; else if(a<0) G.schl++; }
  const M=e.type==='cross'?e.mv:e.type==='move'&&e.p===h?e.k:e.type==='shot'&&h.shot&&h.shot.float?'float':e.type==='lob'&&!s.def?'lob':''; if(M) plus(D.mv,M,[1]); if(e.type==='score'&&s.last&&s.last.lob&&!s.def) plus(D.mv,'lob Treffer',[1]);
  if(e.type==='fake') A.fake=1; else if(e.type==='mshot') A.mit=s.passer===h?'pass':'mit';
- else if(e.type==='shot'&&!s.ft){ const f=e.gr==='perfekt'?0:e.gr==='gut'?1:e.gr==='früh'?2:e.gr==='spät'?3:4,Z=[1,e.made?1:0,0,0,0,0,0]; if(f<4) Z[2+f]=1; Z[6]=e.c>.6?1:0; plus(D.w,e.dunk?'Dunk':e.lay?'Korbleger':e.three?'Dreier':'Midrange',Z); A.mit='ich'; }
+ else if(e.type==='shot'&&!s.ft){ const f=e.gr==='perfekt'?0:e.gr==='gut'?1:e.gr==='früh'?2:e.gr==='spät'?3:4,Z=[1,e.made?1:0,0,0,0,0,0]; if(f<4) Z[2+f]=1; Z[6]=e.c>.6?1:0; plus(D.w,e.art?'Dunk':e.lay?'Korbleger':e.three?'Dreier':'Midrange',Z); A.mit='ich'; }
  else if(e.type==='score'&&!s.def){ A.pkt+=e.pts; if(e.by===h) G.pg+=e.pts; }
  if(e.type==='end'&&!s.ft&&!A.aus){ A.aus=1;
   if(s.def){ D.def[0]++; D.def[1]+=e.why==='score'?e.pts||0:0; if(e.why==='steal'||e.why==='intercept'||e.why==='block') D.def[2]++; }

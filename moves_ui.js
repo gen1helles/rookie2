@@ -15,7 +15,7 @@ function mz(K){ const k=SH.neu(K); if(!k){ SH.gezeigt(K); sichern(); weiter(); r
  zeige(`<h2>${Q.length>1?'Neue Aktionen':VON(k)[0]}</h2>`+(Q.length>1?Q.map(q=>`<div class="en mz"><span>★ ${VON(q)[0]}</span></div>`).join(''):`<p class="mitte"><span class="chip">${k in SH.AKTION?'Neue Aktion':'Neues Markenzeichen'}</span></p>`)+G('Ausprobieren','kW')+G('Später','kS','leise'),0,BILDER.bild('mz',K,SH.AKTION[k]?SH.AKTION[k][3]:k));
  klick('kW',()=>reihe(K,Q,fertig)); klick('kS',fertig); }
 /* Seite „Moves“: Freigeschaltetes mit Steuerung zum Antippen und Üben, Gesperrtes mit dem nötigen Wert */
-const GRUND=[['Wurf','Halten, im Grünen loslassen'],['Korbleger, Dunk','Nah am Korb werfen'],['Crossover','Richtung reißen'],['Pump Fake','Wurf kurz antippen'],['Pass','Mitspieler antippen'],['Screen','Knopf drücken, eng vorbei']];
+const GRUND=[['Wurf','Halten, im Grünen loslassen'],['Korbleger, Dunk','Nah am Korb werfen'],['Crossover','Richtung reißen'],['Pump Fake','Wurf kurz antippen'],['Pass','Vom Wurf-Knopf hinwischen'],['Screen','Knopf drücken, eng vorbei']];
 function moves(K,zu){ const S=ALLE.slice().sort((a,b)=>hat(K,b)-hat(K,a)||SH.ab(a)-SH.ab(b));
  seite('<h2>Moves</h2><div class="tasten moves">'+S.map(k=>hat(K,k)?`<button data-m="${k}"><b>${VON(k)[0]}<i>Üben</i></b><small>${VON(k)[1]}</small></button>`:`<div class="zuM"><b>${VON(k)[0]}</b><span>${wertN(wert(k))} ${SH.ab(k)}</span></div>`).join('')+'</div><h3>Grundlagen</h3><dl class="steu">'+GRUND.map(q=>`<dt>${q[0]}</dt><dd>${q[1]}</dd>`).join('')+'</dl>',zu);
  for(const b of kar.querySelectorAll('[data-m]')) b.onclick=()=>{ Ton.init(); Ton.klick(); const haus=KARH.hintergrund(); uebe(K,b.dataset.m,()=>{ zeige('',0,haus); moves(K,zu); }); }; }

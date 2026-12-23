@@ -76,7 +76,7 @@ class Buehne{
  hof(P,o){ if(!this.hofT){ if(!P) return; this.hofT=new Hof(this); } this.hofT.zeige(P,o); }
  /* Spielort wechseln: 'frei', 'nacht', 'flut', 'regen' oder 'halle' */
  /* H: Halle aus KARRIERE.atmo, Z: {tag, jahr} für den Freiplatz (null = Sommerabend) */
- ort(o,H,Z){ this.wo=o; if(o!=='halle') this.jahreszeit(Z?Z.jahr:'sommer'); this.nachts=o==='nacht'||o==='flut'||o==='frei'&&!!Z&&Z.tag==='nacht'; const A=o==='halle'?hallenLicht(H):o==='frei'&&Z?freiLicht(Z):ANSICHT[o]; if(this.A===A) return; this.A=A; if(o==='halle'&&!this.hl){ this.hl=new Halle(); this.scene.add(this.hl.g); } this.frei.visible=o!=='halle'; for(const f of this.fans) f.G.visible=f.da&&o!=='nacht'; if(this.hl) this.hl.g.visible=o==='halle';
+ ort(o,H,Z){ this.wo=o; if(o!=='halle') this.jahreszeit(Z?Z.jahr:'sommer'); this.nachts=o==='nacht'||o==='flut'||o==='frei'&&!!Z&&Z.tag==='nacht'; const A=o==='halle'?hallenLicht(H):o==='frei'&&Z?freiLicht(Z):ANSICHT[o]; if(this.A===A) return; this.A=A; if(o==='halle'&&!this.hl){ this.hl=new Halle(); this.hl.lichten(this.fansQ||1); this.scene.add(this.hl.g); } this.frei.visible=o!=='halle'; for(const f of this.fans) f.G.visible=f.da&&o!=='nacht'; if(this.hl) this.hl.g.visible=o==='halle';
   this.scene.background.set(A.grund); this.hemi.color.set(A.oben); this.hemi.groundColor.set(A.unten); this.hemi.intensity=A.hemi; this.sun.color.set(A.sonne); this.sun.intensity=A.sk; this.fin=0; if(this.lk) this.lk.material.opacity=0; this.sun.position.set(...A.pos); this.sun.target.position.z=3.6; this.sw=0; const c=this.sun.shadow.camera; c.left=-A.rand; c.right=A.rand; c.updateProjectionMatrix(); }
  /* Jahreszeit auf dem Freiplatz: Farben der Bäume und Wiese, ein Rahmen aus Laub oder Schnee um das Feld, im Winter ein Schneemann. j = null heißt Sommer. */
  jahreszeit(j){ if(this.jz===j||!this.jz&&j==='sommer') return; this.jz=j; const J=JAHR[j],f=new THREE.Color(); this.sand.material.color.set(J.sand); this.wiese.material.color.set(J.wiese); let n=0; this.baeume.forEach((T,b)=>T.traverse(m=>{ if(!m.isMesh||m.geometry.type!=='IcosahedronGeometry'||m.material===OUTM) return; if(m.std==null) m.std=m.material.color.getHex(); m.material.color.set(J.laub?J.laub[(n++*2+b)%J.laub.length]:m.std); }));
@@ -93,6 +93,8 @@ class Buehne{
    for(const [x,z] of W.orte){ const r=Math.hypot(x,z),q=new THREE.Group(); q.position.set(x/r*(r+.6)+z/r*1.3,0,z/r*(r+.6)-x/r*1.3); q.rotation.y=Math.atan2(x,z); g.add(q); for(const y of[.62,.3]) part(box(1.75,.07,.3),holz,null,q).position.y=y; for(const s of[-.84,.84]) part(box(.07,.8,.34),holz,null,q).position.set(s,.4,0); bb.push([0,1,2,3,4].map(i=>{ const b=part(geo,m[+(i===4)],null,q); b.position.set(.68-i*.34,.82,0); return b; })); } }
   this.st.g.visible=true; this.st.bb.flat().forEach(b=>{ b.visible=true; }); this.staenderBall(0,0); }
  staenderBall(s,n){ this.st.bb[s].forEach((b,i)=>{ b.visible=i>n; }); }
+ /* Stufe der Grafik (grafik.js): Bildpunkte, Schatten, Publikum. Die Schatten laufen bei halb nur in jedem zweiten Bild mit. */
+ leicht(G){ this.dpr=Math.min(G.dpr,devicePixelRatio||1); const q=this.sun.shadow; if(q.mapSize.x!==G.schatten){ q.mapSize.set(G.schatten,G.schatten); if(q.map){ q.map.dispose(); q.map=null; } } this.halb=G.halb; this.r.shadowMap.autoUpdate=!G.halb; this.r.shadowMap.needsUpdate=true; this.fansQ=G.fans; if(this.hl) this.hl.lichten(G.fans); }
  size(w,h){ this.w=w; this.h=h; this.r.setPixelRatio(this.dpr); this.r.setSize(w,h,false); this.cam.aspect=w/h; this.cam.updateProjectionMatrix(); }
  burst(x,y,z,n,cols,f=3){ const c=new THREE.Color(); for(let i=0;i<n;i++){ const q=this.ps[this.pi]; c.set(pick(cols)); this.pm.setColorAt(this.pi,c); this.pi=(this.pi+1)%this.pn; q.l=rand(.5,1); q.p.set(x,y,z); q.v.set(rand(-1,1)*f,rand(.2,1.2)*f,rand(-1,1)*f); q.r=rand(0,6); } this.pm.instanceColor.needsUpdate=true; }
  ring(x,z,col){ this.wt=0; this.wave.position.x=x; this.wave.position.z=z; this.wave.material.color.set(col); }
@@ -119,6 +121,7 @@ class Buehne{
   if(this.wt<1){ this.wt+=dt*2.2; const s=1+this.wt*2.6; this.wave.scale.set(s,s,1); this.wave.material.opacity=Math.max(0,.85*(1-this.wt)); }
   const M=this._m,Q=this._q,E=this._e,sc=V(); for(let i=0;i<this.pn;i++){ const q=this.ps[i]; if(q.l>0){ q.l-=dt; q.v.y-=9*dt; q.p.addScaledVector(q.v,dt); if(q.p.y<.05){ q.p.y=.05; q.v.multiplyScalar(.5); } q.r+=dt*9; } const s=clamp(q.l*3,0,1); Q.setFromEuler(E.set(q.r,q.r*.7,q.r*.4)); sc.setScalar(Math.max(s,.0001)); M.compose(q.p,Q,sc); this.pm.setMatrixAt(i,M); } this.pm.instanceMatrix.needsUpdate=true;
   this.tp.unshift(this.ball.position.clone()); if(this.tp.length>36) this.tp.pop(); this.hot+=((foc.hot?1:0)-this.hot)*(1-Math.exp(-dt*12)); this.trail.forEach((m,i)=>{ const p=this.tp[Math.min(this.tp.length-1,(i+1)*2)]; m.position.copy(p); m.material.opacity=this.hot*.5*(1-i/12); m.scale.setScalar(1-i/14); m.visible=this.hot>.02; });
+  if(this.halb&&(this.bildNr=!this.bildNr)) this.r.shadowMap.needsUpdate=true;
   this.r.render(this.scene,this.cam);
  }
  proj(x,y,z){ const v=V(x,y,z).project(this.cam); return {x:(v.x+1)/2*this.w,y:(1-v.y)/2*this.h}; }

@@ -101,7 +101,7 @@ const Z={
  v_maskottchen:{wer:'Vor dem Spiel',text:()=>['Das Maskottchen ist krank. Jemand muss vor dem Spiel ins Kostüm.','Alle zeigen auf dich.'],wahl:[{t:'Reinschlüpfen',e:{team:5,en:-4},echo:['Du tanzt fünf Minuten lang. Erst danach erfährst du, dass das Maskottchen gar nicht krank war.']},{t:'Auf den Star zeigen',e:{team:2},echo:K=>[[star(K),'Niemals.'],'Zehn Minuten später tanzt er. Und er hört nicht mehr auf.']}]},
  v_hund:{wer:'Training',text:()=>['Ein Hund läuft in die Halle und klaut euch den Ball. Keiner kann ihn fangen.'],wahl:[{t:'Hinterherlaufen',e:{team:3,en:-3},echo:['Nach zehn Minuten gibst du auf. Der Hund legt dir den Ball vor die Füße.']},{t:'Einen neuen Ball holen',e:{coach:2},echo:K=>[[coach(K),'Der Hund ist schneller als ihr alle. Nur damit das klar ist.']]}]}
 };
-const VOR=Object.keys(Z).filter(k=>k.startsWith('v_'));
+const VOR=Object.keys(Z).filter(k=>k.startsWith('v_')&&!['v_karaoke','v_wette','v_hund'].includes(k)); // diese drei gibt es ähnlich schon als Ereignis, sie bleiben nur für laufende Karrieren
 const LISTE=[
  {id:['n_ankunft','n_coach'],an:'start',wenn:(K,L)=>L.jahr===1},
  {id:['n_jahr2'],an:'start',wenn:(K,L)=>L.jahr===2},
@@ -131,7 +131,7 @@ const LISTE=[
 /* Nach einem Trade: der Anruf und der erste Tag. Beim zweiten Mal sind es andere Szenen. */
 const trade=K=>{ const n=K.merk.trades||1; return [K.ex.art==='forderung'?'t_wunsch':n%2?'t_weg':'t_weg2',n===1&&K.gesehen.n_jahr2?'t_neu':'t_neu2'].filter(i=>{ const m=K.gesehen[i]; K.gesehen[i]=K.liga.jahr; return m==null||K.liga.jahr-m>=3; }); };
 function szenen(K,an){ if(an==='trade') return trade(K); const L=K.liga,R=[],da=K.gesehen,pause=an==='spiel'&&!L.po&&L.nr%5===0; for(const q of LISTE){ const m=da[q.id[0]]; if(pause&&!q.immer||q.an!==an||(q.jedes?m===L.jahr:m)||!q.wenn(K,L)) continue; for(const i of q.id) da[i]=L.jahr; R.push(...q.id); if(!q.mit) return R; }
- if(an==='spiel'&&!L.po&&!pause&&!R.length&&L.nr<20&&L.nr>2&&Math.random()<.06){ const v=VOR.filter(i=>!da[i]||L.jahr-da[i]>=2); if(v.length&&(L.vor||0)<1){ const i=v[Math.floor(Math.random()*v.length)]; da[i]=L.jahr; L.vor=(L.vor||0)+1; R.push(i); } }
+ if(an==='spiel'&&!L.po&&!pause&&!R.length&&L.nr<20&&L.nr>2&&Math.random()<.06){ const v=VOR.filter(i=>!da[i]); if(v.length&&(L.vor||0)<1){ const i=v[Math.floor(Math.random()*v.length)]; da[i]=L.jahr; L.vor=(L.vor||0)+1; R.push(i); } }
  return R; }
 Object.assign(S0.SZENEN,Z);
 G.STORYNBA={szenen,LISTE};
