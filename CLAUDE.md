@@ -32,7 +32,7 @@ Lies zuerst ENTWICKLUNG.md. Mehr ist zum Einstieg nicht nötig. Wie ein Bereich 
 - Spielgefühl: `python3 dev/test_gefuehl.py Ordner [netz|jubel|sieg|brett] [frei|h5]` (Bildfolgen). Anleitung zum Installieren: `python3 dev/test_install.py Ordner`.
 - Einstieg für neue Spieler: `python3 dev/test_einstieg.py Ordner [ablauf|geraet|moves]`, Lernszenen ohne Bild `node dev/lehre_test.js`. Bilder über dem Blatt in vielen Größen, mit Übergängen: `python3 dev/test_bilder.py Ordner 0/3` (drei Teile gleichzeitig).
 - Hinweise: `python3 dev/test_hinweise.py Ordner` (`BREITE`, `HOEHE`; in anderen Browser-Tests nur mit `window.__info=1`).
-- Teilen-Karte und große Momente: `python3 dev/test_momente.py Ordner [karte|draft|sieg|titel|hof|ton]` (in anderen Browser-Tests kommen die Momente nur mit `window.__auftritt=1`).
+- Teilen-Karte und große Momente: `python3 dev/test_momente.py Ordner [karte|meister|draft|sieg|titel|hof|ton]` (in anderen Browser-Tests kommen die Momente nur mit `window.__auftritt=1`).
 - Blitzszenen: `node dev/blitz_test.js 100` (Regeln; `ALT=Ordner` davor vergleicht mit gleichem Zufall), Bilder `python3 dev/test_blitz.py Ordner z_,b_` (Anfang der Namen; `FORM=2` heiß, `EINFACH=1` schwaches Handy), Unterbrechungen `python3 dev/test_blitz_halt.py Ordner`. Der Zeitraffer läuft in Browser-Tests nur mit `window.__raffer=1` (Affentest: `RAFFER=1`).
 - Geräte: `node dev/grafik_test.js`, `python3 dev/test_geraete.py 4` (Startzeit gedrosselt, ohne Netz), `python3 dev/test_webkit.py Ordner` (iPhone-Größen im Kern von Safari).
 - Ton: `python3 dev/test_ton.py Ordner` (schneidet mit und misst Pegel, 45 s).
