@@ -117,7 +117,7 @@ class Buehne{
   if(this.fin) this.kegel(dt,foc.hx,foc.hz);
   // Brett, Ring, Netz (korb.js)
   this.korb.takt(dt,this.ball.position);
-  this.hype=Math.max(0,this.hype-dt); if(!this.hype&&this.hl) this.hl.wer=0; if(!this.frei.visible) this.hl.update(t,this.hype,dt); else for(const f of this.fans){ const j=this.hype>0?Math.abs(Math.sin(t*8+f.s))*.3*Math.min(1,this.hype*2):0; f.G.position.y=f.y+j; f.G.rotation.y=clamp((this.ball.position.x-f.G.position.x)*.08,-.6,.6); f.G.rotation.z=Math.sin(t*1.7+f.s)*.03; }
+  this.hype=Math.max(0,this.hype-dt); if(!this.hype&&this.hl) this.hl.wer=0; if(!this.frei.visible) this.hl.update(t,this.hype,dt,this.ball.position); else for(const f of this.fans){ const j=this.hype>0?Math.abs(Math.sin(t*8+f.s))*.3*Math.min(1,this.hype*2):0; f.G.position.y=f.y+j; f.G.rotation.y=clamp((this.ball.position.x-f.G.position.x)*.08,-.6,.6); f.G.rotation.z=Math.sin(t*1.7+f.s)*.03; }
   if(this.hofT&&this.frei.visible) this.hofT.update(dt,t,this.hype);
   if(this.fe) this.fe.takt(dt,t);
   if(this.sn&&this.sn.visible){ const q=this.sn.geometry.attributes.position,a=q.array; for(let i=0;i<a.length;i+=3){ a[i]+=Math.sin(t*.8+i)*dt*.3; a[i+1]-=dt*(.8+i%5*.12); if(a[i+1]<0) a[i+1]=9; } q.needsUpdate=true; }

@@ -34,9 +34,9 @@ with sync_playwright() as p:
             folge('netz_'+name+'_'+ORT,B,6); print(name,pg.evaluate("[__G.pts,__G.sim.ball.st,JSON.stringify(__vib)]"))
     if TEIL=='jubel':
         B=[]
-        for g in ['klatsch','faust','muskeln','bogen','fluegel','schulter','ohr','leise','klein']:
-            los(pg); wurf(pg,1.5,6); bis(pg,"__G.sim.over"); pg.evaluate(LAUF,30); pg.evaluate("g=>__G.jubel(__G.figs[0],g,3)",g)
-            for n in (22,14,14): pg.evaluate(LAUF,n); B.append(bild(pg,'h',55))
+        for g in ['klatsch','faust','muskeln','bogen','fluegel','schulter','ohr','leise','klein','kopfH','huefte','aerger','unschuld','finger','himmel']:
+            los(pg); wurf(pg,1.5,6); bis(pg,"__G.sim.over"); pg.evaluate(LAUF,30); pg.evaluate("g=>{ __G.jubel(__G.figs[0],g,3); __G.figs[0].miene(/kopfH|huefte|aerger/.test(g)?'trau':g==='unschuld'?'oh':'schrei',3); __G.sim.D.forEach(d=>{ d.x+=5; }); }",g)
+            for n in (22,14): pg.evaluate(LAUF,n); B.append(bild(pg,'h',55))
         folge('jubel_'+ORT,B,6)
         los(pg); wurf(pg,1.5,7.6); bis(pg,"__G.sim.over"); pg.evaluate(LAUF,20); print('von selbst',pg.evaluate("__G.figs[0].geste")); pg.evaluate("window.__k={x:0,z:1,m:1}"); pg.evaluate(LAUF,25); print('Joystick runter',pg.evaluate("[__G.figs[0].geste,__G.sim.hero.vz.toFixed(2)]"))
     if TEIL=='sieg':
