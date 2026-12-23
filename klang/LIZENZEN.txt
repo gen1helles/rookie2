@@ -8,8 +8,10 @@ Aufnahmen
 - Ball in der Halle: „BasketballBounce“ von Blankened, freesound.org/people/Blankened/sounds/505628. CC0 1.0.
 - Ring: „basketball“ von reedhos, freesound.org/people/reedhos/sounds/244348. CC0 1.0.
 - Brett: „Basketball backboard“ von PerMagnusLindborg, freesound.org/people/PerMagnusLindborg/sounds/324247. CC0 1.0.
+- Netz: Aufnahme von fattirewhitey, freesound.org/people/fattirewhitey/sounds/381410. CC0.
+- Ballannahme: Aufnahme von TimDun, freesound.org/people/TimDun/sounds/442575. CC0 1.0.
 - Jubel: cheer.wav aus Tux, of Math Command (Ubuntu-Paket tuxmath-data). Gemeinfrei laut debian/copyright.
 
 Erzeugt
 - Stimmengewirr, Rufe und Sprechchöre: viele übereinandergelegte Computerstimmen (SVOX Pico, Flite).
-- Alles andere (Netz, Dunk, Schuhe, Pfeife, Hupe, Regen, Musik) ist gerechnet.
+- Alles andere (Dunk, Schuhe, Pfeife, Hupe, Regen, Musik) ist gerechnet.
