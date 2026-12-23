@@ -6,7 +6,7 @@ Lies zuerst ENTWICKLUNG.md. Mehr ist zum Einstieg nicht nötig. Wie ein Bereich 
 - Kein Pay-to-Win, kein Grind, keine neuen Features ungefragt. Erst Kern, dann Karriere.
 - Oberfläche deutsch, englisch nur gängige Basketballbegriffe (Sprachregel in ENTWICKLUNG.md).
 - Versionsnummer (`version.js`) immer sichtbar und bei jeder Version erhöhen, sonst bekommen installierte Apps die Änderung nicht. Vor dem Hochladen `node dev/pruefe.js`.
-- `story.js`, `story_nba.js`, `interviews.js`, `story_platz.js`, `story_ereignisse.js`, `manager.js`, `story_wechsel.js` und `abschied.js` enthalten Spoiler: Lukas will überrascht werden, Wendungen nirgends verraten.
+- `story.js`, `story_nba.js`, `interviews.js`, `story_platz.js`, `story_ereignisse.js`, `manager.js`, `story_wechsel.js`, `story_sterne.js` und `abschied.js` enthalten Spoiler: Lukas will überrascht werden, Wendungen nirgends verraten.
 - Was man sieht, muss zum Ergebnis passen (Meter, Block, Treffer).
 - Nach jeder Änderung ENTWICKLUNG.md aktualisieren (Stand, Entscheidungen, Offen) und kurz halten. Technik gehört in TECHNIK.md.
 
@@ -30,6 +30,7 @@ Lies zuerst ENTWICKLUNG.md. Mehr ist zum Einstieg nicht nötig. Wie ein Bereich 
 - Lagen im Spiel als Bildfolge: `python3 dev/test_lagen.py Ordner [fb|vari|mz|moves]` (Fastbreak, Varianten der Defense, Markenzeichen, Aktionen und Einwurf). Fastbreak ohne Bild: `node dev/bots_brk.js`. Ereigniskarten: `python3 dev/test_ereignis.py Ordner`. Testdaten: `python3 dev/test_daten.py Ordner 2`. Geld, Betreuer, Freiplatz einzahlen: `python3 dev/test_geld.py Ordner`.
 - Verhandeln: `node dev/handel_test.js 1000` (wie oft Wünsche klappen, Gehalt), Bilder aller Zustände `python3 dev/test_handel.py Ordner`, Boni auf dem Feld `BONI=wurf,kumpel,mit` vor `dev/spannung_test.js`.
 - Vereinswechsel: `python3 dev/test_wechsel.py Ordner [szenen|spiel|halle|vertrag]` (vier Teile gleichzeitig, `ZUSTAND=Datei` merkt sich die Stände).
+- Stars der Liga und Bestenliste: `python3 dev/test_liga.py Ordner [news|legenden|stern|spiel]` (`ZUSTAND=Datei` merkt sich die Stände).
 - Turnier: `node dev/turnier_test.js 40 3 70` (Partien je Runde, Ausbaustufe, Gesamtwert), Bildschirme `python3 dev/test_platz.py Ordner` (Teile `bau`, `turnier`, `szene`, `ende`).
 - Spielgefühl: `python3 dev/test_gefuehl.py Ordner [netz|jubel|sieg|brett] [frei|h5]` (Bildfolgen). Anleitung zum Installieren: `python3 dev/test_install.py Ordner`.
 - Einstieg für neue Spieler: `python3 dev/test_einstieg.py Ordner [ablauf|geraet|moves]`, Lernszenen ohne Bild `node dev/lehre_test.js`. Bilder über dem Blatt in vielen Größen, mit Übergängen: `python3 dev/test_bilder.py Ordner 0/3` (drei Teile gleichzeitig).
@@ -72,6 +73,8 @@ Lies zuerst ENTWICKLUNG.md. Mehr ist zum Einstieg nicht nötig. Wie ein Bereich 
 | `karriere.js` | Regeln der Karriere ohne Grafik: Spielstand, Hochrechnung, Note, Wachstum, Draft |
 | `nba.js`, `story_nba.js` | NBA ohne Grafik: Liga, Playoffs, Energie, Zuwachs, Chronik, Stellwerte `LW`; Szenen (Spoiler) |
 | `liga.js`, `bilder.js` | Spieler der Liga, Ranglisten und Vergleich ohne Grafik; gezeichnete Bilder je Ereignis (SVG) |
+| `sterne.js`, `story_sterne.js` | Stars über die ganze Karriere, Wechsel, neue Stars, Teams auf und ab ohne Grafik, Stellwerte `SW`; Szenen (Spoiler) |
+| `legenden.js`, `liga_ui.js` | ewige Bestenliste ohne Grafik; Bildschirme dazu und Liga-News |
 | `umfeld.js`, `interviews.js` | Beziehungen, Coach-Auftrag, Sponsoren, Versprechen ohne Grafik, Stellwerte `UM`; Fragen der Interviews (Spoiler) |
 | `trade.js`, `trade_ui.js` | Trades, Forderung, Veto, Ex-Verein, Stellwerte `TW`; Bildschirme dazu |
 | `wechsel.js`, `story_wechsel.js` | Vereinswechsel ohne Grafik: Fans, alte Halle, Superteam, Heimkehr, Trikot in der Halle, Stellwerte `WE`; Szenen (Spoiler) |
@@ -100,7 +103,7 @@ Lies zuerst ENTWICKLUNG.md. Mehr ist zum Einstieg nicht nötig. Wie ein Bereich 
 | `spiel.js` | Ablauf, Joystick, Knöpfe, Shot-Meter, Texte, Speicher (`rookie2_v1`) |
 | `manifest.json`, `icon/` | App-Icon, Vorlage ist `icon/icon.svg`; Vorschaubild zum Teilen, gebaut mit `dev/vorschau.py` |
 | `dev/bots.js`, `dev/bots_def.js`, `dev/bots_fluss.js`, `dev/bots_ohne.js`, `dev/bots_brk.js`, `dev/bots_team.js`, `dev/wurf_test.js` | Testspieler für das Balancing (Offense, Defense, ohne Ball, Trefferquoten) |
-| `dev/karriere_test.js`, `dev/leistung_test.js`, `dev/spannung_test.js`, `dev/nba_test.js`, `dev/handel_test.js`, `dev/test_handel.py`, `dev/test_wechsel.py`, `dev/test_karriere.py`, `dev/test_nba.py`, `dev/test_klick.py`, `dev/test_geld.py`, `dev/test_plaetze.py`, `dev/test_platz.py`, `dev/turnier_test.js`, `dev/test_sicherung.py`, `dev/dreier_test.js`, `dev/lehre_test.js`, `dev/test_einstieg.py`, `dev/test_hinweise.py`, `dev/test_bilder.py`, `dev/test_momente.py`, `dev/test_lagen.py`, `dev/test_ereignis.py`, `dev/test_daten.py`, `dev/test_app.py`, `dev/test_install.py`, `dev/test_gefuehl.py`, `dev/test_fest.py`, `dev/blitz_test.js`, `dev/test_blitz.py`, `dev/test_blitz_halt.py`, `dev/test_fenster.py`, `dev/test_unterbrechen.py`, `dev/test_affe.py`, `dev/test_pokal.py`, `dev/schnapp_test.js`, `dev/grafik_test.js`, `dev/test_geraete.py`, `dev/test_webkit.py`, `dev/alte_staende.sh`, `dev/pruefe.js` | Tests für Karriere (Bots, Browser), Spielstände, App und Vollständigkeit |
+| `dev/karriere_test.js`, `dev/leistung_test.js`, `dev/spannung_test.js`, `dev/nba_test.js`, `dev/handel_test.js`, `dev/test_handel.py`, `dev/test_wechsel.py`, `dev/test_liga.py`, `dev/test_karriere.py`, `dev/test_nba.py`, `dev/test_klick.py`, `dev/test_geld.py`, `dev/test_plaetze.py`, `dev/test_platz.py`, `dev/turnier_test.js`, `dev/test_sicherung.py`, `dev/dreier_test.js`, `dev/lehre_test.js`, `dev/test_einstieg.py`, `dev/test_hinweise.py`, `dev/test_bilder.py`, `dev/test_momente.py`, `dev/test_lagen.py`, `dev/test_ereignis.py`, `dev/test_daten.py`, `dev/test_app.py`, `dev/test_install.py`, `dev/test_gefuehl.py`, `dev/test_fest.py`, `dev/blitz_test.js`, `dev/test_blitz.py`, `dev/test_blitz_halt.py`, `dev/test_fenster.py`, `dev/test_unterbrechen.py`, `dev/test_affe.py`, `dev/test_pokal.py`, `dev/schnapp_test.js`, `dev/grafik_test.js`, `dev/test_geraete.py`, `dev/test_webkit.py`, `dev/alte_staende.sh`, `dev/pruefe.js` | Tests für Karriere (Bots, Browser), Spielstände, App und Vollständigkeit |
 | `dev/labor.js`, `dev/labor_bots.js`, `dev/labor_bild.py`, `dev/gotnext_test.js`, `dev/test_gotnext.py` | KI-Labor mit Testspielern, neuer Modus ohne und mit Bild |
 | `dev/seite.py`, `dev/bildfolge.py`, `dev/test_partie.py` | Browser-Tests (ganze Partie ohne Bild), Bildfolgen für Animationen |
 
