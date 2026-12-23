@@ -12,7 +12,7 @@ const RW={
  dpoy:{s:3,b:3,r:.35,def:.12,ab:60}, block:{g:.35,f:.9,c:1.75},              // bester Verteidiger; Blocks der anderen je Position
  fmvp:1.08,                                                               // Finals-MVP: so viel besser als der eigene Star und der des Gegners muss man im Finale sein
  image:{mvp:4,fmvp:3,as:2,roy:2,top:2,dpoy:2,drei:3,pokal:1},
- punkte:{titel:12,bank:5,mvp:12,fmvp:8,as:3,roy:4,top:4,dpoy:4,pokal:1,meilen:3,treue:5}, hof:75, unsterblich:200,
+ punkte:{titel:12,bank:5,mvp:12,fmvp:8,as:3,roy:4,top:4,dpoy:4,pokal:1,meilen:3,treue:5}, hof:75, unsterblich:400,
  meilen:{pkt:[3000,6000,9000,12000],a:[1000,2000,3000,4000],s:[300,600,900,1200]}, treue:5,
  alter:{ab:31,ath:3,alt:34,ath2:5,def:2,lern:1,spiel:.04,training:.1}, erfahrung:[32,1.1], // Abzug je Saison; so viel lernt man noch dazu; ab diesem Alter größeres grünes Feld in der Crunch Time
  ende:{frei:33,max:40}, legende:{lang:8,treue:5,liebling:70,titel:1,image:60},

@@ -10,13 +10,13 @@ const LEHRER=(()=>{ let t=0,sim=null,war='',gelobt=0; const LAUF=1.25;
  function takt(dt,o){ const s=o.sim,l=s.lehre; if(!l||s.over){ $('hand').hidden=true; if(l) text(''); if(!l) return; } if(sim!==s){ sim=s; t=0; gelobt=l.ok; } t+=dt;
   if(l.ok&&!gelobt){ gelobt=1; if(s.uebung&&!l.zeig) o.lob(); } if(s.over) return;
   const h=s.hero,k=l.art,w=h.shot,druck=w&&!w.done&&!w.pend,r=rimD(h),q=o.heim; let txt='',H=null; // H = [x, y, gedrückt]
-  const tipp=(p,laeuft)=>[p[0],p[1],laeuft||t%.9<.5], ziehe=(dx,dy)=>{ const u=(t%LAUF)/LAUF,e=Math.min(1,u*1.7),c=e*e*(3-2*e); return [q.x+dx*c*66,q.y+dy*c*66,u<.86]; };
-  if(l.zeig){ txt=o.name; if(k==='lob'){ const m=o.marks[1]; if(m&&s.mine) H=tipp([m.x,m.y-10]); } else H=druck||k==='drei'?tipp(knopf(),!!druck):s.inp.m?[q.x+s.inp.x*46,q.y+s.inp.z*46,1]:null; $('wurf').classList.toggle('an',!!druck); }
+  const tipp=(p,laeuft)=>[p[0],p[1],laeuft||t%.9<.5], wisch=()=>{ const m=o.marks[1],a=o.proj(h.x,1,h.z),p=knopf(); if(!m) return null; const x=m.x-a.x,y=m.y-a.y,d=Math.hypot(x,y)||1,u=(t%1.5)/1.5,e=Math.max(0,Math.min(1,(u-.2)*2.2)),c=e*e*(3-2*e)*120; return [p[0]+x/d*c,p[1]+y/d*c,u<.8]; }, ziehe=(dx,dy)=>{ const u=(t%LAUF)/LAUF,e=Math.min(1,u*1.7),c=e*e*(3-2*e); return [q.x+dx*c*66,q.y+dy*c*66,u<.86]; };
+  if(l.zeig){ txt=o.name; if(k==='lob'){ if(s.mine) H=wisch(); } else H=druck||k==='drei'?tipp(knopf(),!!druck):s.inp.m?[q.x+s.inp.x*46,q.y+s.inp.z*46,1]:null; $('wurf').classList.toggle('an',!!druck); }
   else if(s.uebung){ txt=l.ok?'':o.wie; }
   else if(k==='laufen'){ const nah=r<LEHRE.NAH; $('wurf').hidden=!nah&&!w; if(w) ; else if(!nah||!l.ziel){ txt='Zum blauen Ring ziehen'; const z=l.ziel||[0,1],a=o.proj(h.x,0,h.z),b=o.proj(z[0],0,z[1]),d=Math.hypot(b.x-a.x,b.y-a.y)||1; if(!o.steuert) H=ziehe((b.x-a.x)/d,(b.y-a.y)/d); } else { txt='Jetzt drücken!'; H=tipp(knopf()); } }
   else if(k==='werfen'){ if(druck){ const gruen=w.mp>=w.pt-.05; txt='Im Grünen loslassen'; H=[...knopf(),!gruen]; } else if(!w){ txt='Drücken und halten'; H=tipp(knopf(),t%1.5<1.1); } }
   else if(k==='cross'){ if(!l.ok){ txt='Schnell hin und her'; if(!o.steuert||t>5){ const u=Math.sin(t*6.5); H=[q.x+u*60,q.y-6,1]; } } else if(!w){ txt='Ab zum Korb!'; if(r<LEHRE.NAH) H=tipp(knopf()); } }
-  else if(k==='pass'){ if(!l.ok&&s.mine){ txt='Vom Wurf-Knopf zu '+o.partner+' wischen'; const m=o.marks[1],a=o.proj(h.x,1,h.z),p=knopf(); if(m){ const x=m.x-a.x,y=m.y-a.y,d=Math.hypot(x,y)||1,u=(t%1.5)/1.5,e=Math.max(0,Math.min(1,(u-.2)*2.2)),c=e*e*(3-2*e)*120; H=[p[0]+x/d*c,p[1]+y/d*c,u<.8]; } } }
+  else if(k==='pass'){ if(!l.ok&&s.mine){ txt='Vom Wurf-Knopf zu '+o.partner+' wischen'; H=wisch(); } }
   else if(k==='def'){ const m=s.shooter&&s.shooter(); if(s.knopf==='block'&&m&&m.y>.04){ txt='Block!'; H=tipp(knopf(),1); } else if(l.ziel) txt='Bleib auf dem blauen Ring'; }
   text(txt); $('tipp').classList.toggle('hoch',k==='pass'&&!s.uebung); const e=$('hand'); e.hidden=!H; if(H){ e.style.transform=`translate(${H[0].toFixed(1)}px,${H[1].toFixed(1)}px)`; e.classList.toggle('druck',!!H[2]); } }
  function text(x){ if(x===war) return; war=x; $('tipp').hidden=!x; if(x) $('tipp').firstElementChild.textContent=x; }

@@ -28,8 +28,8 @@ const PICK={drunter:.4,seit:.85,tief:.18,haengt:.45,stoppt:.5,fang:.55,warten:4,
 /* Wurf des Spielers. Halbe Breite des grünen Feldes im Meter, je [bei Wert 50, bei Wert 90], für einen Daumen mit 15 ms Streuung. takt (Sim) macht das Feld so viel breiter, wie der echte Daumen ungenauer ist (gemessen in spiel.js).
    Ziele bei Wert 50, frei / bedrängt: Dreier 45 / 20 %, Midrange 55 / 30 %, nah am Korb 75 / 45 % (dev/wurf_test.js). Grün trifft immer, knapp daneben (gelb) geht er manchmal rein.
    eng volle Bedrängung, lauf aus dem Lauf, dribbel direkt nach einem Crossover: so viel wird das Feld schmaler. Mit Müdigkeit und Entfernung zusammen nie mehr als hoechst. gelb = Breite und Quote daneben, pass Feld direkt nach einem Pass,
-   weit = ab dieser Entfernung wird es zum Verzweiflungswurf (zählt nicht zum Höchstabzug), dunkFrei = beim Absprung höchstens so bedrängt und so viel Platz auf dem Weg: Dann ist der Dunk sicher, fill Sekunden vom Drücken bis zum Ende des Meters */
-const FELD={nah:[.0188,.0275],mid:[.0113,.0172],drei:[.0075,.0122],hoechst:.4,eng:.4,gelb:{nah:[1.3,.009,.55,.3],mid:[1.3,.0095,.5,.12],drei:[1.3,.0115,.5,.12]},pass:1.25,dribbel:.8,lauf:.3,weit:[8.2,.22],dunkFrei:[.45,.8],fill:{lay:.76,dunk:.8,wurf:.8}};
+   weit = ab dieser Entfernung wird es zum Verzweiflungswurf (zählt nicht zum Höchstabzug), dunkFrei = beim Absprung höchstens so bedrängt und so viel Platz auf dem Weg: Dann ist der Dunk sicher, dunkEng = eigenes Feld für den bedrängten Dunk: rund 75 % Treffer, der Rest wird geblockt (dunkBlock mal so oft wie ein Korbleger), gefoult oder geht daneben, fill Sekunden vom Drücken bis zum Ende des Meters */
+const FELD={dunkEng:.0208,dunkBlock:3,nah:[.0188,.0275],mid:[.0113,.0172],drei:[.0075,.0122],hoechst:.4,eng:.4,gelb:{nah:[1.3,.009,.55,.3],mid:[1.3,.0095,.5,.12],drei:[1.3,.0115,.5,.12]},pass:1.25,dribbel:.8,lauf:.3,weit:[8.2,.22],dunkFrei:[.45,.8],fill:{lay:.76,dunk:.8,wurf:.8}};
 /* Wenn du selbst ausgespielt wirst (gegner.js, figuren.js): stolpern bis boden, liegen bis auf, wieder da bei ende (Sekunden) */
 const STURZ={boden:.5,kippt:.33,auf:.92,ende:1.3};
 /* So oft wird ein bedrängter Wurf geblockt, wenn ein Verteidiger nah dran in der Luft ist (schwach, stark). Gemessen über alle bedrängten Würfe: nah 12 %, Midrange 5 %, Dreier 2 % */
@@ -44,7 +44,7 @@ const NASS={quote:.06,cross:1.2};
    drei „Logo-Dreier“: Von weit draußen (ab weit Meter hinter der Linie) bleibt das Feld bis reicht Meter so groß wie an der Linie. Nach einem Treffer steht der Verteidiger draußen so eng dran (gap), der Weg zum Korb wird frei.
    drib „Doppel-Crossover“: zweiter Richtungswechsel in fenster Sekunden, hinter dem Rücken. Klappt mit dieser Chance (schwacher, starker Gegner) und einmal je Angriff, anks ist die Chance auf den Ankle Breaker.
    lay „Poster“: Steht im Sprint jemand im Weg, wird trotzdem gedunkt, ab weit Meter. eng und block: so viel von Bedrängung und Blockgefahr bleibt. */
-const MZ={ab:.9,drei:{weit:1.2,reicht:10.6,gap:[1.05,1.2]},drib:{fenster:[.2,.75],cd:.2,p:[1,.65],stun:.7,anks:.18},lay:{weit:3.4,v:2.4,eng:.85,block:.4}};
+const MZ={ab:.9,drei:{weit:1.2,reicht:10.6,gap:[1.05,1.2]},drib:{fenster:[.2,.75],cd:.2,p:[1,.65],stun:.7,anks:.18},lay:{weit:3.4,v:2.4,eng:.85,block:.8}};
 const FTX=[[2.95,.6],[-2.95,.6],[2.95,1.7],[-2.95,1.7],[4.4,5.6]], FTX5=[[2.95,.6],[-2.95,.6],[2.95,1.7],[-2.95,1.7],[4.4,6.6],[-4.4,6.6],[2.95,2.8],[-2.95,2.8],[5.8,4.4]];
 /* Spielorte: hw/z0/z1 wie weit die Spieler laufen, aus die Linien [Seite, Grundlinie, vorne], r3 Dreierlinie (r3x in den Ecken bis z=r3z), uhr Shot Clock, start Abstand beim Check Ball, spots freie Plätze ohne Ball,
    form Aufstellungen je Spielerzahl für O[1], O[2] (Center, stellt den Screen), O[3], O[4]. Die Halle hat echte FIBA-Maße. */
@@ -193,6 +193,7 @@ class Sim{
  win(c){
   const h=this.hero,s=h.shot,d=rimD(h),lay=s&&s.lay, art=lay?'nah':!this.ft&&this.isThree(h)?'drei':'mid', v=this.feld(this.wert(h,lay)), G=FELD.gelb[art];
   if(lay&&s.frei) return {p:1.2,g:1.2,q:[1,1]}; // freier Dunk: alles grün
+  if(lay&&s.dunk){ const p=FELD.dunkEng*Math.max(1-FELD.hoechst,this.gr)*this.takt; return {p,g:p*G[0]+G[1]*this.takt*(1-.35*c),q:[G[2],G[3]]}; } // bedrängter Dunk
   const logo=art==='drei'&&this.mz('drei')&&d>this.C.r3+MZ.drei.weit, weit=logo?MZ.drei.reicht:FELD.weit[0]; let ab=1-FELD.eng*(s&&s.poster?MZ.lay.eng:s&&s.euro?this.MV.euro.eng:s&&s.float?this.MV.float.eng:1)*Math.min(1,c/.78), plus=1; const fern=lay||logo?1:art==='drei'?clamp(1-(Math.min(d,FELD.weit[0])-7)*.12,.8,1.05):clamp(1-(d-4.5)*.07,.8,1.15); if(fern<1) ab*=fern; else plus*=fern;
   if(s&&!lay){ ab*=1-FELD.lauf*s.mv; if(s.cs) plus*=FELD.pass; else if(s.dr) ab*=FELD.dribbel; if(this.ft) plus*=2; } ab*=this.gr;
   const p=Math.max(.5*FELD[art][0],lerp(FELD[art][0],FELD[art][1],(v-.5)/.4))*plus*Math.max(1-FELD.hoechst,ab)*(lay?1:clamp(1-(d-weit)*FELD.weit[1],.2,1))*this.takt;
@@ -204,7 +205,7 @@ class Sim{
   const h=this.hero,s=h.shot,c=this.contest(h),w=this.win(c),r=mp-s.pt,ar=Math.abs(r),d=rimD(h),three=!this.ft&&this.isThree(h), val=this.wert(h,s.lay);
   let gr,p; if(ar<=w.p){ gr='perfekt'; p=1; } else if(ar<=w.g){ gr='gut'; const q=(ar-w.p)/(w.g-w.p); p=lerp(...w.q,q)+(val-.5)*.3-Math.min(c,.8)*(s.lay?.35:.36); } else { gr=r<0?'früh':'spät'; p=(s.lay?.12:.03)*(1-c); }
   if(s.auto&&w.p<1){ gr='gut'; p=.5+(val-.5)*.5-c*.45; }
-  let blk=null; if(c>.6&&gr!=='perfekt'&&!this.ft&&!this.lern){ const b=this.B.filter(b=>b.air&&dist(b,h)<BLOCK.weite).sort((x,y)=>dist(x,h)-dist(y,h))[0]; if(b&&Math.random()<lerp(...BLOCK[s.lay?'nah':three?'drei':'mid'],this.lvOf(b))*(1+2*this.tm.block+ANP.block*this.anpHier(d))*(s.poster?MZ.lay.block:s.float?this.MV.float.block:s.euro?this.MV.euro.eng:this.brk?this.brkBlock(b):1)+(s.lay?this.stl(b).ring||0:0)) blk=b; }
+  let blk=null; if(c>.6&&gr!=='perfekt'&&!this.ft&&!this.lern){ const b=this.B.filter(b=>b.air&&dist(b,h)<BLOCK.weite).sort((x,y)=>dist(x,h)-dist(y,h))[0]; if(b&&Math.random()<lerp(...BLOCK[s.lay?'nah':three?'drei':'mid'],this.lvOf(b))*(1+2*this.tm.block+ANP.block*this.anpHier(d))*(s.dunk?FELD.dunkBlock:1)*(s.poster?MZ.lay.block:s.float?this.MV.float.block:s.euro?this.MV.euro.eng:this.brk?this.brkBlock(b):1)+(s.lay?this.stl(b).ring||0:0)) blk=b; }
   const hilft=!blk&&this.lehreHilfe(s,ar); if(hilft&&ar>w.g) gr='gut'; const made=!blk&&(Math.random()<p||hilft), dunk=!!s.dunk&&made; if(!blk) this.kontakt(h,s.lay,three);
   this.last={gr,r,w,c,three,d,lay:s.lay,made,dunk,art:s.dunk||null,poster:dunk&&!!s.poster,logo:three&&this.mz('drei')&&d>this.C.r3+MZ.drei.weit,sek:s.auto||s.frei||mp>=1.1?null:r*s.fill}; /* sek: so weit lag der Daumen daneben */ this.emit('shot',this.last);
   if(blk){ s.done=true; s.rel=this.t; this.swat(h,s,blk); return; }
