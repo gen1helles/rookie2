@@ -1,4 +1,4 @@
-# Platzhirsch im Browser (BREITE, HOEHE). Aufruf: test_gotnext.py Ordner [bilder|spiel] [Spiel 0..2]. bilder: jeder Bildschirm als Bild mit Wortzahl. spiel: eine ganze Partie mit dem Testspieler (Klug), alle paar Sekunden ein Bild (TAKT=Sekunden, STUFE=1..5 statt der vorgesehenen), dazu bei jedem Zuruf
+# Platzhirsch im Browser (BREITE, HOEHE). Aufruf: test_gotnext.py Ordner [bilder|spiel|halt] [Spiel 0..6]. halt: 50-mal mitten im Spiel und auf den Karten neu starten, alles muss gleich bleiben. bilder: jeder Bildschirm als Bild mit Wortzahl. spiel: eine ganze Partie mit dem Testspieler (Klug), alle paar Sekunden ein Bild (TAKT=Sekunden, STUFE=1..5 statt der vorgesehenen), dazu bei jedem Zuruf
 import sys,os,json
 sys.path.insert(0,os.path.dirname(os.path.abspath(__file__)))
 from seite import *
@@ -8,26 +8,43 @@ with sync_playwright() as p:
     def bild(n):
         pg.evaluate("__G.schritt(1/60)"); pg.wait_for_timeout(250); w=worte(pg,n); pg.screenshot(path=f'{O}/{n}.png'); print(n,w,'Wörter')
     def tipp(s): pg.evaluate("s=>document.querySelector(s).click()",s)
-    tipp('#zuEinH'); bild('0_einstellungen')
-    if os.environ.get('TEST'): pg.evaluate("()=>{ for(let i=0;i<5;i++) document.getElementById('einT').click(); }")
-    tipp('#gnB')
+    lade="localStorage.setItem('rookie2_gotnext',JSON.stringify(G)); KARH.heim(); GNUI.auf();"
+    def lauf(n): pg.evaluate("n=>{ for(let i=0;i<n;i++) __G.schritt(1/60); }",n)
+    if os.environ.get('TEST'): tipp('#zuEinH'); pg.evaluate("()=>{ for(let i=0;i<5;i++) document.getElementById('einT').click(); }"); tipp('#einZu')
     if T=='bilder':
-        bild('1_typ'); tipp('[data-t=slasher]'); 
-        for nr in range(3):
-            bild(f'2_crew{nr+1}'); tipp('#kW'); pg.evaluate("()=>{ for(let i=0;i<40;i++) __G.schritt(1/60); }"); bild(f'3_spiel{nr+1}')
-            if nr==0:
-                pg.evaluate("()=>{ GNUI.G.m=9; GNUI.G.g=15; GNUI.G.st='aus'; localStorage.setItem('rookie2_gotnext',JSON.stringify(GNUI.G)); KARH.heim(); GNUI.auf(); }"); bild('4_verloren'); tipp('#kW')
-            pg.evaluate("m=>{ GNUI.G.m=15; GNUI.G.g=m; GNUI.G.st=GNUI.G.nr==2?'ende':'sieg'; localStorage.setItem('rookie2_gotnext',JSON.stringify(GNUI.G)); KARH.heim(); GNUI.auf(); }",[9,3,14][nr]); bild(f'5_nach{nr+1}')
-            if nr<2:
-                tipp('[data-i][aria-pressed=false]:not([disabled])') if nr==0 else None; bild(f'5b_anderer{nr+1}'); tipp('#kT')
-        tipp('#kW'); bild('6_neu')
+        bild('0_menue'); tipp('#zuHirsch'); bild('1_typ'); tipp('[data-t=slasher]'); bild('2_wahl'); tipp('.gnc [data-i="1"]'); bild('2_wahl_andere'); tipp('#kW'); lauf(100); bild('3_spiel')
+        pg.evaluate("()=>{ const G=GNUI.G; G.m=15; G.g=8; G.erg=[[G.wer.id,15,8,1,0]]; G.nr=1; G.nimm=2; G.zug=0; G.karten=[{art:'mit'},{art:'auf',id:'attack'},{art:'vor',id:'heat'}]; G.st='sieg'; "+lade+" }")
+        bild('4_sieg')
+        for i,n in ((2,'vorteil'),(1,'aufwertung'),(0,'mitspieler')): tipp(f'[data-i="{i}"]'); bild('4_sieg_'+n)
+        tipp('#kW'); bild('5_tausch'); tipp('[data-i][aria-pressed=false]:not([disabled])'); bild('5_tausch_anderer'); tipp('#kT'); bild('4_zweite')
+        pg.evaluate("()=>{ const G=GNUI.G; G.vor=['heat','quick','givego','corner','scout','spot','poker']; G.nr=3; G.nimm=0; GOTNEXT.dran(G,{}); "+lade+" }"); bild('2_wahl_scout'); tipp('#kM'); bild('6_team'); tipp('[data-v="2"]'); bild('6_team_vorteil'); tipp('[data-i="0"]'); bild('6_team_werte'); tipp('#kE'); bild('6_team_ende'); tipp('#kN'); tipp('#kZ'); tipp('#kW'); lauf(200); bild('3_spiel_vorteile')
+        pg.evaluate("()=>{ const G=GNUI.G; G.m=9; G.g=15; G.erg.push([G.wer.id,9,15,2,0]); G.st='aus'; "+lade+" }"); bild('7_verloren'); tipp('#kN'); bild('8_ende')
+        pg.evaluate("()=>{ const G=GNUI.G; G.gebucht=0; G.nr=7; G.wer={id:'alte'}; "+lade+" }"); bild('9_alles'); tipp('#kW'); bild('1_typ_danach'); tipp('[data-t=shooter]')
+        pg.evaluate("()=>{ const G=GNUI.G; G.nr=6; GOTNEXT.dran(G,{}); "+lade+" }"); bild('2_wahl7'); tipp('#kW'); lauf(200); bild('3_spiel7')
+    if T=='halt': # S6: App beenden zu zufälligen Zeitpunkten. Szene, Spielstand, Auswahl und Karten müssen danach gleich sein, die Zeit läuft nie zurück
+        import random; random.seed(NR+1); ev=pg.evaluate; still="()=>{ __G.B.r.render=()=>{}; __G.SV.tipps=__G.SV.tippsD=9; }"
+        def neu(): pg.goto(pg.url); pg.wait_for_function('window.__G',timeout=60000); ev(still); tipp('#zuHirsch')
+        ev(still); tipp('#zuHirsch'); tipp('[data-t=slasher]'); stand="()=>{ const {gez,...g}=GNUI.G; return JSON.stringify(g); }"; szene="()=>JSON.stringify(SCHNAPP.packe(__G.sim))"; ende="v=>{ Object.defineProperty(document,'hidden',{configurable:true,get:()=>v}); document.dispatchEvent(new Event('visibilitychange')); }"; zahl={}
+        for i in range(50):
+            st=ev('GNUI.G.st')
+            if st=='wahl': tipp('.gnc [data-i="%d"]'%(random.randrange(len(pg.query_selector_all('.gnc [data-i]'))))); tipp('#kW') if i%4 else 0
+            if ev('GNUI.G.st')=='spiel':
+                for _ in range(random.randrange(20,900)):
+                    if ev("()=>{ const s=__G.sim; if(__G.state!=='play') return 1; if(!s.hero.shot&&Math.random()<.05) s.press(); else if(s.hero.shot&&s.hero.shot.mp>.75) s.release(); __G.schritt(1/60); return 0; }"): break
+            if i%9==8: ev("()=>{ const G=GNUI.G; G.erg.push([(G.wer||G.ang[0]).id,15,9,1,0]); G.nr=Math.min(5,G.nr+1); G.st='sieg'; G.nimm=1; G.zug=1; G.karten=[{art:'mit'},{art:'auf',id:'attack'},{art:'vor',id:'heat'}].slice(G.wer?0:1); KARH.heim(); localStorage.setItem('rookie2_gotnext',JSON.stringify(G)); GNUI.auf(); }")
+            st=ev('GNUI.G.st'); lebt=st=='spiel' and ev("__G.state==='play'"); ev(ende,True); a=(ev(stand),ev(szene) if lebt else ''); neu(); b2=(ev(stand),ev(szene) if lebt else ''); zahl[st]=zahl.get(st,0)+1
+            if a!=b2: print('ANDERS',i,st,[k for k in json.loads(a[0]) if json.loads(a[0])[k]!=json.loads(b2[0]).get(k)],'Szene',a[1]==b2[1]); break
+            if lebt: ev("()=>{ const z=document.getElementById('einZu'); if(document.getElementById('ein').offsetParent) z.click(); }"); lauf(200)
+            if st=='aus': tipp('#kN'); tipp('#kW'); tipp('[data-t=shooter]')
+            if st=='sieg' and i%9!=8: tipp('[data-i="1"]'); tipp('#kW')
+        print('Neu gestartet',zahl)
     if T=='spiel': # ART=klug|rechts|... Gewohnheit des Testspielers, TEST=1 schaltet die Testansicht ein
         pg.evaluate('s=>{ window.__stufe=s; }',int(os.environ.get('STUFE','0')))
         pg.evaluate('''async nr=>{ const q=async f=>await (await fetch('dev/'+f)).text(), lad=(t,r)=>{ const m={exports:{}}; new Function('module','require','process',t)(m,r,{env:{}}); return m.exports; }, W=x=>({Sim,DT,rimD,dist,hyp,clamp,rand,TEAMS});
           const D=lad((await q('bots_def.js')).replace(/if\\(require\\.main[\\s\\S]*/,''),W), B=lad(await q('labor_bots.js'),x=>x.includes('bots_def')?D:W()); __G.SV.tipps=__G.SV.tippsD=9;
           window.__log=[]; let b=null,s0=null,d0=null; window.__n=0; const alt=Sim.prototype.step; Sim.prototype.step=function(){ if(this.gn&&__G.state==='play'){ if(this.ft){ const h=this.hero; if(this.mine&&this.phase==='live'&&!h.shot&&!this.over&&this.ft.t>.5) this.press(); if(h.shot&&!h.shot.done&&h.shot.mp>=h.shot.pt) this.release(0); } else { if(s0!==this||d0!==this.def){ s0=this; d0=this.def; if(!d0) window.__n++; b=B.bot(window.__art)(!d0,{ang:{a:[]}}); } b(this); if(this.phase!=='live'&&!this.def&&!this.inp.m) this.inp={x:0,z:-1,m:.6}; } } alt.call(this); }; window.__stick=()=>__G.sim.inp;
-          const r=__G.B.r,re=r.render; window.__male=()=>{ r.render=re; __G.schritt(1/60); r.render=()=>{}; }; r.render=()=>{};
-          const G=GOTNEXT.neu(); GOTNEXT.waehle(G,'slasher'); G.nr=nr; if(window.__stufe) GOTNEXT.GW.spiele[nr].st=window.__stufe; localStorage.setItem('rookie2_gotnext',JSON.stringify(G)); GNUI.auf(); document.getElementById('kW').click(); }''',NR)
+          const r=__G.B.r,re=r.render; window.__echt=()=>{ r.render=re; }; window.__male=()=>{ r.render=re; __G.schritt(1/60); r.render=()=>{}; }; r.render=()=>{};
+          const G=GOTNEXT.neu(); GOTNEXT.waehle(G,window.__typ||'slasher',GNUI.R||{}); G.nr=nr; for(const q of G.team) for(const k in q.w) q.w[k]=Math.min(90,q.w[k]+nr*5); for(const k in G.w) G.w[k]=Math.min(95,G.w[k]+nr*4); G.vor=Object.keys(GOTNEXT.VOR).slice(0,nr); if(window.__stufe) GOTNEXT.GW.stufe[nr]=window.__stufe; GOTNEXT.dran(G,{}); localStorage.setItem('rookie2_gotnext',JSON.stringify(G)); GNUI.auf(); document.getElementById('kW').click(); }''',NR)
         pg.evaluate("a=>{ window.__art=a; }",os.environ.get('ART','klug'))
         os.environ.get('STUFE') and print('Stufe',os.environ['STUFE'])
         takt=float(os.environ.get('TAKT','3')); i=0; T0=0
@@ -35,7 +52,7 @@ with sync_playwright() as p:
             r=pg.evaluate('''takt=>{ for(let k=0;k<takt*60;k++){ if(__G.state!=='play') return {ende:1}; const s=__G.sim; let z=null; const st=s.emit; __G.schritt(1/60); const m=s.gn&&s.gn.mem.b; if(m&&m.ruf!==window.__ruf&&m.ruf>=0&&!s.def){ window.__ruf=m.ruf; for(let j=0;j<16;j++) __G.schritt(1/60); __male(); return {ruf:1,n:window.__n,p:__G.pts+':'+__G.geg}; } window.__ruf=m?m.ruf:null; } __male(); return {n:window.__n,p:__G.pts+':'+__G.geg}; }''',takt)
             if r.get('ende'): break
             pg.wait_for_timeout(30); pg.screenshot(path=f'{O}/s{i:03}{"_ruf" if r.get("ruf") else ""}.png'); i+=1
-        pg.wait_for_timeout(400); print('Ende',pg.evaluate("()=>[GNUI.G.st,GNUI.G.m,GNUI.G.g,document.getElementById('kar').innerText.slice(0,40),JSON.stringify(GNUI.G.mem.b.r)]"),i,'Bilder')
+        pg.evaluate('__echt()'); lauf(200); pg.wait_for_timeout(600); pg.screenshot(path=f'{O}/zende.png'); print('Ende',pg.evaluate("()=>[GNUI.G.st,GNUI.G.m,GNUI.G.g,document.getElementById('kar').innerText.slice(0,40),JSON.stringify(GNUI.G.mem.b.r)]"),i,'Bilder')
     pg.wait_for_timeout(1700); print(pg.evaluate("()=>DATEN.text().split('\\n').filter(z=>/^Platzhirsch|^Fehler/.test(z)).join('\\n')"))
     if errs: print('FEHLER',errs[:5])
     b.close()

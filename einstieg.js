@@ -53,12 +53,12 @@ const spiele=()=>{ $('auf').hidden=true; E.teil='spiel'; merke(); const V=SPIEL.
 /* Titelbildschirm vor dem ersten Spiel, danach die Wahl. jubel: Konfetti nach einem Sieg */
 function heim(jubel){ $('heim').hidden=true; KARH.hausZu(); $('kar').hidden=true; const wahl=E.teil==='wahl'; $('auf').hidden=wahl; if(!wahl){ SPIEL.menue(); $('jetzt').textContent=los()?'Weiter '+stand():'Jetzt spielen'; return; }
  try{ localStorage.removeItem(SZ); }catch(e){} const t={...KAR.titel(),feier:!!jubel}; SPIEL.platz(t); if(jubel) setTimeout(()=>{ t.feier=false; },4000);
- const mitten=E.sieg==null&&los(); KARH.zeige(`<h2 class="mitte">${E.sieg==null?'Freiplatz':(E.sieg?'Sieg ':'Niederlage ')+stand()}</h2>`+KARH.G('Karriere starten','kW')+KARH.G(mitten?'Weiter '+stand():E.sieg==null?'Freiplatz spielen':'Nochmal?','kN','leise'),1);
- KARH.klick('kN',()=>{ if(E.sieg!=null){ Object.assign(E,{S:null0(),frei:1,sieg:null}); } spiele(); }); KARH.klick('kW',()=>INST.frage(frau)); }
+ const mitten=E.sieg==null&&los(); KARH.zeige(`<h2 class="mitte">${E.sieg==null?'Freiplatz':(E.sieg?'Sieg ':'Niederlage ')+stand()}</h2>`+KARH.G('Karriere starten','kW')+KARH.G('Platzhirsch','zuPH')+KARH.G(mitten?'Weiter '+stand():E.sieg==null?'Freiplatz spielen':'Nochmal?','kN','leise'),1);
+ KARH.klick('kN',()=>{ if(E.sieg!=null){ Object.assign(E,{S:null0(),frei:1,sieg:null}); } spiele(); }); KARH.klick('kW',()=>INST.frage(frau)); KARH.klick('zuPH',()=>GNUI.auf()); }
 /* Jemand am Zaun fragt nach dem Namen */
 function frau(){ KARH.rede(STORY.EIN.wer,STORY.EIN[E.sieg==null?'frei':E.sieg?'sieg':'aus'],KARH.G('Name sagen','kW'),()=>KARH.klick('kW',KARH.erstellen),'zaun'); }
 $('jetzt').onclick=()=>{ Ton.init(); Ton.klick(); spiele(); };
-window.EINSTIEG={get offen(){ return offen(); },heim, /* Hier führt die Zurück-Geste aus der App */ get wahl(){ return offen()&&E.teil==='wahl'&&!!$('kN'); },
+window.EINSTIEG={get offen(){ return offen(); },heim, /* Hier führt die Zurück-Geste aus der App */ get wahl(){ return offen()&&E.teil==='wahl'&&!!$('zuPH'); },
  start(){ if(!offen()||!E.frisch) return; delete E.frisch; SPIEL.einst().neu=1; merke(); },
  skip(){ E.teil='wahl'; E.sieg=null; merke(); heim(); }, fertig(){ if(!E||E.teil==='fertig') return 0; E.teil='fertig'; merke(); return 1; }};
 }

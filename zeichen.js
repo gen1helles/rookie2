@@ -1,0 +1,14 @@
+'use strict';
+/* Gezeichnete Symbole für den Platzhirsch: Vorteile, Aufwertungen, Eigenschaften, Spielweisen. ZEICHEN(name) gibt ein SVG in der Schriftfarbe zurück. Nur Linien auf 24 × 24, ein + davor heißt gefüllt */
+{
+const Z={
+ heat:'+M12 2c1 4 6 6 6 11a6 6 0 0 1-12 0c0-3 2-4 2-6 1 1 2 2 2 4 2-2 3-5 2-9z',ankle:'M4 7v10h15c0-3-2-4-5-5l-4-2-1-3zM4 17v2h15M18 3l-2 3h4l-2 3',tough:'M3 9v6M6 6v12M18 6v12M21 9v6M6 12h12',givego:'M4 8h15l-4-4M20 16H5l4 4',quick:'+M14 2 5 13h5l-1 9 9-12h-5z',
+ poster:'M4 14h16M7 14l2 7h6l2-7M12 2v8M8 7l4 4 4-4',corner:'M4 4v16h16M4 11a9 9 0 0 1 9 9|+M15 7a2 2 0 1 0 4 0 2 2 0 1 0-4 0',screen:'+M9 4h6v16H9z|M2 12h4M22 12h-4',dime:'M12 3a9 9 0 1 0 0 18 9 9 0 1 0 0-18zM10 9l2-1.500V16',glass:'M3 4h18v12H3zM9 8h6v5H9zM12 22v-3M9 19h6',
+ clamps:'M6 11h12v10H6zM8 11V8a4 4 0 0 1 8 0v3M12 15v2',pick:'M8 13V6a1.500 1.500 0 0 1 3 0v5V4.500a1.500 1.500 0 0 1 3 0V11V6a1.500 1.500 0 0 1 3 0v8c0 4-2 7-5 7s-5-2-6-5l-2-3a1.500 1.500 0 0 1 2.500-1.500z',stops:'M8 3h8l5 5v8l-5 5H8l-5-5V8zM8 12h8',poker:'M12 3a9 9 0 1 0 0 18 9 9 0 1 0 0-18zM8 10h2M14 10h2M8 15h8',scout:'M10 3a7 7 0 1 0 0 14 7 7 0 1 0 0-14zM15 15l6 6',
+ spot:'M2 5h20v14H2zM12 9.500v.1M12 14.500v.1M6 9v6M16 9h2v3h-2M18 12v3h-2',gun:'M12 5a7 7 0 1 0 0 14 7 7 0 1 0 0-14zM12 1v6M12 17v6M1 12h6M17 12h6',runback:'M5 8a8 8 0 1 1-1 6M5 3v5h5',
+ shooting:'M2 20C4 9 12 5 18 11M13 14h9M15 14l1 6h3l1-6',attack:'M12 21V8M6 13l6-6 6 6M4 3h16',play:'M5 19 12 6l7 13M5 19h14|+M3 19a2 2 0 1 0 4 0 2 2 0 1 0-4 0M10 6a2 2 0 1 0 4 0 2 2 0 1 0-4 0M17 19a2 2 0 1 0 4 0 2 2 0 1 0-4 0',defense:'M12 2l8 3v6c0 5-3 9-8 11-5-2-8-6-8-11V5z',talk:'M3 4h18v12h-9l-5 5v-5H3zM8 10h8',mit:'M9 4a4 4 0 1 0 0 8 4 4 0 1 0 0-8zM2 21c0-5 3-7 7-7s7 2 7 7M19 5v6M16 8h6',
+ runners:'M12 5l7 7-7 7M2 8h8M2 12h12M2 16h8',wall:'M3 5h18v14H3zM3 12h18M9 5v7M15 12v7',trappers:'M1 12h6M4 9l3 3-3 3M23 12h-6M20 9l-3 3 3 3|+M10 12a2 2 0 1 0 4 0 2 2 0 1 0-4 0',tricksters:'M3 6h10v14H3zM13 3l8 2-3 14-5-1M8 10l2 3-2 3-2-3z',switchers:'M7 20V5L3 9M17 4v15l4-4',oneman:'+M3 19h18l1-13-6 5-4-8-4 8-6-5z',old:'M7 2h10M7 22h10M8 2c0 5 8 6 8 10s-8 5-8 10M16 2c0 5-8 6-8 10s8 5 8 10',pokal:'M7 3h10v6a5 5 0 0 1-10 0zM12 14v5M8 21h8M7 5H3c0 4 1 5 4 5M17 5h4c0 4-1 5-4 5',
+ lob:'M3 20C4 8 12 4 18 9M18 3v7h-7',turm:'M6 21V9H4V4h4v3h2V4h4v3h2V4h4v5h-2v12zM10 21v-5h4v5'};
+const GLEICH={shooters:'shooting',bruisers:'tough',mann:'old',alte:'old',champ:'pokal',ecke:'corner',screener:'screen',lock:'clamps',brett:'glass',dieb:'pick',general:'play'};
+window.ZEICHEN=n=>'<svg class="zei" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">'+(Z[n]||Z[GLEICH[n]]||'').split('|').map(d=>d[0]==='+'?`<path d="${d.slice(1)}" fill="currentColor"/>`:`<path d="${d}"/>`).join('')+'</svg>';
+}
