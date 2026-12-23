@@ -4,10 +4,11 @@ Online: https://gen1helles.github.io/rookie2/ (jeder Merge in `main` erscheint d
 
 **Wie etwas gebaut ist, steht je Bereich in `TECHNIK.md`.** Nicht am Stück lesen: `grep -n "^##" TECHNIK.md`, dann nur den passenden Abschnitt. Neue Technik dort eintragen, hier nur Stand, Regeln und Offenes.
 
-## Stand: Version 1.0.0 (23.12.2026), „Freunde-Version“
+## Stand: Version 1.0.1 (23.12.2026), „Freunde-Version“ mit Hinweisen
 - **Freies Spiel** auf dem Freiplatz (3 gegen 3) und in der Halle (5 gegen 5), Übungen, sechs Gegnerteams, vier Stufen.
 - **Karriere:** College, Draft, NBA mit Playoffs, Pokal, Trades, Verträgen, Geld, Beziehungen, Auszeichnungen, Karriereende und nächster Generation. Drei Spielstände.
 - **Neu in 1.0:** Bedrängte eigene Dunks treffen zu rund 75 % (vorher 56 bis 72 %) und werden öfter geblockt, freie immer. „Unsterblich“ erst ab 400 Punkten (vorher 200), Hall of Fame bleibt bei 75. Grafik passt sich ruckelnden Handys in fünf Stufen an. Pass wird überall als Wischen vom Wurf-Knopf gezeigt. Kleine Zwischenszenen wiederholen sich in einer Karriere nicht mehr. Schwierigkeit und Siegquote unverändert (mit Bots verglichen).
+- **Neu in 1.0.1:** Neun kurze Hinweise (`hinweise.js`), jeder einmal je Handy, frühestens zwei Spiele nach dem letzten: Weg zur NBA, Werte, Hall of Fame, Freiplatz, Energie, Beziehungen, Geld, Playoffs, Moves. Kleines i neben „Vermächtnis“, „Freiplatz“ und „Beziehungen“ zeigt sie noch einmal.
 - `FORMAT` ist 4, Stände seit 0.8 laufen weiter.
 - Reihenfolge der Versionen: 0.7 College, 0.8 NBA, 0.9 Beziehungen und Geld, 0.10 Karriere komplett, 0.11 Spielgefühl, 0.12 Aktionen und Spielzüge, 0.13 Look, 0.14 nichts geht verloren, 0.15 Einstieg, 0.16 Teilen-Karte, große Momente, Blitzszenen. Einzelheiten in den Pull Requests.
 
@@ -19,7 +20,7 @@ Online: https://gen1helles.github.io/rookie2/ (jeder Merge in `main` erscheint d
 - Er steuert nur seinen eigenen Spieler und verteidigt selbst. Mitspieler verteidigen mal gut, mal schlecht und passen oft zurück: so lassen.
 - Crossover-Timing nicht anzeigen und nicht erklären. Rebound-Hinweis klein halten, auf keinen Fall zu leicht.
 - Fehlversuche bei Steal und Block spürbar, aber nicht hart bestrafen. Steal spammen darf keine Strategie sein.
-- Wenig Pop-ups. Dunks so häufig lassen. Kein Zurück in der Karriere. Team- und Starnamen leicht ironisch abgewandelt, statt Logos nur Farben.
+- Wenig Pop-ups, aber Hinweise zu Wichtigem, das man sonst nicht findet (Karriereziel, Freiplatz). Nicht überladen, manches soll man selbst entdecken. Dunks so häufig lassen. Kein Zurück in der Karriere. Team- und Starnamen leicht ironisch abgewandelt, statt Logos nur Farben.
 - Er will Überraschungen, auch beim Mitentwickeln: nie ankündigen, auch nicht in Versionshinweisen.
 - Passen nur als Wischen vom Wurf-Knopf erklären. Im Tutorial keine Zeitlupe. Horn nur bei Shot Clock und Spielende. Kein Quietschen auf Parkett. Vibration so dezent lassen.
 - Kein Hinweis auf Titelverteidiger, Favoriten oder das Team, das ihn hinausgeworfen hat. Teamstärke über Jahre bleibt.
@@ -49,6 +50,7 @@ Online: https://gen1helles.github.io/rookie2/ (jeder Merge in `main` erscheint d
 **Fragen, sobald Lukas getestet hat:** Ist das erste Spiel bis 11 zu lang? Erkennt er in den drei Blitzszenen, was passiert? Sind die großen Momente lang genug? Lohnt sich Passen? Gewinnt er mit guten Szenen zu sicher (Siegquote erst mit Testdaten anpassen)?
 
 **Annahmen, die Lukas ändern kann:**
+- 1.0.1: Pokal, Trades, Sponsoren, Moves-Freischaltung und Abschied bekommen keinen Hinweis, weil ihr Bildschirm genügt oder man sie selbst entdecken soll; bestehende Stände sehen nur Hinweise zu Dingen, die sie noch nicht genutzt haben.
 - 1.0: „Unsterblich“ ab 400 Punkten; Dunks von Mitspielern und Gegnern unverändert; Grafik wird nur bei Rucklern einfacher.
 - 0.16: Pokalsieg zählt nicht als erster Titel; verpasste große Momente kommen nicht nach; „Karriere starten“ ist der große Knopf, „Nochmal?“ gleich schwer.
 - 0.14: Hauptmenü und Neustart kosten keinen Angriff; nach jeder Pause durch Anruf oder Neustart zählt es kurz herunter.

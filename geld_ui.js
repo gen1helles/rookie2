@@ -53,6 +53,7 @@ function geld(K,halt){ const q=K.kasse,L=K.liga,B=K.besitz,y=halt?kar.scrollTop:
 
 /* Von Zuhause oder vom Vertrag aus einkaufen, f = Fach, das gleich offen ist */
 const einkauf=(K,f)=>()=>{ M.laden(K); offen=f; };
+const fachAuf=(K,f)=>{ offen=f; geld(K,1); const d=kar.querySelector(`[data-f=${f}]`); if(d) d.scrollIntoView({block:'center'}); };
 /* ---------- Zuhause: anschauen, wechseln, verkaufen, von hier aus einkaufen ---------- r = Reiter, zu = wohin „Zurück“ führt */
 function zuhause(K,halt,r,zu){ const B=K.besitz,y=halt?kar.scrollTop:0; r=r||'wohnen'; zu=zu||weiter;
  const gross=art=>M.GROSS[art].filter(s=>M.hat(K,art,s[0])).map(s=>`<div class="habe"><button data-n="${art}" value="${s[0]}" aria-pressed="${B.an[art]===s[0]}">${s[1]}</button>${s[2]?`<button class="vk" data-v="${art}" value="${s[0]}">Verkaufen<small>+${D(M.erloes(art,s[0]))}</small></button>`:''}</div>`).join('');
@@ -76,5 +77,5 @@ function schuh(K){ const m=SH.marke(K); wahlS=wahlS||{farbe:SH.FARBEN[0],sohle:S
 /* Unter den Sponsoren: der eigene Schuh oder was noch fehlt */
 const schuhKarte=K=>K.schuh?tip(`<div class="karte" style="border-color:${hex(K.schuh.farbe)}"><b>${esc(K.schuh.name)}<i>${D(K.schuh.verdient)}</i></b><span>${SH.paare(K)} Paar verkauft</span></div>`,'Du bekommst '+SH.SH.jePaar+' $ je Paar. Je höher dein Image, desto mehr wird verkauft.')
  :`<div class="karte ziel"><b>Eigener Schuh</b><span class="${K.image>=SH.SH.image?'da':''}">Image ${Math.round(K.image)}/${SH.SH.image}</span><span class="${SH.stern(K)?'da':''}">All-Star</span></div>`;
-Object.assign(NBAUI,{sparBalken,mio,schuh,schuhKarte,vertrag,verlaengern,geld,seiteZuhause:zuhause,seiteVertrag,seiteFokus:schwerpunkte});
+Object.assign(NBAUI,{sparBalken,mio,schuh,schuhKarte,vertrag,verlaengern,geld,fachAuf,seiteZuhause:zuhause,seiteVertrag,seiteFokus:schwerpunkte});
 }

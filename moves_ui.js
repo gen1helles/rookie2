@@ -13,7 +13,7 @@ const reihe=(K,L,dann)=>L.length?uebe(K,L[0],()=>reihe(K,L.slice(1),dann)):dann(
 /* Neu freigeschaltet */
 function mz(K){ const k=SH.neu(K); if(!k){ SH.gezeigt(K); sichern(); weiter(); return; } const Q=k in SH.AKTION?SH.neue(K):[k], fertig=()=>{ SH.gezeigt(K); sichern(); weiter(); };
  zeige(`<h2>${Q.length>1?'Neue Aktionen':VON(k)[0]}</h2>`+(Q.length>1?Q.map(q=>`<div class="en mz"><span>★ ${VON(q)[0]}</span></div>`).join(''):`<p class="mitte"><span class="chip">${k in SH.AKTION?'Neue Aktion':'Neues Markenzeichen'}</span></p>`)+G('Ausprobieren','kW')+G('Später','kS','leise'),0,BILDER.bild('mz',K,SH.AKTION[k]?SH.AKTION[k][3]:k));
- klick('kW',()=>reihe(K,Q,fertig)); klick('kS',fertig); }
+ klick('kW',()=>reihe(K,Q,fertig)); klick('kS',()=>{ HINWEIS.will(K,'moves'); fertig(); }); }
 /* Seite „Moves“: Freigeschaltetes mit Steuerung zum Antippen und Üben, Gesperrtes mit dem nötigen Wert */
 const GRUND=[['Wurf','Halten, im Grünen loslassen'],['Korbleger, Dunk','Nah am Korb werfen'],['Crossover','Richtung reißen'],['Pump Fake','Wurf kurz antippen'],['Pass','Vom Wurf-Knopf hinwischen'],['Screen','Knopf drücken, eng vorbei']];
 function moves(K,zu){ const S=ALLE.slice().sort((a,b)=>hat(K,b)-hat(K,a)||SH.ab(a)-SH.ab(b));
