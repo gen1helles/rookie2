@@ -109,7 +109,7 @@ class Buehne{
   // Hauptmenü: Bild so weit hochschieben, dass der eigene Spieler über der Menükarte steht (foc.frei = deren Oberkante)
   const c=this.cam; if(c.view&&c.view.enabled) c.clearViewOffset(); if(foc.frei&&!land){ c.updateMatrixWorld(); const y=this.proj(foc.hx,0,foc.hz).y+16-foc.frei; if(y>0) c.setViewOffset(this.w,this.h,0,y,this.w,this.h); }
   // Wiederholung: eigene Kamera (foc.kam = {cam, ziel})
-  { const f=foc.kam?foc.kam.fov:26; if(c.fov!==f){ c.fov=f; c.updateProjectionMatrix(); } if(foc.kam){ c.position.copy(foc.kam.cam); c.lookAt(foc.kam.ziel); } }
+  { const f=foc.kam?foc.kam.fov:26; if(c.fov!==f){ c.fov=f; c.updateProjectionMatrix(); } if(foc.kam){ c.position.copy(foc.kam.cam); c.lookAt(foc.kam.ziel); const o=foc.kam.oben; if(o) c.setViewOffset(this.w,this.h,0,(this.h-o)/2,this.w,this.h); } } // oben: Nur so viele Pixel sind über dem Blatt frei
   if(this.fin) this.kegel(dt,foc.hx,foc.hz);
   // Brett, Ring, Netz (korb.js)
   this.korb.takt(dt,this.ball.position);

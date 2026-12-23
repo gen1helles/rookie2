@@ -31,6 +31,7 @@ Lies zuerst ENTWICKLUNG.md. Mehr ist zum Einstieg nicht nötig.
 - Spielgefühl: `python3 dev/test_gefuehl.py Ordner [netz|jubel|sieg|brett] [frei|h5]` (Bildfolgen). Anleitung zum Installieren: `python3 dev/test_install.py Ordner`.
 - Einstieg für neue Spieler: `python3 dev/test_einstieg.py Ordner [ablauf|geraet|moves]`, Lernszenen ohne Bild `node dev/lehre_test.js`. Bilder über dem Blatt in vielen Größen, mit Übergängen: `python3 dev/test_bilder.py Ordner 0/3` (drei Teile gleichzeitig).
 - Teilen-Karte und große Momente: `python3 dev/test_momente.py Ordner [karte|draft|sieg|titel|hof|ton]` (in anderen Browser-Tests kommen die Momente nur mit `window.__auftritt=1`).
+- Blitzszenen: `node dev/blitz_test.js 100` (Regeln; `ALT=Ordner` davor vergleicht mit gleichem Zufall), Bilder `python3 dev/test_blitz.py Ordner z_,b_` (Anfang der Namen; `FORM=2` heiß, `EINFACH=1` schwaches Handy), Unterbrechungen `python3 dev/test_blitz_halt.py Ordner`. Der Zeitraffer läuft in Browser-Tests nur mit `window.__raffer=1` (Affentest: `RAFFER=1`).
 - Ton: `python3 dev/test_ton.py Ordner` (schneidet mit und misst Pegel, 45 s).
 - Browser-Tests: In der Cloud zuerst `pip install playwright pillow`; `PORT` ändern, um Tests parallel zu starten.
 
@@ -53,6 +54,7 @@ Lies zuerst ENTWICKLUNG.md. Mehr ist zum Einstieg nicht nötig.
 | `halle.js` | die Halle: Parkett, Tribünen, Bande, Hallenkorb (wird erst bei Bedarf gebaut) |
 | `buehne.js` | Freiplatz, Korb, Netz, Licht, Kamera, Partikel, Wechsel des Spielorts |
 | `korb.js`, `jubel.js`, `wiederholung.js` | Netz, Ring und Brett (Stellwerte `KO`); Jubelgesten; Aufnahme und Wiederholung des Siegwurfs (Stellwerte `WH`). Mit Überraschungen, nicht verraten |
+| `blitz.js`, `film.js` | Blitzszenen im Zeitraffer: Auswahl, Uhr und Drehbuch ohne Grafik, Stellwerte `BL`, Szenen `SZ`; bewegt Figuren, Ball und Kamera danach |
 | `ton.js`, `kulisse.js`, `klang/` | Klänge abspielen; Publikum, Umgebung und Musik je nach Spiellage, Stellwerte `KL` (Überraschungen, nicht verraten); Klangdateien, gebaut mit `dev/klaenge.py` |
 | `version.js` | die Versionsnummer |
 | `namen.js`, `story.js` | Namen und Szenen der Karriere (Spoiler) |
@@ -83,7 +85,7 @@ Lies zuerst ENTWICKLUNG.md. Mehr ist zum Einstieg nicht nötig.
 | `spiel.js` | Ablauf, Joystick, Knöpfe, Shot-Meter, Texte, Speicher (`rookie2_v1`) |
 | `manifest.json`, `icon/` | App-Icon, Vorlage ist `icon/icon.svg`; Vorschaubild zum Teilen, gebaut mit `dev/vorschau.py` |
 | `dev/bots.js`, `dev/bots_def.js`, `dev/bots_fluss.js`, `dev/bots_ohne.js`, `dev/bots_brk.js`, `dev/bots_team.js`, `dev/wurf_test.js` | Testspieler für das Balancing (Offense, Defense, ohne Ball, Trefferquoten) |
-| `dev/karriere_test.js`, `dev/leistung_test.js`, `dev/nba_test.js`, `dev/test_karriere.py`, `dev/test_nba.py`, `dev/test_klick.py`, `dev/test_geld.py`, `dev/test_plaetze.py`, `dev/test_platz.py`, `dev/turnier_test.js`, `dev/test_sicherung.py`, `dev/dreier_test.js`, `dev/lehre_test.js`, `dev/test_einstieg.py`, `dev/test_bilder.py`, `dev/test_momente.py`, `dev/test_lagen.py`, `dev/test_ereignis.py`, `dev/test_daten.py`, `dev/test_app.py`, `dev/test_install.py`, `dev/test_gefuehl.py`, `dev/test_fenster.py`, `dev/test_unterbrechen.py`, `dev/test_affe.py`, `dev/test_pokal.py`, `dev/schnapp_test.js`, `dev/alte_staende.sh`, `dev/pruefe.js` | Tests für Karriere (Bots, Browser), Spielstände, App und Vollständigkeit |
+| `dev/karriere_test.js`, `dev/leistung_test.js`, `dev/nba_test.js`, `dev/test_karriere.py`, `dev/test_nba.py`, `dev/test_klick.py`, `dev/test_geld.py`, `dev/test_plaetze.py`, `dev/test_platz.py`, `dev/turnier_test.js`, `dev/test_sicherung.py`, `dev/dreier_test.js`, `dev/lehre_test.js`, `dev/test_einstieg.py`, `dev/test_bilder.py`, `dev/test_momente.py`, `dev/test_lagen.py`, `dev/test_ereignis.py`, `dev/test_daten.py`, `dev/test_app.py`, `dev/test_install.py`, `dev/test_gefuehl.py`, `dev/blitz_test.js`, `dev/test_blitz.py`, `dev/test_blitz_halt.py`, `dev/test_fenster.py`, `dev/test_unterbrechen.py`, `dev/test_affe.py`, `dev/test_pokal.py`, `dev/schnapp_test.js`, `dev/alte_staende.sh`, `dev/pruefe.js` | Tests für Karriere (Bots, Browser), Spielstände, App und Vollständigkeit |
 | `dev/seite.py`, `dev/bildfolge.py`, `dev/test_partie.py` | Browser-Tests (ganze Partie ohne Bild), Bildfolgen für Animationen |
 
 Die Logik meldet Ereignisse über `sim.ev`; `spiel.js` macht daraus Ton, Text und Effekte.
