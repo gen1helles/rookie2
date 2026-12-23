@@ -176,6 +176,9 @@ input[type=text]{width:100%;min-height:48px;border:0;border-radius:14px;backgrou
 @media(prefers-reduced-motion:reduce){#auftritt *{animation:none!important}.flit{display:none}}
 .kartB{aspect-ratio:3/4;max-height:calc(86vh - 268px);margin:8px auto 4px;display:grid;place-items:center}.kartB img{height:100%;max-width:100%;border-radius:14px;box-shadow:0 0 0 3px #ffffff30;pointer-events:auto;-webkit-touch-callout:default;-webkit-user-select:auto;user-select:auto}
 .teil{position:absolute;top:14px;right:16px;width:48px;height:48px;border-radius:14px;background:#343180;color:var(--gelb);display:grid;place-items:center}#kar:has(>.teil) h2{padding-right:56px}#kar:has(>.teil) h2.mitte{padding-left:56px}#kar>.teil+h2:not(.mitte):not(:has(+p)){margin-bottom:20px}
+#kar .gnb span{margin:0}#kar .gnb{display:grid;grid-template-columns:auto 1fr auto;gap:5px 10px;align-items:center;margin-top:8px;font:500 15px/1.1 Kanit,sans-serif;font-style:normal;color:#d9d3f5;text-align:left}.gnb i{height:9px;border-radius:5px;background:#1f1c4d;overflow:hidden}.gnb u{display:block;height:100%;background:var(--gelb);border-radius:5px}.gnb b,#kar .gnb b{display:inline;font:700 15px/1 Kanit,sans-serif;color:#fff;text-align:right}.gnb em{font:700 15px/1 Kanit,sans-serif;font-style:normal;text-align:right;min-width:38px}.gnb em.plus{color:#8dffc0}.gnb em.minus{color:#ffb3a8}
+#kar .gnb.quer{grid-template-columns:repeat(3,1fr);gap:12px}.gnb.quer>span{display:grid;gap:4px}.gnb.quer small{font:500 14px/1 Kanit,sans-serif;color:#d9d3f5}.gnb.quer em{text-align:left}
+.gnt{display:grid;gap:8px}.gnt button{background:#2b2866;border-radius:14px;padding:10px 12px;text-align:left}.gnt button:active{background:#343180}.gnt button:disabled{opacity:.4}.gnt button>b{display:flex;justify-content:space-between;align-items:baseline;gap:8px;font:italic 800 21px/1.1 Kanit,sans-serif;color:#fff}.gnt b>i{font:700 15px/1 Kanit,sans-serif;color:#d9d3f5}.gnn{border-color:#5dff9b;margin-bottom:8px}#kar .gnf{margin:0 0 6px;color:#d9d3f5;text-align:center}#kar .gns{font:italic 800 76px/.9 Kanit,sans-serif;text-align:center;margin:0 0 12px;color:#fff}.gns span{color:#a9a3d8;padding:0 6px}
 </style>
 </head>
 <body>
@@ -234,6 +237,7 @@ input[type=text]{width:100%;min-height:48px;border:0;border-radius:14px;backgrou
  <div class="zwei"><button class="leise" id="vibB">Vibration ✓</button>
 <button class="leise" id="handB">Wurf-Knopf: rechts</button></div>
  <button class="leise" id="timB">Timing</button>
+ <button class="leise" id="gnB">Got Next (Vorschau)</button>
  <button class="leise" id="sichB">Spielstände sichern</button>
  <button class="leise" id="instB" hidden>Als App installieren</button>
  <button class="leise" id="datB">Testdaten kopieren</button>
@@ -280,6 +284,10 @@ input[type=text]{width:100%;min-height:48px;border:0;border-radius:14px;backgrou
 <script src="varianten.js"></script>
 <script src="fastbreak.js"></script>
 <script src="dreier.js"></script>
+<script src="klug.js"></script>
+<script src="klugdef.js"></script>
+<script src="gedaechtnis.js"></script>
+<script src="gotnext.js"></script>
 <script src="namen.js"></script>
 <script src="story.js"></script>
 <script src="story_nba.js"></script>
@@ -326,6 +334,7 @@ input[type=text]{width:100%;min-height:48px;border:0;border-radius:14px;backgrou
 <script src="ruhm_ui.js"></script>
 <script src="trade_ui.js"></script>
 <script src="platz_ui.js"></script>
+<script src="gotnext_ui.js"></script>
 <script src="sicherung.js"></script>
 <script src="einstieg.js"></script>
 <script src="moves_ui.js"></script>
