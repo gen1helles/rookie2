@@ -27,7 +27,7 @@ const STUFEN=[['Rookie',10],['Profi',30],['All-Star',60],['Legende',90]];
 const L2=(p,l)=>lerp(p[0],p[1],l);
 
 Object.assign(Sim.prototype,{
- defReset(){ this.wait=.9; this.sperre=0; this.nah=0; this.halt=0; this.griffe=0; if(this.zufall) this.mlvl=clamp(rand(.1,.8)+this.wir.def,0,1); this.ai={st:'set',t:0,dur:(L2(GEG.ruhe,this.lvl)+rand(0,.6))*this.tm.ruhe,dir:1,x:rand(-1.6,1.6),z:rand(6.2,6.9)+this.C.r3-6.1,stop:0,cuts:0,hw:rand(.35,.8),geduld:.25,gelegt:0,sah:0,zuege:0}; if(this.n>3&&!this.ft) this.szGegner(); },
+ defReset(){ this.wait=.9; this.sperre=0; this.nah=0; this.halt=0; this.griffe=0; if(this.zufall) this.mlvl=clamp(rand(.1,.8)+this.wir.def,0,1); this.ai={st:'set',t:0,dur:(L2(GEG.ruhe,this.lvl)+rand(0,.6))*this.tm.ruhe,dir:1,x:rand(-1.6,1.6),z:rand(6.2,6.9)+this.C.r3-6.1,stop:0,cuts:0,hw:rand(.35,.8),geduld:.25,gelegt:0,sah:0,zuege:0}; this.spReset(); if(this.n>3&&!this.ft) this.szGegner(); },
 
  /* ---------- 1. Eigene Defense ---------- */
  /* Gegner in der Wurfbewegung (auch Pump Fake) in Reichweite */
@@ -102,7 +102,7 @@ Object.assign(Sim.prototype,{
   const th=lerp(1.05,0,clamp((a.t-.18)/.5,0,1))*(rd>3?1:.3), px=-uz*a.dir,pz=ux*a.dir, dx=ux*Math.cos(th)+px*Math.sin(th),dz=uz*Math.cos(th)+pz*Math.sin(th); lauf(dx,dz,max);
   const vor=g<1.2&&d0.stun<=0&&!d0.air&&(rx*dx+rz*dz)/(g||1)>.55; a.stop=vor?a.stop+dt:Math.max(0,a.stop-dt*2);
   if(rd<2.35){ const m=this.freier(.6); if(c>.66&&m&&!a.gelegt&&Math.random()<.55){ this.abspiel(m); return; } a.gelegt=1; if(c<.7||a.stop>.22||a.t>1.6||eilig){ this.wurf(h); return; } }
-  if(this.helper&&dist(this.helper,h)<2.5){ a.sah+=dt; if(a.sah>lerp(.32,.1,L)){ a.sah=-9; const m=this.freier(.5); if(m&&Math.random()<.72){ this.abspiel(m); return; } } }
+  if(this.helper&&dist(this.helper,h)<2.5){ a.sah+=dt; if(a.sah>lerp(.32,.1,L)){ a.sah=-9; const m=this.freier(.5); if(m&&Math.random()<(this.istStar(h)?this.SP.pass:.72)){ this.abspiel(m); return; } } }
   if(a.roll){ const s=this.O[2]; if(s.act==='roll'&&s.actT>.3){ a.roll=0; if(this.openness(s)>.6&&Math.random()<.5){ this.abspiel(s); return; } } }
   // Verteidiger läuft zu weit mit: Crossover
   const com=(d0.vx*h.vx+d0.vz*h.vz)/(sp||1), quer=Math.abs(d0.vx*uz-d0.vz*ux);
@@ -111,7 +111,7 @@ Object.assign(Sim.prototype,{
   if(Y.float&&rd>2.5&&rd<4.4&&!a.flo&&this.helper&&dist(this.helper,h)<2.6){ a.flo=1; if(Math.random()<Y.float){ this.wurf(h,0,1); return; } }
   if(Y.dreh&&vor&&g<1.15&&a.cuts<3&&this.cutT>.5&&rd>2.2&&Math.random()<dt*7*Y.dreh){ this.oppDreh(d0,h); return; }
   if(a.stop>a.geduld){ a.stop=0; a.geduld=rand(.14,.32); const r=Math.random(), m=this.freier(this.n>3?.4:.55);
-   const v5=this.n>3; if(r<.42*Math.min(1.4,this.tm.cuts*(Y.cuts||1))&&a.cuts<3&&this.cutT>.45) this.oppCut(d0,h,sp); else if(r<(v5?.5:.62)&&rd<this.C.r3&&rd>2.4&&c<lerp(.72,.5,L)) this.wurf(h); else if(r<(v5?.92:.8)&&m) this.abspiel(m); else if(rd>3.2){ a.st='set'; a.t=0; a.dur=rand(.35,.8); a.x=clamp(h.x*1.15,-5,5); a.z=clamp(h.z+1.1,3,this.C.r3+.9); a.sah=0; } }
+   const v5=this.n>3; if(r<.42*Math.min(1.4,this.tm.cuts*(Y.cuts||1))&&a.cuts<3&&this.cutT>.45) this.oppCut(d0,h,sp); else if(r<(this.istStar(h)?this.SP.halt:v5?.5:.62)&&rd<this.C.r3&&rd>2.4&&c<(this.istStar(h)?this.SP.mut:lerp(.72,.5,L))) this.wurf(h); else if(r<(v5?.92:.8)&&m) this.abspiel(m); else if(rd>3.2){ a.st='set'; a.t=0; a.dur=rand(.35,.8); a.x=clamp(h.x*1.15,-5,5); a.z=clamp(h.z+1.1,3,this.C.r3+.9); a.sah=0; } }
   if(a.t>2.6){ a.t=0; a.dir*=-1; }
  },
  freier(min,ohne){ let w=null,bv=min; for(const m of this.O){ if(m===this.H||m===ohne||m.act==='toScreen'||m.act==='screen'||m.act==='steht') continue; const v=this.openness(m); if(v>bv){ bv=v; w=m; } } return w; },
@@ -119,7 +119,7 @@ Object.assign(Sim.prototype,{
  /* Spielzug wählen. Dieselben Mittel, die der Spieler im Angriff hat. */
  waehle(d0,g,c,rd){
   const a=this.ai,Z={...GEG.zug,...this.tm.zug,...this.stl(this.H).zug},W=[['drive',Z.drive]]; a.zuege++;
-  if(rd<this.C.r3+.7&&g<2.1) W.push(['fake',Z.fake]); if(!this.scr&&this.scrCd<=0&&this.clock>5) W.push(['screen',Z.screen]); const m=this.freier(.55); if(m) W.push(['pass',Z.pass*(a.zuege>1?2:1)]); if((Z.step||this.eile>0)&&this.isThree(this.H)&&rd<this.C.r3+.9+(this.stl(this.H).weit||0)) W.push(['step',Z.step+(this.eile>0?.8:0)]);
+  if(rd<this.C.r3+.7&&g<2.1) W.push(['fake',Z.fake]); if(!this.scr&&this.scrCd<=0&&this.clock>5) W.push(['screen',Z.screen]); const m=this.freier(.55); if(m) W.push(['pass',Z.pass*(a.zuege>1?2:1)*(this.istStar(this.H)?.5:1)]); if((Z.step||this.eile>0)&&this.isThree(this.H)&&rd<this.C.r3+.9+(this.stl(this.H).weit||0)) W.push(['step',Z.step+(this.eile>0?.8:0)]);
   let r=Math.random()*W.reduce((s,w)=>s+w[1],0),k='drive'; for(const w of W){ r-=w[1]; if(r<0){ k=w[0]; break; } }
   if(k==='pass') this.abspiel(m); else if(k==='fake') this.wurf(this.H,1); else if(k==='step'){ a.st='step'; a.t=0; this.side*=-1; this.cutT=0; this.emit('dreh'); } else if(k==='screen'&&this.screen()){ a.st='screen'; a.t=0; } else this.zieh();
  },
@@ -161,12 +161,12 @@ Object.assign(Sim.prototype,{
   s.done=1; s.rel=this.t; s.hang=0;
   if(by){ this.swat(m,s,by); return; }
   { const q=this.hero,g=dist(q,m); if(!this.ft&&!this.lehre&&q.air&&!q.reb&&g<.95){ const vor=((q.x-m.x)*-m.x+(q.z-m.z)*-m.z)/((g||1)*rd)>-.1; if(Math.random()<GEG.blockFoul[vor?0:1]) this.shootFoul(q,three); } this.kontakt(m,s.lay,three); }
-  const S0=this.tm,Y=this.stl(m),p=s.dunk&&c<.35?1:clamp(this.ft?L2(GEG.ft,L):s.lay?L2(GEG.lay,L)+S0.lay+(Y.lay||0)-c*GEG.engLay*(1-S0.kontakt):L2(three?GEG.dreier:GEG.zweier,L)+(three?S0.drei+(Y.drei||0):S0.zwei+(Y.zwei||0))-c*GEG.eng*(s.float?.6:1)-Math.max(0,d-this.C.r3-.5-(Y.weit||0))*.1-(this.nass&&!this.ft?.06:0),.02,.97), made=Math.random()<p;
+  const S0=this.tm,Y=this.stl(m),N=this.star?this.SP:null,[qp,qe]=N?this.spQuote(m):[0,1],p=s.dunk&&c<.35?1:clamp(this.ft?L2(GEG.ft,L):s.lay?L2(GEG.lay,L)+S0.lay+(Y.lay||0)+qp-c*(N?N.engLay:GEG.engLay)*qe*(1-S0.kontakt):L2(three?GEG.dreier:GEG.zweier,L)+(three?S0.drei+(Y.drei||0):S0.zwei+(Y.zwei||0))+qp-c*(N?N.eng:GEG.eng)*qe*(s.float?.6:1)-Math.max(0,d-this.C.r3-.5-(Y.weit||0))*.1-(this.nass&&!this.ft?.06:0),.02,.97), made=Math.random()<p;
   s.hang=s.dunk?(made?HANG[s.dunk]:.04):0; this.last={mate:1,opp:1,c,three,d,made,lay:s.lay,dunk:!!s.dunk&&made}; this.emit('oshot',{...this.last,m}); this.launch(m,made,this.ft?1:three?3:2,made?0:pick([-.1,.1,0]),s.lay,s.dunk);
  }
 });
 // Was der Knopf gerade tut: 'reb', 'block', 'steal' oder '' (zu weit weg). Getter überstehen Object.assign nicht, deshalb hier.
 Object.defineProperty(Sim.prototype,'knopf',{configurable:true,get(){ const b=this.ball,h=this.hero; if(b.st==='shot'||b.st==='loose') return 'reb'; if(this.shooter()) return 'block'; return hyp(b.x-h.x,b.z-h.z)<2.4?'steal':''; }});
 if(typeof window!=='undefined') Object.assign(window,{TEAMS,STUFEN,GEG});
-if(typeof module!=='undefined'){ module.exports={...S,GEG,TEAMS,STUFEN}; Object.assign(module.exports,require('./ohneball.js'),require('./zuege.js'),require('./fluss.js'),require('./varianten.js'),require('./fastbreak.js'),require('./moves.js'),require('./zusammen.js'),require('./lehre.js'),require('./klug.js')); }
+if(typeof module!=='undefined'){ module.exports={...S,GEG,TEAMS,STUFEN}; Object.assign(module.exports,require('./spannung.js'),require('./ohneball.js'),require('./zuege.js'),require('./fluss.js'),require('./varianten.js'),require('./fastbreak.js'),require('./moves.js'),require('./zusammen.js'),require('./lehre.js'),require('./klug.js')); }
 })(typeof module!=='undefined'?require('./sim.js'):{Sim,DT,rimD,dist,hyp,clamp,rand,lerp,pick,HANG,STURZ});

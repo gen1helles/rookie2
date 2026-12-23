@@ -39,7 +39,7 @@ function quote(art,v,c,d,o={}){
  const G=FELD.gelb[art],lay=art==='nah',F=FELD[art],fill=lay?(o.dunk?FELD.fill.dunk:FELD.fill.lay):FELD.fill.wurf,s=.015/fill; if(o.dunk&&o.frei) return 1; let p;
  if(o.dunk) p=FELD.dunkEng; else { let ab=1-FELD.eng*(o.float?.55:o.euro?.72:1)*Math.min(1,c/.78),plus=1; const fern=lay?1:art==='drei'?clamp(1-(Math.min(d,FELD.weit[0])-7)*.12,.8,1.05):clamp(1-(d-4.5)*.07,.8,1.15); if(fern<1) ab*=fern; else plus*=fern; if(!lay){ ab*=1-FELD.lauf*(o.mv||0); if(o.cs) plus*=FELD.pass; else if(o.dr) ab*=FELD.dribbel; }
   p=Math.max(.5*F[0],lerp(F[0],F[1],(v-.5)/.4))*plus*Math.max(1-FELD.hoechst,ab)*(lay?1:clamp(1-(d-FELD.weit[0])*FELD.weit[1],.2,1)); }
- const g=p*G[0]+G[1]*(1-.35*c),k=s*Math.SQRT2,a=erf(p/k),b=erf(g/k),q=clamp((G[2]+G[3])/2+(v-.5)*.3-Math.min(c,.8)*(lay?.35:.36)-.02,0,1); return a+(b-a)*q+(1-b)*(lay?.12:.03)*(1-c);
+ const g=p*G[0]+G[1]*(1-FELD.gelbEng*c),k=s*Math.SQRT2,a=erf(p/k),b=erf(g/k),q=clamp((G[2]+G[3])/2+(v-.5)*.3-Math.min(c,.8)*(lay?.35:.36)-.02,FELD.gut[art],1); return a+(b-a)*q+(1-b)*(lay?.12:.03)*(1-c);
 }
 const blockP=(art,def,c)=>c>.6?lerp(...BLOCK[art],def):0;
 

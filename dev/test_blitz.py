@@ -6,7 +6,7 @@ from PIL import Image,ImageDraw
 D=sys.argv[1]; TEIL=(sys.argv[2] if len(sys.argv)>2 else '').split(','); N=int(sys.argv[3]) if len(sys.argv)>3 else 6; FORM=int(os.environ.get('FORM','0'))
 ST=json.loads(subprocess.run(['node',os.path.join(ROOT,'dev/nba_test.js'),'1','mittel','3','spaet','schnell'],env={**os.environ,'STAND':'nba:mitte'},capture_output=True,text=True).stdout)
 # Ein Spiel beginnen und genau eine Szene vorführen
-ZEIG="""([id,p,form])=>{ const K=KAR.K,R=KARRIERE,q=blitz.SZ[id],g=!!q.sie||q.k==='geg'; if(!K.spiel||K.phase!=='spiel'){ K.liga.wahl=K.liga.wahl||0; R.start(K); } const S=K.spiel; S.phase='karte'; S.form=form; S.m=20; S.g=20; const ev=q.k==='fehl'||q.k==='weg'||q.k==='steal'||q.k==='block'?[]:[[6,g?1:0,q.k==='reb'?0:p,q.k==='zwei'||q.k==='drei'?1:q.k==='ass'?2:q.k==='reb'?3:0,1]];
+ZEIG="""([id,p,form])=>{ const K=KAR.K,R=KARRIERE,q=blitz.SZ[id],g=!!q.sie||q.k==='geg'; if(!K.spiel||K.phase!=='spiel'){ K.liga.wahl=K.liga.wahl||0; R.start(K); } const S=K.spiel; S.phase='karte'; S.form=form; S.m=20; S.g=20; const ev=q.k==='fehl'||q.k==='geblockt'||q.k==='weg'||q.k==='steal'||q.k==='block'?[]:[[6,g?1:0,q.k==='reb'?0:p,q.k==='zwei'||q.k==='drei'?1:q.k==='ass'?2:q.k==='reb'?3:0,1]];
  S.raffer={von:[20,20,3,4,1,2],bis:9,ev:[...ev,[8,1,2,0,1]],mehr:[],film:[{id,m:q.m||1,i:ev.length?0:-1,pos:0,min:6,p,k:q.k}]}; S.crunch=0; window.__t=1000; window.__uhr=()=>window.__t; window.__raffer=1; KAR.zurueck(); return blitz.moment(q,p); }"""
 if __name__=='__main__':
   with sync_playwright() as p:

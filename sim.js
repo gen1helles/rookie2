@@ -27,9 +27,9 @@ const BLOCK_GUT=[.6,.45,.45];
 const PICK={drunter:.4,seit:.85,tief:.18,haengt:.45,stoppt:.5,fang:.55,warten:4,steht:.3,eng:1.9,blick:.09,tempo:[4.95,4.6],ich:.15};
 /* Wurf des Spielers. Halbe Breite des grünen Feldes im Meter, je [bei Wert 50, bei Wert 90], für einen Daumen mit 15 ms Streuung. takt (Sim) macht das Feld so viel breiter, wie der echte Daumen ungenauer ist (gemessen in spiel.js).
    Ziele bei Wert 50, frei / bedrängt: Dreier 45 / 20 %, Midrange 55 / 30 %, nah am Korb 75 / 45 % (dev/wurf_test.js). Grün trifft immer, knapp daneben (gelb) geht er manchmal rein.
-   eng volle Bedrängung, lauf aus dem Lauf, dribbel direkt nach einem Crossover: so viel wird das Feld schmaler. Mit Müdigkeit und Entfernung zusammen nie mehr als hoechst. gelb = Breite und Quote daneben, pass Feld direkt nach einem Pass,
+   eng volle Bedrängung, lauf aus dem Lauf, dribbel direkt nach einem Crossover: so viel wird das Feld schmaler. Mit Müdigkeit und Entfernung zusammen nie mehr als hoechst. gelb = Breite und Quote daneben, gelbEng: so viel schmaler wird das gelbe Feld bei voller Bedrängung, gut: so oft fällt ein „gut“ getimter Wurf mindestens (seit 1.0.3, Quote insgesamt wie vorher), pass Feld direkt nach einem Pass,
    weit = ab dieser Entfernung wird es zum Verzweiflungswurf (zählt nicht zum Höchstabzug), dunkFrei = beim Absprung höchstens so bedrängt und so viel Platz auf dem Weg: Dann ist der Dunk sicher, dunkEng = eigenes Feld für den bedrängten Dunk: rund 75 % Treffer, der Rest wird geblockt (dunkBlock mal so oft wie ein Korbleger), gefoult oder geht daneben, fill Sekunden vom Drücken bis zum Ende des Meters */
-const FELD={dunkEng:.0208,dunkBlock:3,nah:[.0188,.0275],mid:[.0113,.0172],drei:[.0075,.0122],hoechst:.4,eng:.4,gelb:{nah:[1.3,.009,.55,.3],mid:[1.3,.0095,.5,.12],drei:[1.3,.0115,.5,.12]},pass:1.25,dribbel:.8,lauf:.3,weit:[8.2,.22],dunkFrei:[.45,.8],fill:{lay:.76,dunk:.8,wurf:.8}};
+const FELD={dunkEng:.0208,dunkBlock:3,nah:[.0188,.0275],mid:[.0113,.0172],drei:[.0075,.0122],hoechst:.4,eng:.4,gut:{nah:.2,mid:.17,drei:.15},gelbEng:.75,gelb:{nah:[1.3,.009,.55,.3],mid:[1.3,.0095,.5,.12],drei:[1.3,.0115,.5,.12]},pass:1.25,dribbel:.8,lauf:.3,weit:[8.2,.22],dunkFrei:[.45,.8],fill:{lay:.76,dunk:.8,wurf:.8}};
 /* Wenn du selbst ausgespielt wirst (gegner.js, figuren.js): stolpern bis boden, liegen bis auf, wieder da bei ende (Sekunden) */
 const STURZ={boden:.5,kippt:.33,auf:.92,ende:1.3};
 /* So oft wird ein bedrängter Wurf geblockt, wenn ein Verteidiger nah dran in der Luft ist (schwach, stark). Gemessen über alle bedrängten Würfe: nah 12 %, Midrange 5 %, Dreier 2 % */
@@ -67,7 +67,7 @@ const ORTE={
    zeit (nur Schlussphase der Karriere): Restzeit des Spiels in Sekunden. Sie läuft im Angriff mit und deckelt die Shot Clock.
    gr (nur Karriere): Breite der Zonen im Meter, 1 = ausgeruht. knick (nur Karriere): Ab 85 wächst das grüne Feld kaum noch. anp (nur Playoffs): So stark stellt sich der Gegner auf nah, mid und drei ein (0..1), sein Mann steht dann anders. */
 class Sim{
- constructor(o={}){ this.st={lay:.5,mid:.5,drei:.5,drib:.5,speed:.5,pas:.5,def:.5,reb:.5,...o.st}; this.wir={wurf:0,def:0,spiel:0,block:0,q:.5,...o.wir}; this.tq=o.tq??clamp((o.lvl??.45)*.8+.1,0,1); this.stil=o.stil||null; this.stilA=o.stilA||null; this.eile=o.eile||0; this.ein=o.ein?1:0; this.gr=o.gr??1; this.takt=o.takt||1; this.vt=o.vorteil||''; this.plus=o.plus||null; this.mit=o.mit||null; this.nass=!!o.nass; this.anks=o.anks||0; this.knick=!!o.knick; this.anp=o.anp||null; this.lvl=o.lvl??.45; this.def=!!o.def; this.C=ORTE[o.ort||'frei']; this.n=o.n||3; this.mlvl=o.mlvl??.45; this.zufall=o.mlvl==null; this.tm={...TM0,...o.tm}; this.gn=o.gn||null; this.ev=[]; this.ft=o.ft?{n:o.ft,von:o.ft,t:0}:null; this.wett=o.wett?{...o.wett}:null; this.solo=!!(o.ft||o.wett); /* solo: Ballverlust, Rebound und Korb beenden nichts */ this.fluss=!!o.fluss&&this.n===3&&!this.ft; this.raus=this.auf=0; this.flip=null; this.vari=!this.def&&this.n>3&&o.vari||''; this.logo=o.logo||0; this.zeit=o.zeit??null; this.zuletzt=o.zuletzt||0; this.brk=o.brk&&!this.def&&this.n>3?{...o.brk}:null; if(this.brk) this.C=this.brkFeld(); this.lehre=o.lehre?{...o.lehre}:null; this.obOpt=o.ohne&&!this.def&&!this.ft&&this.n>3?o.ohne:null; this.reset(); }
+ constructor(o={}){ this.st={lay:.5,mid:.5,drei:.5,drib:.5,speed:.5,pas:.5,def:.5,reb:.5,...o.st}; this.wir={wurf:0,def:0,spiel:0,block:0,q:.5,...o.wir}; this.tq=o.tq??clamp((o.lvl??.45)*.8+.1,0,1); this.stil=o.stil||null; this.stilA=o.stilA||null; this.eile=o.eile||0; this.star=o.star||null; this.ein=o.ein?1:0; this.gr=o.gr??1; this.takt=o.takt||1; this.vt=o.vorteil||''; this.plus=o.plus||null; this.mit=o.mit||null; this.nass=!!o.nass; this.anks=o.anks||0; this.knick=!!o.knick; this.anp=o.anp||null; this.lvl=o.lvl??.45; this.def=!!o.def; this.C=ORTE[o.ort||'frei']; this.n=o.n||3; this.mlvl=o.mlvl??.45; this.zufall=o.mlvl==null; this.tm={...TM0,...o.tm}; this.gn=o.gn||null; this.ev=[]; this.ft=o.ft?{n:o.ft,von:o.ft,t:0}:null; this.wett=o.wett?{...o.wett}:null; this.solo=!!(o.ft||o.wett); /* solo: Ballverlust, Rebound und Korb beenden nichts */ this.fluss=!!o.fluss&&this.n===3&&!this.ft; this.raus=this.auf=0; this.flip=null; this.vari=!this.def&&this.n>3&&o.vari||''; this.logo=o.logo||0; this.zeit=o.zeit??null; this.zuletzt=o.zuletzt||0; this.brk=o.brk&&!this.def&&this.n>3?{...o.brk}:null; if(this.brk) this.C=this.brkFeld(); this.lehre=o.lehre?{...o.lehre}:null; this.obOpt=o.ohne&&!this.def&&!this.ft&&this.n>3?o.ohne:null; this.reset(); }
  emit(type,d={}){ this.ev.push({type,...d}); if(this.lehre) this.lehreEv(type,d); }
  mk(team,i,x,z){ return {team,i,x,z,vx:0,vz:0,y:0,vy:0,air:false,a:team==='a'?Math.PI:0,mode:'idle',stun:0,fall:0,land:0,shot:null,seed:Math.random()*9,act:'spot',actT:0,hands:0,touch:0,poke:null,pokeCd:1.2,see:0,reb:null,dr:null}; }
  reset(){
@@ -169,7 +169,7 @@ class Sim{
   if(!this.mine||(h.shot&&(h.shot.done||h.shot.pend))||h.reb) return false; h.shot=null; if(h.y>0){ h.air=true; h.vy=0; } this.throwTo(h,m); return true;
  }
  throwTo(p,m){
-  const d=dist(p,m), T=clamp(d/(p===this.hero?12.5*(.9+.2*this.st.pas):12.5),.16,.8), b=this.ball; const lead=.95; p.dr=null; b.sicher=false; b.nur=null; b.bogen=.55;
+  const d=dist(p,m), T=clamp(d/(p===this.hero?12.5*(.9+.2*this.st.pas):12.5),.16,.8), b=this.ball; const lead=.95; p.dr=null; b.sicher=false; b.nur=null; b.riskant=0; this.passN=(this.passN||0)+1; b.bogen=.55;
   b.st='pass'; b.holder=null; b.from=p; b.to=m; b.t=0; b.T=T; b.p0={x:p.x,y:1.45+p.y,z:p.z}; b.p1={x:clamp(m.x+m.vx*T*lead,.3-this.C.hw,this.C.hw-.3),y:1.4,z:clamp(m.z+m.vz*T*lead,-1,Math.min(this.C.z1,10.6)-.4)}; b.tried=new Set(); this.passer=p; p.passT=.3; b.lob=null; const o=this.lobWahl(p,m); if(o) this.lobPass(p,m,o); this.emit('pass');
  }
  /* ---------- Bewertung ---------- */
@@ -197,13 +197,13 @@ class Sim{
   const logo=art==='drei'&&this.mz('drei')&&d>this.C.r3+MZ.drei.weit, weit=logo?MZ.drei.reicht:FELD.weit[0]; let ab=1-FELD.eng*(s&&s.poster?MZ.lay.eng:s&&s.euro?this.MV.euro.eng:s&&s.float?this.MV.float.eng:1)*Math.min(1,c/.78), plus=1; const fern=lay||logo?1:art==='drei'?clamp(1-(Math.min(d,FELD.weit[0])-7)*.12,.8,1.05):clamp(1-(d-4.5)*.07,.8,1.15); if(fern<1) ab*=fern; else plus*=fern;
   if(s&&!lay){ ab*=1-FELD.lauf*s.mv; if(s.cs) plus*=FELD.pass; else if(s.dr) ab*=FELD.dribbel; if(this.ft) plus*=2; } ab*=this.gr;
   const p=Math.max(.5*FELD[art][0],lerp(FELD[art][0],FELD[art][1],(v-.5)/.4))*plus*Math.max(1-FELD.hoechst,ab)*(lay?1:clamp(1-(d-weit)*FELD.weit[1],.2,1))*this.takt;
-  return {p,g:p*G[0]+G[1]*this.takt*(1-.35*c),q:[G[2],G[3]]}; // q: Quote am inneren und äußeren Rand des gelben Feldes
+  return {p,g:p*G[0]+G[1]*this.takt*(1-FELD.gelbEng*c),q:[G[2],G[3]]}; // q: Quote am inneren und äußeren Rand des gelben Feldes
  }
  /* ---------- Wurf ---------- */
  shoot(mp){
   if(this.over){ this.hero.shot=null; return; }
   const h=this.hero,s=h.shot,c=this.contest(h),w=this.win(c),r=mp-s.pt,ar=Math.abs(r),d=rimD(h),three=!this.ft&&this.isThree(h), val=this.wert(h,s.lay);
-  let gr,p; if(ar<=w.p){ gr='perfekt'; p=1; } else if(ar<=w.g){ gr='gut'; const q=(ar-w.p)/(w.g-w.p); p=lerp(...w.q,q)+(val-.5)*.3-Math.min(c,.8)*(s.lay?.35:.36); } else { gr=r<0?'früh':'spät'; p=(s.lay?.12:.03)*(1-c); }
+  let gr,p; if(ar<=w.p){ gr='perfekt'; p=1; } else if(ar<=w.g){ gr='gut'; const q=(ar-w.p)/(w.g-w.p); p=lerp(...w.q,q)+(val-.5)*.3-Math.min(c,.8)*(s.lay?.35:.36); const b=FELD.gut[s.lay?'nah':three?'drei':'mid']; p=Math.max(b,p); } else { gr=r<0?'früh':'spät'; p=(s.lay?.12:.03)*(1-c); }
   if(s.auto&&w.p<1){ gr='gut'; p=.5+(val-.5)*.5-c*.45; }
   let blk=null; if(c>.6&&gr!=='perfekt'&&!this.ft&&!this.lern){ const b=this.B.filter(b=>b.air&&dist(b,h)<BLOCK.weite).sort((x,y)=>dist(x,h)-dist(y,h))[0]; if(b&&Math.random()<lerp(...BLOCK[s.lay?'nah':three?'drei':'mid'],this.lvOf(b))*(1+2*this.tm.block+ANP.block*this.anpHier(d))*(s.dunk?FELD.dunkBlock:1)*(s.poster?MZ.lay.block:s.float?this.MV.float.block:s.euro?this.MV.euro.eng:this.brk?this.brkBlock(b):1)+(s.lay?this.stl(b).ring||0:0)) blk=b; }
   const hilft=!blk&&this.lehreHilfe(s,ar); if(hilft&&ar>w.g) gr='gut'; const made=!blk&&(Math.random()<p||hilft), dunk=!!s.dunk&&made; if(!blk) this.kontakt(h,s.lay,three);
@@ -226,7 +226,7 @@ class Sim{
   this.ballStep(dt);
   if((b.st==='dead'||b.st==='loose')&&!this.over&&b.t>(f.n>1?.65:.3)){ f.n--; f.t=0; if(f.n>0){ if(H.shot) H.shot=null; H.y=0; b.st='drib'; b.holder=H; this.emit('ftNext',{n:f.n}); } else this.end('ft'); }
  }
- swat(p,s,by){ const b=this.ball,d=rimD(p)||1; this.geblockt=by===this.hero?1:0; this.emit('block',{by}); b.st='loose'; this.jagd=null; b.holder=null; b.x=p.x; b.y=s.dunk?2.9:2.4; b.z=p.z; b.vx=p.x/d*2.5+rand(-1.5,1.5); b.vz=3+rand(0,1.5); b.vy=1.5; b.t=0; if(this.def) this.predict(); }
+ swat(p,s,by){ const b=this.ball,d=rimD(p)||1; this.geblockt=by===this.hero?1:0; this.emit('block',{by,p}); b.st='loose'; this.jagd=null; b.holder=null; b.x=p.x; b.y=s.dunk?2.9:2.4; b.z=p.z; b.vx=p.x/d*2.5+rand(-1.5,1.5); b.vz=3+rand(0,1.5); b.vy=1.5; b.t=0; if(this.def) this.predict(); }
  launch(p,made,pts,r,lay,dunk){
   const b=this.ball,d=rimD(p)||1; b.st='shot'; b.holder=null; b.by=p; b.t=0; b.made=made; b.pts=pts; b.lay=lay; b.dunk=made&&dunk||null; b.T=dunk?.09:lay?.42:(.62+.062*d)*(p.shot&&p.shot.float?this.MV.float.hoch:1);
   b.p0={x:p.x,y:(lay?2.55:2.4)+p.y,z:p.z}; const ux=p.x/d,uz=p.z/d; let tx=0,tz=0; b.air=false;
@@ -256,7 +256,7 @@ class Sim{
   this.hist.push({x:h.x,z:h.z,vx:h.vx,vz:h.vz}); if(this.hist.length>90) this.hist.shift();
   this.cutCd-=dt; this.cutT+=dt; this.cutZ+=dt; this.burst-=dt; this.catchT+=dt; this.scrCd-=dt; if(this.call>0) this.call-=dt;
   for(const p of this.all){ if(p.stun>0)p.stun-=dt; if(p.fall>0)p.fall-=dt; if(p.land>0)p.land-=dt; if(p.passT>0)p.passT-=dt; if(p.fakeT>0)p.fakeT-=dt; if(p.mv&&(p.mv.t+=dt)>=p.mv.T){ if(p.mv.k==='dreh') this.vorbei=null; p.mv=null; } p.touch=Math.max(0,p.touch-dt); if(p.sturz){ const t=p.sturz.t; p.sturz.t+=dt; if(t<STURZ.boden&&p.sturz.t>=STURZ.boden) this.emit('sturz',{p}); if(p.sturz.t>=STURZ.ende) p.sturz=null; } }
-  if(this.sz) this.szTick(dt); if(this.pk) this.pickStep(dt); if(this.def){ this.heroDef(dt); this.lead(dt); } else this.heroStep(dt); if(this.brk) this.brkStep(dt); else { this.mates(dt); this.defense(dt); }
+  if(this.rk) this.spTick(dt); if(this.sz) this.szTick(dt); if(this.pk) this.pickStep(dt); if(this.def){ this.heroDef(dt); this.lead(dt); } else this.heroStep(dt); if(this.brk) this.brkStep(dt); else { this.mates(dt); this.defense(dt); }
   if(this.lehre) this.lehreHalt(); for(const p of this.all){ if(p.park) continue;
    if(p.air){ p.vy-=10*dt; p.y+=p.vy*dt; if(p.y<=0){ p.y=0; p.air=false; p.vy=0; if(this.D.includes(p))p.land=.16; if(p.reb) this.rebLand(p); } }
    p.x+=p.vx*dt; p.z+=p.vz*dt; p.x=clamp(p.x,-this.C.hw,this.C.hw); p.z=clamp(p.z,this.C.z0,this.C.z1); }
@@ -425,7 +425,7 @@ class Sim{
   if(b.st==='drib'||b.st==='held'){ const p=b.holder; if(p){ b.x=p.x; b.z=p.z; b.y=1+p.y; } return; }
   b.t+=dt;
   if(b.st==='pass'){ const u=clamp(b.t/b.T,0,1); const m=b.to,hoch=b.lob&&!b.lob.ich; if(!hoch){ b.p1.x=lerp(b.p1.x,m.x,u*u*.5); b.p1.z=lerp(b.p1.z,m.z,u*u*.5); } b.x=lerp(b.p0.x,b.p1.x,u); b.z=lerp(b.p0.z,b.p1.z,u); b.y=lerp(b.p0.y,b.p1.y,u)+Math.sin(u*Math.PI)*b.T*b.bogen;
-   if(!this.over&&!b.sicher&&!(b.lob&&u>.15&&u<.8)) for(const d of this.D){ if(d===this.hero&&d.poke&&u<.96&&hyp(d.x-b.x,d.z-b.z)<.95){ b.st='held'; b.holder=d; this.emit('steal',{d,pass:1}); this.verloren('intercept'); return; } if(b.nur&&d!==b.nur||b.tried.has(d)||d.stun>0||d.fall>0) continue; if(!this.lern&&hyp(d.x-b.x,d.z-b.z)<.5&&u<.93){ b.tried.add(d); const near=u*b.T*12.5<1.5,L=this.def?this.mlvl:this.lvl; if(Math.random()<((b.lob?lerp(...this.MV.lob.hand,L):near?.1+.2*L:.4+.35*L)+this.dtm.hand+(d.tr&&d.tr.hand||0))*(b.from===this.hero?1.35-.7*this.st.pas:1)){ b.st='held'; b.holder=d; this.emit('steal',{d,pass:1}); this.verloren('intercept'); return; } } }
+   if(!this.over&&!b.sicher&&!(b.lob&&u>.15&&u<.8)) for(const d of this.D){ if(d===this.hero&&d.poke&&u<.96&&hyp(d.x-b.x,d.z-b.z)<(b.riskant?this.SP.risk.griff:.95)){ b.st='held'; b.holder=d; this.emit('steal',{d,pass:1}); this.verloren('intercept'); return; } if(b.nur&&d!==b.nur||b.tried.has(d)||d.stun>0||d.fall>0) continue; if(!this.lern&&hyp(d.x-b.x,d.z-b.z)<.5&&u<.93){ b.tried.add(d); const near=u*b.T*12.5<1.5,L=this.def?this.mlvl:this.lvl; if(b.riskant?Math.random()<this.SP.risk.koerper:Math.random()<((b.lob?lerp(...this.MV.lob.hand,L):near?.1+.2*L:.4+.35*L)+this.dtm.hand+(d.tr&&d.tr.hand||0))*(b.from===this.hero?1.35-.7*this.st.pas:1)){ b.st='held'; b.holder=d; this.emit('steal',{d,pass:1}); this.verloren('intercept'); return; } } }
    if(u>=1){ if(this.over){ b.st='held'; b.holder=m; b.lob=null; return; } const oben=!!b.lob; if(oben&&this.lobDa()) return; if(this.def&&this.n>3) this.neuerH(m); b.st=m===this.H?'drib':'held'; b.holder=m; m.hold=0; if(m===this.H){ this.catchT=0; this.still=0; if(this.def) this.leadCatch(); } this.emit('catch',{m}); if(m.act!=='spot'&&m!==this.H) this.endScr(m); if(m===this.hero) this.kontaktH=true; if(oben&&m===this.hero&&this.fang&&m===this.H){ if(this.ob&&!this.ob.aus){ this.ob.aus=1; this.obLos(); } this.fang=0; this.lobIch(); } else if(this.ob) this.obFang(m); }
    return; }
   if(b.st==='shot'){ const u=b.t; if(u<b.T){ const k=u/b.T; b.x=lerp(b.p0.x,b.p1.x,k); b.z=lerp(b.p0.z,b.p1.z,k); b.y=b.p0.y+b.vy0*u-4.9*u*u; return; }
