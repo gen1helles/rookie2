@@ -173,6 +173,16 @@ Am Ball in `spannung.js` (`SP`, nur bei `new Sim({star})`, also in der eigenen D
 - **Horn** nur bei abgelaufener Shot Clock und am Spielende, höchstens einmal je Angriff (`horn`). Sonst nirgends, auch nichts Ähnliches (Lukas zweimal: „zu oft, nervig“).
 - Test: `python3 dev/test_gefuehl.py Ordner [netz|jubel|sieg|brett] [frei|h5]`.
 
+## Bewegungen, Gesichter, Bank (seit 1.0.8)
+Nur Bild, die Simulation weiß davon nichts. Deshalb nie aus `luft.js` in `p.shot` oder `sim` schreiben.
+- **Dunks und Korbleger** (`LUFT` in luft.js, Stellwerte `LU`): `waehle` sucht beim Absprung die gezeigte Art aus, nach Richtung (`seite`), Bedrängung (`eng`) und Sprungdauer (`kurz`). Die Simulation kennt weiter nur eins, zwei, tomahawk, windmuehle. Daraus werden auch wiege, pumpe, ruecken, dreh; aus dem Korbleger heber, roller, ruecken, schutz. Die Wahl hängt am Absprungort, nicht am Zufall, damit eine fortgesetzte Szene gleich aussieht. `ball` und `lege` sind die Wege des Balls, `bein` die Beine, `dreh` die Körperdrehung, `NAME` der Ruf.
+- **Kontakt** (`lage`, `kontakt`): zwei in der Luft näher als `LU.kontakt` weichen einander aus, der freie Arm hält dagegen. Nach einem Foul taumelt der Werfer kurz (`f.tau`).
+- **Fehlwürfe** (`flug`): verschiebt nur den gezeichneten Ball, bei Kreisel höchstens 0,36 s nach dem Ring, bevor ihn jemand greifen kann.
+- **Gesichter** (`MIENE`, `MUND`): `figur.miene(name, sekunden)`. Mund nur bei Gefühl. Die Kamera schaut von oben, deshalb hebt die Figur bei Gesten mit `blick` das Gesicht (nicht bei `c.flach`, also im Film).
+- **Reaktionen** (`GEFUEHL.nach`, `schluss`): aus den Ereignissen der Simulation, Gesten nur nach Ende des Angriffs. Neue Gesten stehen in jubel.js.
+- **Bank** (`Bankspieler` in bank.js, `B.hl.lt`): acht Spieler, rund 20 Zeichenaufrufe und 19.000 Dreiecke. `regt(wir, art, dauer)` mit jubel, klatsch, kopf, protest. Auf der schwächsten Grafikstufe unsichtbar.
+- Bilder: `python3 dev/test_bewegung.py Ordner [dunk|lay|kontakt|gesicht|geste|bank|fehl] [frei|h5]`.
+
 ## Look und Atmosphäre (seit 0.13.0)
 `atmo.js` entscheidet ohne Grafik, was zu sehen ist (Stellwerte `AT`), gezeichnet wird in halle.js, buehne.js und zuhause.js. Ändert nie etwas an Regeln oder Schwierigkeit. Enthält Überraschungen, nicht verraten.
 - **Hallen:** dreistellige Kennung je Team in `HALLEN` (Holz, Muster, Licht), Colleges in `COL`. `atmo.halle(K)` liefert die Beschreibung, `Halle.richte(H)` baut sie (ersetzt `verein`). Zone nie gelb und nie zu hell, sonst sieht man Ringe und Spieler schlecht (`zone`).
