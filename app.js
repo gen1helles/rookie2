@@ -20,8 +20,11 @@ const knopf=()=>{ $('appB').hidden=!frage; $('instB').hidden=app()||!(frage||iOS
 addEventListener('beforeinstallprompt',e=>{ e.preventDefault(); frage=e; knopf(); if(!$('inst').hidden) anleitung(); });
 addEventListener('appinstalled',()=>{ frage=null; knopf(); zu(); });
 $('appB').onclick=installiere; $('instB').onclick=()=>{ selbst=false; anleitung(); }; knopf();
-/* Einmal, zwischen dem ersten Spiel und dem Erstellen (einstieg.js): Bis dahin gibt es noch keinen Spielstand, der im Browser zurückbliebe. Danach geht es mit dann() weiter. */
-window.INST={frage(dann){ if(!(iOS||android)||app()||hat(GESEHEN)||stand()){ dann(); return; } danach=dann; selbst=true; anleitung(); }};
+/* frage: iPhone und eingebaute Browser haben für die App einen eigenen Speicher. Dort kommt die Anleitung einmal nach dem ersten Spiel, bevor die Karriere beginnt (einstieg.js), danach geht es mit dann() weiter.
+   spaeter: Android teilt sich den Speicher mit der App. Dort stört sie nicht am Anfang, sondern kommt einmal im Hauptmenü, wenn die Karriere läuft. */
+const neuling=()=>{ try{ return ['','_2','_3'].some(n=>/"kurz":1/.test(localStorage.getItem('rookie2_karriere'+n)||'')); }catch(e){ return false; } };
+window.INST={frage(dann){ if(!(iOS||eingebaut)||app()||hat(GESEHEN)||stand()){ dann(); return; } danach=dann; selbst=true; anleitung(); },
+ spaeter(){ if(!android||eingebaut||app()||hat(GESEHEN)||!neuling()) return; selbst=true; anleitung(); }};
 /* Eine neue Version wird nie mitten im Spiel getauscht. Direkt nach dem Öffnen geht es von selbst, sonst über den Knopf im Hauptmenü. */
 let beruehrt=false; addEventListener('pointerdown',()=>{ beruehrt=true; },{once:true,capture:true});
 /* Von selbst höchstens alle 10 Minuten: Kurz nach dem Hochladen liefert GitHub mal die alte, mal die neue Version, sonst lädt die Seite im Kreis */

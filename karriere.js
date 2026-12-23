@@ -44,11 +44,12 @@ const W={zwei:.9,drei:1.3,fehlFrei:-.35,fehl:-.55,fehlEng:-.95,assist:.8,guterPa
 const X={nba:null}, MASS={ende:40,tempo:KW.tempo,basis:1,staerke:KW.staerke,streu:KW.streu}, mass=S=>S.nba?X.nba.MASS:MASS;
 const gesamt=w=>WERTE.reduce((s,[k])=>s+w[k],0)/WERTE.length;
 const plan=K=>K.liga?X.nba.plan(K):PLAN[K.nr], gegner=p=>p.nba?X.nba.team(p.g):{id:p.g,...N.COLLEGES[p.g]}, ich=K=>K.liga?X.nba.team(K.liga.team):{name:N.TEAM.name,kurz:N.TEAM.kurz};
-function neu(sp){ return {v:FORMAT,id:Date.now().toString(36)+Math.floor(Math.random()*1e6).toString(36),spieler:sp,werte:{...START},start:{...START},coach:45,team:50,milo:0,hype:0,nr:0,spiele:[],training:'drei',merk:{},phase:'szene',szenen:[...STORY.PROLOG],echo:null,spiel:null,bericht:null,miloP:8,draft:null,nba:null,kach:[],gross:{neu:1}}; }
+function neu(sp){ return {v:FORMAT,id:Date.now().toString(36)+Math.floor(Math.random()*1e6).toString(36),spieler:sp,werte:{...START},start:{...START},coach:45,team:50,milo:0,hype:0,nr:0,spiele:[],training:'drei',merk:{kurz:1,sofort:1},phase:'szene',szenen:[...STORY.PROLOG],echo:null,spiel:null,bericht:null,miloP:8,draft:null,nba:null,kach:[],gross:{neu:1}}; }
 
 /* ---------- Szenen ---------- */
 const auf=(v,K)=>typeof v==='function'?v(K):v;
-/* Wer als Kind vom Freiplatz begonnen hat (K.erbe), bekommt von manchen Szenen eine eigene Fassung: Kennung_e. Wer gerade vom ersten Spiel kommt (merk.ein, einstieg.js): Kennung_n */
+/* Wer als Kind vom Freiplatz begonnen hat (K.erbe), bekommt von manchen Szenen eine eigene Fassung: Kennung_e. Wer gerade vom ersten Spiel kommt (merk.ein, einstieg.js): Kennung_n
+   merk.kurz (seit 0.16.1): kurzer Beginn, der Rest der Vorgeschichte kommt zwischen den ersten Spielen (NACH_KURZ). merk.sofort: Das erste Spiel beginnt ohne Bildschirm davor. */
 const sz=K=>{ const S=STORY.SZENEN,i=K.szenen[0]; return K.erbe&&S[i+'_e']||K.merk.ein&&S[i+'_n']||S[i]; };
 function szene(K){ const s=sz(K); return s?{wer:auf(s.wer,K),text:auf(s.text,K),wahl:s.wahl?s.wahl.map(w=>auf(w.t,K)):null}:null; }
 function folgen(K,e){ const L=[]; for(const [k,n] of [['coach','Coach'],['team','Team'],['milo',N.RIVALE.kurz],['image','Image'],['hype','Draft'],['en','Energie']]) if(e&&e[k]){ if(k==='en') K.liga.en=clamp(K.liga.en+e.en,0,100); else if(k==='hype') K.hype+=e.hype; else K[k]=clamp((K[k]??50)+e[k],...X.um.GRENZE[k]); L.push([n,e[k]]); } return L; }
@@ -211,7 +212,7 @@ function abpfiff(K){
  // Milo spielt parallel. Im direkten Duell zählen die Punkte, die er wirklich gemacht hat.
  const duell=p.g==='dook', mw=duell?!sieg:Math.random()<.8, mp=duell?S.milo:Math.round(rand(15,28)); K.miloP=clamp(Math.round(K.miloP+rand(-1.6,1.6)+(duell?(sieg?3:-1):mw?0:1)),2,26);
  K.spiele.push({g:p.g,m:S.m,gg:S.g,ot:S.ot?1:0,note:zeig,roh:note,min:Math.round(S.soll),box:S.box,milo:mp}); K.nr++;
- K.bericht={g:p.g,m:S.m,gg:S.g,ot:S.ot?1:0,note:zeig,box:S.box,min:Math.round(S.soll),vl,plus,coach:[c0,K.coach],duell:duell?mp:null}; K.spiel=null; K.phase='bericht'; K.szenen=[...(STORY.NACH[K.nr]||[])];
+ K.bericht={g:p.g,m:S.m,gg:S.g,ot:S.ot?1:0,note:zeig,box:S.box,min:Math.round(S.soll),vl,plus,coach:[c0,K.coach],duell:duell?mp:null}; K.spiel=null; K.phase='bericht'; K.szenen=[...(K.merk.kurz&&STORY.NACH_KURZ[K.nr]||STORY.NACH[K.nr]||[])];
 }
 /* ---------- Draft ---------- */
 const alteC=n=>clamp(6+(leistung(n)+.1)*KW.stufe,1,10), siege=K=>K.spiele.filter(s=>s.m>s.gg).length, schnitt=K=>K.spiele.length?K.spiele.reduce((s,q)=>s+q.note,0)/K.spiele.length:6;

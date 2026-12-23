@@ -44,10 +44,10 @@ const fern=(a,b)=>Math.hypot((a>>16)-(b>>16),(a>>8&255)-(b>>8&255),(a&255)-(b&25
 function gegTrikot(t=geg(),m=K.liga&&R.ich(K)){ if(!m) return t; if(fern(t.jersey,m.jersey)>120) return t; const hell=fern(0xf2f4ff,m.jersey)>150; return {...t,jersey:hell?0xf2f4ff:0x26242e,shorts:hell?t.jersey:t.shorts,num:hell?'#26242e':'#ffffff'}; }
 
 /* ---------- Hauptmenü ---------- */
-function heim(){ AUFTRITT.weg(); clearTimeout(uhrId); clearInterval(raffT); SPIEL.menue(); frisch=Date.now(); hausZu(); kar.hidden=true; $('start').hidden=true; $('heim').hidden=false; weg=false; karten(); }
+function heim(){ AUFTRITT.weg(); clearTimeout(uhrId); clearInterval(raffT); SPIEL.menue(); frisch=Date.now(); hausZu(); kar.hidden=true; $('start').hidden=$('auf').hidden=true; if(EINSTIEG.offen){ EINSTIEG.heim(); return; } $('heim').hidden=false; weg=false; karten(); INST.spaeter(); }
 const wo=k=>k.liga?NBAUI.kurz(k):k.phase==='ende'?k.nba.team:'College · '+Math.min(k.nr+1,R.SPIELE)+'/'+R.SPIELE;
 /* Die drei Spielstände: Antippen wählt, der große Knopf spielt. Vor der allerersten Karriere bleiben sie weg. */
-function karten(){ const b=$('kLos'),k=$('kKarte'),leer=!PL.some(p=>p.K||p.sperre); b.hidden=!!sperre||weg; b.disabled=false; b.textContent=window.EINSTIEG&&EINSTIEG.offen?EINSTIEG.knopf():!K?'Karriere starten':fremd?'Hier weiterspielen':K.ende?'Karriere ansehen':K.phase==='ende'?'Weiter in die NBA':'Karriere fortsetzen';
+function karten(){ const b=$('kLos'),k=$('kKarte'),leer=!PL.some(p=>p.K||p.sperre); b.hidden=!!sperre||weg; b.disabled=false; b.textContent=!K?'Karriere starten':fremd?'Hier weiterspielen':K.ende?'Karriere ansehen':K.phase==='ende'?'Weiter in die NBA':'Karriere fortsetzen';
  if(leer){ k.innerHTML='<p>Vom Freiplatz in die NBA. Jeder Wurf zählt.</p>'; return; }
  const karte=(p,i)=>`<div class="platz${i===platz?' an':''}"><button class="karte" data-p="${i}" aria-pressed="${i===platz}" aria-label="Spielstand ${i+1}">`+(p.K?`<b>${esc(p.K.spieler.name)} #${esc(p.K.spieler.num)}<i>${p.K.liga?NBAUI.bilanz(p.K):bilanz(p.K)}</i></b><span>${wo(p.K)}</span>`:`<span>${p.sperre||'Frei'}</span>`)+'</button>'
   +(i===platz&&p.K&&!sperre&&!weg?'<button class="tonne" id="kWeg" aria-label="Spielstand löschen"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 7h16M9 7V4h6v3M6 7l1 13h10l1-13M10 11v5M14 11v5"/></svg></button>':'')+'</div>';
@@ -74,7 +74,7 @@ function erstellen(){
  for(const g of kar.querySelectorAll('[data-k]')) g.onclick=e=>{ const b=e.target.closest('button'); if(!b) return; Ton.klick(); s[g.dataset.k]=g.dataset.k==='hair'?b.value:+b.value; marke(); };
  $('kName').oninput=e=>{ s.name=e.target.value; }; $('kNum').oninput=e=>{ e.target.value=s.num=e.target.value.replace(/\D/g,''); if(s.num) SPIEL.zeigeHeld(s); }; marke();
  klick('kZu',ahn?()=>{ ahn=bearb=null; SPIEL.menue(); weiter(); }:()=>{ EINSTIEG.fertig(); heim(); }); klick('kOk',()=>{ const n=s.name.trim(), num=s.num===''?'':String(+s.num), m=N.MITSPIELER.find(q=>q[0]===num); if(!n||!num||m){ $('kFehl').textContent=!n?'Du brauchst noch einen Namen.':m?'Die '+num+' trägt schon '+m[1]+'.':'Du brauchst noch eine Nummer.'; $('kFehl').scrollIntoView({block:'nearest'}); return; }
-  const sp={name:n,num,skin:s.skin,hair:s.hair,hairCol:s.hairCol,shoe:s.shoe}, neu=ahn?R.platz.erbe(ahn,sp):R.neu(sp); if(!ahn&&EINSTIEG.offen) neu.merk.ein=1; EINSTIEG.fertig(); if(ahn){ const i=PL.findIndex(p=>!p.K&&!p.sperre); if(i>=0) waehle(i); else { archiv(); PL[platz].zweit=0; ahn=null; } } PL[platz].K=K=neu; bearb=null; sichern(); try{ navigator.storage&&navigator.storage.persist&&navigator.storage.persist().catch(()=>{}); }catch(e){} SPIEL.menue(); weiter(); });
+  const sp={name:n,num,skin:s.skin,hair:s.hair,hairCol:s.hairCol,shoe:s.shoe}, neu=ahn?R.platz.erbe(ahn,sp):R.neu(sp); if(!ahn&&EINSTIEG.offen) neu.merk.ein=2; EINSTIEG.fertig(); if(ahn){ const i=PL.findIndex(p=>!p.K&&!p.sperre); if(i>=0) waehle(i); else { archiv(); PL[platz].zweit=0; ahn=null; } } PL[platz].K=K=neu; bearb=null; sichern(); try{ navigator.storage&&navigator.storage.persist&&navigator.storage.persist().catch(()=>{}); }catch(e){} SPIEL.menue(); weiter(); });
 }
 
 /* Nach dem Karriereende: weiter als das Kind vom Freiplatz. Die alte Karriere bleibt, solange ein Spielstand frei ist. */
@@ -84,7 +84,7 @@ function erben(){ const los=()=>{ ahn=K; bearb=R.platz.kindSpieler(K); erstellen
 /* ---------- Szenen und Interviews ---------- */
 /* Eine Zeile nach der anderen, wie in einem Chat. Erst bei der letzten kommen die Antworten, kurz gesperrt, damit niemand aus Versehen wählt. */
 const zeile=(z,vor)=>Array.isArray(z)?`<div class="blase${z[0]==='Du'?' ich':''}">${Array.isArray(vor)&&vor[0]===z[0]?'':'<b>'+z[0]+'</b>'}${z[1]}</div>`:`<p>${z}</p>`;
-function rede(wer,L,schluss,dann,id){ L=[].concat(L); let i=0; zeige(`<div class="rede"><div class="wer">${wer}</div><div id="rL"></div></div><div id="rS"></div>`,1,K?BILDER.szene(K,id):'');
+function rede(wer,L,schluss,dann,id){ L=[].concat(L); let i=0; zeige(`<div class="rede"><div class="wer">${wer}</div><div id="rL"></div></div><div id="rS"></div>`,1,K?BILDER.szene(K,id):BILDER.bild(id));
  const los=()=>{ $('rL').insertAdjacentHTML('beforeend',zeile(L[i],L[i-1])); const ende=++i>=L.length; $('rS').innerHTML=ende?schluss:G('Weiter','kW'); if(ende) dann(); else klick('kW',los); kar.scrollTop=kar.scrollHeight; }; los(); }
 function szene(){
  if(K.echo){ const e=K.echo; rede(e.wer,e.text,`<div class="folgen">${e.folgen.map(f=>`<span class="${f[1]<0?'minus':''}">${f[0]} ${f[1]>0?'+':'−'}${Math.abs(f[1])}</span>`).join('')}</div>`+G('Weiter','kW'),()=>klick('kW',()=>{ R.weiter(K); sichern(); weiter(); }),e.id); return; }
@@ -122,6 +122,7 @@ function ergebnis(b,W,mehr){ Kulisse.ende(b.m>b.gg,[K.nr,K.liga&&K.liga.jahr,K.l
   +(plus.length||w.length?'<div class="folgen">'+plus.map(q=>`<span>${wertN(q[0])} +${punkt(q[2]-q[1])}</span>`).join('')+w.map(q=>`<span class="${q[1]<0?'minus':''}">${q[0]} ${pfeil(q[1])}</span>`).join('')+'</div>':'')+G('Weiter','kW')
   +`<details class="mehr"><summary>Details</summary>${neu.slice(1).map(t=>`<span class="chip">${t}</span> `).join('')}`+zahlen([[x.t+'/'+x.w,'Würfe'],[x.t3+'/'+x.w3,'Dreier'],[x.s+'/'+x.b,'Steals/Blocks']])+mehr+(b.plus.length>2?'<div class="folgen">'+b.plus.map(q=>`<span>${wertN(q[0])} +${punkt(q[2]-q[1])}</span>`).join('')+'</div>':'')+'</details>'; }
 function saison(){
+ if(!K.nr&&K.merk.sofort){ delete K.merk.sofort; R.start(K); sichern(); weiter(); return; } // Das allererste Spiel beginnt gleich nach der Szene
  const p=R.plan(K),c=col(p.g);
  zeige(`<p class="unter lauf">Spiel ${K.nr+1}/${R.SPIELE}</p>`+tip(`<div class="karte" style="border-color:${hex(c.jersey)}"><b>${c.name}</b>${p.g==='dook'?`<span>Dein Mann: ${N.RIVALE.kurz}</span>`:''}</div>`,c.text)
   +tip(`<div class="karte" style="border-color:var(--tuerkis)"><b>${wertN(K.training)}<i>${Math.floor(K.werte[K.training])}</i></b><span>Dein Fokus</span></div>`,fokusWahl(K.training),'wahlT')+G('Tip-Off','kW')+G('Spieler','kSp','leise'),0,BILDER.bild('campus',K));
@@ -198,9 +199,9 @@ function ende(){
  KARTE.hoer(K); klick('kW',()=>{ R.nba.antritt(K); sichern(); weiter(); });
 }
 window.KARH={rede,erstellen,tip,pfeil,punkt,zahlen,tabs,tabKlick,fokusWahl,fokusKlick,wertN,werteTafel,seite,hintergrund,ergebnis,zeige,hausZu,erben,wo:k=>wo(k),heim:()=>heim(),PL,KEYS,archiv,setze,G,klick,esc,hex,kar,weiter,sichern};
-// Das Haus endet dort, wo das Blatt beginnt
-const hausMass=()=>{ $('haus').style.bottom=Math.max(0,innerHeight-kar.getBoundingClientRect().top-28)+'px'; }; new ResizeObserver(hausMass).observe(kar); addEventListener('resize',hausMass);
+// Die Zeichnung endet dort, wo das Blatt beginnt. Gemessen wird die Höhe des Blatts, nicht seine Lage: Während es sich verschiebt, stimmt die Lage noch nicht, und mit der Leiste des Browsers ändert sie sich.
+const hausMass=()=>{ if(kar.offsetHeight) $('haus').style.setProperty('--hb',Math.max(0,kar.offsetHeight-28)+'px'); }; new ResizeObserver(hausMass).observe(kar); addEventListener('resize',hausMass);
 $('hausK').onclick=()=>{ if(!K||!K.liga||K.kasse||K.sommer) return; Ton.init(); Ton.klick(); NBAUI.gesehn(K,'haus'); sichern(); NBAUI.seiteZuhause(K); };
 $('eHeim').onclick=()=>{ Ton.init(); Ton.klick(); heim(); }; $('eEin').onclick=()=>{ Ton.init(); Ton.klick(); hausZu(); SPIEL.einstellungen(); };
-$('kLos').onclick=()=>{ Ton.init(); Ton.klick(); if(EINSTIEG.offen){ EINSTIEG.weiter(); return; } if(fremd) waehle(platz); weiter(); };
+$('kLos').onclick=()=>{ Ton.init(); Ton.klick(); if(fremd) waehle(platz); weiter(); };
 }

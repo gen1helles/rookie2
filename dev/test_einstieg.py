@@ -35,37 +35,66 @@ def dialog(pg,n):
 with sync_playwright() as p:
   if TEIL in('ablauf','alles'):
     b,pg,errs=open_page(p,init=NEU)
-    ok(pg.evaluate("__G.state")=='play' and pg.locator('#heim').is_hidden(),'beginnt nicht auf dem Feld'); pg.evaluate('__G.schritt(1/60)'); bild(pg,'01_laufen')
-    ok(pg.locator('#wurf').is_hidden(),'Wurf-Knopf zu früh'); ok('Karriere' not in pg.inner_text('body'),'Karriere schon zu lesen')
-    spiele(pg,9,"(G,t)=>rimD(G.sim.hero)<LEHRE.NAH-.05"); bild(pg,'02_druecken'); t=spiele(pg,20,"(G)=>G.pts>0"); print('erster Treffer',pg.evaluate("__log")); ok(pg.evaluate('__G.pts')>0,'kein erster Treffer')
-    for art,n in (('werfen','03'),('cross','05'),('pass','07'),('def','09')):
-        spiele(pg,30,f"(G)=>G.sim.lehre&&G.sim.lehre.art==='{art}'&&G.sim.t>.6"); bild(pg,f'{n}_{art}')
-        if art=='werfen': spiele(pg,5,"(G)=>G.sim.hero.shot&&G.sim.hero.shot.mp>.6"); bild(pg,'04_halten'); pg.evaluate("document.getElementById('wurf').dispatchEvent(new PointerEvent('pointerup',{pointerId:7,bubbles:true}))")
+    ok(pg.evaluate("__G.state")=='menu' and pg.locator('#auf').is_visible() and pg.locator('#heim').is_hidden(),'kein Titelbildschirm'); ok('Karriere' not in pg.inner_text('body'),'Karriere schon zu lesen')
+    pg.evaluate("for(let i=0;i<30;i++) __G.schritt(1/60)"); bild(pg,'00_titel'); pg.reload(); pg.wait_for_function('window.__G'); ok(pg.locator('#jetzt').inner_text()=='Jetzt spielen','Titel nach Neuladen'); pg.click('#jetzt')
+    ok(pg.evaluate("__G.state")=='play','Spiel beginnt nicht'); pg.evaluate('__G.schritt(1/60)'); bild(pg,'01_laufen'); ok(pg.locator('#wurf').is_hidden(),'Wurf-Knopf zu früh')
+    # Tempo: In keiner Lernszene läuft die Zeit langsamer (Uhr der Szene gegen gespielte Zeit)
+    pg.evaluate("()=>{ window.__tempo=[]; const f=__G.schritt; let s=null,t=0,a=0; window.__mess=()=>{ const q=__G.sim; if(q!==s){ s=q; t=0; a=q.t; } t+=1/60; if(q.lehre&&!q.over&&!(q.hero.shot&&q.hero.shot.done)&&q.t-a<t*.9-.2&&!q.gebrochen) __tempo.push(q.lehre.art); }; }")
+    spiele(pg,9,"(G,t)=>{ __mess(); return rimD(G.sim.hero)<LEHRE.NAH-.05; }"); bild(pg,'02_druecken'); t=spiele(pg,20,"(G)=>{ __mess(); return G.pts>0; }"); print('erster Treffer',pg.evaluate("__log")); ok(pg.evaluate('__G.pts')>0,'kein erster Treffer')
+    folge=[]
+    for art,n in (('def','03'),('werfen','04'),('pass','06'),('cross','08')):
+        spiele(pg,90,f"(G)=>{{ __mess(); return G.sim.lehre&&G.sim.lehre.art==='{art}'&&G.sim.t>.9; }}"); a=pg.evaluate("__G.sim.lehre&&__G.sim.lehre.art"); folge.append(a); bild(pg,f'{n}_{art}'); ok(a==art,f'Lernszene {art} fehlt ({a})')
+        if art=='werfen': spiele(pg,5,"(G)=>G.sim.hero.shot&&G.sim.hero.shot.mp>.6"); bild(pg,'05_halten'); pg.evaluate("document.getElementById('wurf').dispatchEvent(new PointerEvent('pointerup',{pointerId:7,bubbles:true}))")
+        if art=='pass':
+            for i in range(3): pg.evaluate("for(let i=0;i<14;i++) __G.schritt(1/60)"); bild(pg,f'06_pass{i}')
+            # echt wischen: vom Knopf schräg nach oben in Richtung Milo
+            ok('Milo' in pg.inner_text('#tipp') and 'wischen' in pg.inner_text('#tipp'),'Hinweis zum Wischen'); r=pg.locator('#wurf').bounding_box(); pg.mouse.move(r['x']+50,r['y']+50); pg.mouse.down(); pg.mouse.move(r['x']+20,r['y']); pg.mouse.move(r['x']-20,r['y']-70); pg.mouse.up(); ok(pg.evaluate("__G.sim.ball.st==='pass'&&__G.sim.ball.to===__G.sim.A[1]"),'Wischen passt nicht')
         if art=='def':
-            # mitten im Spiel neu laden: Stand und Szene bleiben
-            s=pg.evaluate("({m:__G.pts,g:__G.geg,t:__G.sim.t})"); pg.evaluate("SPIEL.festhalten()"); pg.reload(); pg.wait_for_function('window.__G'); n2=pg.evaluate("({m:__G.pts,g:__G.geg,t:__G.sim.t,a:__G.sim.lehre&&__G.sim.lehre.art,s:__G.state})"); ok(n2['s']=='play' and n2['a']=='def' and n2['m']==s['m'] and abs(n2['t']-s['t'])<.2,f'Neuladen {s} {n2}')
-    # Pause, Hauptmenü und zurück
-    pg.evaluate("SPIEL.pause()"); bild(pg,'11_pause'); pg.click('#ende'); wartet(pg); bild(pg,'12_menue'); ok('Karriere' not in pg.inner_text('#heim'),'Menü zeigt Karriere zu früh'); print('Menü:',pg.inner_text('#kLos')); pg.click('#kLos'); ok(pg.evaluate("__G.state")=='play','Weiter im Menü')
-    t=spiele(pg,1200); print('Ende',[x[1] for x in pg.evaluate('__log')],pg.evaluate("[__log[__log.length-1],JSON.parse(localStorage.rookie2_einstieg)]"),t); bild(pg,'13_szene'); dialog(pg,'14_name'); pg.click('#kW'); bild(pg,'15_erstellen'); ok(pg.locator('#kName').count()==1,'kein Erstellen')
-    pg.reload(); pg.wait_for_function('window.__G'); ok(pg.locator('#kName').count()==1,'Erstellen nach Neuladen'); pg.fill('#kName','Test'); pg.click('#kOk'); bild(pg,'16_prolog'); print('Prolog:',pg.inner_text('#kar .wer')); ok(pg.inner_text('#kar .wer')=='Am selben Abend','falscher Prolog')
-    pg.click('#eHeim'); bild(pg,'17_menue_danach'); ok(pg.inner_text('#kLos')=='Karriere fortsetzen','Menü danach'); pg.reload(); pg.wait_for_function('window.__G'); ok(pg.evaluate("__G.state")=='menu','Einstieg kommt noch einmal'); print('Fehler im Browser',errs); fehler+=errs; b.close()
-    # Überspringen, Zurück aus dem Erstellen
-    b,pg,errs=open_page(p,init=NEU); pg.click('#skip'); ok(pg.locator('#kName').count()==1,'Überspringen'); pg.click('#kZu'); ok(pg.inner_text('#kLos')=='Karriere starten' and pg.evaluate("__G.state")=='menu','Zurück ins Menü'); fehler+=errs; b.close()
+            # mitten im Spiel neu laden: Der Titelbildschirm bietet „Weiter“ an, Stand und Szene bleiben
+            s=pg.evaluate("({m:__G.pts,g:__G.geg,t:__G.sim.t})"); pg.evaluate("SPIEL.festhalten()"); pg.reload(); pg.wait_for_function('window.__G'); ok(pg.inner_text('#jetzt')=='Weiter %d:%d'%(s['m'],s['g']),'Weiter auf dem Titelbildschirm'); bild(pg,'03_weiter'); pg.click('#jetzt'); n2=pg.evaluate("({m:__G.pts,t:__G.sim.t,a:__G.sim.lehre&&__G.sim.lehre.art,s:__G.state})"); ok(n2['s']=='play' and n2['a']=='def' and n2['m']==s['m'] and abs(n2['t']-s['t'])<.2,f'Neuladen {s} {n2}')
+            pg.evaluate("window.__tempo=[];window.__mess=()=>{}")
+    print('Lernszenen',folge,'langsam:',pg.evaluate("[...new Set(__tempo)]"))
+    pg.evaluate("SPIEL.pause()"); bild(pg,'10_pause'); pg.click('#ende'); wartet(pg); ok(pg.locator('#auf').is_visible(),'Hauptmenü führt nicht zum Titel'); pg.click('#jetzt'); ok(pg.evaluate("__G.state")=='play','Weiter nach Pause')
+    t=spiele(pg,1500); print('Ende',[x[1] for x in pg.evaluate('__log')][-3:],pg.evaluate("[__log[__log.length-1],JSON.parse(localStorage.rookie2_einstieg)]"),t); pg.evaluate("for(let i=0;i<40;i++) __G.schritt(1/60)"); bild(pg,'11_wahl'); ok(pg.locator('#kN').inner_text()=='Nochmal?' and pg.locator('#kW').inner_text()=='Karriere starten','Wahl nach dem Spiel')
+    pg.click('#kN'); ok(pg.evaluate("__G.state==='play'&&!__G.sim.lehre&&__G.pts===0&&!!__G.sim.fluss"),'Nochmal: Tutorial oder alter Stand'); ok(pg.locator('#skip').is_hidden(),'Überspringen ohne Tutorial'); spiele(pg,20); pg.evaluate("SPIEL.pause()"); pg.click('#ende'); wartet(pg); pg.evaluate("(()=>{ const E=JSON.parse(localStorage.rookie2_einstieg); E.teil='wahl'; E.sieg=1; E.S.m=11; E.S.g=8; localStorage.rookie2_einstieg=JSON.stringify(E); })()"); pg.reload(); pg.wait_for_function('window.__G'); ok(pg.locator('#kW').is_visible(),'Wahl nach Neuladen')
+    pg.click('#kW'); bild(pg,'12_frau'); ok(pg.locator('#hausB svg').count()==1,'kein Bild zur Szene'); dialog(pg,'13_name'); pg.click('#kW'); bild(pg,'14_erstellen'); ok(pg.locator('#kName').count()==1,'kein Erstellen'); pg.fill('#kName','Test'); pg.click('#kOk')
+    # Vom Namen bis zum Spiel: höchstens sechs Berührungen, und unterwegs kein Bildschirm dazwischen
+    tipp=0
+    while pg.evaluate("__G.state")!='play' and tipp<12:
+        bild(pg,f'15_{tipp}'); print('  ',pg.inner_text('#kar').replace('\n',' | ')); (pg.locator('[data-i]').first if pg.locator('[data-i]').count() else pg.locator('#kW')).click(); tipp+=1
+    print('Berührungen vom Namen bis zum Spiel:',tipp); ok(tipp<=6,'zu viele Berührungen'); pg.evaluate("for(let i=0;i<20;i++) __G.schritt(1/60)"); bild(pg,'16_college')
+    pg.evaluate("KAR.heim()"); bild(pg,'17_menue_danach'); ok(pg.inner_text('#kLos')=='Karriere fortsetzen','Menü danach'); pg.reload(); pg.wait_for_function('window.__G'); ok(pg.evaluate("__G.state")=='menu' and pg.locator('#auf').is_hidden(),'Einstieg kommt noch einmal'); print('Fehler im Browser',errs); fehler+=errs; b.close()
+    # Wer von selbst passt, bekommt die Lernszene nicht mehr
+    b,pg,errs=open_page(p,init=NEU); pg.click('#jetzt'); pg.evaluate("__G.schritt(1/60);__G.sim.pass(1);__G.schritt(1/60)"); ok(pg.evaluate("JSON.parse(localStorage.rookie2_einstieg).kann.pass")==1,'Pass nicht gemerkt'); arten=set()
+    for i in range(14):
+        if pg.evaluate("__G.state")!='play': break
+        still(pg,"()=>{ const s=__G.sim; for(let i=0;i<1500&&__G.sim===s&&__G.state==='play';i++){ if(i>30&&s.phase==='ready') s.phase='live'; if(i===30&&s.lehre&&!s.def){ s.lehre.ok=1; s.end('miss'); } __G.schritt(1/60); } }"); pg.wait_for_timeout(230); arten.add(pg.evaluate("__G.sim.lehre&&__G.sim.lehre.art"))
+    print('nach eigenem Pass:',arten); ok('pass' not in arten and 'cross' in arten,'Tutorial nach Bedarf'); fehler+=errs; b.close()
+    # Überspringen, weiterspielen, Zurück aus dem Erstellen
+    b,pg,errs=open_page(p,init=NEU); pg.click('#jetzt'); pg.click('#skip'); bild(pg,'18_uebersprungen'); ok(pg.locator('#kW').inner_text()=='Karriere starten','Überspringen'); pg.click('#kN'); ok(pg.evaluate("__G.state")=='play' and pg.evaluate("__G.sim.lehre.art")=='laufen','Freiplatz nach Überspringen'); pg.click('#skip'); pg.click('#kW'); pg.click('#kW'); pg.click('#kW'); pg.click('#kZu'); ok(pg.inner_text('#kLos')=='Karriere starten' and pg.evaluate("__G.state")=='menu','Zurück ins Menü'); fehler+=errs; b.close()
     # Niederlage
-    b,pg,errs=open_page(p,init=NEU); pg.evaluate("localStorage.rookie2_einstieg=JSON.stringify({v:1,teil:'spiel',nr:6,vers:0,sieg:0,S:{st:'spiel',m:3,g:6,side:'def',ft:0,foul:{off:0,def:0}}})"); pg.reload(); pg.wait_for_function('window.__G')
-    [(still(pg,"()=>{ for(let i=0;i<900&&__G.state==='play';i++) __G.schritt(1/60); }"),pg.wait_for_timeout(230)) for i in range(30) if pg.evaluate("__G.state")=='play']; ok('Verloren' in pg.evaluate("STORY.EIN.aus[1][1]") and pg.evaluate("JSON.parse(localStorage.rookie2_einstieg).sieg")==0,'Niederlage'); dialog(pg,'18_niederlage'); fehler+=errs; b.close()
+    b,pg,errs=open_page(p,init=NEU); pg.evaluate("(()=>{ const E=JSON.parse(localStorage.rookie2_einstieg); E.nr=9; E.S.m=3; E.S.g=10; E.S.side='def'; localStorage.rookie2_einstieg=JSON.stringify(E); })()"); pg.reload(); pg.wait_for_function('window.__G'); pg.click('#jetzt')
+    [(still(pg,"()=>{ for(let i=0;i<900&&__G.state==='play';i++){ if(i>30&&__G.sim.phase==='ready') __G.sim.phase='live'; __G.schritt(1/60); } }"),pg.wait_for_timeout(230)) for i in range(40) if pg.evaluate("__G.state")=='play']; ok(pg.inner_text('#kar h2').startswith('Niederlage'),'Niederlage'); pg.click('#kW'); dialog(pg,'19_niederlage'); fehler+=errs; b.close()
     # Kleine Bildschirme
     for w,h in((320,568),(360,640),(430,932)):
-        b,pg,errs=open_page(p,w=w,h=h,init=NEU); pg.evaluate('__G.schritt(1/60)'); bild(pg,f'19_{w}'); fehler+=errs; b.close()
-    # Alter Stand: kein Einstieg
+        b,pg,errs=open_page(p,w=w,h=h,init=NEU); pg.evaluate('__G.schritt(1/60)'); bild(pg,f'20_{w}_titel'); ok(pg.evaluate("(()=>{ const r=document.querySelector('#auf h1').getBoundingClientRect(); return r.left>=0&&r.right<=innerWidth; })()"),f'{w}: Titel zu breit'); pg.click('#jetzt'); pg.evaluate('__G.schritt(1/60)'); bild(pg,f'20_{w}'); fehler+=errs; b.close()
+    # Alter Stand: kein Einstieg. Mitten im Einstieg von 0.16: Der Spielstand bleibt
     b,pg,errs=open_page(p,init=NEU+"localStorage.rookie2_v1='{\"tipps\":4}';"); ok(pg.evaluate("__G.state")=='menu' and not pg.evaluate("EINSTIEG.offen"),'Einstieg trotz altem Stand'); b.close()
+    for alt,soll in (("{v:1,teil:'spiel',nr:6,vers:0,sieg:0,S:{st:'spiel',m:3,g:6,side:'def',ft:0,foul:{off:0,def:0}}}",'Weiter 3:6'),("{v:1,teil:'neu',nr:9,vers:0,sieg:1,S:{st:'spiel',m:7,g:6,side:'def',ft:0,foul:{off:0,def:0}}}",'Karriere starten'),("{v:1,teil:'fertig',nr:9,vers:0,sieg:1,S:{}}",'')):
+        b,pg,errs=open_page(p,init=NEU); pg.evaluate("localStorage.rookie2_einstieg=JSON.stringify(%s)"%alt); pg.reload(); pg.wait_for_function('window.__G'); t=pg.inner_text('#jetzt') if pg.locator('#auf').is_visible() else pg.inner_text('#kW') if pg.locator('#kar').is_visible() else ''; ok(t==soll,f'Stand aus 0.16: {t!r} statt {soll!r}'); fehler+=errs; b.close()
   if TEIL in('geraet','alles'):
     UA=dict(iphone='Mozilla/5.0 (iPhone; CPU iPhone OS 17_5 like Mac OS X) AppleWebKit/605.1.15 (KHTML, like Gecko) Version/17.5 Mobile/15E148 Safari/604.1',android='Mozilla/5.0 (Linux; Android 14; Pixel 7) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/126.0 Mobile Safari/537.36',whatsapp='Mozilla/5.0 (iPhone; CPU iPhone OS 17_5 like Mac OS X) AppleWebKit/605.1.15 (KHTML, like Gecko) Mobile/15E148 WhatsApp/24')
     for n,u in UA.items():
-        init=NEU+f"Object.defineProperty(navigator,'userAgent',{{get:()=>{json.dumps(u)}}});"; b,pg,errs=open_page(p,init=init); ok(pg.locator('#inst').is_hidden() and pg.evaluate("__G.state")=='play',n+': Anleitung vor dem Spiel'); pg.click('#skip'); ok(pg.locator('#inst').is_visible(),n+': keine Anleitung'); bild(pg,'20_'+n); print(n,pg.inner_text('#inst').replace('\n',' | '))
-        pg.click('#instZ'); ok(pg.locator('#kName').count()==1,n+': danach kein Erstellen'); fehler+=errs
-        # Die App auf dem iPhone: leerer Speicher, Cookie da. Der kopierte Link: #weiter
-        pg.evaluate("localStorage.clear()"); pg.reload(); pg.wait_for_function('window.__G'); ok(pg.locator('#kName').count()==1,n+': App beginnt von vorn'); b.close()
+        init=NEU+f"Object.defineProperty(navigator,'userAgent',{{get:()=>{json.dumps(u)}}});"; b,pg,errs=open_page(p,init=init); ok(pg.locator('#inst').is_hidden() and pg.locator('#auf').is_visible(),n+': Anleitung vor dem Spiel'); pg.click('#jetzt'); pg.click('#skip'); ok(pg.locator('#inst').is_hidden(),n+': Anleitung zu früh'); pg.click('#kW')
+        # iPhone und eingebauter Browser: jetzt, solange nichts verloren gehen kann. Android: erst im Hauptmenü, wenn die Karriere läuft
+        ok(pg.locator('#inst').is_visible()==(n!='android'),n+': Anleitung vor der Karriere'); bild(pg,'21_'+n)
+        if n!='android': print(n,pg.inner_text('#inst').replace('\n',' | ')); pg.click('#instZ')
+        ok(pg.locator('.rede').count()==1,n+': danach keine Szene'); pg.click('#kW'); pg.click('#kW'); pg.fill('#kName','Test'); pg.click('#kOk'); ok(pg.locator('#inst').is_hidden(),n+': Anleitung mitten in der Szene'); pg.click('#eHeim'); ok(pg.locator('#inst').is_visible()==(n=='android'),n+': Anleitung im Hauptmenü')
+        if n=='android': bild(pg,'22_android'); print(n,pg.inner_text('#inst').replace('\n',' | ')); pg.click('#instZ'); pg.reload(); pg.wait_for_function('window.__G'); ok(pg.locator('#inst').is_hidden() and pg.inner_text('#kLos')=='Karriere fortsetzen',n+': Anleitung zweimal')
+        fehler+=errs; b.close()
+    # Die App auf dem iPhone hat einen leeren Speicher, der kopierte Link trägt #weiter: Beide beginnen nach dem ersten Spiel
+    b,pg,errs=open_page(p,init=NEU+"Object.defineProperty(navigator,'standalone',{get:()=>true});"); ok(pg.locator('#kW').is_visible() and pg.inner_text('#kW')=='Karriere starten','App auf dem iPhone beginnt von vorn'); bild(pg,'23_app'); fehler+=errs; b.close()
+    b,pg,errs=open_page(p,init=NEU); pg.evaluate("localStorage.clear();location.hash='weiter'"); pg.reload(); pg.wait_for_function('window.__G'); ok(pg.locator('#kW').is_visible(),'Link mit #weiter'); fehler+=errs; b.close()
   if TEIL in('moves','alles'):
     import subprocess
     K=json.loads(subprocess.run(['node','-e',"const R=require('./platz.js')&&require('./karriere.js');"],cwd=ROOT,capture_output=True,text=True).stdout or 'null')

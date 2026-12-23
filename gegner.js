@@ -160,7 +160,7 @@ Object.assign(Sim.prototype,{
    const vor=((q.x-m.x)*-m.x+(q.z-m.z)*-m.z)/((g||1)*rd)>-.25; let k=q===this.hero?(g<1.05?.8:.5):c>.72?.05+.2*this.mlvl+(q.tr&&q.tr.block||0):0; if(q===this.hero) k*=.75+.5*this.st.def; if(!vor) k*=.4; if(s.dunk) k*=.6; if(Math.random()<k){ by=q; break; } }
   s.done=1; s.rel=this.t; s.hang=0;
   if(by){ this.swat(m,s,by); return; }
-  { const q=this.hero,g=dist(q,m); if(!this.ft&&q.air&&!q.reb&&g<.95){ const vor=((q.x-m.x)*-m.x+(q.z-m.z)*-m.z)/((g||1)*rd)>-.1; if(Math.random()<GEG.blockFoul[vor?0:1]) this.shootFoul(q,three); } this.kontakt(m,s.lay,three); }
+  { const q=this.hero,g=dist(q,m); if(!this.ft&&!this.lehre&&q.air&&!q.reb&&g<.95){ const vor=((q.x-m.x)*-m.x+(q.z-m.z)*-m.z)/((g||1)*rd)>-.1; if(Math.random()<GEG.blockFoul[vor?0:1]) this.shootFoul(q,three); } this.kontakt(m,s.lay,three); }
   const S0=this.tm,Y=this.stl(m),p=s.dunk&&c<.35?1:clamp(this.ft?L2(GEG.ft,L):s.lay?L2(GEG.lay,L)+S0.lay+(Y.lay||0)-c*GEG.engLay*(1-S0.kontakt):L2(three?GEG.dreier:GEG.zweier,L)+(three?S0.drei+(Y.drei||0):S0.zwei+(Y.zwei||0))-c*GEG.eng*(s.float?.6:1)-Math.max(0,d-this.C.r3-.5-(Y.weit||0))*.1-(this.nass&&!this.ft?.06:0),.02,.97), made=Math.random()<p;
   s.hang=s.dunk?(made?HANG[s.dunk]:.04):0; this.last={mate:1,opp:1,c,three,d,made,lay:s.lay,dunk:!!s.dunk&&made}; this.emit('oshot',{...this.last,m}); this.launch(m,made,this.ft?1:three?3:2,made?0:pick([-.1,.1,0]),s.lay,s.dunk);
  }
