@@ -13,6 +13,7 @@ SPIEL="""quote=>{ const R=KARRIERE,K=KAR.K; let n=0; while(K.phase==='spiel'){ i
 # Ein Schritt: tippen wie ein Mensch. Zurück kommt [vorher, nachher, was]
 TIPP="""()=>{ const K=KAR.K,k=document.getElementById('kar'),bild=()=>JSON.stringify([K.phase,K.echo&&1,k.innerHTML.length,k.innerHTML,document.getElementById('haus').hidden]),da=e=>!e.disabled&&e.checkVisibility(); const v=bild();
  let L=[...k.querySelectorAll('#wK button,[data-i],.ziele button,.angeb button')].filter(da); if(!L.length||Math.random()<.02) L=['kW','kJ','vP','vS','kN'].map(i=>document.getElementById(i)).filter(e=>e&&da(e)).slice(0,2); const extra=['kE','kS'].map(i=>document.getElementById(i)).filter(e=>e&&da(e)); if(extra.length&&Math.random()<.3) L=extra; if(!L.length) L=[...k.querySelectorAll('button')].filter(da);
+ const vh=[...k.querySelectorAll('#kV,#kZ,#kH,#kN,.wuensch button[aria-pressed=false],.nummern button[aria-pressed=false],#kTabs button[aria-pressed=false],.ford #kW')].filter(da); if(k.querySelector('#kV,.ford')&&vh.length&&Math.random()<.8) L=vh; // verhandeln
  if(!L.length) return [v,'','kein Knopf']; const b=L[Math.floor(Math.random()*L.length)],was=(b.id||b.value||'')+' '+b.innerText.replace(/\\n/g,' '); b.click(); return [v,bild(),was]; }"""
 if __name__=='__main__':
   with sync_playwright() as p:

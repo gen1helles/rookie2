@@ -111,7 +111,7 @@ with sync_playwright() as p:
             bild('interview_folgen')
         pg.set_viewport_size({'width':BR,'height':860})
         if w=='vertrag':
-            pg.click('.angeb button'); bild('angebot_vertrag'); pg.click('#kV'); bild('verhandeln'); pg.click('.wunsch button'); bild('wunsch'); pg.click('#kW'); bild('antwort'); pg.query_selector('.angeb') and pg.click('.angeb button'); pg.click('#kW'); assert ph()[0]=='geld',ph(); continue
+            pg.click('.angeb button'); bild('angebot_vertrag'); pg.click('#kV'); bild('verhandeln'); pg.click('.wuensch button'); bild('wunsch'); pg.click('#kW'); bild('antwort'); pg.query_selector('.vorschlag') and pg.click('#kN'); pg.query_selector('.wuensch') and pg.click('#kZ') or pg.query_selector('#kH') and pg.click('#kW'); pg.query_selector('.angeb') and pg.click('.angeb button'); pg.click('#kW'); assert ph()[0]=='geld',ph(); continue
         if w=='geld:spaeter':
             for d in ['stab','team','wohnen','auto','klein','extra']: pg.evaluate("d=>{ const e=document.querySelector('.fach[data-f='+d+']'); e.open=true; }",d); pg.wait_for_timeout(40); bild('geld_'+d,True,99)
             pg.set_viewport_size({'width':BR,'height':860})
