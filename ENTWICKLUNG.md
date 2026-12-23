@@ -4,11 +4,12 @@ Online: https://gen1helles.github.io/rookie2/ (jeder Merge in `main` erscheint d
 
 **Wie etwas gebaut ist, steht je Bereich in `TECHNIK.md`.** Nicht am Stück lesen: `grep -n "^##" TECHNIK.md`, dann nur den passenden Abschnitt. Neue Technik dort eintragen, hier nur Stand, Regeln und Offenes.
 
-## Stand: Version 1.0.1 (23.12.2026), „Freunde-Version“ mit Hinweisen
+## Stand: Version 1.0.2 (23.12.2026), „Freunde-Version“ mit Hinweisen
 - **Freies Spiel** auf dem Freiplatz (3 gegen 3) und in der Halle (5 gegen 5), Übungen, sechs Gegnerteams, vier Stufen.
 - **Karriere:** College, Draft, NBA mit Playoffs, Pokal, Trades, Verträgen, Geld, Beziehungen, Auszeichnungen, Karriereende und nächster Generation. Drei Spielstände.
 - **Neu in 1.0:** Bedrängte eigene Dunks treffen zu rund 75 % (vorher 56 bis 72 %) und werden öfter geblockt, freie immer. „Unsterblich“ erst ab 400 Punkten (vorher 200), Hall of Fame bleibt bei 75. Grafik passt sich ruckelnden Handys in fünf Stufen an. Pass wird überall als Wischen vom Wurf-Knopf gezeigt. Kleine Zwischenszenen wiederholen sich in einer Karriere nicht mehr. Schwierigkeit und Siegquote unverändert (mit Bots verglichen).
 - **Neu in 1.0.1:** Neun kurze Hinweise (`hinweise.js`), jeder einmal je Handy, frühestens zwei Spiele nach dem letzten: Weg zur NBA, Werte, Hall of Fame, Freiplatz, Energie, Beziehungen, Geld, Playoffs, Moves. Kleines i neben „Vermächtnis“, „Freiplatz“ und „Beziehungen“ zeigt sie noch einmal.
+- **Neu in 1.0.2:** Jubel ohne Tröte (sie steckte in der Aufnahme, bei etwa jedem zweiten Korb), Jubel und „Ohh“ steigen nicht mehr wie eine Sirene an. Teilen-Zeichen oben links zwischen den Spielen (NBA und College).
 - `FORMAT` ist 4, Stände seit 0.8 laufen weiter.
 - Reihenfolge der Versionen: 0.7 College, 0.8 NBA, 0.9 Beziehungen und Geld, 0.10 Karriere komplett, 0.11 Spielgefühl, 0.12 Aktionen und Spielzüge, 0.13 Look, 0.14 nichts geht verloren, 0.15 Einstieg, 0.16 Teilen-Karte, große Momente, Blitzszenen. Einzelheiten in den Pull Requests.
 
@@ -22,7 +23,7 @@ Online: https://gen1helles.github.io/rookie2/ (jeder Merge in `main` erscheint d
 - Fehlversuche bei Steal und Block spürbar, aber nicht hart bestrafen. Steal spammen darf keine Strategie sein.
 - Wenig Pop-ups, aber Hinweise zu Wichtigem, das man sonst nicht findet (Karriereziel, Freiplatz). Nicht überladen, manches soll man selbst entdecken. Dunks so häufig lassen. Kein Zurück in der Karriere. Team- und Starnamen leicht ironisch abgewandelt, statt Logos nur Farben.
 - Er will Überraschungen, auch beim Mitentwickeln: nie ankündigen, auch nicht in Versionshinweisen.
-- Passen nur als Wischen vom Wurf-Knopf erklären. Im Tutorial keine Zeitlupe. Horn nur bei Shot Clock und Spielende. Kein Quietschen auf Parkett. Vibration so dezent lassen.
+- Passen nur als Wischen vom Wurf-Knopf erklären. Im Tutorial keine Zeitlupe. Horn nur bei Shot Clock und Spielende, nirgends sonst Tröten oder Sirenen, auch nicht im Publikum. Kein Quietschen auf Parkett. Vibration so dezent lassen.
 - Kein Hinweis auf Titelverteidiger, Favoriten oder das Team, das ihn hinausgeworfen hat. Teamstärke über Jahre bleibt.
 - Star nach 2 bis 3 guten Saisons, 2 bis 3 MVP-Titel in sehr guten Karrieren, Hall of Fame erreichbar.
 
@@ -31,7 +32,7 @@ Online: https://gen1helles.github.io/rookie2/ (jeder Merge in `main` erscheint d
 - **Vor jeder Version:** alle Bildschirme als Bild ansehen, in 3 Sekunden verständlich? Die Browser-Tests melden „ZU VIEL TEXT“ (`worte` in dev/seite.py); aufgeklappte Details (`_mehr`) dürfen länger sein.
 - **Details:** `tip(sichtbar, mehr)` in karriere_ui.js macht etwas antippbar (kleiner Pfeil rechts).
 - **Vor dem Spiel:** Gegner, Energie, eine Entscheidung, Tip-Off. Die Entscheidungen (Training, Erholung, Team-Abend) stehen seit 0.12 nebeneinander in einer Zeile (Lukas, `.drei-r`). Darunter in der NBA drei Knöpfe mit Wert und Pfeil seit dem letzten Spiel (`drei` in nba_ui.js): Tabelle, Meine Stats, Ranglisten. Diese Seiten dürfen mehr zeigen, aber keine Sätze. Darunter seit 0.11.1 sechs Kacheln „Mein Leben“ (`leben`): Beziehungen, Zuhause, Freiplatz, Vertrag (mit Reiter Sponsoren), Vermächtnis, Chronik, je Symbol und Wert. Der rote Punkt zeigt Neues seit dem letzten Öffnen (`K.blick`, Vergleichswerte in `STAND`). Lukas will hier ausdrücklich mehr sehen, das geht für diesen Bildschirm vor die Grenze von 3 Infos. „Meine Stats“ zeigt nur noch Statistik. Das College hat weiter den Bereich „Spieler“.
-- **Oben rechts** (`#ecke`): Hauptmenü und Einstellungen als Symbol.
+- **Oben rechts** (`#ecke`): Hauptmenü und Einstellungen als Symbol. **Oben links** zwischen den Spielen: Karte teilen (`KARTE.ecke`).
 - **Bilder** (`bilder.js`): Jedes Ereignis hat ein gezeichnetes Bild (Motive `MOTIV`, Zuordnung `WO`). `#haus` deckt immer den ganzen Platz zu, `--hb` (Höhe des Blatts) hebt die Zeichnung an. Nie die Lage des Blatts messen: Während der Übergänge ist sie falsch, so fehlte bis 0.16 die untere Hälfte. Test: `python3 dev/test_bilder.py Ordner 0/3` (Teil 0 von 3). Neue Szene = Eintrag in `WO`, sonst Ersatzbild nach Ort.
 - **Im Spiel:** nur Spielstand und Restzeit. Die Shot Clock erscheint erst ab 4 Sekunden. Kein Ruf „Defense“. Zwischen den Abschnitten Stand und Zeit, der Coach-Auftrag kommt einmal als Sprechblase, danach hinter dem Spielstand. Karten ohne neue Info werden übersprungen.
 - **Nach dem Spiel** (`ergebnis`): Ergebnis, Bewertung, Kurve des Spielverlaufs (`kurve`: volle Punkte = gute eigene Szenen, Ringe = schlechte), Punkte/Assists/Rebounds, höchstens eine Bestmarke, die 2 stärksten Zuwächse. Coach, Team, Image als Pfeil erst ab 4 Punkten Änderung (`DEUTLICH`).

@@ -38,7 +38,9 @@ const KARTE=(()=>{
   const F=document.fonts,schrift=F&&F.load?Promise.race([Promise.all(['italic 800 60px Kanit','700 40px Kanit','500 34px Kanit'].map(f=>F.load(f))),new Promise(r=>setTimeout(r,1500))]):Promise.resolve(); schrift.catch(()=>{}).then(()=>setTimeout(()=>{ if(nr===lauf) male(K).toBlob(fertig,'image/jpeg',.92); },30)); }
  /* Kleiner Knopf oben rechts auf Bildschirmen, die ohnehin kommen. Erst knopf() ins HTML, dann hoer(K, zurück) */
  const knopf=()=>`<button class="teil" id="kTeil" aria-label="Karte teilen">${ZEICHEN}</button>`, hoer=(K,zu)=>{ if($('kTeil')) klick('kTeil',()=>seite(K,zu)); };
- return {seite,knopf,hoer,figur,male,trikot,TEXT}; })();
+ /* Zwischen den Spielen steht das Zeichen oben links, gegenüber von Haus und Einstellungen (Wunsch von Lukas). zeige() blendet es wieder aus. Hat der Bildschirm schon den kleinen Knopf, bleibt es weg. */
+ const ecke=K=>{ const b=$('eTeil'); b.innerHTML=ZEICHEN; b.hidden=!!$('kTeil'); klick('eTeil',()=>seite(K)); };
+ return {ecke,seite,knopf,hoer,figur,male,trikot,TEXT}; })();
 /* Figur allein auf durchsichtigem Grund zeichnen: eigene kleine Bühne, derselbe Renderer, Ergebnis als Canvas */
 function portraet(B,o,{w=900,h=1100,geste='karte'}={}){ const r=B.r,S=new THREE.Scene(),F=new Figur(S,o),cam=new THREE.PerspectiveCamera(24,w/h,.1,30),p={x:0,y:0,z:0,vx:0,vz:0,a:-.32,seed:1}; S.add(new THREE.HemisphereLight(0xfff4e6,0x6a62a8,1.9)); const l=new THREE.DirectionalLight(0xfff2dc,2.4); l.position.set(-3,6,6); S.add(l);
  F.geste=geste; F.cheer=9; for(let i=0;i<90;i++) F.update(1/60,p,{mode:'',t:0}); let ball=null; if(geste==='karte'){ ball=new THREE.Mesh(B.ball.geometry,B.ball.material); ball.add(new THREE.Mesh(new THREE.SphereGeometry(.176,16,12),OUTM)); const q=F.ha[1].position; ball.position.set(q.x*FS-.02,q.y*FS+.02,q.z*FS+.1); ball.rotation.set(.5,.4,.3); S.add(ball); }

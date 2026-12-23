@@ -36,7 +36,7 @@ const gleite=(vor,titel)=>{ if(!kar.animate||titel===kopfT()) return; const d=ka
 const bildNeu=haus=>{ const b=$('hausB'),alt=b.firstElementChild; b.innerHTML=haus; if(HART||!alt||!alt.animate||$('haus').hidden) return; for(const x of b.parentNode.querySelectorAll('.alt')) x.remove(); const h=document.createElement('div'); h.className='alt'; h.append(alt); b.after(h); h.animate([{opacity:1},{opacity:0}],{duration:300,easing:'ease-out',fill:'forwards'}).onfinish=()=>h.remove(); };
 /* Ein neuer Bildschirm nimmt im ersten Augenblick keine Berührung an, sonst drückt ein Doppeltipp gleich den nächsten Knopf mit */
 let frisch=0; const RUHE=window.__test?window.__finger||0:260; document.addEventListener('click',e=>{ if(Date.now()-frisch<RUHE&&e.isTrusted&&e.target.closest&&e.target.closest('.blatt,#ecke,#haus')){ e.stopPropagation(); e.preventDefault(); } },true);
-const zeige=(html,klein,haus)=>{ clearTimeout(uhrId); const war=kar.hidden?'':kopfT(); const hz=$('haus'); if(haus&&hz.stand!==haus){ hz.stand=haus; bildNeu(haus); } hz.hidden=!haus; $('hausK').hidden=BILDER.ist(haus); const da=!HART&&!kar.hidden,vor=da?kar.offsetHeight:0,titel=da?kopfT():''; for(const i of['heim','start','ein','stats','fazit']) $(i).hidden=true; kar.innerHTML=html; if(war!==kopfT()) frisch=Date.now(); kar.classList.toggle('klein',!!klein); kar.hidden=false; kar.scrollTop=0; $('ecke').hidden=!K; if(da) gleite(vor,titel); };
+const zeige=(html,klein,haus)=>{ clearTimeout(uhrId); const war=kar.hidden?'':kopfT(); const hz=$('haus'); if(haus&&hz.stand!==haus){ hz.stand=haus; bildNeu(haus); } hz.hidden=!haus; $('hausK').hidden=BILDER.ist(haus); const da=!HART&&!kar.hidden,vor=da?kar.offsetHeight:0,titel=da?kopfT():''; for(const i of['heim','start','ein','stats','fazit']) $(i).hidden=true; kar.innerHTML=html; if(war!==kopfT()) frisch=Date.now(); kar.classList.toggle('klein',!!klein); kar.hidden=false; kar.scrollTop=0; $('ecke').hidden=!K; $('eTeil').hidden=true; if(da) gleite(vor,titel); };
 const stand=q=>(q.m>q.gg?'S ':'N ')+q.m+':'+q.gg+(q.ot?' OT':''), pickT=p=>p?'Pick '+p:'nicht gelistet', bilanz=(k=K)=>{ const s=R.siege(k); return s+'–'+(k.spiele.length-s); };
 const col=c=>N.COLLEGES[c]||R.nba.team(c), geg=()=>R.gegner(R.plan(K));
 /* Trikot des Gegners: Sind sich die Farben zu ähnlich, spielt er in Weiß oder Dunkel */
@@ -125,7 +125,7 @@ function saison(){
  if(!K.nr&&K.merk.sofort){ delete K.merk.sofort; R.start(K); sichern(); weiter(); return; } // Das allererste Spiel beginnt gleich nach der Szene
  const p=R.plan(K),c=col(p.g);
  zeige(`<p class="unter lauf">Spiel ${K.nr+1}/${R.SPIELE}</p>`+tip(`<div class="karte" style="border-color:${hex(c.jersey)}"><b>${c.name}</b>${p.g==='dook'?`<span>Dein Mann: ${N.RIVALE.kurz}</span>`:''}</div>`,c.text)
-  +tip(`<div class="karte" style="border-color:var(--tuerkis)"><b>${wertN(K.training)}<i>${Math.floor(K.werte[K.training])}</i></b><span>Dein Fokus</span></div>`,fokusWahl(K.training),'wahlT')+G('Tip-Off','kW')+G('Spieler','kSp','leise'),0,BILDER.bild('campus',K));
+  +tip(`<div class="karte" style="border-color:var(--tuerkis)"><b>${wertN(K.training)}<i>${Math.floor(K.werte[K.training])}</i></b><span>Dein Fokus</span></div>`,fokusWahl(K.training),'wahlT')+G('Tip-Off','kW')+G('Spieler','kSp','leise'),0,BILDER.bild('campus',K)); KARTE.ecke(K);
  fokusKlick(k=>{ K.training=k; sichern(); saison(); }); klick('kW',()=>{ R.start(K); sichern(); weiter(); }); klick('kSp',spieler);
 }
 function spieler(){ const pr=R.prognose(K),mp=R.miloPick(K),wo=v=>v?100-(v-1)/59*100:0;
