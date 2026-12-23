@@ -17,6 +17,7 @@ with sync_playwright() as p:
             if f=='spiel': ev('()=>SPIEL.pauseFeld()'); ev(SPIEL,.55); ev('()=>KARH.sichern()'); continue
             if f=='dreier': ev("()=>{ KARRIERE.nba.geehrt(KAR.K); KAR.weiterMenue(); }"); continue
             ev(TIPP)
+            if f in ('vertrag','schuh','mz','ausbau'): pg.wait_for_timeout(20) # wie im Klicktest: Der Bildschirm wechselt erst nach dem Antippen
         raise SystemExit('nie da: '+' '.join(weg[-20:]))
     def pokalspiel(name,sieg): # vom goldenen Bildschirm bis zum Bericht
         assert ph()=='pokal',ph(); nr=ev('KAR.K.liga.nr'); bild(name+'_gold'); neu(); pg.click('#kLos'); assert ph()=='pokal','nach dem Neuladen weg'

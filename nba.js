@@ -158,7 +158,9 @@ function params(K){ const L=K.liga,p=plan(K),w=K.werte,z=k=>w[k]/100,a=anpassung
 const EINSATZ=[[3,2,2,2],[3,2,2,3],[3,3,3,3]];
 function start(K){ const L=K.liga,p=plan(K),bank=L.rolle==='Bank'&&X.er.lage(K)!=='start',top=!!p.top,wenig=K.coach<30; K.phase='spiel'; const seite=Math.random()<.5?'off':'def', n=top?(wenig?3:4):5;
  const S=K.spiel={nba:1,top:p.top,rolle:L.rolle,m:0,g:0,min:0,soll:minuten(K),zeiten:top?(bank?[9,22,38]:[0,20,38]):(bank?[14,38]:[0,37]),n,nm:4,ab:0,k:0,side:seite,seite,ft:0,phase:'karte',crunch:0,ot:0,offen:null,box:X.box0(),foul:{off:0,def:0},raus:0,...X.leistung0(),anz:{off:0,def:0},seg:0,segN:0,zahl:{},nutz:{},akt:{nah:0,mid:0,drei:0,pass:0},ka:rand(-1,1),kb:rand(-1,1),kd:0,milo:0,eng:0,karte:null,last:0,sw:0};
- X.er.anpfiff(K,S); if(!bank){ const z=S.zeiten[0]; S.zeiten=top?[z,13,25,38]:[z,14,26,37]; S.plan=EINSATZ[top?wenig?1:2:0]; S.n=S.plan[0]; } if(S.plan&&Math.random()<X.EIN.p){ const q=1+Math.floor(Math.random()*(S.zeiten.length-1)); S.einAb=q; S.zeiten.splice(q,0,q*12-.034); S.plan=[...S.plan.slice(0,q),1,...S.plan.slice(q)]; } X.er.vorlauf(K,S,()=>X.vor(K,S.zeiten[0])); K.er=null; S.karte={titel:S.zeiten[0]?'Du wirst eingewechselt':'Tip-Off',text:p.milo?'Dein Mann: '+N.RIVALE.name+'.':p.mi===0?'Dein Mann: '+p.star.name+'.':'',spruch:p.top?X.um.auftrag(K,S,p):''}; }
+ X.er.anpfiff(K,S); if(!bank){ const z=S.zeiten[0]; S.zeiten=top?[z,13,25,38]:[z,14,26,37]; S.plan=EINSATZ[top?wenig?1:2:0]; S.n=S.plan[0]; } if(S.plan&&Math.random()<X.EIN.p){ const q=1+Math.floor(Math.random()*(S.zeiten.length-1)); S.einAb=q; S.zeiten.splice(q,0,q*12-.034); S.plan=[...S.plan.slice(0,q),1,...S.plan.slice(q)]; } X.er.vorlauf(K,S,()=>X.vor(K,S.zeiten[0])); K.er=null; S.karte={titel:S.zeiten[0]?'Du wirst eingewechselt':'Tip-Off',text:p.milo?'Dein Mann: '+N.RIVALE.name+'.':p.mi===0||stern(K).m?'Dein Mann: '+p.star.name+'.':'',spruch:p.top?X.um.auftrag(K,S,p):''}; }
+/* Der Star des Gegners in der eigenen Defense (spannung.js). Einen Flügelspieler deckt Lukas selbst, außer in den Alltagsspielen der ersten Saison */
+const stern=K=>{ const L=K.liga,p=plan(K),S=K.spiel; return {i:p.mi,f:S&&S.sf||0,m:!p.kalt&&p.mi===3&&(L.jahr>1||!!p.top||!!L.po)?1:0,kalt:p.kalt?1:0}; };
 const darfCrunch=K=>K.coach>=LW.crunchAb[K.liga.rolle];
 
 /* ---------- Nach dem Abpfiff ---------- */
@@ -260,6 +262,6 @@ function lade(K){ const alt=K.schub==null; K.gesehen=K.gesehen||{}; chronik(K); 
 function rueck(K){ const L=K.liga,C=chronik(K),p=X.ruhm.vermaechtnis(K).punkte; L.rueck=1; L.vmPlus=C.vm==null&&L.jahr>1?0:p-(C.vm||0); C.vm=p; weiter(K); } // vmPlus: neue Vermächtnispunkte dieser Saison
 function geehrt(K){ const L=K.liga; if(K.phase==='allstar') L.as.neu=0; else if(K.phase==='dreier') L.drei.weg=1; else L.ehrNeu.shift(); weiter(K); }
 
-X.nba={runde,nachRunde,energie,beitrag,planNeu,umzug,szenen:STORY.szenen,rueck,geehrt,luft,neustart,fokus,fokusse,erholung,moment,MASS,LW,RUNDEN,CONF,AKT,IDS,team,plan,params,koepfe,start,abpfiff,weiter,darfCrunch,wachse,gewachsen,leistung,erwartet,antritt,losGehts,sommer,tabelle,platz,klasse,minuten,zone,gruen,kosten,rollencheck,braucht,zielStand,verletzt,pausiere,entscheide,blockFertig,serieFertig,anpassung,chronik,lade,paare,simuliere,zahl};
+X.nba={stern,runde,nachRunde,energie,beitrag,planNeu,umzug,szenen:STORY.szenen,rueck,geehrt,luft,neustart,fokus,fokusse,erholung,moment,MASS,LW,RUNDEN,CONF,AKT,IDS,team,plan,params,koepfe,start,abpfiff,weiter,darfCrunch,wachse,gewachsen,leistung,erwartet,antritt,losGehts,sommer,tabelle,platz,klasse,minuten,zone,gruen,kosten,rollencheck,braucht,zielStand,verletzt,pausiere,entscheide,blockFertig,serieFertig,anpassung,chronik,lade,paare,simuliere,zahl};
 if(node) module.exports=X;
 })(typeof window!=='undefined'?window:globalThis);

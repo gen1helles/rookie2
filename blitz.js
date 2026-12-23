@@ -2,8 +2,10 @@
 /* Zeitraffer in Blitzszenen: Statt eines Standbilds laufen bis zu drei kurze Szenen mit harten Schnitten. Gezeigt wird nur, was vor() in karriere.js wirklich ausgerechnet hat (S.raffer).
    Oben die Regeln ohne Grafik (auch in Node): Welche Szenen, wann fällt der Korb, wie läuft die Uhr. Darunter das Drehbuch SZ. Unten der Film: bewegt die vorhandenen Figuren nach Drehbuch, die Spiellogik steht dabei still. */
 /* je: Sekunden je Szene. ende: so lange steht das Ende. form: ab dieser Form heiß (-: kalt). wert: Wie wichtig ist was, kalt und heiß überschreiben. nochmal: Abzug, wenn dieselbe Art schon dran war. sitzt: Unter diesem Anteil an Spielzeit zählt die Bank mehr */
-const BL={ je:1.2, ende:.35, form:1, nochmal:5, nah:2.5, sitzt:.4,
- wert:{drei:10,zwei:9,ass:8,block:8,steal:7,reb:5,team:3,geg:2.6,bank:2.2,fehl:.6,weg:.2}, kalt:{fehl:11,geg:9.6,drei:8,zwei:7,weg:7,team:1.5}, heiss:{fehl:-1,weg:-1,geg:1.2,team:3.4}, bank:4.5 };
+/* ich: Wert einer eigenen Aktion (Treffer, Fehlwurf, Ballverlust), ichNochmal: Abzug je weiterer. Welche der drei gezeigt wird, folgt der echten Quote im Spiel (seit 1.0.3), nie der Form */
+const BL={ je:1.2, ende:.35, form:1, nochmal:5, nah:2.5, sitzt:.4, ich:9.6, ichNochmal:2.3,
+ wert:{ass:8,block:8,steal:7,reb:5,team:3,geg:2.6,bank:2.2}, kalt:{geg:7.6,team:1.5}, heiss:{geg:1.2,team:3.4}, bank:4.5 };
+const ICH={zwei:0,drei:0,fehl:1,geblockt:1,weg:2};
 /* ---------- Drehbuch ----------
    k Art, p Punkte (fehlt: egal), ab nötige Werte. Orte in Metern (Ring 0/0, z zum Mittelkreis), Zeiten in Sekunden, gespiegelt wird von selbst. a0 = Lukas, a1..a4 Mitspieler, b0..b4 Gegner. geg: Der Gegner greift an.
    l Laufwege {wer:[[t,x,z],...]}; wer nicht vorkommt, steht frei oder bei seinem Mann. b Ball [[ab wann, wer],[ab wann,'>wer',Flugzeit,Höhe]], Höhe <0 = Bodenpass; 'frei': [x,y,z,vx,vy,vz].
@@ -58,6 +60,13 @@ const SZ={
  f_kurz:{k:'fehl',p:3,l:{a0:[[0,5.6,4.4]],b0:[[0,4.3,3.3],[.4,4.8,3.8]]},b:[[0,'a0']],h:{b0:[.18,.55]},w:{w:'a0',art:'jump',von:-.2,ab:.34,tor:.98,fehl:[-.8,1.4,4.2]},c:{a:[2.6,3.2,10.2],b:[2,2.8,9.4],z:['a0','ring',.15,.75],f:[34,30]}},
  f_drehung:{k:'fehl',p:2,l:{a0:[[0,-.9,4.6]],b0:[[0,-.5,3.2],[.4,-.7,3.7]]},b:[[0,'a0']],h:{b0:[.2,.55]},w:{w:'a0',art:'jump',von:-.16,ab:.36,tor:.88,fehl:[-2.6,2.2,1]},c:{a:[5.2,1.5,4.6],b:[4.8,1.7,4.2],z:['a0','ring',.05,.8],f:[36,40]}},
  v_griff:{k:'weg',l:{a0:[[0,-1.2,6.4],[.5,-.8,5.2],[1.2,-.8,4.8]],b0:[[0,-.8,4.8],[.36,-.9,4.8],[.7,.4,6.4],[1.2,1.4,10]]},b:[[0,'a0'],[.4,'>b0',.12,.1]],po:{b0:.12},los:[[.4,'weg']],c:{a:[3.4,1.4,8.2],b:[3,1.5,8.8],z:['a0','b0',.3,.7],f:[36,40]}},
+ v_pass:{k:'weg',l:{a0:[[0,-.4,6.8],[1.2,-.6,6.2]],a1:[[0,5.2,5]],b1:[[0,3.4,4.4],[.34,2.7,5.9],[.7,1.6,7.4],[1.2,.6,10.6]],b0:[[0,-.3,5.4]]},b:[[0,'a0'],[.08,'>b1',.26,.3]],los:[[.34,'weg']],c:{a:[-3.6,2.3,11],b:[-2.8,2.1,11.6],z:['a0','b1',.35,.9],f:[38,36]}},
+ v_doppelt:{k:'weg',l:{a0:[[0,3.4,5.6],[.4,4.2,5.2],[1.2,4.3,5]],b0:[[0,2.6,4.6],[.4,3.4,4.5],[1.2,3.5,4.4]],b1:[[0,1.2,6.4],[.36,3.3,5.9],[.7,2,7.4],[1.2,.6,10.4]]},b:[[0,'a0'],[.4,'>b1',.12,.1]],po:{b1:.1},los:[[.4,'weg']],c:{a:[7.4,1.7,8.2],b:[6.8,1.8,9],z:['a0','b1',.2,.75],f:[36,40]}},
+ v_zug:{k:'weg',l:{a0:[[0,2.4,5.4],[.36,1.4,3],[.6,1.1,2.6],[1.2,1,2.4]],b2:[[0,-.4,1.6],[.36,.5,2],[.7,-.6,3.6],[1.2,-1.8,7]],b0:[[0,3.2,4.8],[1.2,2,2.8]]},b:[[0,'a0'],[.38,'>b2',.12,.1]],po:{b2:.1},los:[[.38,'weg']],c:{a:[-3.6,1.3,5.6],b:[-3.8,1.5,6.4],z:['a0','b2',.2,.8],f:[40,42]}},
+ // Eigener Wurf wird geblockt
+ e_ring:{k:'geblockt',p:2,l:{a0:[[0,-2.6,3.8],[.28,-1.5,2.1]],b2:[[0,.8,2.2],[.4,-.5,1.2]],b0:[[0,-3.2,4.6],[1.2,-2,2.6]]},b:[[0,'a0'],[.56,'frei',0,0,0,-3.2,2.4,3.2]],h:{b2:[.3,.62]},halb:{w:'a0',art:'lay',von:.24,ab:.64,z:[-.6,.6]},los:[[.56,'geblockt']],c:{a:[-5.2,1.1,4.8],b:[-4.5,1.3,4],z:['a0','b2',.3,.6],f:[42,42]}},
+ e_sprung:{k:'geblockt',p:2,l:{a0:[[0,2.8,4.4]],b0:[[0,1.9,3],[.36,2.4,3.8]]},b:[[0,'a0'],[.4,'frei',0,0,0,1.6,1.8,4.4]],h:{b0:[.16,.62]},halb:{w:'a0',art:'jump',von:-.1,ab:.44},los:[[.4,'geblockt']],c:{a:[-1.6,1.3,5.4],b:[-1,1.6,5.8],z:['a0','b0',.5,.5],f:[36,42]}},
+ e_drei:{k:'geblockt',p:3,l:{a0:[[0,-4.4,5.8]],b0:[[0,-3,3.8],[.36,-3.8,5.1]]},b:[[0,'a0'],[.4,'frei',0,0,0,-1.4,2,4.2]],h:{b0:[.16,.62]},halb:{w:'a0',art:'jump',von:-.1,ab:.44},los:[[.4,'geblockt']],c:{a:[-7.2,1.4,7.6],b:[-6.8,1.7,8.2],z:['a0','b0',.5,.5],f:[36,40]}},
  // Körbe der Mitspieler, Lukas steht auf dem Feld
  t_stern:{k:'team',p:2,l:{a1:[[0,-2.4,4.2]],b1:[[0,-1.6,3],[.4,-2,3.4]],a0:[[0,3.8,5.6],[1.2,3.4,4.6]]},b:[[0,'a1']],h:{b1:[.24,.42]},w:{w:'a1',art:'jump',von:-.14,ab:.38,tor:.92},c:{a:[-4.4,1.6,8],b:[-3.8,2,7.4],z:['a1','ring',.25,.75],f:[36,32]}},
  t_center:{k:'team',p:2,l:{a2:[[0,-1.2,5],[.36,-.6,2.6]],a1:[[0,-3,6.4]],a0:[[0,5.2,4.6]],b2:[[0,-2,4.4],[1.2,-1.2,2.4]],b1:[[0,-2.4,5.2]]},b:[[0,'a1'],[.02,'>a2',.24,.2]],w:{w:'a2',art:'dunk',d:'zwei',von:.36,ab:.8,z:[-.12,.55]},c:{a:[3.8,1,4.6],b:[3.2,1.2,3.8],z:['a2','ring',.1,.6],f:[42,40]}},
@@ -86,18 +95,23 @@ const SZ={
  b_ruft:{k:'bank',sie:1,sp:['g_mitte','g_spitze'],tu:'hand',ty:'ruft',m:1,c:{a:[9.2,1.3,13.4],b:[9.1,1.5,13.8],z:['ich','ring',.15,.25],f:[42,42]}},
  b_atmet:{k:'bank',sie:1,sp:['g_innen','g_ecke'],tu:'gesicht',ty:'sitzt',m:1,c:{a:[9.1,1,12.4],b:[9.1,1.1,12.8],z:['ich','ring',.1,.2],f:[42,42]}}
 };
+/* Dieselben Würfe gehen auch daneben, bis zum Ring sieht man keinen Unterschied. wie: gilt im selben Spiel als dieselbe Szene. Liste: so springt der Ball ab */
+for(const [id,...v] of [['z_ellbogen',2.4,2.4,1.2],['z_linie',-2.6,2,1.6],['z_leger',-1.6,2.2,2.6],['z_schnitt',1.8,2.4,2.2],['z_zurueck',1.4,2.6,2.8],['z_post',2.2,2.2,1.8],['z_floater',-1.4,2,3.2],['z_dreh',-1.8,2.4,2.2],['d_ecke',-3,2.4,1.4],['d_spitze',-1.6,2.4,3.6],['d_fang',-2,2.8,2],['d_lauf',2.4,2.6,2.2],['d_fluegel',2.8,2,2],['d_schritt',1.4,1.8,4],['d_schirm',-2.4,2.2,2.6]]){ const q=SZ[id],w={...q.w,fehl:v}; if(w.art==='lay') w.tor=Math.min(w.tor,.86); const n=SZ['f'+id]={...q,k:'fehl',p:id[0]==='d'?3:2,wie:id,w}; delete n.s; }
 /* Wann der Moment einer Szene kommt, in Sekunden ab ihrem Beginn */
 const spielVon=(q,p)=>q.sp?SZ[q.sp[p>2?1:0]]:q, moment=(q,p)=>{ const s=spielVon(q,p); return s.w?s.w.tor||s.w.ab:s.los?s.los[0][0]:s.b[s.b.length-1][0]; };
 /* ---------- Regeln ---------- */
 const blitz=(()=>{
- const ART={4:'fehl',5:'steal',6:'block',7:'weg'};
+ const ART={4:'fehl',5:'steal',6:'block',7:'weg',8:'geblockt'};
  /* Alles, was in diesem Abschnitt passiert ist. i: Stelle in ev (-1: kein Eintrag dort), o: Reihenfolge */
  function kandidaten(R){ const L=[]; R.ev.forEach(([min,sie,p,art,da],i)=>{ const auf=da==null?1:da; L.push({i,o:i*2+1,min,p,sie,k:art===1?p>2?'drei':'zwei':art===2?'ass':art===3?'reb':auf?sie?'geg':'team':'bank'}); }); (R.mehr||[]).forEach(([min,was,p,pos])=>L.push({i:-1,pos,o:pos*2,min,p,sie:0,k:ART[was]})); return L; }
  const passt=(q,c,W)=>q.k===c.k&&(!q.p||q.p===c.p)&&(q.k!=='bank'||!!q.sie===!!c.sie)&&(!q.ab||Object.entries(q.ab).every(([k,v])=>(W[k]||0)>=v));
  /* Bis zu max Szenen aussuchen: Wichtiges zuerst, danach in der Reihenfolge, in der es passiert ist. Keine zweimal im selben Spiel (S.bl). Das Ergebnis bleibt im Spielstand, damit eine Unterbrechung nichts ändert. */
- function film(K,S,max=3){ const R=S.raffer; if(R.film&&R.film.every(q=>SZ[q.id])) return R.film.slice(0,max); const f=S.form||0,L=kandidaten(R),W=K.werte,war=S.bl||(S.bl=[]),F=[],ab=R.von[2],lang=Math.max(1,R.bis-ab), T=f>=BL.form?BL.heiss:f<=-BL.form?BL.kalt:{}, da=R.ev.filter(e=>!e[2]||e[4]==null||e[4]).length/Math.max(1,R.ev.length), wert=k=>k==='bank'&&da<BL.sitzt?BL.bank:T[k]??BL.wert[k];
-  while(F.length<max){ let best=null,b=-1e9; for(const c of L){ if(F.some(q=>q.o===c.o)) continue; const w=wert(c.k); if(w<0) continue; const V=Object.keys(SZ).filter(id=>!war.includes(id)&&passt(SZ[id],c,W)); if(!V.length) continue; const s=w-BL.nochmal*F.filter(q=>q.k===c.k).length-(F.some(q=>Math.abs(q.min-c.min)<lang*.1)?BL.nah:0)+Math.random(); if(s>b){ b=s; best=[c,V]; } }
-   if(!best) break; const [c,V]=best,g=id=>Math.random()+(f>=BL.form&&SZ[id].s?.5:0)+(f<=-BL.form&&SZ[id].kalt?.6:0),id=V.map(v=>[g(v),v]).sort((x,y)=>y[0]-x[0])[0][1]; war.push(id); F.push({...c,id,m:SZ[id].m||(Math.random()<.5?1:-1)}); }
+ function film(K,S,max=3){ const R=S.raffer; if(R.film&&R.film.every(q=>SZ[q.id])) return R.film.slice(0,max); const f=S.form||0,L=kandidaten(R),W=K.werte,war=S.bl||(S.bl=[]),F=[],ab=R.von[2],lang=Math.max(1,R.bis-ab), T=f>=BL.form?BL.heiss:f<=-BL.form?BL.kalt:{}, da=R.ev.filter(e=>!e[2]||e[4]==null||e[4]).length/Math.max(1,R.ev.length), wert=k=>k==='bank'&&da<BL.sitzt?BL.bank:T[k]??BL.wert[k], basis=id=>SZ[id]&&SZ[id].wie||id, frei=c=>{ const w=war.map(basis); return Object.keys(SZ).filter(id=>!w.includes(basis(id))&&passt(SZ[id],c,W)); };
+  // Eigene Aktionen des ganzen Spiels: S.bi = [Treffer, Fehlwürfe, Ballverluste] und wie viele davon schon gezeigt wurden. Gezeigt wird, was gegenüber der echten Quote am meisten fehlt.
+  const I=S.bi||(S.bi=[[0,0,0],[0,0,0]]); for(const c of L) if(c.k in ICH) I[0][ICH[c.k]]++; const summe=I[0][0]+I[0][1]+I[0][2],zeigt=()=>I[1][0]+I[1][1]+I[1][2];
+  const eigene=()=>{ const n=zeigt()+1; return [0,1,2].filter(i=>I[0][i]).map(i=>[I[0][i]/summe*n-I[1][i]+Math.random()*.3,i]).sort((a,b)=>b[0]-a[0]).map(q=>q[1]); };
+  while(F.length<max){ const da2=c=>!F.some(q=>q.o===c.o),art=eigene().find(i=>L.some(c=>ICH[c.k]===i&&da2(c)&&frei(c).length)); let best=null,b=-1e9; for(const c of L){ if(!da2(c)) continue; const ich=c.k in ICH; if(ich&&ICH[c.k]!==art) continue; const w=ich?BL.ich:wert(c.k); const V=frei(c); if(!V.length) continue; const s=w-(ich?BL.ichNochmal*F.filter(q=>q.k in ICH).length:BL.nochmal*F.filter(q=>q.k===c.k).length)-(F.some(q=>Math.abs(q.min-c.min)<lang*.1)?BL.nah:0)+Math.random(); if(s>b){ b=s; best=[c,V]; } }
+   if(!best) break; const [c,V]=best,g=id=>Math.random()+(f>=BL.form&&SZ[id].s?.5:0)+(f<=-BL.form&&SZ[id].kalt?.6:0),id=V.map(v=>[g(v),v]).sort((x,y)=>y[0]-x[0])[0][1]; war.push(id); if(c.k in ICH) I[1][ICH[c.k]]++; F.push({...c,id,m:SZ[id].m||(Math.random()<.5?1:-1)}); }
   F.sort((x,y)=>x.o-y.o); return R.film=F.map(({id,m,i,pos,min,p,k,o})=>({id,m,i,pos,min,p,k,o})); }
  /* Uhr des Zeitraffers: bei(s) liefert die Spielminute und wie viele Einträge aus ev dann zu sehen sein müssen (muss) und dürfen (darf). Der Eintrag einer Szene erscheint genau in ihrem Moment. */
  function takt(R,F){ const E=R.ev,ab=R.von[2],bis=Math.max(R.bis,E.length?E[E.length-1][0]:0),n=F.length,dauer=n*BL.je+BL.ende,A=[[0,ab],...F.map((q,k)=>[k*BL.je+moment(SZ[q.id],q.p),q.min]),[dauer-.2,bis]];

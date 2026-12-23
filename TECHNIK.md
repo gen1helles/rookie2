@@ -15,7 +15,7 @@ Seit 0.6:
 ## Werfen (seit 0.8.2)
 - Grün trifft immer, die Schwierigkeit steckt in der Breite des Feldes (`FELD` in sim.js). Ziele von Lukas bei Wert 50, frei / bedrängt: Dreier 45 / 20 %, Midrange 55 / 30 %, am Korb 75 / 45 %. Gemessen mit `node dev/wurf_test.js`: 46 / 22, 56 / 31, 77 / 49 %.
 - **Timing:** Das gilt für einen Daumen mit 15 ms Streuung. Das Spiel misst die ersten 30 eigenen Würfe, danach steht der Wert fest und das Feld wird im gleichen Verhältnis breiter oder schmaler (`TIMING`, `messen` in spiel.js, `takt` in der Sim). Bis dahin gilt ein Startwert von 30 ms. Neu messen nur in den Einstellungen.
-- Alle Abzüge zusammen (Gegner, Lauf, Dribbling, Entfernung, Müdigkeit, Verletzung) nehmen höchstens 40 % (`FELD.hoechst`). Knapp neben Grün geht der Ball manchmal rein (`FELD.gelb`), am Korb öfter als draußen.
+- Alle Abzüge zusammen (Gegner, Lauf, Dribbling, Entfernung, Müdigkeit, Verletzung) nehmen höchstens 40 % (`FELD.hoechst`). Knapp neben Grün geht der Ball manchmal rein (`FELD.gelb`), am Korb öfter als draußen. Seit 1.0.3 fällt „gut“ auch bedrängt zu mindestens 15 bis 20 % (`FELD.gut`, vorher ab 6 %), das gelbe Feld ist dann schmaler (`gelbEng`), die Quote bleibt gleich.
 - Nach einem Pass ist das Feld größer, direkt nach einem Crossover kleiner. Freier Dunk trifft immer. Das Meter braucht beim Layup 0,61 s bis zur Mitte, der Wert ändert nur die Feldgröße.
 - Das Feld ist schmaler als ein Schritt der Logik: `press(vor)` und `release(vor)` bekommen deshalb die genaue Zeit der Berührung (`genau` in spiel.js).
 - Blocks (`BLOCK`): von bedrängten Würfen nah 12 %, Midrange 5 %, Dreier 2 %. Nur der nächste Verteidiger kann blocken.
@@ -134,18 +134,26 @@ Regeln in `karriere.js` (`FORM`, `NOTEN`, `SCHLUSS`), Anzeige in `karriere_ui.js
 - **Form** `S.form` -2 bis 2, Start 0: nur als Schein um Figur und Ball, kein Text, kein Einfluss auf das grüne Feld.
 - **Bewertung** `S.note` startet bei 6,0, nur eigene Szenen. Ziele: nur schlechte 3,0, halb und halb 6,0, nur gute 9,5. Zuwachs, Coach, Image und Draft rechnen über `leistung()` (`NOTEN.coach`) auf der alten Skala, damit sich dort nichts verschiebt.
 - **Zeitraffer:** `vor()` schreibt jeden Korb in `S.raffer`, die Oberfläche spielt ihn in 3,6 s ab, Antippen überspringt. Die Form bestimmt eigene Statistik und Teamspiel, `FORM.einfluss` je Rolle (Lukas: Einfluss auf das Ergebnis bleibt wie vor 0.10.6).
-- **Blitzszenen (seit 0.16.2, nur Halle):** `blitz.js` wählt aus `S.raffer` bis zu 3 Szenen (`film`, Gewichte `BL`: eigene Aktionen vor Team und Gegner, kalt/heiß/Bank eigene Gewichte) aus dem Drehbuch `SZ` (65 Szenen). Keine zweimal im selben Spiel (`S.bl`). Gezeigt wird nur, was gezählt wurde; Fehlwurf, Steal, Block und Ballverlust stehen dafür in `S.raffer.mehr`. `takt` gibt Uhr und Einträge vor: Der Korb zählt genau im Moment des Treffers. 1,2 s je Szene, höchstens 3,95 s.
+- **Blitzszenen (seit 0.16.2, nur Halle):** `blitz.js` wählt aus `S.raffer` bis zu 3 Szenen (`film`, Gewichte `BL`: eigene Aktionen vor Team und Gegner, kalt/heiß/Bank eigene Gewichte) aus dem Drehbuch `SZ`. Bei eigenen Aktionen folgt die Mischung aus Treffer, Fehlwurf und Ballverlust der echten Zählung (`S.bi`), auch wenn Lukas heiß ist. Keine zweimal im selben Spiel (`S.bl`). Gezeigt wird nur, was gezählt wurde; Fehlwurf, Steal, Block und Ballverlust stehen dafür in `S.raffer.mehr`. `takt` gibt Uhr und Einträge vor: Der Korb zählt genau im Moment des Treffers. 1,2 s je Szene, höchstens 3,95 s.
   - `film.js` bewegt die vorhandenen Figuren nach Drehbuch, `sim` steht dabei still. Eine Uhr für alles: `lauf()` in karriere_ui.js. Sie steht, solange man den Zeitraffer nicht sieht. Die Auswahl liegt im Spielstand (`S.raffer.film`), ein Neustart zeigt dieselben Szenen.
   - Ruckelt es (`RUCK` in spiel.js), laufen erst nur die Beteiligten, dann höchstens 2 Szenen (`SV.film`). Gemessen 226 statt 575 Zeichenaufrufe, also leichter als das Spiel. Bei „weniger Bewegung“ bleibt die alte Anzeige. Kein Horn.
   - Neue Szene: Zeile in `SZ`, dann `python3 dev/test_blitz.py Ordner name` ansehen. Regeln: `node dev/blitz_test.js 100`, Unterbrechungen: `python3 dev/test_blitz_halt.py`.
 - **Schlussphase:** die letzten 2 Minuten am Stück, Uhr läuft (`S.uhr`, `sim.zeit`). Sie ersetzt den letzten Abschnitt, wenn es eng ist.
 - **MVP-Rennen:** Es führt nur, wer bei Punkten unter den ersten 10 oder bei Assists, Rebounds, Steals unter den ersten 5 ist (`RW.mvp.oben`). Die ersten drei sind sicher All-Stars.
-- **Prüfen:** `node dev/leistung_test.js 100 0` (Spiele, Topspiel), davor `GEGNER=top` oder `gleich`. Starter, nur schlechte / gemischt / nur gute Szenen: Punkte 3 / 12 / 24, Siege 1 / 55 / 100 %, nur gute gegen ein Topteam 99 %. Lukas' Ziel sind dort 75 %, gegen gleich starke höchstens 90 %: erst nach seinem Test anpassen.
+- **Prüfen:** `node dev/leistung_test.js 100 0` (Spiele, Topspiel), davor `GEGNER=top` oder `gleich`. Starter, nur schlechte / gemischt / nur gute Szenen: Punkte 3 / 12 / 24, Siege 1 / 55 / 100 %, nur gute gegen ein Topteam 99 % (Stand 0.10.6). Siegquote seit 1.0.3: Abschnitt „Spannung“.
 - Lange Karrieren (`nba_test.js 20 … 25 echt schnell`): gut 3,5 MVP-Titel, mittel 2,1; Hall of Fame mittel immer, schwach 6 von 20.
 
 - **Einsätze (seit 0.11):** Starter und Stars spielen in jedem Viertel. `EINSATZ` in nba.js verteilt die Angriffe (`S.plan`), Bank und College wie bisher. Zwischen den Vierteln kommt die Karte nur, wenn sie etwas Neues sagt.
 - **Viertelbalken** (`balken`): zeigt die gespielte Zeit des laufenden Viertels, voll nur am Viertelende. Einstieg bei 2:00 = 83 %.
 - **Außergewöhnliche Statistik** (`hebe`, `NOTEN.stat`) hebt die Bewertung am Spielende an, senkt sie nie (57 Punkte: 9,3 statt 7,8). Zuwachs, Coach und Draft (`roh`) rechnen ohne den Zuschlag. 50 Punkte oder mehr schafft ein Star in 2 bis 3 % der Spiele.
+
+## Spannung (seit 1.0.3, nur NBA)
+Am Ball in `spannung.js` (`SP`, nur bei `new Sim({star})`, also in der eigenen Defense in der NBA), Regeln in `karriere.js` (`SPANN`), Star in `nba.js` (`stern`).
+- **Ursache der 0,5 Punkte je Angriff in den Testdaten:** Jedes Foul zählte als Angriff ohne Punkte, Freiwürfe fehlten (echt rund 0,8). Dazu waren fast alle Würfe stark bedrängt und der Star traf kaum besser als der Rest.
+- **Star** (`plan().mi`): führt öfter den Ball, geht selbst, trifft auch bedrängt. Ein Flügel-Star wird Lukas' Mann. Seine Form `S.sf` (-2 bis 2) wirkt auf seine Quote und im Zeitraffer auf sein Team: Korb +1, von Lukas gestoppt -1, Steal oder Block gegen ihn -2. Anzeige: derselbe Schein (`zeigeForm`).
+- **Riskanter Pass** (`spTick`): Der Ballführer passt knapp an Lukas vorbei, nur Lukas kann ihn abfangen, und nur, wenn er sofort hingeht. Ereignis `riskant`.
+- **Auszeit** (`auszeit`): nach einem Lauf ab etwa 6 Punkten, wenn Lukas heiß ist. `S.az` meldet sie der Oberfläche einmal (Ruf „Auszeit“, Pfiff, kein Horn).
+- **Siegquote:** `SPANN.last` (Last je Rolle) und `SCHLUSS.nba`, `jagdP` stellen sie ein. Messen: `node dev/spannung_test.js 150 gut Star` (`GEGNER=gleich`, `WERT=88`, `ORDNER=Pfad` für einen alten Stand). Star, gute / mittlere Bots: Siege 14,5 / 11,5 von 20 (vorher rund 18), gegen gleich starke 64 / 50 %, dort Schlussphase 55 bis 60 %, Gegner je Angriff 0,86 / 1,0, eigene Ballgewinne 2,2 / 1,4.
 
 ## Spielgefühl (seit 0.11.0)
 **Der Code enthält Überraschungen, Lukas nichts davon verraten.**
@@ -220,7 +228,7 @@ Lukas' Auftrag „Lebendigere Saison“, Teil 2. Regeln in `ereignisse.js` (Stel
 - **Tests:** `dev/test_unterbrechen.py` (jede Unterbrechung in jeder Spielart), `dev/test_affe.py` (wahllos, schnell, doppelt; `dev/alte_staende.sh` erzeugt dafür Stände aus älteren Versionen), `dev/test_pokal.py` (Ankündigung bis Sieg oder Niederlage).
 
 ## Testdaten (seit 0.10.7)
-`daten.js` zählt still in `rookie2_testdaten`, nur auf dem Gerät, nur Summen, je Versionsreihe neu. Text mit höchstens 2.000 Zeichen: Saisons, Gegner, Ziele, Würfe, Defense-Varianten, Fastbreak, Zeitraffer, Bilder je Sekunde, Fehler, Tippen ohne Wirkung, Verweildauer. Nie Story hineinschreiben. Prüfen: `python3 dev/test_daten.py Ordner 2`.
+`daten.js` zählt still in `rookie2_testdaten`, nur auf dem Gerät, nur Summen, je Versionsreihe ein eigener Abschnitt. Alte Reihen liegen in `D.alt` und bleiben (höchstens `REIHEN`); bis 1.0.2 wurden sie bei jeder neuen Version gelöscht. Text mit höchstens 6.000 Zeichen, neueste Version zuerst, dazu frühere Saisons aus dem Spielstand: Saisons, Gegner, Ziele, Würfe, Defense-Varianten, Fastbreak, Zeitraffer, Bilder je Sekunde, Fehler, Tippen ohne Wirkung, Verweildauer. Nie Story hineinschreiben. Prüfen: `python3 dev/test_daten.py Ordner 2`.
 
 ## Klang (seit 0.10.4)
 `ton.js` spielt ab, `kulisse.js` entscheidet, was Publikum, Umgebung und Musik tun (Stellwerte `KL`; **der Code enthält Überraschungen, Lukas nichts davon verraten**). 17 Dateien in `klang/` (1,7 MB), nur CC0, gemeinfrei oder selbst erzeugt, Herkunft in `klang/LIZENZEN.txt`.
