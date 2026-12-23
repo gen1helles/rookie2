@@ -130,7 +130,7 @@ window.SPIEL={ /* Einstellungen und Statistik des freien Spiels für die Sicheru
  tier(){ if(tier) tier.weg(); tier=new Vierbeiner(B.scene,6.2); tier.t=0; },
  /* Bewertung nach einer Szene, d = Richtung */
  bewertung(txt,d){ const e=$('bew'); e.innerHTML=txt+'<u class="pf'+(d<0?' ab':'')+'"></u>'; e.className=''; void e.offsetWidth; e.className='los '+(d<0?'ab':'auf'); },
- portraet:(o,q)=>portraet(B,{...LOOK.a,...o,sleeve:o.sleeve!=null?o.sleeve:0x2a1650,team:'a'},q), einstellungen:()=>einAuf('kar'), get sim(){ return sim; }, rufe,tafel,get pausiert(){ return KA()&&state==='sum'; },
+ portraet:(o,q)=>portraet(B,{...LOOK.a,...o,sleeve:o.sleeve!=null?o.sleeve:0x2a1650,team:'a'},q&&q.geste==='pokal'?{...q,pokal:pokalBau(),mit:FA.slice(1,5).map((f,i,L)=>({...f.o,jersey:o.jersey,shorts:o.shorts,numCol:o.numCol,num:[o.num,...L.slice(0,i).map(q=>q.o.num)].some(n=>+n===+f.o.num)?String([12,21,34,44][i]):f.o.num}))}:q), einstellungen:()=>einAuf('kar'), get sim(){ return sim; }, rufe,tafel,get pausiert(){ return KA()&&state==='sum'; },
  /* zurück ins Menü: Platz im Hintergrund, freies Spiel */
  menue(){ lauf++; halt=0; state='menu'; titel=KAR.titel(); paused=false; art='partie'; zeigt=null; side='off'; n=0; ftN=0; hudWeg(); angriff(); },
  raus(){ if(KA()||WT()||TU()) SPIEL.menue(); }, frei:()=>!KA()&&!WT()&&!TU()&&state!=='menu'&&state!=='neu',
@@ -274,11 +274,11 @@ const form0=()=>KA()&&KAR.S&&KAR.S.form||0, tierLauf=dt=>{ if(tier){ tier.t+=dt/
 /* ---------- Pokalübergabe ---------- Das Team steht zusammen, der eigene Spieler hält den Pokal hoch (titel.pokal). Kamera nah davor, Blick zum Korb */
 let schale=null; const GRUPPE=[[0,7.2],[-1.05,6.75],[1.05,6.8],[-.55,5.95],[.62,5.9]], PKAM={cam:V(),ziel:V(),fov:36};
 /* Silber für den Pokal, Gold für die Meisterschaft (titel.pokal 2) */
-let metall=null; function pokalBau(){ const g=new THREE.Group(),w=metall=toon(0xe4e8f6),rot=toon(0xff5a4a),dk=toon(0x2a2350),dreh=(P,d)=>new THREE.LatheGeometry(P.map(([r,y])=>new THREE.Vector2(r+(r?d:0),y)),24),K=[[0,0],[.05,0],[.05,.1],[.12,.16],[.21,.27],[.25,.44],[0,.44]];
+function pokalBau(){ const g=new THREE.Group(),w=g.metall=toon(0xe4e8f6),rot=toon(0xff5a4a),dk=toon(0x2a2350),dreh=(P,d)=>new THREE.LatheGeometry(P.map(([r,y])=>new THREE.Vector2(r+(r?d:0),y)),24),K=[[0,0],[.05,0],[.05,.1],[.12,.16],[.21,.27],[.25,.44],[0,.44]];
  part(dreh(K,0),w,dreh(K,.026),g); part(new THREE.CylinderGeometry(.246,.24,.05,24),rot,null,g).position.y=.37; const s=part(new THREE.CylinderGeometry(.13,.15,.11,20),dk,new THREE.CylinderGeometry(.154,.174,.15,20),g); s.position.y=-.05;
- for(const q of[-1,1]){ const h=part(new THREE.TorusGeometry(.1,.024,8,18),w,new THREE.TorusGeometry(.1,.045,8,18),g); h.position.set(q*.25,.3,0); } g.scale.setScalar(1.35); B.scene.add(g); return g; }
+ for(const q of[-1,1]){ const h=part(new THREE.TorusGeometry(.1,.024,8,18),w,new THREE.TorusGeometry(.1,.045,8,18),g); h.position.set(q*.25,.3,0); } g.scale.setScalar(1.35); return g; }
 function pokalStart(){ GRUPPE.forEach(([x,z],i)=>{ const p=sim.A[i]; p.x=x; p.z=z; p.a=-x*.12; p.vx=p.vz=0; }); sim.ball.holder=null; sim.ball.x=0; sim.ball.y=2; sim.ball.z=60; for(const f of FB) f.g.visible=false; for(const f of FA){ f.geste='arme'; f.cheer=9; } }
-function pokalHalt(){ if(!schale) schale=pokalBau(); schale.visible=true; metall.color.set(titel.pokal>1?0xffc93c:0xe4e8f6); const [a,b]=figs[0].hand; schale.position.set(sim.hero.x,(a.y+b.y)/2*FS+.02,sim.hero.z+(a.z+b.z)/2*FS); schale.rotation.y=Math.sin(T*1.3)*.5; const u=ruhig?0:Math.sin(T*.35)*.9; PKAM.cam.set(u,2.7,17.6); PKAM.ziel.set(0,1,6.4); return PKAM; }
+function pokalHalt(){ if(!schale) B.scene.add(schale=pokalBau()); schale.visible=true; schale.metall.color.set(titel.pokal>1?0xffc93c:0xe4e8f6); const [a,b]=figs[0].hand; schale.position.set(sim.hero.x,(a.y+b.y)/2*FS+.02,sim.hero.z+(a.z+b.z)/2*FS); schale.rotation.y=Math.sin(T*1.3)*.5; const u=ruhig?0:Math.sin(T*.35)*.9; PKAM.cam.set(u,2.7,17.6); PKAM.ziel.set(0,1,6.4); return PKAM; }
 
 /* ---------- Bild ---------- */
 const mix=(o)=>o>.72?0x5dff9b:o>.38?0xffd23f:0xff5d5d;

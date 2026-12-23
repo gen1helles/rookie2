@@ -74,7 +74,9 @@ const NACH=['Airball','Halfcourt','Timeout','Crossmann','Buckets','Overtime','Ba
 const S=(name,kann,skin,hair,hairCol,shoe,num)=>({name,kann,look:{skin,hair,hairCol,shoe,num}});
 const STRASSE={sunny:S('Sunny','Kumpel',0xf0c19a,'zopf',0xb5532a,0xffffff,'7'),ben:S('Big Ben','Kumpel',0x7d4c31,'afro',0x241a1a,0x1cbcab,'23'),
  opa:S('Opa Horst','Dreier',0xf0c19a,'band',0xe8e8ee,0xffffff,'61'),tina:S('Turbo Tina','Tempo',0xc98658,'zopf',0xd8263a,0xffd23f,'99'),schrank:S('Der Schrank','Rebounds',0x8a5638,'glatze',0x241a1a,0x26242e,'50'),krake:S('Die Krake','Steals',0xe0aa7d,'dutt',0x7a3fc0,0x1cbcab,'8'),
- dj:S('DJ Airball','Würfe',0x7d4c31,'afro',0xff8a3c,0xff5a36,'0'),doktor:S('Frau Doktor','Pässe',0xc98658,'dutt',0x241a1a,0xffffff,'42'),wand:S('Die Wand','Blocks',0x7d4c31,'iro',0x241a1a,0xd8263a,'77'),kalle:S('Känguru-Kalle','Dunks',0xf0c19a,'iro',0xd9a441,0x3fc96a,'13')};
+ dj:S('DJ Airball','Würfe',0x7d4c31,'afro',0xff8a3c,0xff5a36,'0'),doktor:S('Frau Doktor','Pässe',0xc98658,'dutt',0x241a1a,0xffffff,'42'),wand:S('Die Wand','Blocks',0x7d4c31,'iro',0x241a1a,0xd8263a,'77'),kalle:S('Känguru-Kalle','Dunks',0xf0c19a,'iro',0xd9a441,0x3fc96a,'13'),
+ conny:S('Kiosk-Conny','Dreier',0xe0aa7d,'dutt',0xd9a441,0xff5a36,'24'),manni:S('Metzger Manni','Kraft',0xf0c19a,'glatze',0x241a1a,0xd8263a,'88'),lotte:S('Flotte Lotte','Tempo',0x8a5638,'zopf',0x241a1a,0x3fc96a,'3'),gerda:S('Oma Gerda','Midrange',0xf0c19a,'dutt',0xe8e8ee,0xff7ab8,'70'),
+ schatten:S('Der Schatten','Steals',0x7d4c31,'band',0x241a1a,0x26242e,'00'),lars:S('Leuchtturm-Lars','Blocks',0xf0c19a,'iro',0xff5a36,0xffffff,'55'),paul:S('Postbote Paul','Pässe',0xc98658,'band',0x7a3b20,0xffd23f,'12'),emma:S('Eiskalt-Emma','Würfe',0xe0aa7d,'afro',0xb5532a,0x8df0ff,'32')};
 const KINDER=['Juno','Mika','Toni','Robin','Nuri','Sascha','Kim','Charlie'];
 G.NAMEN={STRASSE,KINDER,COLLEGES,TEAM,COACH,REPORTER,RIVALE,MITSPIELER,NBA,DUO,STERN,SPONSOREN,KLEIN,KARTON,GUS,VOR,NACH};
 if(typeof module!=='undefined') module.exports=G.NAMEN;
