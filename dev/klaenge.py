@@ -161,17 +161,27 @@ def regen():
     for i in range(1100): m=np.arange(int(.03*SR))/SR; f=r.uniform(700,3200); dazu(B,np.sin(2*np.pi*f*(1+m*4)*m)*np.exp(-m/r.uniform(.002,.007)),r.uniform(0,s),r.uniform(.2,1.6),r.uniform(-1,1),True)
     schreib('regen',B,-24,56,True)
 # ---------- Spielgeräusche: alle in einer Datei, je RASTER Sekunden ein Klang (Reihenfolge = FX in ton.js) ----------
-RASTER=1.2; FX=['boden_h1','boden_h2','boden_h3','boden_f1','boden_f2','boden_f3','netz1','netz2','netz3','ring1','ring2','ring3','brett1','brett2','dunk','schuh1','schuh2','schuh3','schuh4','schuh5','kies1','kies2','schritt1','schritt2','fang1','fang2','pfiff','hupe','block','klatsch']
+RASTER=1.2; FX=['boden_h1','boden_h2','boden_h3','boden_f1','boden_f2','boden_f3','netz1','netz2','netz3','ring1','ring2','ring3','brett1','brett2','dunk','schuh1','schuh2','schuh3','schuh4','schuh5','kies1','kies2','schritt1','schritt2','fang1','fang2','pfiff','hupe','block','klatsch','boden_h4','boden_h5','boden_h6','boden_f4','boden_f5','boden_f6']
 def ton(f,d,n,f2=None,p=0): t=np.arange(n)/SR; w=np.linspace(f,f2,n) if f2 else f; return np.sin(2*np.pi*np.cumsum(np.full(n,w) if np.isscalar(w) else w)/SR+p)*np.exp(-t/d)
+def aufschlag(i,halle):
+    # Ein Basketball klingt dumpf und kurz: breiter Stoß (rund 12 ms Kontakt) mit viel Körper zwischen 150 und 700 Hz, dazu das leichte Klatschen der genoppten Haut.
+    # Kein klarer Ton: Bis 1.0.6 klang bei 930 Hz die Luft im Ball als Sinus nach, auf Handylautsprechern (kaum Bass) blieb davon nur ein metallisches Pling.
+    r=np.random.default_rng(100+i+(50 if halle else 0)); n=int(.9*SR); t=np.arange(n)/SR; q=1+r.uniform(-.06,.06); z=lambda lo,hi,d,a: band(r.standard_normal(n),lo,hi)*np.clip(t/a,0,1)*np.exp(-t/d)/.4
+    x=(.95 if halle else .75)*ton(104*q,.03 if halle else .024,n,78*q)*np.clip(t/.002,0,1)
+    for f,g,d in ((168,.5,.024),(236,.55,.021),(322,.62,.018),(437,.6,.015),(571,.5,.012),(742,.36,.009)): x+=g*ton(f*q*r.uniform(.96,1.04),d*(1.25 if halle else 1),n,f*q*.93,p=r.uniform(0,.9))*np.clip(t/.0015,0,1)
+    x+=.4*z(200,800,.02,.002)+(.26 if halle else .36)*z(700,2200,.008,.001)+(.1 if halle else .2)*z(2000,5200,.004,.0006)
+    for k in range(5): x+=.022*ton(r.uniform(820,1080),.012,n,p=r.uniform(0,6)) # die Luft im Ball, unscharf und leise
+    x=np.tanh(1.3*x/np.max(np.abs(x)))
+    if halle: return .9*x+.34*falte(x,hall(r,.9,3200,.016))[:n]
+    e=band(x,120,1800); y=.95*x; m=int(.011*SR); y[m:]+=.12*e[:n-m]; return y+.07*falte(x,hall(r,.3,2600,.02))[:n]
 def fx():
     r=np.random.default_rng(16); n=int(.9*SR); t=np.arange(n)/SR; Z=np.zeros(int(.1*SR)); R={}
     rau=lambda lo,hi,d,a=.0008: band(r.standard_normal(n),lo,hi)*np.exp(-t/d)*np.clip(t/a,0,1); mit=lambda x,rt,g: x+g*falte(x,hall(r,rt,5000,.018))[:n]/1.0
     nor=lambda x,s: x*s/np.max(np.abs(x))
+    # Ball am Boden: sechs Aufschläge je Boden, damit beim Dribbeln nicht immer derselbe kommt
+    for i in range(6): R['boden_h%d'%(i+1)]=nor(aufschlag(i,True),.8); R['boden_f%d'%(i+1)]=nor(aufschlag(i,False),.8)
     for i in range(3):
         q=1+.05*(i-1); an=np.clip(t/.0012,0,1)
-        # Parkett: tiefer, runder Schlag, Holz schwingt mit, die Halle antwortet. Asphalt: hart, trocken, der Ball selbst klingt nach
-        holz=an*(1.0*ton(96*q,.055,n,78*q)+.55*ton(172*q,.04,n)+.34*ton(262*q,.032,n)+.2*ton(415*q,.02,n)+.13*ton(905*q,.028,n))+.5*rau(500,2600,.006); R['boden_h%d'%(i+1)]=nor(mit(holz,1.0,.5),.8)
-        asph=an*(.75*ton(118*q,.034,n,92*q)+.24*ton(238*q,.02,n)+.26*ton(930*q,.045,n)+.12*ton(1390*q,.03,n))+.85*rau(900,5200,.0055); R['boden_f%d'%(i+1)]=nor(mit(asph,.22,.12),.8)
         # Netz: Schnüre reiben kurz nacheinander am Ball, dann schlägt das Netz nach
         z=np.zeros(n); 
         for k in range(60): a=int(SR*(.012+.2*r.beta(1.6,2.6))); m=int(.02*SR); z[a:a+m]+=band(r.standard_normal(m),2200,8500)*np.exp(-np.arange(m)/SR/.0035)*r.uniform(.3,1)

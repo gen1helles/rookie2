@@ -4,9 +4,9 @@
    Zählen darf das Spiel nie stören: Jeder Aufruf von außen läuft durch still(). */
 {
 const KEY='rookie2_testdaten', MAX=2000, ALLE=6000, REIHEN=20, SAISONS=8, FEHLER=5, $=i=>document.getElementById(i);
-const REIHE=VERSION.split('.').slice(0,3).join('.'), neu=()=>({reihe:REIHE,seit:Date.now(),v:[],S:{},G:{},w:{},def:[0,0,0,0,0,0],sp:[0,0,0,0,0],alt:[],va:{},fb:{},mv:{},pass:[0,0],bz:{},po:{},raf:[0,0,0],vh:{},er:[0,0],z:{},bild:[0,0,0],lahm:0,F:[],nix:{}});
+const REIHE=VERSION.split('.').slice(0,3).join('.'), neu=()=>({reihe:REIHE,seit:Date.now(),v:[],S:{},G:{},w:{},def:[0,0,0,0,0,0],sp:[0,0,0,0,0],alt:[],va:{},fb:{},mv:{},pass:[0,0],bz:{},po:{},raf:[0,0,0],vh:{},er:[0,0],z:{},bild:[0,0,0],lahm:0,F:[],nix:{},gn:{}});
 /* Was von einer alten Reihe bleibt: alles, was über das Spielen etwas sagt */
-function ablage(d){ if(!d.reihe||!Object.keys(d.G||{}).length&&!(d.def&&d.def[0])) return null; const {reihe,seit,v,S,G,w,def,sp,va,fb,mv,pass,bz,po,vh,F}=d; return {reihe,seit,v,S,G,w,def,sp,va,fb,mv,pass,bz,po,vh,F}; }
+function ablage(d){ if(!d.reihe||!Object.keys(d.G||{}).length&&!(d.def&&d.def[0])&&!(d.gn&&d.gn.erg)) return null; const {reihe,seit,v,S,G,w,def,sp,va,fb,mv,pass,bz,po,vh,F,gn}=d; return {reihe,seit,v,S,G,w,def,sp,va,fb,mv,pass,bz,po,vh,F,gn}; }
 let D; try{ D=JSON.parse(localStorage.getItem(KEY)); }catch(e){} if(!D||D.reihe!==REIHE) D={...neu(),...(D?{lauf:D.lauf,alt:[...(D.alt||[]),ablage(D)].filter(Boolean).slice(-REIHEN)}:{})}; else D={...neu(),...D}; if(!D.v.includes(VERSION)) D.v.push(VERSION);
 let warte=0; const merke=()=>{ if(!warte) warte=setTimeout(()=>{ warte=0; try{ localStorage.setItem(KEY,JSON.stringify(D)); }catch(e){} },1500); };
 const plus=(o,k,L)=>{ const a=o[k]||(o[k]=L.map(()=>0)); L.forEach((v,i)=>{ a[i]=+((a[i]||0)+v).toFixed(2); }); return a; };
@@ -46,6 +46,9 @@ let bn=0; const bild=(ms,spielt)=>{ if(!spielt||ms>1500) return; D.bild[0]++; D.
 /* ---------- Der Text ---------- */
 const k1=v=>(Math.round(v*10)/10).toString().replace('.',','), pz=(a,b)=>b?Math.round(100*a/b)+'%':'–', L=(o,f)=>Object.entries(o).map(([k,v])=>f(k,v)).join(' | ')||'–', weg=v=>['Zug','Pass','Fake'].map((n,i)=>v[2+i]?n+' '+v[2+i]:'').filter(Boolean).join(', ');
 /* Ein Abschnitt je Versionsreihe. d: laufende Zählung oder eine alte (ablage) */
+/* Platzhirsch: gn = {erg (letzte Ergebnisse), c je Crew [Spiele, Siege, Sekunden, meine Angriffe, meine Punkte, ihre Angriffe, ihre Punkte, Zurufe], w Würfe, x [Pässe zum Wurf, Treffer daraus, Ballgewinne, davon ich, Fouls], t [Tausche, Gewinn, behalten]} */
+function hirsch(art,o){ const g=D.gn; if(art==='tausch'){ plus(g,'t',o==null?[0,0,1]:[1,o,0]); merke(); return; } (g.erg||(g.erg=[])).push(`${o.m}:${o.g}`); g.erg=g.erg.slice(-12); const z=o.z; if(z){ plus(g.c||(g.c={}),o.crew,[1,o.m>o.g?1:0,z.t,z.a,o.m,z.b,o.g,z.ruf]); for(const k in z.w) plus(g.w||(g.w={}),k,z.w[k]); plus(g,'x',z.x); } merke(); }
+const hirschText=g=>{ if(!g||!g.erg) return ''; const w=g.w||{},x=g.x||[0,0,0,0,0],t=g.t; return `Platzhirsch: Ergebnisse ${g.erg.join(', ')}`+(g.c?' | '+L(g.c,(k,v)=>`${k} ${v[1]}–${v[0]-v[1]}, ${k1(v[2]/v[0]/60)} min, ich ${(v[4]/Math.max(1,v[3])).toFixed(2).replace('.',',')} und Gegner ${(v[6]/Math.max(1,v[5])).toFixed(2).replace('.',',')} Punkte je Angriff (${v[3]}/${v[5]}), Zurufe ${v[7]}`)+'\nPlatzhirsch Würfe: '+L(w,(k,v)=>`${k} ${v[1]}/${v[0]}, perfekt ${v[2]} gut ${v[3]} früh ${v[4]} spät ${v[5]}, eng ${v[6]}`)+` | Pässe zum Wurf ${x[1]}/${x[0]} | Ballgewinne ${x[2]} (ich ${x[3]})`+(x[4]?` | Fouls ${x[4]}`:''):'')+(t?` | Tausch ${t[0]}× (Ø ${t[0]?k1(t[1]/t[0]):'–'}), behalten ${t[2]}×`:''); };
 const spiele=d=>Object.values(d.G||{}).reduce((s,v)=>s+v[0],0);
 function teil(d){ const f=d.def||[0,0,0],alt=f.length<4,sp=d.sp||[],n=spiele(d), H=[`## Version ${(d.v||[d.reihe]).join(', ')} | seit ${new Date(d.seit).toLocaleDateString('de-DE')} | ${n} Spiele`];
  if(n) H.push('Saisons: '+L(d.S,(k,s)=>{ const x=s.x,n=x[0]; return `${k} ${Object.entries(s.r).map(([r,m])=>r+' '+m).join('/')}: ${x[1]}–${n-x[1]}, Bewertung ${k1(x[2]/n)}, Punkte ${k1(x[3]/n)} (gespielt ${k1(x[4]/n)}), gute/schlechte Szenen ${k1(x[5]/n)}/${k1(x[6]/n)}`; }),
@@ -56,6 +59,7 @@ function teil(d){ const f=d.def||[0,0,0],alt=f.length<4,sp=d.sp||[],n=spiele(d),
  if(sp[4]) H.push(`Spannung: Schlussphase ${sp[0]}/${sp[4]}, Auszeiten ${sp[1]}, Star ${sp[3]} Punkte aus ${sp[2]} Würfen`);
  { const v=d.vh||{},w=v.w,b=v.b,u=v.u; if(w||u) H.push(`Verhandeln: ${w?`Wünsche ${w[0]}, ja ${w[1]}, Gegenvorschlag ${w[2]}, Team weg ${w[3]}, letztes Angebot ${w[4]}`:'–'}${b?`, Bluff ${b[1]}/${b[0]}`:''}${u?` | Verträge ${u[0]}, Gehalt ${u[1]<0?'':'+'}${Math.round(u[1]/u[0])}%, Boni ${k1(u[2]/u[0])}`:''}`); }
  H.push('Gegen Variante: '+L(d.va,(k,v)=>`${k} ${v[0]}×, ${k1(v[1]/v[0])} P (${weg(v)})`), 'Fastbreak: '+L(d.fb,(k,v)=>`${k} ${v[0]}×, ${k1(v[1]/v[0])} P (${weg(v)})`), 'Aktionen: '+L(d.mv,(k,v)=>k+' '+v[0]), 'Fehler: '+((d.F||[]).map(f=>f[1]+'× '+f[0]).join(' | ')||'keine'));
+ { const h=hirschText(d.gn); if(h) H.splice(1,0,h); }
  return H.join('\n'); }
 /* Frühere Saisons stehen im Spielstand, auch aus Versionen, deren Zählung noch gelöscht wurde (bis 1.0.2) */
 function karriere(){ const K=window.KAR&&KAR.K,C=K&&K.chronik; if(!C||!C.saisons||!C.saisons.length) return ''; return 'Karriere laut Spielstand: '+C.saisons.map((s,i)=>({...s,jahr:i+1})).slice(-10).map(s=>{ const q=s.sum,n=q&&q.sp; return n?`Jahr ${s.jahr} ${s.rolle} ${s.s}–${s.n}, ${k1(q.box.pkt/n)} P, ${pz(q.box.t,q.box.w)}, Bewertung ${k1(q.note/n)}`:''; }).filter(Boolean).join(' | '); }
@@ -74,5 +78,5 @@ const b=$('datB'); b.onclick=()=>{ Ton.klick(); kopiere().then(ok=>{ b.textConte
 /* Verhandeln: ein Wunsch, ein unterschriebener Vertrag (Gehalt gegenüber dem ersten Angebot in Prozent) */
 function handel(art,e){ if(!e) return; plus(D.vh,'w',[1,e.ok?1:0,e.gegen?1:0,e.weg?1:0,e.letzt?1:0]); if(art==='druck') plus(D.vh,'b',[1,e.ok?1:0]); merke(); }
 function vertrag(o){ plus(D.vh,'u',[1,o.erst?100*(o.gehalt/o.erst.gehalt-1):0,Object.keys(o.boni||{}).length]); merke(); }
-window.DATEN={handel:still(handel),vertrag:still(vertrag),vorher:still(vorher),ereignis:still(ereignis),partie:still(partie),schirm:still(schirm),bild:still(bild),raffer:still((weg,s)=>{ plus(D,'raf',[1,weg?1:0,weg?s:0]); merke(); }),wahl:still(i=>{ D.er[i]++; merke(); }),text,get D(){ return D; }};
+window.DATEN={hirsch:still(hirsch),handel:still(handel),vertrag:still(vertrag),vorher:still(vorher),ereignis:still(ereignis),partie:still(partie),schirm:still(schirm),bild:still(bild),raffer:still((weg,s)=>{ plus(D,'raf',[1,weg?1:0,weg?s:0]); merke(); }),wahl:still(i=>{ D.er[i]++; merke(); }),text,get D(){ return D; }};
 }

@@ -58,7 +58,7 @@ Lies zuerst ENTWICKLUNG.md. Mehr ist zum Einstieg nicht nötig. Wie ein Bereich 
 | `fastbreak.js` | erweitert `sim.js`: Fastbreak in der Halle, Stellwerte `FB` |
 | `dreier.js` | erweitert `sim.js`: allein auf dem Feld, Dreierwettbewerb, Stellwerte `WETT` |
 | `klug.js`, `klugdef.js`, `gedaechtnis.js` | erweitern `sim.js`, nur mit `gn`: kluge Mannschaften im Angriff (`KG`, `STILE`), in der Defense (`DW`), Gedächtnis über Gewohnheiten (`MW`, `mem.profil`) |
-| `gotnext.js`, `gotnext_ui.js` | neuer Modus (Vorschau): Regeln ohne Grafik, Stellwerte `GW`; Bildschirme und Testansicht |
+| `gotnext.js`, `gotnext_ui.js` | Platzhirsch, der neue Modus (Vorschau): Regeln ohne Grafik, Stellwerte `GW`; Bildschirme und Testansicht |
 | `figuren.js` | 3D-Figuren, prozedurales Skelett, alle Posen in `Figur.update` |
 | `halle.js` | die Halle: Parkett, Tribünen, Bande, Hallenkorb (wird erst bei Bedarf gebaut) |
 | `buehne.js` | Freiplatz, Korb, Netz, Licht, Kamera, Partikel, Wechsel des Spielorts |
