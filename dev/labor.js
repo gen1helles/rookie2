@@ -4,18 +4,20 @@ const W=(v,o={})=>({lay:v,mid:v,drei:v,drib:v,pas:v,def:v,reb:v,ath:v,...o}), gl
 const HOCH={klemmt:0}; Object.assign(S.KG,JSON.parse(process.env.KGX||'{}')); // Stellwerte zum Ausprobieren: KGX='{"ende":.9}' davor
 /* Eine Partie bis ziel. o: {A,B,st,stil,bot (steuert Lukas),ziel,seh(sim,schritt)}. Ergebnis: {a,b,ang:{a:[Punkte je Angriff],b:[]},...} */
 function partie(o){
- const ziel=o.ziel||15,r={a:0,b:0,ang:{a:[],b:[]},t:0,steht:[0,0],ev:{},gut:[0,0],ende:{},akt:[]},mem={a:leerMem(),b:leerMem()}; let side=o.erst||'a',anks=0; const auto=!o.bot; let vorn=0;
- for(let n=0;n<160&&r.a<ziel&&r.b<ziel;n++){
-  const gn={A:o.A,B:o.B,st:{a:3,b:3,...o.st},...(o.sd?{sd:o.sd}:{}),stil:{a:'mann',b:'mann',...o.stil},mem,auto:auto?1:0,lage:{m:r.a,g:r.b,ziel}},w=o.A[0];
+ const ziel=o.ziel||15,r={a:0,b:0,ang:{a:[],b:[]},xp:[],t:0,steht:[0,0],ev:{},gut:[0,0],ende:{},akt:[]},mem={a:leerMem(),b:leerMem()}; let side=o.erst||'a',anks=0; const auto=!o.bot; const lauf={a:0,b:0};
+ for(let n=0;n<160&&r.a<ziel&&r.b<ziel&&!(o.max&&r.ang.a.length>=o.max);n++){
+  const gn={A:o.A,B:o.B,st:{a:3,b:3,...o.st},...(o.sd?{sd:o.sd}:{}),stil:{a:'mann',b:'mann',...o.stil},mem,auto:auto?1:0,lage:{m:r.a,g:r.b,ziel,lauf}},w=o.A[0];
   const s=new Sim({fluss:true,def:side==='b',gn,anks,st:{lay:w.lay,mid:w.mid,drei:w.drei,drib:w.drib,speed:w.ath,pas:w.pas,def:w.def,reb:w.reb}}); let T=side,ang=1,g=0,t0=0; const mk=()=>o.bot?o.bot(T==='a',r):null; let bot=mk(); if(!auto) s.phase='live'; const K=s.all.map(p=>({x:p.x,z:p.z,t:0,m:0}));
-  const zu=(p,wo)=>{ r.ang[wo].push(p); if(wo==='a'){ r.gut[0]+=g?1:0; r.gut[1]++; } g=0; };
+  let xp=0; const zu=(p,wo)=>{ r.ang[wo].push(p); if(wo==='a') r.xp.push(xp); xp=0; if(wo==='a'){ r.gut[0]+=g?1:0; r.gut[1]++; } g=0; };
   while(!s.over){ if(bot) bot(s); const war=s.def; s.step(); if(s.t-t0>60){ HOCH.klemmt++; console.log('KLEMMT',JSON.stringify([s.t,s.def,s.raus,s.ball.st,s.clock,s.H.nr,s.H.k.art,s.H.x,s.H.z,s.H.y,s.H.stun,s.H.shot,s.phase,s.H.air])); break; }
    if(o.seh) o.seh(s,r); if(o.gut&&!s.def&&!g&&(Math.round(s.t*120)%12===0)) g=chance(s);
    s.all.forEach((p,i)=>{ const q=K[i]; q.m+=DT; if(hyp(p.x-q.x,p.z-q.z)>.45||p.act==='screen'||p.fall>0||p.stun>0||p.shot||s.over||s.phase!=='live'||p===s.hero&&!auto){ if(q.t>2){ r.steht[0]++; const n='st_'+(s.O.includes(p)?p===s.H?'ball':'ohne':s.D.find(d=>d===p).man===s.H?'def':'defo'); r.ev[n]=(r.ev[n]||0)+1; } q.x=p.x; q.z=p.z; q.t=0; } else q.t+=DT; });
-   for(const e of s.ev){ r.ev[e.type]=(r.ev[e.type]||0)+1; if(!isFinite(s.ball.x)) throw 'NaN'; if(e.type==='cross'&&e.res==='ankle') anks++; if((e.type==='oshot'||e.type==='mshot'||e.type==='shot')&&!e.block){ const k='w'+(e.type==='shot'?'h':e.type[0]==='o'?'b':'a')+(e.lay?'nah':e.three?'drei':'mid'); r.ev[k]=(r.ev[k]||0)+1; if(e.made) r.ev[k+'+']=(r.ev[k+'+']||0)+1; } if(e.type==='wechsel'){ r.ev['w_'+e.why]=(r.ev['w_'+e.why]||0)+1; zu(0,T); T=s.def?'b':'a'; t0=s.t; bot=mk(); ang++; } if(e.type==='end') r.ende[e.why]=(r.ende[e.why]||0)+1; }
+   for(const e of s.ev){ if(!s.def){ if(e.type==='mshot'&&!e.block) xp=xp+(1-Math.min(1,xp/3))*e.q*(e.three?3:2); if(e.type==='shot'&&!e.block){ const h=s.hero.shot||{}; xp+=(1-Math.min(1,xp/3))*quote(e.lay?'nah':e.three?'drei':'mid',o.A[0][e.lay?'lay':e.three?'drei':'mid'],e.c,e.d,{mv:h.mv,cs:h.cs,dr:h.dr,dunk:h.dunk,frei:h.frei,float:h.float,euro:h.euro})*(e.three?3:2); } if(e.type==='foul'&&e.art==='shooting') xp+=.35; }
+    r.ev[e.type]=(r.ev[e.type]||0)+1; if(!isFinite(s.ball.x)) throw 'NaN'; if(e.type==='cross'&&e.res==='ankle') anks++; if((e.type==='oshot'||e.type==='mshot'||e.type==='shot')&&!e.block){ const k='w'+(e.type==='shot'?'h':e.type[0]==='o'?'b':'a')+(e.lay?'nah':e.three?'drei':'mid'); r.ev[k]=(r.ev[k]||0)+1; if(e.made) r.ev[k+'+']=(r.ev[k+'+']||0)+1; } if(e.type==='wechsel'){ r.ev['w_'+e.why]=(r.ev['w_'+e.why]||0)+1; zu(0,T); T=s.def?'b':'a'; t0=s.t; bot=mk(); ang++; } if(e.type==='end') r.ende[e.why]=(r.ende[e.why]||0)+1; }
    s.ev.length=0; if(s.all.some(p=>!isFinite(p.x+p.z+p.y))) throw 'NaN'; }
-  r.t+=s.t; const O=s.over||{why:'klemmt'}; let p=O.pts||0; if(O.why==='foul'&&O.art==='shooting'||s.sf){ if(Math.random()<quote('mid',s.H.w.mid,0,4.3)*1.1) p++; } if(T==='a') r.a+=p; else r.b+=p; r.steht[1]+=ang; zu(p,T);
-  side=O.why==='foul'&&O.art==='reach'?T:T==='a'?'b':'a'; if(O.art==='reach'){ const L=r.ang[T]; L.pop(); if(T==='a') r.gut[1]--; }
+  if(s.over) s.step(); // Das Gedächtnis schreibt im Schritt nach dem Ende
+  r.t+=s.t; const O=s.over||{why:'klemmt'}; let p=O.pts||0; if(O.why==='foul'&&O.art==='shooting'||s.sf){ if(Math.random()<quote('mid',s.H.w.mid,0,4.3)*1.1) p++; } if(T==='a') r.a+=p; else r.b+=p; if(p){ lauf[T]+=p; lauf[T==='a'?'b':'a']=0; } r.steht[1]+=ang; zu(p,T);
+  side=O.why==='foul'&&O.art==='reach'?T:T==='a'?'b':'a'; if(O.art==='reach'){ const L=r.ang[T]; L.pop(); if(T==='a'){ r.gut[1]--; r.xp.pop(); } }
  }
  r.mem=mem; return r; }
 /* Hatte Lukas gerade eine gute Möglichkeit? Eigener Wurf oder Pass zu einem Freien mit mindestens 1,0 erwarteten Punkten */
@@ -23,7 +25,11 @@ function chance(s){ const h=s.hero; if(!s.mine||s.raus||s.phase!=='live'||h.shot
 const mw=L=>L.length?L.reduce((a,b)=>a+b,0)/L.length:0, pz=x=>(x*100).toFixed(1)+' %';
 /* n Partien, Seiten im Wechsel. Rückgabe: Siegquote von x */
 function duell(n,x,y){ let w=0,px=[],py=[],t=0,st=[0,0]; for(let i=0;i<n;i++){ const X=i%2?'b':'a',Y=i%2?'a':'b',r=partie({[X.toUpperCase()]:x.team,[Y.toUpperCase()]:y.team,st:{[X]:x.st,[Y]:y.st},stil:{[X]:x.stil||'mann',[Y]:y.stil||'mann'},erst:i%4<2?'a':'b'}); if(r[X]>r[Y]) w++; px.push(...r.ang[X]); py.push(...r.ang[Y]); t+=r.t; st[0]+=r.steht[0]; st[1]+=r.steht[1]; } return {q:w/n,px:mw(px),py:mw(py),ang:(px.length+py.length)/n,t:t/n,steht:st[0]/st[1]}; }
-module.exports={partie,duell,W,gleich,chance,mw,pz,HOCH};
+/* Testspieler art gegen Stufe st: Punkte je Angriff nach Nummer des Angriffs (max Angriffe je Partie) */
+// Statt der gefallenen Punkte zählt der Wert der Würfe (weniger Zufall), ECHT=1 davor zählt echte Punkte
+function reihe(n,art,st,max,o={}){ const {bot}=require('./labor_bots.js'),R=[]; for(let i=0;i<n;i++){ const A=gleich(); A[0]=W(.6,{drib:.68}); const r=partie({A,B:gleich(),st:{a:3,b:st},stil:{b:o.stil||'mann'},bot:bot(art),ziel:999,max,erst:'a',...o}); (process.env.ECHT?r.ang.a:r.xp).forEach((p,k)=>(R[k]||(R[k]=[])).push(p)); if(o.je) o.je(r); } return R; }
+const drittel=R=>{ const n=Math.floor(R.length/3); return [0,1,2].map(i=>mw(R.slice(i*n,(i+1)*n).flat())); };
+module.exports={reihe,drittel,partie,duell,W,gleich,chance,mw,pz,HOCH};
 if(require.main===module){ const [,,art,N0,x1,x2]=process.argv,N=+N0||100,t0=Date.now();
  const A={
   bild(){ for(const st of (x1?[+x1]:[1,3,5])){ const e={},en={}; let a=[],t=0,ang=0,h=[0,0],mg=0; for(let i=0;i<N;i++){ const r=partie({A:gleich(),B:gleich(),st:{a:st,b:st},stil:{a:x2||'mann',b:x2||'mann'}}); a.push(...r.ang.a,...r.ang.b); t+=r.t; for(const k in r.ev) e[k]=(e[k]||0)+r.ev[k]; for(const k in r.ende) en[k]=(en[k]||0)+r.ende[k]; h[0]+=r.steht[0]; h[1]+=r.steht[1]; mg+=Math.abs(r.a-r.b); } const q=a.length,W=k=>{ const n=(e['wa'+k]||0)+(e['wb'+k]||0),m=(e['wa'+k+'+']||0)+(e['wb'+k+'+']||0); return k+' '+pz(n/q)+' tr '+pz(m/n); };
@@ -48,6 +54,12 @@ if(require.main===module){ const [,,art,N0,x1,x2]=process.argv,N=+N0||100,t0=Dat
    console.log('Stufe',st); for(const k of Object.keys(Z).sort()){ const z=Z[k]; if(z[0]>15) console.log(' ',k.padEnd(10),String(z[0]).padStart(6),'geschätzt',(z[1]/z[0]).toFixed(2),'wirklich',(z[2]/z[0]).toFixed(2),'Uhr',(z[3]/z[0]).toFixed(1)); } } },
   // Stufe gegen die nächstniedrigere, gleiche Werte
   k1(){ for(const [a,b] of x1?[[+x1,+x2]]:[[2,1],[3,2],[4,3],[5,4],[5,1]]){ const r=duell(N,{team:gleich(),st:a},{team:gleich(),st:b}); console.log('Stufe',a,'gegen',b,pz(r.q),'Pkt/Angr',r.px.toFixed(2),r.py.toFixed(2),'Angriffe',r.ang.toFixed(1),'s',r.t.toFixed(0),'steht',pz(r.steht)); } },
+  // Immer dasselbe (K3 gegen Stufe 5, K4 gegen Stufe 1) und abwechselnd (K5): Punkte je Angriff im ersten, zweiten, letzten Drittel von 12 Angriffen (so viele hat Lukas in einem Spiel bis 15). x1: Testspieler, x2: Stufe
+  k3(){ for(const a of (x1||'rechts,step,ecke,wechsel').split(',')) for(const st of x2?[+x2]:[5,1]){ const d=drittel(reihe(N,a,st,12)); console.log(a.padEnd(8),'Stufe',st,(process.env.TEIL||''),d.map(x=>x.toFixed(2)).join(' '),'Änderung',pz(d[2]/d[0]-1)); } },
+  // Gewohnheit wechselt nach 12 Angriffen: Punkte je Angriff davor, die ersten 3, danach
+  k6(){ const [a,b]=(x1||'rechts,links').split(','),R=reihe(N,n=>n<12?a:b,+x2||5,24),t=(i,j)=>mw(R.slice(i,j).flat()).toFixed(2); console.log(a,'dann',b,'| 1-4',t(0,4),'9-12',t(8,12),'| 13-15',t(12,15),'16-18',t(15,18),'19-24',t(18,24)); },
+  // Hatte Lukas eine gute Möglichkeit (mindestens 1,0 erwartete Punkte)?
+  k7(){ for(const a of (x1||'klug,wechsel').split(',')){ let g=[0,0],p=[],w=0; reihe(N,a,+x2||5,15,{gut:1,je(r){ g[0]+=r.gut[0]; g[1]+=r.gut[1]; p.push(...r.ang.a); w+=mw(r.ang.b); }}); console.log(a.padEnd(8),'gute Möglichkeit in',pz(g[0]/g[1]),'Pkt/Angr',mw(p).toFixed(2),'Gegner',(w/N).toFixed(2)); } },
   // Jede Spielweise gegen jede andere
   k8(){ const st=+x1||3,L=Object.keys(STILE).filter(k=>k!=='mann'),q={}; for(const a of L) q[a]=[0,0,[]]; const teil=x2?x2.split('/').map(Number):[0,1]; let i=0; for(const a of L) for(const b of L) if(a<b&&i++%teil[1]===teil[0]){ const r=duell(N,{team:gleich(),st,stil:a},{team:gleich(),st,stil:b}); console.log(a.padEnd(11),b.padEnd(11),pz(r.q),r.px.toFixed(2),r.py.toFixed(2)); } }
  };
