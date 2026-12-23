@@ -54,14 +54,14 @@ class Figur{
  }
  /* Form 2 (heiß) bis -2 (kalt): Schein und Kopfhaltung. 0 = wie alle anderen */
  form(f){ if(!f&&!this.fm) return; if(!this.fm){ const m=this.fm=schein(),L=[]; this.g.traverse(q=>{ if(q.material===OUTM) L.push(q); }); this.fh=L.map(q=>{ const h=new THREE.Mesh(q.geometry,m); q.add(h); return h; }); this.fo=0; } this.fz=f; }
- muetze(an){ if(an&&!this.hut){ const H=this.hut=new THREE.Group(),rot=toon(0xd8263a),w=toon(0xffffff); part(new THREE.ConeGeometry(.22,.36,18),rot,null,H).position.y=.2; part(new THREE.TorusGeometry(.225,.055,8,22),w,null,H).rotation.x=Math.PI/2; part(sph(.075),w,null,H).position.y=.4; H.position.set(0,.15,-.03); H.rotation.x=-.2; this.head.add(H); } if(this.hut) this.hut.visible=!!an; }
+ muetze(an){ if(an&&!this.hut){ const H=this.hut=new THREE.Group(),rot=toon(0xd8263a),w=toon(0xffffff); part(new THREE.ConeGeometry(.22,.36,18),rot,null,H).position.y=.2; part(new THREE.TorusGeometry(.225,.055,8,22),w,null,H).rotation.x=Math.PI/2; part(sph(.075),w,null,H).position.y=.4; H.position.set(0,.15,-.03); H.rotation.x=-.2; if(this.o.hair==='afro'){ H.scale.setScalar(1.26); H.position.y=.21; } this.head.add(H); } if(this.hut) this.hut.visible=!!an; if(this.oben) for(const m of this.oben) m.visible=!an; }
  /* Trikotfarben wechseln (Gegnerteam) */
  trikot(jersey,shorts,numCol){ this.mat.jer.color.set(jersey); this.mat.sho.color.set(shorts); this.mat.band.color.set(shorts); for(const m of this.nums){ m.material.map.dispose(); m.material.map=numTex(this.o.num,numCol); } }
  hairs(k,hair,band){ const h=this.head,add=(geo,p,s,m=hair)=>{ const q=part(geo,m,null,h,s); q.position.set(...p); return q; };
   const dome=GEO.dome??=new THREE.SphereGeometry(.25,18,10,0,TAU,0,1.45);
   if(k==='glatze') return; 
   if(k==='afro'){ add(sph(.3),[0,.1,-.05],[1,.92,.95]); } else { const d=add(dome,[0,.015,-.02]); d.rotation.x=-.46; }
-  if(k==='dutt') add(sph(.1),[0,.26,-.12]); if(k==='iro') for(let i=0;i<5;i++) add(sph(.075),[0,.25-Math.abs(i-1.6)*.035,.12-i*.09]);
+  if(k==='dutt') this.oben=[add(sph(.1),[0,.26,-.12])]; if(k==='iro') this.oben=[0,1,2,3,4].map(i=>add(sph(.075),[0,.25-Math.abs(i-1.6)*.035,.12-i*.09])); // oben: verschwindet unter der Mütze
   if(k==='band'||k==='afro'){ const b=add(GEO.hb??=new THREE.CylinderGeometry(.248,.248,.062,20,1,true),[0,.085,0],null,band); b.material=band.clone(); b.material.side=THREE.DoubleSide; }
   if(k==='zopf') for(let i=0;i<4;i++) add(sph(+(.07-i*.008).toFixed(3)),[0,.06-i*.1,-.27-i*.015]);
  }
