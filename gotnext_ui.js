@@ -54,7 +54,7 @@ function ende(){ if(!G.gebucht){ N.buche(R,G,held()); rekord(); if(window.DATEN&
 function frisch(){ G=N.neu(); wahl=0; offen=geht=wv=-1; frage=0; sichern(); weiter(); }
 
 /* ---------- Spiel ---------- */
-/* Vorteile als kleine Symbole unter dem Spielstand. Wirkt einer, leuchtet er kurz */
+/* Im Spiel ist von den Vorteilen nichts zu sehen. Wirkt einer, erscheint sein Symbol kurz unter dem Spielstand */
 function leiste(){ const L=$('vorL'),k=G.st==='spiel'?G.vor.join():''; if(L.stand!==k){ L.stand=k; L.innerHTML=G.vor.map(v=>`<i data-k="${v}">${ZEICHEN(v)}</i>`).join(''); } L.hidden=!k; }
 const leuchte=k=>{ const e=$('vorL').querySelector(`[data-k="${k}"]`); if(!e) return; e.classList.remove('an'); void e.offsetWidth; e.classList.add('an'); };
 /* Testdaten: mitzählen (G.z) und jedes beendete Spiel einmal melden (G.gez = schon gemeldet). Darf das Spiel nie stören */

@@ -234,10 +234,10 @@ input[type=text]{width:100%;min-height:48px;border:0;border-radius:14px;backgrou
 .gnd>*{position:relative}
 #vorL{position:fixed;z-index:3;left:14px;top:calc(82px + env(safe-area-inset-top));display:flex;gap:6px;pointer-events:none}
 #vorL[hidden]{display:none}
-#vorL i{width:27px;height:27px;display:grid;place-items:center;border-radius:9px;background:#1f1c4db0;color:#d9d3f5}
+#vorL i{width:27px;height:27px;display:none;place-items:center;border-radius:9px;background:#1f1c4db0;color:#d9d3f5}
 #vorL .zei{width:19px;height:19px}
-#vorL i.an{animation:vorAn 1.5s ease-out}
-@keyframes vorAn{0%{transform:scale(1);background:var(--gelb);color:#2a1650}15%{transform:scale(1.55);background:var(--gelb);color:#2a1650}60%{transform:scale(1.2);background:var(--gelb);color:#2a1650}100%{transform:scale(1)}}
+#vorL i.an{display:grid;animation:vorAn 1.5s ease-out forwards}
+@keyframes vorAn{0%{transform:scale(1);opacity:1;background:var(--gelb);color:#2a1650}15%{transform:scale(1.35)}80%{transform:scale(1.2);opacity:1;background:var(--gelb);color:#2a1650}100%{transform:scale(1);opacity:0;background:var(--gelb);color:#2a1650}}
 #zuHirsch{background:#5dff9b;color:#1f1c4d;box-shadow:0 5px 0 #2fae69}
 #zuHirsch small{display:block;font:600 15px/1.1 Kanit,sans-serif;font-style:normal;margin-top:3px}
 @media(max-height:700px){.gnc{gap:6px}.gnc button[aria-pressed=false]{display:flex;justify-content:space-between;align-items:center}#kar:has(.gnc){max-height:93%}.gnc button{padding:7px 14px}#kar .gnc button>b{font-size:21px}#kar:has(.gnc) .gross{min-height:50px;margin-top:8px}#kar:has(.gnc) .leise{min-height:44px;margin-top:8px}.gnc em{margin-top:5px}#kar:has(.gnz) .gross{min-height:50px;margin-top:8px}.gnz{gap:6px;margin-top:8px}.gnz button{width:42px;height:42px}.gnk.neu img{width:52px;height:50px}.gnk.neu strong{font-size:34px}#kar .gnk.neu span b{font-size:23px}.gnw .gnk img{height:48px}#kar .gnf{margin:6px 0 4px}#kar:has(.gnu) .gross{min-height:52px;margin-top:8px}#kar:has(.gnu) .leise{margin-top:8px}.gnu{margin:8px 0 6px;font-size:23px}.gnv{gap:4px 10px}}
