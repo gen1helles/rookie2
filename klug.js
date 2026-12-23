@@ -19,8 +19,8 @@ const KG={stufen:[null,
  tempo:[4.35,1.5], acc:[21,8], dacc:[17,7], dtempo:1.03,   // Lauftempo wie bei Lukas: Grundwert, Zuschlag nach Athletik; Beschleunigung mit und ohne Ball
  T:{wurf:.64,lay:.44,step:.24}, ruf:1, gap:{weit:1.75,linie:1.38,mitte:1.02,korb:.82},
  spots:[[5.85,1],[-5.85,1],[5.15,3.9],[-5.15,3.9],[2.7,6.3],[-2.7,6.3],[0,6.95]], kurz:[[2.3,.9],[-2.3,.9]],
- wand:1.6, sieht:.3, liest:[.8,4], koerper:[.6,.85,.94], griff:[.12,.75],   // so viel öfter blockt der Mann am Korb in der Zone; so lange braucht ein Verteidiger im Schnitt, bis er einen Wurf sieht; erwartet er genau diesen Wurf, springt er passend (Zuschlag auf Blocks am Korb, draußen); so viel gibt der Ziehende nach, wenn sein Gegenspieler oder die Hilfe im Weg steht; so oft greift die Hilfe nach dem Ball, wenn sie den Zug nicht oder sehr wohl erwartet
- steal:{warte:.85,pause:[3.2,1.8],p:[.62,.3],foul:.3,liest:[1,.27,.2,.45]}, hand:{nah:.12,weit:.42}, werfT:.3};
+ wand:1.6, sieht:.3, liest:[.8,4.5], koerper:[.6,.85,.94], griff:[.12,.75],   // so viel öfter blockt der Mann am Korb in der Zone; so lange braucht ein Verteidiger im Schnitt, bis er einen Wurf sieht; erwartet er genau diesen Wurf, springt er passend (Zuschlag auf Blocks am Korb, draußen); so viel gibt der Ziehende nach, wenn sein Gegenspieler oder die Hilfe im Weg steht; so oft greift die Hilfe nach dem Ball, wenn sie den Zug nicht oder sehr wohl erwartet
+ steal:{warte:.85,pause:[3.2,1.8],p:[.62,.3],foul:.3,liest:[1,.33,.22,.6]}, hand:{nah:.12,weit:.42}, werfT:.3};
 /* Spielweisen. o: Angriff (Zuschläge auf die erwarteten Punkte: drei, zug, pass, block; mut auf die Schwelle; cut mal so oft; fake mal so oft; brett: geht zum Offensiv-Rebound; stern: Vorliebe für den Star). d: Defense (sinkt: Abstand der Helfer zur Zone, nah: Abstand am Ball, weg: stellt Passwege zu, hand: Pässe abfangen, ring: Hilfe am Korb, art: mann, zone, falle, tausch, finte) */
 const STILE={
  mann:{o:{},d:{}},
