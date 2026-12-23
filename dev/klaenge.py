@@ -102,10 +102,6 @@ def _jubel(name,seed,rate,ton):
     B=raum(B,r,1.6,.34)[:,:int(5.2*SR)]; schreib(name,B*huell(B.shape[1],.05,1.3,1.15),-19,72)
 def jubel1(): _jubel('jubel1',3,1.0,(1,1.03,1,.93))
 def jubel2(): _jubel('jubel2',4,.93,(1.02,1.04,1,.92))
-def jubelk(): # die paar Leute am Freiplatz
-    r=np.random.default_rng(5); B=np.zeros((2,int(2.6*SR))); k=quellen()[2]; dazu(B,k,.12,.8,.2); W=wort(6)+wort(7)+wort(8); 
-    for i in range(7): dazu(B,np.tanh(1.6*tempo(W[r.integers(len(W))],r.uniform(.88,1.2))),abs(r.normal(.05,.22)),r.uniform(.35,.7),r.uniform(-.8,.8))
-    C=chor(.8,9,JE,(1,1.03,.93),(.3,1,.8,0),r,.12,.3,WEIT); C=C/rms(C)*.5; B[:,:C.shape[1]]+=C; B=raum(B,r,.35,.12); schreib('jubelk',B*huell(B.shape[1],.01,1.2,.5),-20,56)
 def ohh():
     r=np.random.default_rng(6); C=chor(1.5,64,OO,(1.06,1.08,1,.86),(.15,1,1,.6,0),r,.12); C/=rms(C); j=quellen()[0]; dazu(C,j[int(.05*SR):int(1.75*SR)]*np.hanning(int(1.7*SR)),.25,.35); B=raum(C,r,1.7,.4); schreib('ohh',B[:,:int(3.4*SR)]*huell(int(3.4*SR),.02,1.4,.6)[:B.shape[1]],-20,64)
 def raunen():
@@ -215,7 +211,7 @@ def musik():
         if k in (4,6,9,11,12,14,15): # kleine Melodie, nicht in jedem Takt
             for o,j in zip(((.5,1,2.6),(1.6,2,3))[k%2],r.permutation(4)[:3]): dazu(B,taste(C[j]+12,.7*b,.1),t+o*b,1,.4,True)
     B=raum(B,r,1.1,.16,True,5000); schreib('musik',B,-20,64,True)
-ALLE=[menge,laut,jubel1,jubel2,jubelk,ohh,raunen,buh,rhythmus,defense,mvp,applaus,frei,nacht,regen,fx,musik]
+ALLE=[menge,laut,jubel1,jubel2,ohh,raunen,buh,rhythmus,defense,mvp,applaus,frei,nacht,regen,fx,musik]
 if __name__=='__main__':
     os.makedirs(ZIEL,exist_ok=True); W=[f for f in ALLE if f.__name__ in sys.argv[2:]] or ALLE
     with ProcessPoolExecutor(4) as ex: [q.result() for q in [ex.submit(f) for f in W]]
