@@ -10,16 +10,16 @@ const {Sim,DT,rimD,dist,hyp,clamp,rand,lerp,pick,FELD,BLOCK,ANKLE,FOUL,HANG,REB,
 /* Stufen 1 bis 5. rea: So alt ist das Bild, das jemand von den Gegnern hat (s). irr: so oft schätzt er eine Lage falsch ein. abst: Abstimmungsfehler in der Defense. ged: Stärke des Gedächtnisses. jagd: greift Schwachpunkte an.
    hilf: So spät kommt die Hilfe (s). rot: rotiert richtig. klar: hilft erst, wenn es sein muss. mut: ab so vielen erwarteten Punkten wirft er zu Beginn der Shot Clock (am Ende .7). fein: Streuung beim Schätzen. blind: so viel von der Bedrängung übersieht er vor dem eigenen Wurf. vorl: Vorlieben [Zug, Wurf aus der Mitte, Dreier], schwache Teams wählen damit schlechtere Würfe. vors: Abzug für unsichere Pässe. beisst: fällt auf Pump Fakes herein. cut: sieht freie Wege. lauf: Tempo beim Herauslaufen zum Werfer. schl: So viele Meter steht er in der Defense falsch */
 const KG={stufen:[null,
- {rea:.35,irr:.35,abst:.30,ged:0,  jagd:0, hilf:.42,rot:0,mut:.84,blind:.7,vorl:[.34,.27,-.26],vors:.3,fein:.16,beisst:.5,schl:1,lauf:.6, cut:.35},
- {rea:.30,irr:.25,abst:.20,ged:.35,jagd:.3,hilf:.30,rot:.4,mut:.98,blind:.42,vorl:[.21,.22,-.18],vors:.9,fein:.12,beisst:.38,schl:.76,lauf:.68,cut:.5},
- {rea:.25,irr:.16,abst:.12,ged:.6, jagd:.8,hilf:.16,rot:1,mut:1.06,blind:.3,vorl:[.06,.15,-.15],vors:1.4,fein:.08,beisst:.26,schl:.5,lauf:.78,cut:.7},
- {rea:.21,irr:.10,abst:.07,ged:.85,jagd:1, hilf:.08,rot:1,mut:1.05,blind:.18,vorl:[.07,.08,-.11],vors:1.9,fein:.05,beisst:.16,schl:.27,lauf:.89,cut:.85},
- {rea:.18,irr:.05,abst:.04,ged:1,  jagd:1.2,hilf:.04,rot:1,klar:1,mut:1.11,blind:0,vorl:[.12,0,-.12],vors:2.2,fein:.03,beisst:.09,schl:.05,lauf:1,cut:1}],
+ {rea:.35,irr:.35,abst:.30,ged:0,  jagd:0, hilf:.42,rot:0,mut:.84,blind:.7,vorl:[.42,.25,-.28],vors:.3,fein:.16,beisst:.5,schl:1,lauf:.6, cut:.35},
+ {rea:.30,irr:.25,abst:.20,ged:.35,jagd:.3,hilf:.30,rot:.4,mut:.98,blind:.42,vorl:[.27,.2,-.2],vors:.9,fein:.12,beisst:.38,schl:.76,lauf:.68,cut:.5},
+ {rea:.25,irr:.16,abst:.12,ged:.6, jagd:.8,hilf:.16,rot:1,mut:1.06,blind:.3,vorl:[.12,.13,-.17],vors:1.4,fein:.08,beisst:.26,schl:.5,lauf:.78,cut:.7},
+ {rea:.21,irr:.10,abst:.07,ged:.85,jagd:1, hilf:.08,rot:1,mut:1.05,blind:.18,vorl:[.09,.06,-.07],vors:1.9,fein:.05,beisst:.16,schl:.27,lauf:.89,cut:.85},
+ {rea:.18,irr:.05,abst:.04,ged:1,  jagd:1.2,hilf:.04,rot:1,klar:1,mut:1.12,blind:0,vorl:[.06,.03,0],vors:2.2,fein:.03,beisst:.09,schl:.05,lauf:1,cut:1}],
  lust:.04, zweite:.2, frei:[.12,.04], takt:.17, ende:.9, warten:.1,                             // Wert möglicher Fouls beim Wurf; so gern holt er statt zu warten einen Block; Wert der Chance auf den eigenen Rebound; Sekunden zwischen zwei Entscheidungen; Schwelle kurz vor Schluss; so viel weniger als die Schwelle ist Warten wert
  tempo:[4.35,1.5], acc:[21,8], dacc:[17,7], dtempo:1.03,   // Lauftempo wie bei Lukas: Grundwert, Zuschlag nach Athletik; Beschleunigung mit und ohne Ball
  T:{wurf:.64,lay:.44,step:.24}, gap:{weit:1.75,linie:1.38,mitte:1.02,korb:.82},
  spots:[[5.85,1],[-5.85,1],[5.15,3.9],[-5.15,3.9],[2.7,6.3],[-2.7,6.3],[0,6.95]], kurz:[[2.3,.9],[-2.3,.9]],
- sieht:.3, liest:[.7,1.5], koerper:[.6,.85,.94], griff:[.12,.75],   // so lange braucht ein Verteidiger im Schnitt, bis er einen Wurf sieht; erwartet er genau diesen Wurf, springt er passend (Zuschlag auf Blocks am Korb, draußen); so viel gibt der Ziehende nach, wenn sein Gegenspieler oder die Hilfe im Weg steht; so oft greift die Hilfe nach dem Ball, wenn sie den Zug nicht oder sehr wohl erwartet
+ wand:1.6, sieht:.3, liest:[.7,1.5], koerper:[.6,.85,.94], griff:[.12,.75],   // so viel öfter blockt der Mann am Korb in der Zone; so lange braucht ein Verteidiger im Schnitt, bis er einen Wurf sieht; erwartet er genau diesen Wurf, springt er passend (Zuschlag auf Blocks am Korb, draußen); so viel gibt der Ziehende nach, wenn sein Gegenspieler oder die Hilfe im Weg steht; so oft greift die Hilfe nach dem Ball, wenn sie den Zug nicht oder sehr wohl erwartet
  steal:{warte:.85,pause:[3.2,1.8],p:[.62,.3],foul:.3,liest:[1,.2]}, hand:{nah:.12,weit:.42}, werfT:.3};
 /* Spielweisen. o: Angriff (Zuschläge auf die erwarteten Punkte: drei, zug, pass, block; mut auf die Schwelle; cut mal so oft; fake mal so oft; brett: geht zum Offensiv-Rebound; stern: Vorliebe für den Star). d: Defense (sinkt: Abstand der Helfer zur Zone, nah: Abstand am Ball, weg: stellt Passwege zu, hand: Pässe abfangen, ring: Hilfe am Korb, art: mann, zone, falle, tausch, finte) */
 const STILE={
@@ -27,7 +27,7 @@ const STILE={
  shooters:{o:{drei:.1,zug:-.06,pass:.05,mut:-.06,cut:.7,weit:.6},d:{}},
  bruisers:{o:{drei:-.1,zug:.1,brett:1,cut:.8},d:{sinkt:.25,ring:.5}},
  runners:{o:{cut:2.2,pass:.03,tempo:1},d:{weg:.55,hand:.1}},
- wall:{o:{},d:{art:'zone'}},
+ wall:{o:{},d:{art:'zone',nah:-.16}},
  trappers:{o:{},d:{art:'falle'}},
  tricksters:{o:{fake:2.6,step:.05},d:{art:'finte'}},
  switchers:{o:{block:.05},d:{art:'tausch'}},
@@ -169,7 +169,7 @@ Object.assign(Sim.prototype,{
   if(k.art==='step'){ this.steer(p,p.x-ux*2,p.z-uz*2,max*.85,acc*1.2,dt); this.turn(p,Math.atan2(ux,uz),dt,14); if(!p.mv&&k.u<.05) p.mv={k:'step',t:0,T:.34}; if(k.u>KG.T.step){ k.art=''; if(d0&&d0.stun<=0&&Math.random()<lerp(.75,.45,this.lvOf(d0))) d0.stun=.24; this.kgWirf(p); } return; }
   if(k.art==='zug'){ this.kgZug(p,dt,max,acc,lauf,d0); return; }
   // Halten: vor der Linie hin und her, damit niemand den Ball bekommt und der Verteidiger arbeiten muss
-  const S1=this.kgSp; let tx,tz,v=2.7; if(S1&&S1.p===p){ tx=p.x+(-uz)*Math.sin(this.t*2.2+p.seed)*.7; tz=p.z; v=1.8; } else { if(!k.z||k.zt<=0||hyp(k.z[0]-p.x,k.z[1]-p.z)<.3){ const w=Math.atan2(p.x,p.z)+rand(.16,.34)*(k.ws=-(k.ws||1))*(Math.abs(p.x)>4?Math.sign(p.x)*k.ws>0?-.4:1:1),R=clamp(this.C.r3+.55,5,8); k.z=[clamp(Math.sin(w)*R,-5.6,5.6),Math.max(2.6,Math.cos(w)*R)]; k.zt=rand(.6,1.1); } k.zt-=dt; tx=k.z[0]; tz=k.z[1]; if(k.raus){ v=max*.8; if(r>this.C.r3-.3) k.raus=0; } }
+  const S1=this.kgSp; let tx,tz,v=2.7; if(S1&&S1.p===p){ tx=p.x+(-uz)*Math.sin(this.t*2.2+p.nr)*.7; tz=p.z; v=1.8; } else { if(!k.z||k.zt<=0||hyp(k.z[0]-p.x,k.z[1]-p.z)<.3){ const w=Math.atan2(p.x,p.z)+rand(.16,.34)*(k.ws=-(k.ws||1))*(Math.abs(p.x)>4?Math.sign(p.x)*k.ws>0?-.4:1:1),R=clamp(this.C.r3+.55,5,8); k.z=[clamp(Math.sin(w)*R,-5.6,5.6),Math.max(2.6,Math.cos(w)*R)]; k.zt=rand(.6,1.1); } k.zt-=dt; tx=k.z[0]; tz=k.z[1]; if(k.raus){ v=max*.8; if(r>this.C.r3-.3) k.raus=0; } }
   this.steer(p,tx,tz,v,acc*.7,dt,4); this.turn(p,Math.atan2(ux,uz),dt,9); this.kgWippe(p,dt); },
  kgSeit(p,s){ const r=rimD(p)||1; return Math.sign((s.x-p.x)*(p.z/r)-(s.z-p.z)*(p.x/r))||1; },
  /* Hand wechseln: Dabei ist der Ball kurz frei */
@@ -214,7 +214,7 @@ Object.assign(Sim.prototype,{
    if(zug&&!k.rutsch){ k.rutsch=1; k.zt=0; } if(!zug) k.rutsch=0; }
   if(!k.z||k.zt<=0){ const bel=this.O.filter(q=>q!==p&&q!==H&&q.k.z).map(q=>q.k.z); k.z=this.kgPlatz(p,H,bel,0); p.spot=k.z; k.zt=rand(1.1,2); }
   // am Platz nie einfrieren: in kleinen Schritten dorthin, wo die Bahn frei ist
-  tx=k.z[0]; tz=k.z[1]; if(hyp(tx-p.x,tz-p.z)<1.15){ if((k.wt=(k.wt||0)-dt)<=0){ k.wt=rand(.75,1.25); k.ww=-(Math.sign(k.ww||(p.seed>.5?1:-1)))*rand(.55,.95); } const w=k.ww,r=hyp(k.z[0],k.z[1])||1; tx=k.z[0]+k.z[1]/r*w; tz=Math.max(.4,k.z[1]-k.z[0]/r*w*.85); v=2.5; }
+  tx=k.z[0]; tz=k.z[1]; if(hyp(tx-p.x,tz-p.z)<1.15){ if((k.wt=(k.wt||0)-dt)<=0){ k.wt=rand(.75,1.25); k.ww=-(Math.sign(k.ww||(p.nr%2?1:-1)))*rand(.55,.95); } const w=k.ww,r=hyp(k.z[0],k.z[1])||1; tx=k.z[0]+k.z[1]/r*w; tz=Math.max(.4,k.z[1]-k.z[0]/r*w*.85); v=2.5; }
   if(zug) v=max*.95; this.steer(p,tx,tz,v,15,dt,v<2.6?5:3.2); this.kgBlick(p,zuB,dt); },
  kgBlick(p,a,dt){ const sp=hyp(p.vx,p.vz); this.turn(p,sp>2.6?Math.atan2(p.vx,p.vz):a,dt,9); },
  /* Block am Ball stellen, danach abrollen oder nach außen (Werfer) */
@@ -242,7 +242,7 @@ Object.assign(Sim.prototype,{
   const Q=quote(art,(art==='nah'?p.w.lay:three?p.w.drei:p.w.mid)+(p.eck&&three&&p.z<2.2?p.eck:0),c,d,{mv:s.mv,cs:s.cs,dr:s.dr,dunk:s.dunk,frei:s.frei&&c<.6,float:s.float,euro:s.euro});
   // Block: Lukas mit seinem Sprung wie immer, alle anderen mit derselben Chance wie gegen Lukas
   { const h=this.hero; if(this.D.includes(h)&&this.kgIch(h)&&h.air&&!h.reb&&h.y>S.GEG.blockHoehe&&h.vy>S.GEG.blockSpaet){ const g=dist(h,p); if(g<S.GEG.blockWeite){ const vor=((h.x-p.x)*-p.x+(h.z-p.z)*-p.z)/((g||1)*rd)>-.25; let k=(g<1.05?.8:.5)*(.75+.5*this.st.def); if(!vor) k*=.4; if(s.dunk) k*=.6; if(Math.random()<k) by=h; } } }
-  if(!by&&c>.6){ const e=this.D.filter(q=>q.air&&!this.kgIch(q)&&dist(q,p)<BLOCK.weite).sort((x,y)=>dist(x,p)-dist(y,p))[0]; if(e&&Math.random()<lerp(...BLOCK[art],this.lvOf(e))*(s.dunk?FELD.dunkBlock:1)*(s.float?.3:1)*(e.eig==='turm'&&s.lay?1.6:1)) by=e; }
+  if(!by&&c>.6){ const e=this.D.filter(q=>q.air&&!this.kgIch(q)&&dist(q,p)<BLOCK.weite).sort((x,y)=>dist(x,p)-dist(y,p))[0]; if(e&&Math.random()<lerp(...BLOCK[art],this.lvOf(e))*(s.dunk?FELD.dunkBlock:1)*(s.float?.3:1)*(s.lay?(e.eig==='turm'?1.6:1)*(e.k.ank&&this.kgDArt()==='zone'?KG.wand:1):1)) by=e; }
   if(this.kgWurfOrt) this.kgWurfOrt(p,art); if(this.kgProtW) this.kgProtW(p,art,c,Q,s); if(by){ this.emit(p.team==='a'?'mshot':'oshot',{mate:1,c,three,d,made:false,lay:s.lay,m:p,block:1}); this.swat(p,s,by); this.predict(); return; }
   { const h=this.hero,g=dist(h,p); if(this.D.includes(h)&&this.kgIch(h)&&h.air&&!h.reb&&g<.95){ const vor=((h.x-p.x)*-p.x+(h.z-p.z)*-p.z)/((g||1)*rd)>-.1; if(Math.random()<S.GEG.blockFoul[vor?0:1]) this.shootFoul(h,three); } this.kontakt(p,s.lay,three); }
   const made=Math.random()<Q; s.hang=s.dunk?(made?HANG[s.dunk]:.04):0; this.last={mate:1,opp:p.team==='b'?1:0,c,three,d,made,lay:s.lay,dunk:!!s.dunk&&made,q:Q}; this.emit(p.team==='a'?'mshot':'oshot',{...this.last,m:p}); this.launch(p,made,three?3:2,made?0:pick([-.1,.1,0]),s.lay,s.dunk); },
@@ -281,7 +281,7 @@ um('cross',function(alt,hv,hs){ const p=this.phase; if(this.lz<(this.drT??-9)+.4
 /* Körper: Wer beim Zug in jemanden hineinläuft, der schon vor ihm steht, kommt kaum durch. Am eigenen Gegenspieler etwas leichter als an der Hilfe, die wartet */
 um('koerper',function(alt,a,c,dx,dz){ const H=this.H,b=this.ball; if(a!==H&&c!==H||a.team===c.team||b.holder!==H||this.raus) return [.5,.5]; const d=a===H?c:a,sg=a===H?1:-1,r=rimD(H)||1,vor=(-H.x*dx*sg-H.z*dz*sg)/r; if(d.stun>0) return a===H?[.15,.85]:[.85,.15]; const x=this.kgIch(d)?0:Math.max(this.kgGew(d.team,'nah'),this.kgGew(d.team,'zug')*.7),w=vor>.45?lerp(d.man===H?KG.koerper[0]:KG.koerper[1],KG.koerper[2],x):.4; return a===H?[w,1-w]:[1-w,w]; });
 um('screen',function(){ if(this.over||this.phase!=='live'||this.raus) return false; if(this.pickMann) return this.pick(); if(!this.mine||this.kgSp) return false; const s=this.kgBlocker(this.hero,this.kgL('a')); if(!s) return false; this.kgRuf(this.hero,s.m); return true; });
-um('press',function(alt,vor){ const h=this.hero,war=h.shot; alt.call(this,vor); if(h.shot&&h.shot!==war){ for(const d of this.B){ d.see=0; if(!this.def) this.kgSiehtWurf(d,h); } { const x=k=>this.kgGew('b',k),l=h.shot.lay; this.tm={...this.tm,block:this.def?0:l?Math.max(x('nah'),x('zug'))*KG.liest[0]:Math.max(this.isThree(h)?x('drei'):x('mid'),x('step'),x('cross'))*KG.liest[1]}; } if(this.kgWurfBeginnt) this.kgWurfBeginnt(h); } });
+um('press',function(alt,vor){ const h=this.hero,war=h.shot; alt.call(this,vor); if(h.shot&&h.shot!==war){ for(const d of this.B){ d.see=0; if(!this.def) this.kgSiehtWurf(d,h); } { const x=k=>this.kgGew('b',k),l=h.shot.lay; this.tm={...this.tm,block:this.def?0:l?Math.max(x('nah'),x('zug'))*KG.liest[0]+(this.kgDArt()==='zone'?(KG.wand-1)/2:0):Math.max(this.isThree(h)?x('drei'):x('mid'),x('step'),x('cross'))*KG.liest[1]}; } if(this.kgWurfBeginnt) this.kgWurfBeginnt(h); } });
 um('shoot',function(alt,mp){ const h=this.hero,d=rimD(h),s=h.shot; if(s&&this.kgWurfOrt&&!this.over) this.kgWurfOrt(h,s.lay?'nah':this.isThree(h)?'drei':'mid'); alt.call(this,mp); });
 const X={KG,STILE,quote}; if(typeof module!=='undefined') module.exports=X; else Object.assign(window,X);
 })(typeof module!=='undefined'?{...require('./sim.js'),GEG:require('./gegner.js').GEG}:{Sim,DT,rimD,dist,hyp,clamp,rand,lerp,pick,FELD,BLOCK,ANKLE,FOUL,HANG,REB,STURZ,GEG});

@@ -5,7 +5,7 @@
 (S=>{
 const {Sim,rimD,dist,hyp,clamp,rand,lerp,KG,STILE,quote}=S;
 /* nah: so weit wird die Lieblingsseite zugestellt (m). hilfe: ab so viel Vorsprung (m) gilt der Mann als geschlagen. zurueck: so schnell muss er wieder davor sein, sonst wird getauscht. ecke: Platz des Mannes am Korb in der Zone. falle: Abstand beim Doppeln, seit: seitlich. finte: Sekunden hin, Pause */
-const DW={seite:.95,raus:.8,sieht:.32,hand:.6,warte:.9,hart:.85,geschlagen:.25,zurueck:.42,zone:{tief:1.15,seit:.34},falle:{ab:.88,seit:.72,warte:.25},finte:{hin:[.35,.6],pause:[1.1,2.4]},tausch:.12,trance:[2.5,6]};
+const DW={seite:.95,wippt:.42,raus:.8,sieht:.32,hand:.6,warte:.9,hart:.85,geschlagen:.25,zurueck:.42,zone:{mann:.5,tief:1.15,seit:.34},falle:{ab:.88,seit:.72,warte:.25},finte:{hin:[.35,.6],pause:[1.1,2.4]},tausch:.12,trance:[2.5,6]};
 
 Object.assign(Sim.prototype,{
  kgDArt(){ const T=this.D[0].team,G=this.gn; return G.mem&&G.mem[T].plan||STILE[G.stil[T]].d.art||'mann'; },
@@ -21,7 +21,8 @@ Object.assign(Sim.prototype,{
    else if(m===ball) z=passt||this.catchT<.8&&this.catchT<this.t-1&&dist(d,ball)>1.7?this.kgRaus(d,ball,rea):this.kgAmBall(d,ball,rea,L,S0,art,dt);
    else if(art==='zone'&&d===this.kgAnker(d0)) z=this.kgAnkerOrt(d,ball,rea);
    else z=this.kgDaneben(d,m,ball,rea,L,S0,art);
-   if((k.ft-=dt)<0){ k.ft=rand(.7,1.6); const w=rand(0,6.28),q=L.schl*Math.sqrt(Math.random()); k.fx=Math.cos(w)*q; k.fz=Math.sin(w)*q; } if(!passt&&rimD(d)>1.6){ z.x+=k.fx; z.z+=k.fz; } if(z.mx) mx*=z.mx; if(d.poke){ d.vx*=.97; d.vz*=.97; } else this.steer(d,z.x,z.z,mx,acc,dt,6); this.turn(d,z.a??Math.atan2(ball.x-d.x,ball.z-d.z),dt,d.stun>0?3:11);
+   if((k.ft-=dt)<0){ k.ft=rand(.7,1.6); const w=rand(0,6.28),q=L.schl*Math.sqrt(Math.random()); k.fx=Math.cos(w)*q; k.fz=Math.sin(w)*q; } if(!passt&&rimD(d)>1.6){ z.x+=k.fx; z.z+=k.fz; } if(m!==ball&&(this.kh.d!==d||dist(d,ball)>1.6)){ const r=hyp(z.x,z.z)||1,w=Math.sin(this.t*2+d.nr*1.7)*DW.wippt; z.x+=z.z/r*w; z.z-=z.x/r*w; }
+   /* wer nicht am Ball ist, bleibt auf den Füßen */ if(z.mx) mx*=z.mx; if(d.poke){ d.vx*=.97; d.vz*=.97; } else this.steer(d,z.x,z.z,mx,acc,dt,6); this.turn(d,z.a??Math.atan2(ball.x-d.x,ball.z-d.z),dt,d.stun>0?3:11);
    if((m===ball||d.poke)&&!passt&&!this.raus) this.kgGriff(d,ball,dt,L); } },
  /* Am Ball: zwischen Mann und Korb. Gegen Lukas wirkt hier das Gedächtnis: Lieblingsseite zu, enger beim Stepback, tiefer gegen den Zug */
  kgAmBall(d,h,rea,L,S0,art){
@@ -63,7 +64,7 @@ Object.assign(Sim.prototype,{
  kgHelfer(d,h,rea){ const s=this.sicht(h,rea*.7),r=hyp(s.x,s.z)||1,x0=this.kgGew?Math.max(this.kgGew(d.team,'zug'),this.kgGew(d.team,'nah')):0,k=lerp(d.man===h?Math.max(.75,Math.min(r-1,1.9)):clamp(r*.5,.85,2.3),clamp(r-1,.85,3.1),x0); d.hands=dist(d,h)<1.8?1:0; { const q=d.k; if(this.kgGew&&this.kgGew(d.team,'nah')>.3&&hyp(d.vx,d.vz)<3.5) d.breit=1; if(dist(d,h)<1.45){ if(!q.gr&&!h.shot&&this.ball.holder===h){ q.gr=1; const x=this.kgGew?Math.max(this.kgGew(d.team,'zug'),this.kgGew(d.team,'nah')):0; if(d.pokeCd<=0&&d.stun<=0&&!d.poke&&Math.random()<lerp(...KG.griff,x)){ d.poke={t:.12,h:1}; d.pokeCd=2; this.emit('poke',{d}); } } } else q.gr=0; } return {x:s.x/r*k,z:s.z/r*k,mx:1.04,a:Math.atan2(h.x-d.x,h.z-d.z)}; },
  /* Zone: der Große am Korb. Die zwei anderen teilen sich den Rest */
  kgAnker(d0){ let w=null,bv=-9; for(const d of this.D){ if(d===d0||this.kgIch(d)) continue; const v=d.w.reb+d.w.def*.5+(d.eig==='turm'?.5:0)-(d.man.w.drei)*.3-(d.k.ank?0:.3); if(v>bv){ bv=v; w=d; } } for(const d of this.D) d.k.ank=d===w?1:0; return w; },
- kgAnkerOrt(d,ball,rea){ const b=this.sicht(ball,rea),Z=DW.zone,m=d.man,tx=clamp(b.x*Z.seit,-1.7,1.7),r=rimD(m); if(r<3) return {x:lerp(tx,m.x*.7,.7),z:lerp(Z.tief,m.z*.8,.7)}; return {x:lerp(tx,m.x*.5,.22),z:Z.tief+(hyp(b.x,b.z)<4.5?.3:.55)}; },
+ kgAnkerOrt(d,ball,rea){ const b=this.sicht(ball,rea),Z=DW.zone,m=d.man,tx=clamp(b.x*Z.seit,-1.7,1.7),r=rimD(m); if(r<3) return {x:lerp(tx,m.x*.7,.7),z:lerp(Z.tief,m.z*.8,.7)}; return {x:lerp(tx,m.x*.6,Z.mann),z:lerp(Z.tief+(hyp(b.x,b.z)<4.5?.3:.55),m.z*.6,hyp(b.x,b.z)<4.8?0:Z.mann)}; },
  /* Falle: der Zweite kommt sofort zum Ball */
  kgFalle(dt,d0,ball,L){
   const b=this.ball,F=this.kf; if(b.st==='pass'||this.raus||rimD(ball)<4||this.kh.art==='da'){ if(F){ F.an=0; F.t=0; } return; } if(!F){ this.kf={d:null,an:0,t:0}; return; } F.t+=dt; if(F.an){ if(F.t>4.5||this.clock<2){ F.an=0; F.t=-1.5; } return; }
