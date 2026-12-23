@@ -4,7 +4,7 @@ Online: https://gen1helles.github.io/rookie2/ (jeder Merge in `main` erscheint d
 
 **Wie etwas gebaut ist, steht je Bereich in `TECHNIK.md`.** Nicht am Stück lesen: `grep -n "^##" TECHNIK.md`, dann nur den passenden Abschnitt. Neue Technik dort eintragen, hier nur Stand, Regeln und Offenes.
 
-## Stand: Version 1.0.6.1 (23.12.2026), „Platzhirsch, Runde 1“
+## Stand: Version 1.0.6.2 (23.12.2026), „Klang am Freiplatz“
 - **Freies Spiel** auf dem Freiplatz (3 gegen 3) und in der Halle (5 gegen 5), Übungen, sechs Gegnerteams, vier Stufen.
 - **Karriere:** College, Draft, NBA mit Playoffs, Pokal, Trades, Verträgen, Geld, Beziehungen, Auszeichnungen, Karriereende und nächster Generation. Drei Spielstände.
 - **Neu in 1.0.3 (nur NBA):** Gegnerischer Star gefährlicher, mit eigener Form (glüht, kühlt ab, wenn Lukas ihn stoppt). Riskante Pässe zum Abfangen. Auszeit des Gegners nach einem Lauf, eigene Form -1. Eigene Punkte im Zeitraffer -15 %. Blitzszenen zeigen Fehlwürfe, Blocks und Ballverluste nach echter Quote. Bedrängte „gut“-Würfe fallen öfter, Trefferquote gleich. Testdaten bleiben über alle Versionen.
@@ -13,6 +13,7 @@ Online: https://gen1helles.github.io/rookie2/ (jeder Merge in `main` erscheint d
 - **Neu in 1.0.5 (nur NBA):** Verhandeln mit jedem Team, das ein Angebot macht, so oft die Geduld reicht (Gesicht des Managers). Jeder erfüllte Wunsch macht den nächsten riskanter, Gegenvorschläge, Angebote gegeneinander ausspielen oder bluffen. Zwölf Boni, alle mit Haken. Auch die Verlängerung ist verhandelbar. Angebot mit Anfangswert und Erklärtext stehen immer da, von Lukas so gewollt, auch über 20 Wörter.
 - **Neu in 1.0.6 (nur NBA):** Vereinswechsel mit Abschied und Ankunft. Das neue Trikot tragen erst wenige Fans, mit guten Spielen mehr. In der alten Halle reagiert das Publikum auf jede Ballberührung, ein früherer Mitspieler verteidigt. Ein Titel zählt mit einem Superteam 8, nach der Heimkehr 15 (steht beim Angebot). Nach fünf Saisons bei einem Verein hängt das eigene Trikot in der Halle. An der Schwierigkeit ändert das nichts.
 - **Neu in 1.0.6.1 (Platzhirsch, nach Lukas’ erstem Test):** Name steht fest. Spieltempo wie auf dem alten Freiplatz (Lukas: „das originale Spieltempo bevorzuge ich“), Angriffe beginnen ruhiger. Tauschauswahl mit Gesicht, Gesamtzahl und klarem Upgrade. Testdaten zählen den Modus mit. Neuer, dumpfer Ball-Aufschlag im ganzen Spiel.
+- **Neu in 1.0.6.2:** Am Freiplatz ruhige echte Umgebung ohne Vögel, Grillen und Stimmen (Lukas: zu kurze Schleife, störend). Ring und Brett klingen wieder wie ganz am Anfang. Ball-Aufschlag: Lukas wählt aus echten Aufnahmen.
 - `FORMAT` ist 4, Stände seit 0.8 laufen weiter.
 - Reihenfolge der Versionen: 0.7 College, 0.8 NBA, 0.9 Beziehungen und Geld, 0.10 Karriere komplett, 0.11 Spielgefühl, 0.12 Aktionen und Spielzüge, 0.13 Look, 0.14 nichts geht verloren, 0.15 Einstieg, 0.16 Teilen-Karte, große Momente, Blitzszenen. Einzelheiten in den Pull Requests.
 
