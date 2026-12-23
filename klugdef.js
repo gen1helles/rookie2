@@ -5,7 +5,7 @@
 (S=>{
 const {Sim,rimD,dist,hyp,clamp,rand,lerp,KG,STILE,quote}=S;
 /* nah: so weit wird die Lieblingsseite zugestellt (m). hilfe: ab so viel Vorsprung (m) gilt der Mann als geschlagen. zurueck: so schnell muss er wieder davor sein, sonst wird getauscht. ecke: Platz des Mannes am Korb in der Zone. falle: Abstand beim Doppeln, seit: seitlich. finte: Sekunden hin, Pause */
-const DW={seite:.95,wippt:.42,raus:.8,sieht:.32,hand:.6,warte:.9,hart:.85,geschlagen:.25,zurueck:.42,zone:{mann:.5,tief:1.15,seit:.34},falle:{ab:.88,seit:.72,warte:.25},finte:{hin:[.35,.6],pause:[1.1,2.4]},tausch:.12,trance:[2.5,6]};
+const DW={seite:.95,wippt:.42,raus:.8,sieht:.17,hand:.6,warte:.9,hart:.85,geschlagen:.25,zurueck:.42,zone:{mann:.5,tief:1.15,seit:.34},falle:{ab:.88,seit:.72,warte:.25},finte:{hin:[.35,.6],pause:[1.1,2.4]},tausch:.12,trance:[2.5,6]};
 
 Object.assign(Sim.prototype,{
  kgDArt(){ const T=this.D[0].team,G=this.gn; return G.mem&&G.mem[T].plan||STILE[G.stil[T]].d.art||'mann'; },
@@ -29,7 +29,7 @@ Object.assign(Sim.prototype,{
   const s=this.sicht(h,rea),r=hyp(s.x,s.z)||1,ux=-s.x/r,uz=-s.z/r,rd=rimD(h)||1,G=KG.gap,C=this.C; const x=k=>this.kgGew?this.kgGew(d.team,k):0, wurf=h.w.drei; let gap=r>C.r3+1.3?G.weit:r>C.r3-.3?lerp(G.linie+.35,G.linie-.2,clamp((wurf-.4)*2.5,0,1)):r>2.5?G.mitte:G.korb;
   if(!this.raus){ const eng=x('drei')*.4+x('step')*.4+x('cross')*.25,tief=x('nah')*.4+x('zug')*.12; if(r>C.r3-.5) gap+=tief-eng; else if(r>2.6) gap+=tief*.4-x('mid')*.25; gap+=(S0.nah||0)+(art==='eng'?-.32:0); } gap=Math.max(gap,.74);
   if(this.kgGew){ const w=S.MW.wach,o=h.vx*-uz+h.vz*ux; d.k.wach=this.raus?0:Math.min(.55,x('step')*w.step+x('cross')*w.cross+(o>1?x('rechts'):o<-1?x('links'):0)*w.seite); } const seite=this.raus?0:(x('rechts')-x('links'))*DW.seite*clamp((r-2.2)/2,0,1); d.hal=x('step')+x('drei')>.7&&!this.raus&&r>C.r3-.4?'eng':'';
-  if(h.shot&&!h.shot.lay&&h.shot.t>(L.rea*.6+DW.sieht)*(1-.75*Math.max(x('drei'),x('step'),x('cross')))) return {x:h.x+ux*.72,z:h.z+uz*.72,mx:lerp(DW.raus*L.lauf,1.05,Math.max(x('drei'),x('step'),x('cross'))),a:Math.atan2(h.x-d.x,h.z-d.z)}; // sieht den Wurf erst nach seiner Reaktionszeit
+  if(h.shot&&!h.shot.lay&&h.shot.t>(L.rea*1.3+DW.sieht)*(1-.75*Math.max(x('drei'),x('step'),x('cross')))) return {x:h.x+ux*.72,z:h.z+uz*.72,mx:lerp(DW.raus*L.lauf,1.05,Math.max(x('drei'),x('step'),x('cross'))),a:Math.atan2(h.x-d.x,h.z-d.z)}; // sieht den Wurf erst nach seiner Reaktionszeit
   if(rimD(d)>rd-.12&&rd>1.2){ const k=Math.max(.6,rd-1.5)/rd; return {x:h.x*k,z:h.z*k,mx:1.02,a:Math.atan2(h.x-d.x,h.z-d.z)}; } // geschlagen: zurück zwischen Mann und Korb
   const z={x:s.x+ux*gap+(-uz)*seite,z:s.z+uz*gap+ux*seite,a:Math.atan2(h.x-d.x,h.z-d.z)},hart=Math.max(x('nah'),x('zug')*.7); // erwartet er den Zug, weicht er nicht zurück, sondern hält dagegen
   if(hart>.3&&!this.raus&&rd<C.r3-.2&&hyp(d.vx,d.vz)<3.5) d.breit=1; if(hart>0&&!this.raus&&rd<C.r3-.2&&rd>1.5&&dist(d,h)<1.35){ const q=(z.x-d.x)*ux+(z.z-d.z)*uz; if(q>0){ z.x-=ux*q*hart*DW.hart; z.z-=uz*q*hart*DW.hart; } } return z; },
