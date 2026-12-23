@@ -16,7 +16,7 @@ const SZENE=i=>'rookie2_szene_'+(i+1), kenn=()=>SCHNAPP.kenn(lies(KEYS[platz])||
 const halte=z=>{ if(sperre||fremd||!K) return; setze(KEYS[platz],JSON.stringify(K)); setze(SZENE(platz),JSON.stringify({...z,k:kenn()})); };
 const holeSzene=art=>{ if(art==='karriere'&&!K.spiel.offen||art==='turnier'&&K.liga.tu.st!=='spiel') return null; let z; try{ z=JSON.parse(lies(SZENE(platz))); }catch(e){} if(z&&z.art===art&&z.v===VERSION&&z.k===kenn()) return z; if(art==='karriere'){ R.ansetzen(K); sichern(); } return null; };
 const sichern=()=>{ if(sperre||!K) return; const t=JSON.stringify(K); setze(KEYS[platz],t); if(window.SPIEL&&SPIEL.laeuft) SPIEL.merke(); const n=K.phase==='vorsaison'?K.liga.jahr:K.phase==='saison'?'c'+K.nr:0; if(n&&PL[platz].zweit!==n){ PL[platz].zweit=n; setze(ZWEIT(platz),t); } };
-function waehle(i){ platz=i; weg=fremd=false; K=PL[i].K; sperre=PL[i].sperre; hinweis=PL[i].alt?'Spielstand war beschädigt. Eine ältere Kopie ist geladen.':''; PL[i].alt=0; bearb=ahn=null; if(window.NBAUI) NBAUI.leer(); try{ localStorage.setItem(PLATZ,i); }catch(e){} }
+function waehle(i){ platz=i; weg=fremd=false; K=PL[i].K; R.st.aktiv(K); sperre=PL[i].sperre; hinweis=PL[i].alt?'Spielstand war beschädigt. Eine ältere Kopie ist geladen.':''; PL[i].alt=0; bearb=ahn=null; if(window.NBAUI) NBAUI.leer(); try{ localStorage.setItem(PLATZ,i); }catch(e){} }
 waehle(KEYS[+lies(PLATZ)]?+lies(PLATZ):0);
 /* Speichert ein zweites Fenster, liest dieses den Stand nur neu: nie die Seite neu laden und nie zurückschreiben, sonst werfen sich zwei Fenster gegenseitig hinaus.
    Ist die gewählte Karriere betroffen, geht es ins Hauptmenü, damit der ältere Stand hier nichts überschreibt. Das freie Spiel läuft weiter.
@@ -62,7 +62,7 @@ const COLLEGE={szene,saison,bericht,draft,ende,spiel};
 /* Einmal nach dem Update auf 0.9.4: Wer mitten in einer NBA-Saison steckt, darf sie neu beginnen. Der alte Stand kommt ins Archiv. */
 function neustart(){ const L=K.liga,n=Math.floor(R.gesamt(K.werte)); zeige(`<h2>Saison neu starten?</h2><div class="stand plus"><b>${n-K.schub}</b><u class="pf"></u><b>${n}</b></div><p class="mitte">Dein Gesamtwert steigt so oder so</p>`+G('Weiterspielen','kW')+G('Saison neu starten','kN','leise'),0,ZUHAUSE.bild(K));
  klick('kW',()=>{ delete K.neustart; sichern(); weiter(); }); klick('kN',()=>{ archiv(); R.nba.neustart(K); NBAUI.leer(); sichern(); weiter(); }); }
-function weiter(){ hinweis=''; if(!K){ erstellen(); return; } DATEN.schirm(K); if(K.neustart){ SPIEL.raus(); neustart(); return; } if(K.phase!=='spiel'&&K.phase!=='bericht') SPIEL.raus(); if(K.liga&&NBAUI[K.phase]) NBAUI[K.phase](K); else COLLEGE[K.phase](); HINWEIS.schau(K); }
+function weiter(){ hinweis=''; R.st.aktiv(K); if(!K){ erstellen(); return; } DATEN.schirm(K); if(K.neustart){ SPIEL.raus(); neustart(); return; } if(K.phase!=='spiel'&&K.phase!=='bericht') SPIEL.raus(); if(K.liga&&NBAUI[K.phase]) NBAUI[K.phase](K); else COLLEGE[K.phase](); HINWEIS.schau(K); }
 
 /* ---------- Spieler erstellen ---------- */
 function erstellen(){
@@ -173,7 +173,7 @@ const KARUI={ params(){ const o=K.spiel&&K.spiel.ob,p=R.params(K); if(K.spiel&&K
 const jetzt=()=>window.__datum?new Date(window.__datum):new Date();
 /* ---------- Startbild ---------- Was hinter dem Hauptmenü zu sehen ist, folgt der gewählten Karriere: Freiplatz, College, eigenes Team gegen den nächsten Gegner, Sommer, Meisterfeier, danach allein bei Nacht.
    {ort, ich, geg: Trikots, halle: Team für Bande und Fans, k: Figuren mit eigenem Aussehen, solo, feier, winter} */
-function titel(){ const d=jetzt(), o={ort:'frei',zeit:K?R.atmo.zeit(K,d):R.atmo.zeit(null,d),k:{A:{},B:{}},winter:d.getMonth()===11&&d.getDate()>=24&&d.getDate()<=26}, T=R.nba.team; if(window.EINSTIEG&&EINSTIEG.offen) return {...o,zeit:null,winter:false}; if(!K) return o; o.hof=R.platz.bild(K);
+function titel(){ R.st.aktiv(K); const d=jetzt(), o={ort:'frei',zeit:K?R.atmo.zeit(K,d):R.atmo.zeit(null,d),k:{A:{},B:{}},winter:d.getMonth()===11&&d.getDate()>=24&&d.getDate()<=26}, T=R.nba.team; if(window.EINSTIEG&&EINSTIEG.offen) return {...o,zeit:null,winter:false}; if(!K) return o; o.hof=R.platz.bild(K);
  if(K.ende) return {...o,ort:o.hof.stufe>=3?'flut':'nacht',hofO:{nacht:1},solo:1,ich:T(K.ende.team)}; const L=K.liga;
  if(!L){ if(K.phase==='szene'&&!K.nr&&!K.draft) return o; if(K.nba){ const t=T(N.NBA[K.nba.rang-1][2]); return {...o,ort:'halle',ich:t,halle:R.atmo.leer(t),geg:gegTrikot(T(N.NBA.find(q=>q[0]===K.nba.milo&&q[2]!==t.id)?.[2]||(t.id==='BOS'?'LAL':'BOS')),t)}; } const p=K.nr<R.SPIELE?R.plan(K).g:'dook'; return {...o,ort:'halle',halle:R.atmo.halle(K,{heim:1}),geg:N.COLLEGES[p],k:{A:{},B:p==='dook'?{0:N.RIVALE.look}:{}}}; }
  if(K.phase==='turnier'||K.phase==='ausbau') return o; const ich=T(L.team); if(K.sommer||K.kasse&&!L.los) return {...o,ich}; const da=L.po?L.po.ich&&!L.fertig:!L.fertig&&L.nr<L.plan.length, g=da?R.plan(K).g:L.milo.team;
