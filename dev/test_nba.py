@@ -69,7 +69,7 @@ with sync_playwright() as p:
         for k in ['tab','rang','stat','bez','vertrag','platz','vitrine','chronik','haus']:
             pg.click('[data-s=%s]'%k); bild(k,grenze=99 if k=='stat' else 20)
             for i in range(1,pg.evaluate("document.querySelectorAll('#kTabs button').length")): pg.click('#kTabs button:nth-child(%d)'%(i+1)); bild(k+str(i))
-            if k=='rang': pg.click('.rang button:not(.ich)'); bild('vergleich'); pg.click('#kW'); assert pg.query_selector('.rang')
+            if k=='rang': pg.click('#kTabs button[value=pkt]'); pg.click('.rang button:not(.ich)'); bild('vergleich'); pg.click('#kW'); assert pg.query_selector('.rang')
             pg.click('#kW'); assert pg.query_selector('.leben') and not pg.query_selector('.k_%s.neu'%k),k
         # Symbole oben rechts: Einstellungen und zurück, Hauptmenü und zurück
         pg.click('#eEin'); bild('einstellungen'); assert pg.query_selector('#ecke[hidden]'); pg.click('#einZu'); assert pg.query_selector('.dreier'); pg.click('#eHeim'); assert not pg.query_selector('#heim[hidden]'); pg.click('#kLos'); assert pg.query_selector('.dreier')

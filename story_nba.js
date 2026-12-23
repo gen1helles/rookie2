@@ -5,7 +5,7 @@
    Je Anlass kommt höchstens eine, die erste passende. Jede Szene nur einmal je Karriere, mit jedes:1 einmal je Saison. */
 (function(G){
 const node=typeof module!=='undefined', S0=node?require('./story.js'):G.STORY, N=node?require('./namen.js'):G.NAMEN;
-const tm=id=>N.NBA.find(t=>t[2]===id), ich=K=>tm(K.liga.team), star=K=>ich(K)[8][0], coach=K=>ich(K)[7], freund=K=>K.milo>=10, feind=K=>K.milo<=-10, M=N.RIVALE, GU='Gus', MI=M.kurz, PI=N.COACH;
+const tm=id=>N.NBA.find(t=>t[2]===id), ich=K=>tm(K.liga.team), star=K=>KA().nba.team(K.liga.team).star.name, coach=K=>ich(K)[7], freund=K=>K.milo>=10, feind=K=>K.milo<=-10, M=N.RIVALE, GU='Gus', MI=M.kurz, PI=N.COACH;
 const letztes=L=>L.spiele[L.spiele.length-1], sieg=L=>{ const q=letztes(L); return !!q&&q[1]>q[2]; }, titelVorher=K=>K.chronik.saisons.filter(s=>s.titel).length, gegenMilo=L=>!!letztes(L)&&letztes(L)[0]===L.milo.team, alt=K=>tm(K.ex.t)[0];
 const KA=()=>node?require('./karriere.js'):G.KARRIERE, naechster=L=>L.nr<20?L.plan[L.nr].g:null;
 const Z={
