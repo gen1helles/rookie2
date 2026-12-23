@@ -241,11 +241,13 @@ Lukas' Auftrag „Lebendigere Saison“, Teil 2. Regeln in `ereignisse.js` (Stel
 
 ## Klang (seit 0.10.4)
 `ton.js` spielt ab, `kulisse.js` entscheidet, was Publikum, Umgebung und Musik tun (Stellwerte `KL`; **der Code enthält Überraschungen, Lukas nichts davon verraten**). 17 Dateien in `klang/` (1,7 MB), nur CC0, gemeinfrei oder selbst erzeugt, Herkunft in `klang/LIZENZEN.txt`.
-- **Publikum:** Pegel aus Spannung (knapp und spät), Lauf (ab 5 Punkten am Stück) und Welle (letztes Ereignis). Vor dem letzten Wurf, der das Spiel noch dreht, wird es still. Neue Ereignisse über `Kulisse.regung(±v)` melden statt `Ton.jubel`, dann stimmt es auch auswärts beim Ex-Verein. Am Freiplatz nur ein paar Leute, dazu Vögel, Grillen oder Regen. `hoerbar()` in spiel.js liefert die Lage in jedem Bild.
+- **Publikum:** Pegel aus Spannung (knapp und spät), Lauf (ab 5 Punkten am Stück) und Welle (letztes Ereignis). Vor dem letzten Wurf, der das Spiel noch dreht, wird es still. Neue Ereignisse über `Kulisse.regung(±v)` melden statt `Ton.jubel`, dann stimmt es auch auswärts beim Ex-Verein. Am Freiplatz nur ein paar Leute, dazu eine ruhige Aufnahme (`frei` 34 s, `nacht` 54 s, ohne Vögel, Grillen und Stimmen: Lukas störten erkennbare Schleifen) oder Regen. `hoerbar()` in spiel.js liefert die Lage in jedem Bild.
 - **Kein Quietschen auf Parkett** (Wunsch von Lukas): `schuh1` bis `schuh5` liegen noch in `fx.mp3`, werden aber nie gespielt.
 - **Keine Tröte im Publikum** (Wunsch von Lukas): In cheer.wav trötet bis 1,4 s eine Fan-Tröte. `quellen()` in klaenge.py schneidet sie weg und drückt einzelne Töne (`ohne_ton`). Chöre im Jubel dürfen nicht gemeinsam ansteigen, das klingt wie eine Sirene. Neue Aufnahmen im Spektrum auf waagrechte Linien prüfen.
 - **Ball am Boden** (`aufschlag()` in klaenge.py, seit 1.0.6.1): breiter, dumpfer Stoß ohne klaren Ton, je Boden sechs Aufschläge. Vorher blieb auf Handylautsprechern (kaum Bass) nur ein Sinus bei 930 Hz übrig, für Lukas „schrecklich“. Neue Geräusche deshalb auch mit Hochpass bei 450 Hz messen.
 - **Ball und Schuhe:** Parkett und Asphalt klingen verschieden, Brett nur, wenn der Ball hinten am Ring landet. Einzelgeräusche liegen alle in `fx.mp3` (Raster 1,2 s, Reihenfolge `FX` in ton.js und klaenge.py gleich halten).
+- **Ring und Brett** (`Ton.rim`) werden seit 1.0.6.2 wieder live erzeugt wie bis 0.10.3 (Wunsch von Lukas), `ring1` bis `brett2` in `fx.mp3` stecken nur noch im Dunk.
+- **Echte Aufnahmen:** cdn.freesound.org ist freigegeben, nur CC0 nehmen, Lizenz auf der Seite des Klangs prüfen.
 - **Musik** nur in den Menüs, eigener Knopf in den Einstellungen (`SV.musik`). Laden die Dateien noch, springen die alten erzeugten Klänge ein.
 - Tests: `python3 dev/test_ton.py [Ordner]` schneidet 45 s mit und misst Pegel und Übersteuern. Neu bauen: `python3 dev/klaenge.py Quellen [Name]`. **Nur gemessen, nie gehört:** Ob es gut klingt, kann nur Lukas sagen.
 

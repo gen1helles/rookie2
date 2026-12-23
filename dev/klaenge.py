@@ -1,12 +1,12 @@
 # Baut die Klangdateien in klang/. Aufruf: python3 dev/klaenge.py Quellen [Name ...]   (braucht numpy, scipy, ffmpeg)
 # Quellen (Ordner): applaus_gross.flac und applaus_klein.flac aus dem npm-Paket @fastmotion/sfx (sounds/celebration, CC0),
-#   jubel.wav aus dem Ubuntu-Paket tuxmath-data (cheer.wav, gemeinfrei; vorn trötet bis 1,4 s eine echte Fan-Tröte, nur über quellen() benutzen), dazu Stimmen aus pico2wave und flite:
+#   481964.mp3 (Freesound, ahriik, CC0: ruhige Siedlung) für frei, 640635.mp3 (Freesound, soundofsong, CC0: ferner Verkehr bei Nacht) für nacht, jubel.wav aus dem Ubuntu-Paket tuxmath-data (cheer.wav, gemeinfrei; vorn trötet bis 1,4 s eine echte Fan-Tröte, nur über quellen() benutzen), dazu Stimmen aus pico2wave und flite:
 #   b_*.wav = je 20 bis 30 s Geplauder je Sprecher, w1_ bis w10_*.wav = M, V, P, Dee, fence, Yeah, Woo, Let's go, Come on, Oh.
 # Alles andere ist gerechnet. Schleifen laufen nahtlos: vorn und hinten hängt je RAND Sekunden Überhang, kulisse.js spielt nur die Mitte.
 import sys,os,glob,subprocess,numpy as np
 from concurrent.futures import ProcessPoolExecutor
 from scipy.signal import butter,sosfilt,sosfiltfilt,stft,istft
-from scipy.ndimage import median_filter
+from scipy.ndimage import median_filter,uniform_filter1d
 SR=32000; RAND=.15; Q=sys.argv[1]; ZIEL=os.path.join(os.path.dirname(os.path.dirname(os.path.abspath(__file__))),'klang')
 def lies(f):
     r=subprocess.run(['ffmpeg','-v','error','-i',f,'-ac','1','-ar',str(SR),'-f','f32le','-'],capture_output=True,check=True).stdout
@@ -140,22 +140,12 @@ def applaus():
     dazu(B,j*np.hanning(len(j)),.6,.35); B=raum(B,r,1.5,.3)[:,:int(5.4*SR)]; schreib('applaus',B*huell(B.shape[1],.3,2.6,.9),-20,64)
 # ---------- Freiplatz ----------
 def _wind(n,r,hi,tiefe): x=np.fft.irfft(np.fft.rfft(r.standard_normal(n))*(lambda f:1/np.maximum(40,f)*(f<hi*4)/(1+(f/hi)**4))(np.fft.rfftfreq(n,1/SR)),n); t=np.arange(n)/n; return x/rms(x)*(1+tiefe*np.sin(2*np.pi*t*2+r.uniform(0,6))*np.sin(2*np.pi*t*3))
-def frei():
-    r=np.random.default_rng(13); s=20; n=s*SR; B=np.array([.45*_wind(n,r,260,.35)+.16*band(_wind(n,r,2600,.6),900) for _ in 'lr']); G=gerede(n,s,7,r,plauderer(),(.1,.35)); B+=.30*raum(G/rms(G),r,.5,.3,True)
-    for v in range(5): # fünf Vögel mit eigener Strophe
-        f=r.uniform(2300,4600); str_=[(r.uniform(.05,.13),r.uniform(.75,1.3),r.uniform(.8,1.35)) for _ in range(r.integers(3,7))]; p=r.uniform(-.9,.9); g=r.uniform(.4,1.1); t=r.uniform(0,4)
-        while t<s-1:
-            u=t
-            for d,a,b in str_: m=np.arange(int(d*SR))/SR; dazu(B,np.sin(2*np.pi*np.cumsum(f*np.linspace(a,b,len(m)))/SR)*np.sin(np.pi*m/d)**1.5,u,g,p,True); u+=d+.03
-            t+=r.uniform(3,7)
-    schreib('frei',raum(B,r,.5,.08,True),-26,56,True)
-def nacht():
-    r=np.random.default_rng(14); s=16; n=s*SR; B=np.array([.4*_wind(n,r,180,.25)+.05*band(_wind(n,r,2600,.4),900) for _ in 'lr'])
-    for v in range(6): # Grillen
-        f=r.uniform(3900,4800); T=s/r.integers(16,26); p=r.uniform(-.9,.9); g=r.uniform(.15,.5); o=r.uniform(0,1)
-        for k in range(int(round(s/T))):
-            for q in range(3): m=np.arange(int(.024*SR))/SR; dazu(B,np.sin(2*np.pi*f*m)*np.sin(np.pi*m/.024),o+k*T+q*.042,g,p,True)
-    schreib('nacht',B,-27,48,True)
+def umgebung(name,quelle,ab,bis,pegel): # Echte ruhige Umgebung ohne Vögel, Grillen und Stimmen: Lukas störten die kurzen, erkennbaren Schleifen (1.0.6.2)
+    p=subprocess.run(['ffmpeg','-v','error','-i',Q+'/'+quelle+'.mp3','-ac','2','-ar',str(SR),'-f','f32le','-'],capture_output=True,check=True).stdout; x=np.frombuffer(p,np.float32).reshape(-1,2).T.astype(float)
+    x=np.array([ohne_ton(band(y,110)) for y in x])[:,int(ab*SR):int(bis*SR)]; k=int(3*SR); h=np.sqrt(uniform_filter1d(np.mean(x**2,0),k)); x=x/np.maximum(h,.3*np.median(h)) # gleichmäßig laut, damit man die Runde nicht hört
+    u=int(3.5*SR); n=x.shape[1]-u; n-=n%SR; w=np.linspace(0,np.pi/2,u); B=x[:,:n].copy(); B[:,:u]=x[:,:u]*np.sin(w)+x[:,n:n+u]*np.cos(w); schreib(name,B,pegel,56,True)
+def frei(): umgebung('frei','481964',.5,38,-33)
+def nacht(): umgebung('nacht','640635',1,59,-33)
 def regen():
     r=np.random.default_rng(15); s=12; n=s*SR; B=np.array([falte(r.standard_normal(n),np.diff(np.r_[0,np.exp(-np.arange(40)/6)]),True) for _ in 'lr']); B/=rms(B); B=.5*B+.25*np.array([_wind(n,r,300,.2) for _ in 'lr'])
     for i in range(1100): m=np.arange(int(.03*SR))/SR; f=r.uniform(700,3200); dazu(B,np.sin(2*np.pi*f*(1+m*4)*m)*np.exp(-m/r.uniform(.002,.007)),r.uniform(0,s),r.uniform(.2,1.6),r.uniform(-1,1),True)
