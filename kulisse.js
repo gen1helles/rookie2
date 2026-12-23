@@ -3,7 +3,7 @@
    Das Publikum hat einen Pegel aus drei Dingen: Spannung (knapp und spät), Lauf (Punkte am Stück) und Welle (was gerade passiert ist, klingt in Sekunden ab). */
 const KL={ menge:[.5,.3,.2], laut:[.0,.3,.34,.6], lauf:5, knapp:6, still:.16, luft:.05, ruf:[.12,.6,.25], orgel:.16, pause:.3, menue:{frei:.4,halle:.14}, welle:.45, ablauf:.42, gruss:[.85,.45,2.2] };
 /* menge, laut: Grundpegel, dazu je Spannung, je Lauf (laut zuletzt: je Welle). lauf: ab so vielen Punkten am Stück. still/luft: vor dem letzten Wurf / Ball in der Luft. ruf: Chance auf Sprechchor je Angriff (Grund, Spannung, Lauf). ablauf: so schnell klingt die Welle ab. gruss: Rückkehr in die alte Halle, Lautstärke beim ersten Mal, danach, Abstand in s */
-const Kulisse=(()=>{ let L={},lauf=0,welle=0,uhr=0,ruf=null,rufBis=0,seitRuf=9,hush=false,alt=new Map(),qt=0,fuss=0,schluss='',eigen=0,letzte=''; const kl=(v,a,b)=>Math.max(a,Math.min(b,v)), zufall=p=>Math.random()<p;
+const Kulisse=(()=>{ let L={},lauf=0,welle=0,uhr=0,ruf=null,rufBis=0,seitRuf=9,hush=false,fuss=0,schluss='',eigen=0,letzte=''; const kl=(v,a,b)=>Math.max(a,Math.min(b,v)), zufall=p=>Math.random()<p;
  const spannung=()=>L.halle&&L.wertung?kl(1.15-Math.abs(L.m-L.g)/(KL.knapp*1.6),0,1)*kl((L.spaet-.45)/.5,0,1):0, imLauf=()=>kl((Math.abs(lauf)-KL.lauf+1)/5,0,1), fans=()=>L.buh?-1:1; // buh: Halle ist gegen Lukas
  /* Letzter Angriff, der das Spiel noch dreht oder rettet: Alle halten die Luft an */
  const letzter=()=>L.halle&&L.spiel&&L.letzter&&(d=>d>=0&&d<=3)(L.def?L.m-L.g:L.g-L.m);
@@ -11,7 +11,7 @@ const Kulisse=(()=>{ let L={},lauf=0,welle=0,uhr=0,ruf=null,rufBis=0,seitRuf=9,h
  const chor=(n,v)=>{ schweig(); const h=Ton.leute(n,{v,streu:.02}); if(h&&h.g){ ruf=h; rufBis=performance.now()+7000; } };
  /* Eigene Melodie der Hallenorgel: Fünf Töne, für jede Karriere andere, die ganze Karriere über dieselben */
  const melodie=id=>{ let h=7; for(const c of String(id)) h=(h*31+c.charCodeAt(0))>>>0; const z=n=>{ h=(h*1103515245+12345)>>>0; return (h>>>8)%n; }, S=[0,2,4,7,9,12],R=[[0,.16,.32,.56,.72],[0,.24,.36,.48,.72],[0,.12,.24,.48,.84],[0,.24,.48,.6,.72]][z(4)],g=62+z(6); return R.map((b,i)=>[g+(i===4?12:S[z(5)]),b,i===4?.5:.11]); };
- function angriff(l){ L=l; hush=false; seitRuf++; schweig(); alt.clear(); if(!L.spiel||!L.halle||!L.wertung) return; const s=spannung(),wir=(L.def?1:-1)*(L.fern!=null?-1:fans())>0,p=KL.ruf[0]+KL.ruf[1]*s+KL.ruf[2]*(lauf*fans()>=KL.lauf?1:0);
+ function angriff(l){ L=l; hush=false; seitRuf++; schweig(); if(!L.spiel||!L.halle||!L.wertung) return; const s=spannung(),wir=(L.def?1:-1)*(L.fern!=null?-1:fans())>0,p=KL.ruf[0]+KL.ruf[1]*s+KL.ruf[2]*(lauf*fans()>=KL.lauf?1:0);
   if(L.ft){ if(L.fern!=null&&!L.buh){ if(!L.def&&zufall(.5)) Ton.raunen(.3); return; } if(wir){ Ton.pfiffe(.45); welle=Math.max(welle,.7); } else if(L.mvp&&zufall(.6)) chor('mvp',.6); return; } // Fremde Freiwürfe stören, eigene in Ruhe lassen
   if(letzter()&&!L.def) return; if(L.brk){ welle=Math.max(welle,.8); return; }
   if(wir){ if((seitRuf>1||s>.6)&&zufall(p)){ seitRuf=0; chor(letzte==='defense'?(letzte='rhythmus'):(letzte='defense'),.34+.26*s); } } else if(!L.buh&&seitRuf>1&&zufall(KL.orgel+.2*s)){ seitRuf=0; chor('rhythmus',.36); } }
@@ -26,9 +26,8 @@ const Kulisse=(()=>{ let L={},lauf=0,welle=0,uhr=0,ruf=null,rufBis=0,seitRuf=9,h
  /* Alles andere, was die Halle bewegt: v>0 gut für Lukas, v<0 schlecht */
  function regung(v){ v*=fans(); v>0?Ton.jubel(v*(1+.5*spannung())):Ton.raunen(-v*(1+.6*spannung())); }
  const neu=()=>{ lauf=0; welle=0; seitRuf=9; schluss=''; }, ende=(sieg,id='')=>{ if(schluss===id&&id) return; schluss=id; schweig(); lauf=0; if((sieg?1:-1)*fans()>0){ Ton.jubel(1.5); if(L.halle) Ton.applaus(.7); welle=1.6; } else Ton.raunen(.7); };
- /* Schritte. Auf Asphalt knirscht es, wenn jemand hart die Richtung wechselt. In der Halle quietscht nichts (Wunsch von Lukas). */
- function schuhe(dt,sim,figs){ qt-=dt; const f=figs[0],h=sim.hero; if(f){ const n=Math.floor(f.ph/Math.PI+.5),sp=Math.hypot(h.vx,h.vz); if(n!==fuss){ fuss=n; if(sp>1.4&&!(h.y>.02)) Ton.tritt(Math.min(.26,.05+.03*sp),h.x*.05); } }
-  if(L.halle) return; for(const p of sim.all){ let a=alt.get(p); if(!a){ alt.set(p,a={x:p.vx,z:p.vz,t:0}); continue; } a.t+=dt; if(a.t<.1) continue; const d=Math.hypot(p.vx-a.x,p.vz-a.z)*.1/a.t,vor=Math.hypot(a.x,a.z); a.x=p.vx; a.z=p.vz; a.t=0; if(qt<=0&&d>(p===h?2.1:2.4)&&vor>1.8&&!(p.y>.02)&&!(p.fall>0)&&zufall(p===h?.6:.35)){ qt=.28+Math.random()*.5; Ton.kies(p===h?.42:.2); } } }
+ /* Schritte des eigenen Spielers, überall gleich. Nichts quietscht oder knirscht (Wunsch von Lukas). */
+ function schuhe(dt,sim,figs){ const f=figs[0],h=sim.hero; if(f){ const n=Math.floor(f.ph/Math.PI+.5),sp=Math.hypot(h.vx,h.vz); if(n!==fuss){ fuss=n; if(sp>1.4&&!(h.y>.02)) Ton.tritt(Math.min(.26,.05+.03*sp),h.x*.05); } } }
  /* Rückkehr in die alte Halle (L.gruss: 1 Pfiffe, 2 Applaus): Das Publikum reagiert auf jede Ballberührung, beim ersten Mal am lautesten. Gepfiffen wird, solange Lukas den Ball hat. true = Die Ränge bewegen sich mit. */
  let griff=false,gruss=null,grussT=0,gruesse=0;
  function beruehrt(dt,sim){ if(!L.gruss){ gruesse=0; griff=false; return false; } grussT-=dt; const hat=L.spiel&&!L.pause&&!L.def&&!sim.over&&!sim.ft&&sim.ball.holder===sim.hero,buh=L.gruss===1; if(!hat){ if(griff&&gruss){ Ton.stop(gruss,buh?.5:1.2); gruss=null; } griff=false; return false; }
