@@ -39,6 +39,7 @@ function neuer(G){ const c=crew(G.nr); return {...c.leute[G.m-G.g>=GW.stark?0:1]
 const tauschbar=(G,i)=>{ const n=neuer(G),s=G.team.findIndex(p=>p.star); return !n.star||s<0||s===i; };
 function tausche(G,i){ if(i>=0&&tauschbar(G,i)) G.team[i]=neuer(G); G.nr++; G.st='crew'; }
 const nochmal=G=>{ G.st='crew'; };
-const X={GOTNEXT:{GW,TYP,EIG,CREWS,START,KEYS,bar,schnitt,crew,neu,lade,waehle,ziel,los,params,korb,vorbei,matchball,weiter,neuer,tauschbar,tausche,nochmal}};
+const NAME='Got Next'; // Arbeitstitel, steht nur hier
+const X={GOTNEXT:{NAME,GW,TYP,EIG,CREWS,START,KEYS,bar,schnitt,crew,neu,lade,waehle,ziel,los,params,korb,vorbei,matchball,weiter,neuer,tauschbar,tausche,nochmal}};
 if(typeof module!=='undefined') module.exports=X; else Object.assign(window,X);
 })(typeof module!=='undefined'?require('./gegner.js'):{leerMem,STILE,clamp});

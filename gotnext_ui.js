@@ -17,7 +17,7 @@ const spalten=(w,gegen)=>{ const b=N.bar(w),n=gegen&&N.bar(gegen); return '<span
 const mann=(p,gegen)=>`<b>${esc(p.name)}${p.star?' ★':''}<i>${N.EIG[p.eig]}</i></b>`+spalten(p.w,gegen);
 const punkte=n=>`<div class="pkte">${N.GW.spiele.map((_,i)=>`<i class="${i<n?'s':''}"></i>`).join('')}</div>`;
 
-function typ(){ zeige('<h2>Got Next</h2><div class="gnt">'+Object.entries(N.TYP).map(([k,t])=>`<button data-t="${k}"><b>${t.name}</b>${balken(Object.fromEntries(N.KEYS.map((q,i)=>[q,t.w[i]])))}</button>`).join('')+'</div>');
+function typ(){ zeige('<h2>'+N.NAME+'</h2><div class="gnt">'+Object.entries(N.TYP).map(([k,t])=>`<button data-t="${k}"><b>${t.name}</b>${balken(Object.fromEntries(N.KEYS.map((q,i)=>[q,t.w[i]])))}</button>`).join('')+'</div>');
  for(const b of document.querySelectorAll('#kar [data-t]')) b.onclick=()=>{ Ton.init(); Ton.klick(); N.waehle(G,b.dataset.t); sichern(); weiter(); }; }
 function crew(){ hinten(); const c=N.crew(G.nr),w=Object.fromEntries(N.KEYS.map(k=>[k,c.leute.reduce((a,p)=>a+p.w[k],0)/3]));
  zeige(punkte(G.nr)+`<div class="karte" style="border-color:${hex(c.farbe.rand||c.farbe.jersey)}"><b>${esc(c.name)}<i>${c.wort}</i></b>${balken(w)}</div>`+knopf('Check Ball','kW')); klick('kW',()=>{ N.los(G); sichern(); weiter(); }); }
@@ -43,6 +43,6 @@ function test(g,sim,proj){ if(!zeig||!sim.gn) return; g.save(); g.font='600 13px
  for(const p of sim.B){ const q=proj(p.x,2.3,p.z),k=p.k||{}; T(sim.def?(p===sim.H&&k.sagt||k.art||'steht'):sim.kh.d===p?'hilft '+sim.kh.art:p.man===sim.H?'am Ball'+(p.hal?' '+p.hal:''):p.hal||'deckt '+(p.man?p.man.i:''),q.x,q.y-8,'#fff4dc'); }
  g.textAlign='left'; const m=sim.gn.mem.b,L=Object.entries(m.r).map(([k,v])=>k+' '+v); ['Stufe '+sim.gn.st.b+', '+m.n+' Angriffe'+(m.plan?', '+m.plan:''),...L].forEach((t,i)=>T(t,12,100+i*17,i?'#ffd23f':'#8df0ff')); g.restore(); }
 let zahl=0; $('einT').addEventListener('click',()=>{ if(++zahl<5) return; zahl=0; zeig=!zeig; setze(TEST,zeig?'1':'0'); Ton.init(); Ton.klick(); $('einT').textContent=zeig?'Testansicht an':'Testansicht aus'; });
-$('gnB').onclick=()=>{ Ton.init(); Ton.klick(); $('ein').hidden=true; GNUI.auf(); };
+$('gnB').textContent=N.NAME+' (Vorschau)'; $('gnB').onclick=()=>{ Ton.init(); Ton.klick(); $('ein').hidden=true; GNUI.auf(); };
 window.GNUI={auf(){ G=N.lade(lies(KEY))||N.neu(); if(G.st==='typ') SPIEL.menue(); weiter(); },test,get G(){ return G; }};
 }
