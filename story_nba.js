@@ -7,7 +7,7 @@
 const node=typeof module!=='undefined', S0=node?require('./story.js'):G.STORY, N=node?require('./namen.js'):G.NAMEN;
 const tm=id=>N.NBA.find(t=>t[2]===id), ich=K=>tm(K.liga.team), star=K=>ich(K)[8][0], coach=K=>ich(K)[7], freund=K=>K.milo>=10, feind=K=>K.milo<=-10, M=N.RIVALE, GU='Gus', MI=M.kurz, PI=N.COACH;
 const letztes=L=>L.spiele[L.spiele.length-1], sieg=L=>{ const q=letztes(L); return !!q&&q[1]>q[2]; }, titelVorher=K=>K.chronik.saisons.filter(s=>s.titel).length, gegenMilo=L=>!!letztes(L)&&letztes(L)[0]===L.milo.team, alt=K=>tm(K.ex.t)[0];
-const naechster=L=>L.nr<20?L.plan[L.nr].g:null;
+const KA=()=>node?require('./karriere.js'):G.KARRIERE, naechster=L=>L.nr<20?L.plan[L.nr].g:null;
 const Z={
  /* ---------- Erstes Jahr ---------- */
  n_ankunft:{wer:'Erster Tag',text:K=>[K.merk.tausch?M.kurz+' und du, vom selben Team gezogen! Vierzig Minuten später tauschen sie ihn weg, zu den '+tm(K.liga.milo.team)[0]+'.':'Die Kabine der '+ich(K)[0]+'. Dein Name klebt schon am Spind.','Neben dir sitzt ein älterer Spieler. Auf jedem Knie liegt ein Eisbeutel.',[GU,'Gus Pfister, 38 Jahre alt. Sag bloß nicht Opa.'],[GU,'Eine Regel, Kleiner: Finger weg von meinem Spind.']],wahl:[
@@ -68,7 +68,7 @@ const Z={
  n_leer:{wer:'Sommer',text:K=>[K.liga.po.dabei?'Die Playoffs laufen ohne euch weiter. Du schaust trotzdem jedes Spiel.':'Die Saison ist vorbei, viel zu früh. Schon am nächsten Tag stehst du wieder in der Halle.',...(K.liga.po.meister===K.liga.milo.team?['Milo ist Meister. Du siehst im Fernsehen, wie er den Pokal hochhält.',freund(K)?[MI,'ALTER! Ich ruf dich gleich an!!!']:'Du schaltest aus und gehst werfen.']:['Nächstes Jahr. Ganz sicher.'])],e:{en:0}},
  /* ---------- Trades ---------- (trade.js) K.ex ist der alte Verein, K.liga.team schon der neue */
  t_weg:{wer:'3:12 Uhr nachts',text:K=>['Dein Handy klingelt. Es ist der Manager der '+alt(K)+'.',['Der Manager','Du spielst ab sofort für die '+ich(K)[0]+'. Danke für alles.'],'Du willst etwas sagen. Er hat schon aufgelegt.'],wahl:[
-  {t:'Dem alten Team Tschüss sagen',e:{image:2,en:-3},echo:['Um vier Uhr sitzen alle bei dir in der Küche. Keiner will als Erster gehen.']},
+  {t:'Den Fans eine Nachricht schreiben',e:{image:2,en:-3},echo:['Um vier Uhr haben es zwei Millionen Leute gelesen. Einer hat einen Rechtschreibfehler gefunden.']},
   {t:'Packen und sofort losfahren',e:{coach:3,en:-4},echo:K=>['Du bist noch vor dem Hausmeister in der Halle.',[coach(K),'So früh war hier noch nie jemand. Ich auch nicht.']]},
   {t:'Handy aus und weiterschlafen',e:{en:5},echo:['Um neun stehen dreißig Reporter vor deiner Tür. Du öffnest im Schlafanzug.']}]},
  t_weg2:{wer:'Im Supermarkt',text:K=>['Über der Kasse hängt ein Fernseher. Darauf ist dein Gesicht.',['Die Kassiererin','Sie spielen jetzt für die '+ich(K)[0]+'?'],['Die Kassiererin','Dann gibt es hier leider keinen Rabatt mehr.']],wahl:[
@@ -88,7 +88,7 @@ const Z={
   {t:'„Sollen sie doch pfeifen.“',e:{team:3},echo:K=>[[star(K),'Lauter als mein Wecker kann es nicht sein.']]},
   {t:'Früh schlafen gehen',e:{en:5},echo:['Du träumst von Trillerpfeifen. Sonst ist alles ruhig.']},
   {t:'Dem alten Zeugwart Pizza schicken',e:{image:2,en:-1},echo:['Er schickt dir ein Foto. Die halbe Halle isst mit.']}]},
- n_exLieb:{wer:'Nach dem Spiel',text:K=>['Du hattest dich auf Pfiffe eingestellt. Stattdessen sind alle aufgestanden.','Ein alter Mann wartet noch am Ausgang. Er trägt dein altes Trikot.',['Der alte Mann','Bei uns bleibst du einer von uns. Aber verlieren musst du trotzdem.']],e:{image:2,team:2}},
+ n_exLieb:{wer:'Nach dem Spiel',text:()=>['Du hattest dich auf Pfiffe eingestellt. Stattdessen sind alle aufgestanden.','Ein alter Mann wartet noch am Ausgang. Er trägt dein altes Trikot.',['Der alte Mann','Bei uns bleibst du einer von uns. Aber verlieren musst du trotzdem.']],e:{image:2,team:2}},
  /* ---------- Kleine Vorfälle, eine Auswahl je Saison ---------- */
  v_karaoke:{wer:'Teamabend',text:K=>['Karaoke. '+star(K)+' singt, und es klingt schrecklich.',[star(K),'So, jetzt du!']],wahl:[{t:'Singen',e:{team:5,en:-3},echo:['Bei dir klingt es noch schlimmer. Alle feiern dich.']},{t:'„Der Coach zuerst!“',e:{team:3,coach:-1},echo:['Der Coach singt. Er kann es richtig gut, und keiner weiß, was er sagen soll.']},{t:'Nach Hause fahren',e:{en:4,team:-3},echo:['Du schläfst gut. Am nächsten Tag lachen alle über etwas, das du verpasst hast.']}]},
  v_bus:{wer:'Auf der Autobahn',text:()=>['Der Bus ist kaputt. Es ist kalt, und zum Hotel sind es noch vier Kilometer.'],wahl:[{t:'Laufen',e:{team:4,en:-5},echo:['Sechs Mitspieler kommen mit. Ihr seid eine Minute vor dem Ersatzbus da.']},{t:'Auf den Ersatzbus warten',e:{en:1},echo:['Er kommt nach drei Stunden.']}]},
@@ -105,8 +105,8 @@ const VOR=Object.keys(Z).filter(k=>k.startsWith('v_')&&!['v_karaoke','v_wette','
 const LISTE=[
  {id:['n_ankunft','n_coach'],an:'start',wenn:(K,L)=>L.jahr===1},
  {id:['n_jahr2'],an:'start',wenn:(K,L)=>L.jahr===2},
- {id:['n_exLieb'],an:'spiel',immer:1,wenn:(K,L)=>!!K.ex&&K.ex.lieb&&K.ex.n===1&&!!letztes(L)&&letztes(L)[0]===K.ex.t},
- {id:['n_ex'],an:'spiel',jedes:1,wenn:(K,L)=>!!L.ex&&!K.ex.n&&naechster(L)===L.ex&&!L.po},
+ {id:['n_exLieb'],an:'spiel',immer:1,jedes:1,wenn:(K,L)=>!!K.ex&&K.ex.lieb&&K.ex.n===1&&!!letztes(L)&&letztes(L)[0]===K.ex.t},
+ {id:['n_ex'],an:'spiel',jedes:1,wenn:(K,L)=>!!L.ex&&!K.ex.lieb&&!K.ex.n&&naechster(L)===L.ex&&!L.po},
  {id:['n_vorDuell'],an:'spiel',jedes:1,wenn:(K,L)=>naechster(L)===L.milo.team&&!L.po},
  {id:['n_nachDuell'],an:'spiel',immer:1,wenn:(K,L)=>gegenMilo(L)&&!L.po},
  {id:['n_flug'],an:'spiel',wenn:(K,L)=>L.jahr===1&&L.nr>=2},
@@ -128,8 +128,8 @@ const LISTE=[
  {id:['n_leer'],an:'ende',jedes:1,wenn:(K,L)=>L.jahr>1&&L.po.meister!==L.team}
 ];
 /* mit:1 = danach darf noch eine weitere Szene kommen. Nach dem letzten Spiel eines Blocks kommt die Pause, da gibt es nur Szenen mit immer:1. */
-/* Nach einem Trade: der Anruf und der erste Tag. Beim zweiten Mal sind es andere Szenen. */
-const trade=K=>{ const n=K.merk.trades||1; return [K.ex.art==='forderung'?'t_wunsch':n%2?'t_weg':'t_weg2',n===1&&K.gesehen.n_jahr2?'t_neu':'t_neu2'].filter(i=>{ const m=K.gesehen[i]; K.gesehen[i]=K.liga.jahr; return m==null||K.liga.jahr-m>=3; }); };
+/* Nach einem Trade: der Anruf, der Abschied und der erste Tag. Beim zweiten Mal sind es andere Szenen. */
+const trade=K=>{ const n=K.merk.trades||1,W=KA().we; return [K.ex.art==='forderung'?'t_wunsch':n%2?'t_weg':'t_weg2',W.abschied(K),K.klub.heim?'w_heim':n===1&&K.gesehen.n_jahr2?'t_neu':'t_neu2'].filter(i=>{ const m=K.gesehen[i]; if(i[0]==='w') return true; K.gesehen[i]=K.liga.jahr; return m==null||K.liga.jahr-m>=3; }); };
 function szenen(K,an){ if(an==='trade') return trade(K); const L=K.liga,R=[],da=K.gesehen,pause=an==='spiel'&&!L.po&&L.nr%5===0; for(const q of LISTE){ const m=da[q.id[0]]; if(pause&&!q.immer||q.an!==an||(q.jedes?m===L.jahr:m)||!q.wenn(K,L)) continue; for(const i of q.id) da[i]=L.jahr; R.push(...q.id); if(!q.mit) return R; }
  if(an==='spiel'&&!L.po&&!pause&&!R.length&&L.nr<20&&L.nr>2&&Math.random()<.06){ const v=VOR.filter(i=>!da[i]); if(v.length&&(L.vor||0)<1){ const i=v[Math.floor(Math.random()*v.length)]; da[i]=L.jahr; L.vor=(L.vor||0)+1; R.push(i); } }
  return R; }

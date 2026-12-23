@@ -332,7 +332,7 @@ frage('nt1','neuteam',WA,F=>['Sie spielen jetzt bei den '+F.team+'.','Warum gera
  ['Weil wir hier gewinnen können.',{coach:3,image:-1},co('Dann fangen wir gleich damit an.')],
  ['Weil sie angerufen haben.',{image:2,team:-2},st('Also ich war das nicht.')],
  ['Wegen der Mitspieler.',{team:3,image:-1},st('Gute Antwort. Hast du die geübt?')]]);
-frage('nt2','neuteam',DX,F=>['Die Fans der '+F.altTeam+' sind richtig sauer!','Was sagst du ihnen?'],[
+frage('nt2','neuteam',DX,F=>['Die Fans der '+F.altTeam+' sind richtig traurig!','Was sagst du ihnen?'],[
  ['Danke für alles.',{image:2,coach:-1},co('Schön. Und jetzt bitte alles für uns.')],
  ['Schaut mir einfach weiter zu.',{image:3,team:-2},st('Und wir? Uns schaut keiner zu?')],
  ['Ich denke nur noch an mein neues Team.',{team:3,image:-2},st('So gehört sich das.')]]);

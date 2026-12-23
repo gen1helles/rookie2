@@ -2,7 +2,7 @@
 /* Trades (NBA), ohne Grafik: Gerücht nach Block 2, Entscheidung nach Block 3, selbst fordern, Vetorecht, Ex-Verein. Erweitert nba.js. Szenen dazu in story_nba.js (Spoiler), Bildschirme: trade_ui.js.
    L.tr = {art, stand, neu, t, ziel, sg, aus, w, chance}: art 'geruecht' (der Verein will dich abgeben) oder 'forderung' (du willst weg). t: Team, das dich holen will. ziel: So viel Vertrauen braucht es, um zu bleiben. sg: Statt Vertrauen zählen Siege in den fünf Spielen, sg = eigene Siege davor. w: deine zwei Wunschteams. neu: Bildschirm noch nicht gezeigt.
    stand: offen, bleibt, sommer (Frist bis zum Saisonende), weg (Verein tauscht dich), ja / nein (Antwort auf deine Forderung), veto, fertig. Höchstens ein Trade je Saison: Gibt es L.tr mit einem anderen Stand als offen, ist die Saison gelaufen.
-   K.ex = {t, j, art, lieb, n}: der letzte Ex-Verein, n = Spiele gegen ihn. L.ex ist dasselbe Team für den Spielplan. L.von = [[altes Team, ab Spiel, Siege, Niederlagen]] bei einem Trade mitten in der Saison. */
+   K.ex: der letzte Ex-Verein (wechsel.js). L.ex ist dasselbe Team für den Spielplan. L.von = [[altes Team, ab Spiel, Siege, Niederlagen]] bei einem Trade mitten in der Saison. */
 (function(G){
 const node=typeof module!=='undefined', X=node?require('./karriere.js'):G.KARRIERE, A=X.nba;
 const clamp=(v,a,b)=>v<a?a:v>b?b:v, lerp=(a,b,t)=>a+(b-a)*t, pick=a=>a[Math.floor(Math.random()*a.length)];
@@ -13,7 +13,7 @@ const TW={
  ziel:[9,5], boden:28, gnade:4, fehlt:2,                                   // So viel mehr Vertrauen braucht es (bei Vertrauen 0 / 70), mindestens; so knapp darunter gibt es Aufschub bis zum Sommer; je verpasstem Spiel weniger
  forderung:{chance:.6,form:.1,einig:.2,bank:-.15,stark:-.1,schwach:.1,min:.2,max:.9,coach:-12,image:-6}, // etwa 60 % (Vorschlag Lukas); will dich der Verein selbst abgeben, geht es leichter
  neu:[50,45], veto:5,                                                      // Coach und Team beim neuen Verein; Vetorecht nach so vielen Saisons am Stück
- ex:{jahre:2,sieg:3,nieder:-2,lieb:4}};                                    // So lange wird gepfiffen; Image nach dem Duell
+ ex:{jahre:2,sieg:3,nieder:-2}};                                    // So lange wird gepfiffen; Image nach dem Duell
 
 /* ---------- Wer darf was ---------- */
 const treue=K=>{ let n=0; for(const e of [...K.chronik.saisons].reverse()){ if(e.team!==K.liga.team) break; n++; if(e.von) break; } return n; }; // volle Saisons am Stück beim jetzigen Verein
@@ -47,8 +47,8 @@ function schritt(K){ const L=K.liga; if(L.jahr<TW.ab||L.po||L.fertig) return fal
 function gelesen(K){ K.liga.tr.neu=0; A.weiter(K); }
 /* Bildschirm trade bestätigt: Trade ausführen, Veto einlegen oder einfach weiter */
 function fertig(K,nein){ const T=K.liga.tr; if(T.stand==='weg'&&nein){ if(!veto(K)) return; T.stand='veto'; A.moment(K,'veto','Veto eingelegt'); } else if(T.stand==='weg'||T.stand==='ja'){ tausche(K,T.t,T.art); return A.weiter(K); } gelesen(K); }
-function tausche(K,t,art){ const L=K.liga,alt=L.team,T=L.tr,jahre=treue(K),st=L.st[alt],rolle=X.gd.rolleBei(K,L.r[t]),V=K.vertrag;
- K.ex={t:alt,j:L.jahr,art,lieb:art!=='forderung'&&jahre>=TW.ex.lieb?1:0,n:0}; K.merk.trades=(K.merk.trades||0)+1; [K.coach,K.team]=TW.neu; V.huerde=0; if(V.folge) V.folge.rolle=rolle; T.stand='fertig'; T.neu=0; K.vers=null; X.hd.raeume(K); delete V.wort;
+function tausche(K,t,art){ const L=K.liga,alt=L.team,T=L.tr,st=L.st[alt],rolle=X.gd.rolleBei(K,L.r[t]),V=K.vertrag;
+ X.we.gehe(K,t,art); K.merk.trades=(K.merk.trades||0)+1; [K.coach,K.team]=TW.neu; V.huerde=0; if(V.folge) V.folge.rolle=rolle; T.stand='fertig'; T.neu=0; K.vers=null; X.hd.raeume(K); delete V.wort;
  if(L.los){ L.von=[...(L.von||[]),[alt,L.nr,st[0],st[1]]]; L.team=t; L.rolle=rolle; L.huerde=0; L.ex=alt; L.check=null; L.aufAlt=[]; L.vorher=null; A.planNeu(K); } else A.umzug(K,t,rolle);
  A.moment(K,'trade',(art==='forderung'?'Trade gefordert und bekommen: ':'Getauscht: ')+'von den '+A.team(alt).name+' zu den '+A.team(t).name,null,alt); K.szenen=[...K.szenen.filter(i=>!/^i_/.test(i)),...X.nba.szenen(K,'trade')]; }
 
@@ -57,8 +57,8 @@ function sommer(K){ const T=K.liga.tr; return T&&T.stand==='sommer'&&stand(K)<zi
 
 /* ---------- Ex-Verein ---------- */
 const exTeam=(K,jahr)=>K.ex&&jahr-K.ex.j<=TW.ex.jahre?K.ex.t:null, istEx=(K,g)=>!!g&&g===exTeam(K,K.liga.jahr);
-/* Stimmung in der Halle: 1 = Pfiffe, 2 = Applaus (nur beim ersten Wiedersehen) */
-const stimmung=K=>{ if(!K||!K.liga||!K.spiel||K.sommer) return 0; return istEx(K,A.plan(K).g)?K.ex.lieb?K.ex.n?0:2:1:0; };
+/* Stimmung in der alten Halle: 1 = Pfiffe, 2 = Applaus. Zu Hause nie, in den Playoffs hört die Freundschaft auf. */
+const stimmung=K=>{ if(!K||!K.liga||!K.spiel||K.sommer) return 0; return istEx(K,A.plan(K).g)&&!X.atmo.heim(K)?K.ex.lieb?K.liga.po?0:2:1:0; };
 
 X.trade={TW,treue,veto,offen,darf,teams,risiko,ziel,stand,chance,fordere,schritt,gelesen,fertig,tausche,sommer,exTeam,istEx,stimmung};
 if(node) module.exports=X;

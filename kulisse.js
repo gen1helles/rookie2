@@ -1,8 +1,8 @@
 'use strict';
 /* Kulisse: Halle, Publikum, Freiplatz und Musik im Hintergrund. spiel.js ruft takt() in jedem Bild mit der Lage auf und meldet Körbe, Ballgewinne und neue Angriffe. Die Klänge selbst liegen in ton.js.
    Das Publikum hat einen Pegel aus drei Dingen: Spannung (knapp und spät), Lauf (Punkte am Stück) und Welle (was gerade passiert ist, klingt in Sekunden ab). */
-const KL={ menge:[.5,.3,.2], laut:[.0,.3,.34,.6], lauf:5, knapp:6, still:.16, luft:.05, ruf:[.12,.6,.25], orgel:.16, pause:.3, menue:{frei:.4,halle:.14}, welle:.45, ablauf:.42 };
-/* menge, laut: Grundpegel, dazu je Spannung, je Lauf (laut zuletzt: je Welle). lauf: ab so vielen Punkten am Stück. still/luft: vor dem letzten Wurf / Ball in der Luft. ruf: Chance auf Sprechchor je Angriff (Grund, Spannung, Lauf). ablauf: so schnell klingt die Welle ab */
+const KL={ menge:[.5,.3,.2], laut:[.0,.3,.34,.6], lauf:5, knapp:6, still:.16, luft:.05, ruf:[.12,.6,.25], orgel:.16, pause:.3, menue:{frei:.4,halle:.14}, welle:.45, ablauf:.42, gruss:[.85,.45,2.2] };
+/* menge, laut: Grundpegel, dazu je Spannung, je Lauf (laut zuletzt: je Welle). lauf: ab so vielen Punkten am Stück. still/luft: vor dem letzten Wurf / Ball in der Luft. ruf: Chance auf Sprechchor je Angriff (Grund, Spannung, Lauf). ablauf: so schnell klingt die Welle ab. gruss: Rückkehr in die alte Halle, Lautstärke beim ersten Mal, danach, Abstand in s */
 const Kulisse=(()=>{ let L={},lauf=0,welle=0,uhr=0,ruf=null,rufBis=0,seitRuf=9,hush=false,alt=new Map(),qt=0,fuss=0,schluss='',eigen=0,letzte=''; const kl=(v,a,b)=>Math.max(a,Math.min(b,v)), zufall=p=>Math.random()<p;
  const spannung=()=>L.halle&&L.wertung?kl(1.15-Math.abs(L.m-L.g)/(KL.knapp*1.6),0,1)*kl((L.spaet-.45)/.5,0,1):0, imLauf=()=>kl((Math.abs(lauf)-KL.lauf+1)/5,0,1), fans=()=>L.buh?-1:1; // buh: Halle ist gegen Lukas
  /* Letzter Angriff, der das Spiel noch dreht oder rettet: Alle halten die Luft an */
@@ -29,7 +29,12 @@ const Kulisse=(()=>{ let L={},lauf=0,welle=0,uhr=0,ruf=null,rufBis=0,seitRuf=9,h
  /* Schritte. Auf Asphalt knirscht es, wenn jemand hart die Richtung wechselt. In der Halle quietscht nichts (Wunsch von Lukas). */
  function schuhe(dt,sim,figs){ qt-=dt; const f=figs[0],h=sim.hero; if(f){ const n=Math.floor(f.ph/Math.PI+.5),sp=Math.hypot(h.vx,h.vz); if(n!==fuss){ fuss=n; if(sp>1.4&&!(h.y>.02)) Ton.tritt(Math.min(.26,.05+.03*sp),h.x*.05); } }
   if(L.halle) return; for(const p of sim.all){ let a=alt.get(p); if(!a){ alt.set(p,a={x:p.vx,z:p.vz,t:0}); continue; } a.t+=dt; if(a.t<.1) continue; const d=Math.hypot(p.vx-a.x,p.vz-a.z)*.1/a.t,vor=Math.hypot(a.x,a.z); a.x=p.vx; a.z=p.vz; a.t=0; if(qt<=0&&d>(p===h?2.1:2.4)&&vor>1.8&&!(p.y>.02)&&!(p.fall>0)&&zufall(p===h?.6:.35)){ qt=.28+Math.random()*.5; Ton.kies(p===h?.42:.2); } } }
- function takt(dt,l,sim,figs){ L=l; if(!Ton.ac) return; Ton.klein=!L.halle&&!L.rang; Ton.frei=!L.halle; welle=Math.max(0,welle-dt*KL.ablauf*(.5+welle)); if(L.spiel&&!L.pause) schuhe(dt,sim,figs); if(ruf&&performance.now()>rufBis) ruf=null;
+ /* Rückkehr in die alte Halle (L.gruss: 1 Pfiffe, 2 Applaus): Das Publikum reagiert auf jede Ballberührung, beim ersten Mal am lautesten. Gepfiffen wird, solange Lukas den Ball hat. true = Die Ränge bewegen sich mit. */
+ let griff=false,gruss=null,grussT=0,gruesse=0;
+ function beruehrt(dt,sim){ if(!L.gruss){ gruesse=0; griff=false; return false; } grussT-=dt; const hat=L.spiel&&!L.pause&&!L.def&&!sim.over&&!sim.ft&&sim.ball.holder===sim.hero,buh=L.gruss===1; if(!hat){ if(griff&&gruss){ Ton.stop(gruss,buh?.5:1.2); gruss=null; } griff=false; return false; }
+  if(hush||griff&&!(buh&&grussT<=0)||!griff&&grussT>0&&!buh){ griff=true; return false; } griff=true; grussT=KL.gruss[2]; if(gruss) Ton.stop(gruss,.6); const n=gruesse++; gruss=Ton.leute(buh?'buh':'applaus',{v:KL.gruss[n?1:0],streu:.08}); if(!buh&&n%3===0) Ton.jubel(n?.3:.9); return true; }
+ function takt(dt,l,sim,figs){ L=l; const los=beruehrt(dt,sim); if(!Ton.ac) return los; hoer(dt,sim,figs); return los; }
+ function hoer(dt,sim,figs){ Ton.klein=!L.halle&&!L.rang; Ton.frei=!L.halle; welle=Math.max(0,welle-dt*KL.ablauf*(.5+welle)); if(L.spiel&&!L.pause) schuhe(dt,sim,figs); if(ruf&&performance.now()>rufBis) ruf=null;
   if((uhr-=dt)>0) return; uhr=.12; const b=sim.ball,s=spannung(),a=imLauf()*(lauf*fans()>0?1:-.6),im=L.spiel||L.zwischen; let menge=0,laut=0,t=.9;
   if(L.halle){ menge=im?KL.menge[0]+KL.menge[1]*s+KL.menge[2]*a:KL.menue.halle; laut=im&&L.wertung?kl(KL.laut[1]*s+KL.laut[2]*Math.max(0,a)+KL.laut[3]*Math.min(1,welle),0,1):0; if(L.spiel&&L.ft&&L.def) laut=Math.max(laut,.4); if(!L.wertung&&im) menge*=.75;
    const h=L.spiel&&!sim.over&&!sim.brk&&letzter()&&(!L.def||b.st==='shot'); // hinten wird es erst still, wenn der Ball in der Luft ist

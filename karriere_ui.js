@@ -178,7 +178,8 @@ function titel(){ const d=jetzt(), o={ort:'frei',zeit:K?R.atmo.zeit(K,d):R.atmo.
  if(!L){ if(K.phase==='szene'&&!K.nr&&!K.draft) return o; if(K.nba){ const t=T(N.NBA[K.nba.rang-1][2]); return {...o,ort:'halle',ich:t,halle:R.atmo.leer(t),geg:gegTrikot(T(N.NBA.find(q=>q[0]===K.nba.milo&&q[2]!==t.id)?.[2]||(t.id==='BOS'?'LAL':'BOS')),t)}; } const p=K.nr<R.SPIELE?R.plan(K).g:'dook'; return {...o,ort:'halle',halle:R.atmo.halle(K,{heim:1}),geg:N.COLLEGES[p],k:{A:{},B:p==='dook'?{0:N.RIVALE.look}:{}}}; }
  if(K.phase==='turnier'||K.phase==='ausbau') return o; const ich=T(L.team); if(K.sommer||K.kasse&&!L.los) return {...o,ich}; const da=L.po?L.po.ich&&!L.fertig:!L.fertig&&L.nr<L.plan.length, g=da?R.plan(K).g:L.milo.team;
  return {...o,ort:'halle',ich,halle:R.atmo.halle(K,{heim:1}),geg:gegTrikot(T(g),ich),k:da?R.nba.koepfe(K):{A:{},B:{0:N.RIVALE.look}},feier:!!(L.fertig&&L.po&&L.po.meister===L.team)}; }
-Object.assign(KARUI,{titel,ruf:()=>{ const L=K&&K.liga,m=L&&R.ruhm.mvpPlatz(K); return {id:K?K.id||K.spieler.name:'',star:!!L&&K.image>=65,mvp:!!m&&m<=3}; },stimmung:()=>R.trade.stimmung(K),/* Die Halle bleibt bis zum Spielbericht dieselbe, auch wenn der Spielplan schon weiter ist */
+Object.assign(KARUI,{titel,ruf:()=>{ const L=K&&K.liga,m=L&&R.ruhm.mvpPlatz(K); return {id:K?K.id||K.spieler.name:'',star:!!L&&K.image>=65,mvp:!!m&&m<=3}; },stimmung:()=>R.trade.stimmung(K),/* Beim ersten eigenen Angriff gegen den alten Verein sagt der frühere Mitspieler etwas, einmal je Spiel */
+ gruss(){ const S=K&&K.spiel,L=K&&K.liga; if(!S||!L||S.gruss||!R.we.gegner(K,R.plan(K).g)) return ''; S.gruss=1; return R.we.gruss(K); },/* Die Halle bleibt bis zum Spielbericht dieselbe, auch wenn der Spielplan schon weiter ist */
  halle:()=>{ if(!K) return null; if(K.phase==='spiel'||!hBild||hBild.K!==K) hBild={K,H:R.atmo.halle(K)}; return hBild.H; }, fern:()=>K&&K.spiel?R.atmo.fern(K):null, zeit:k=>R.atmo.zeit(k?K:null,jetzt())});
 window.KAR=KARUI; let hBild=null;
 
