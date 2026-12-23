@@ -1,7 +1,7 @@
 'use strict';
 /* Die NBA ohne Grafik: Liga, Spielplan, Tabelle, Energie, Verletzungen, Rolle, Vereinsziel, Playoffs, Chronik. Läuft auch in Node (dev/nba_test.js).
    Der Ablauf eines Spiels steht in karriere.js. Hier steht, was davor und danach passiert. L = K.liga ist die laufende Saison, K.chronik bleibt für immer.
-   Reihenfolge der Bildschirme (K.phase): vorsaison, nba (vor jedem Spiel), spiel, bericht, verletzt, pause, block (alle 5 Spiele), geld (Einkauf nach einem Block, geld.js), ziel (block.js), ereignis (ereignisse.js), geruecht und trade (trade.js), allstar, dreier, ehrung, po, serie, rueckblick, vitrine. Nach dem Karriereende: schluss, legende. weiter() entscheidet. Auszeichnungen, Alter und Karriereende: ruhm.js. */
+   Reihenfolge der Bildschirme (K.phase): vorsaison, nba (vor jedem Spiel), spiel, bericht, verletzt, pause, block (alle 5 Spiele), geld (Einkauf nach einem Block, geld.js), ziel (block.js), ereignis (ereignisse.js), geruecht und trade (trade.js), wort (handel.js), allstar, dreier, ehrung, po, serie, rueckblick, vitrine. Nach dem Karriereende: schluss, legende. weiter() entscheidet. Auszeichnungen, Alter und Karriereende: ruhm.js. */
 (function(G){
 const node=typeof module!=='undefined', X=node?require('./karriere.js'):G.KARRIERE, TEAMS=node?require('./gegner.js').TEAMS:G.TEAMS, N=node?require('./namen.js'):G.NAMEN, STORY=node?require('./story_nba.js'):G.STORYNBA;
 const clamp=(v,a,b)=>v<a?a:v>b?b:v, lerp=(a,b,t)=>a+(b-a)*t, rand=(a,b)=>a+Math.random()*(b-a), pick=a=>a[Math.floor(Math.random()*a.length)], zahl=n=>n.toFixed(1).replace('.',',');
@@ -140,7 +140,7 @@ function losGehts(K){ X.um.angebot(K,1); K.liga.los=1; K.liga.ang=K.liga.wirkt=n
 function sommer(K){ const a=K.liga, r={}, tr=X.trade.sommer(K), alt=X.ruhm.altern(K,a.alter+1); for(const i of IDS) r[i]=clamp(50+(a.r[i]-50)*.8+norm()*3.6,38,62);
  K.coach=Math.round(lerp(K.coach,50,.35)); K.team=Math.round(lerp(K.team,50,.35)); X.um.sommer(K); X.gd.sommer(K,r); K.sommer.alt=alt; if(tr&&!K.sommer.angebote){ K.sommer.tr=tr; K.sommer.verl=null; } else if(!tr&&a.tr&&a.tr.stand==='sommer'&&!K.sommer.angebote) K.sommer.ruhe=1; weiter(K); }
 /* Wenn der Vertrag geklärt ist: Rolle, geförderte Rookies, neue Saison */
-function neueSaison(K){ const a=K.liga,S=K.sommer,r=S.r,team=S.team||a.team,notiz=[],M=[]; X.gd.talente(K,r,team,notiz,M); { const t=X.platz.kindNba(K,a.alter+1,team,r); if(t){ notiz.push(t); M.push(['kind',t.replace(/\.$/,''),K.kind.team]); } } if(S.unterschrift) M.push(['vertrag',S.unterschrift,team]); let rolle=S.rolle; K.sommer=null; if(team!==a.team) K.ex={t:a.team,j:a.jahr+1,art:'vertrag',lieb:0,n:0};
+function neueSaison(K){ const a=K.liga,S=K.sommer,r=S.r,team=S.team||a.team,notiz=[],M=[]; X.gd.talente(K,r,team,notiz,M); { const t=X.platz.kindNba(K,a.alter+1,team,r); if(t){ notiz.push(t); M.push(['kind',t.replace(/\.$/,''),K.kind.team]); } } if(S.wirkt) notiz.push(S.wirkt); if(S.unterschrift) M.push(['vertrag',S.unterschrift,team]); let rolle=S.rolle; K.sommer=null; if(team!==a.team) K.ex={t:a.team,j:a.jahr+1,art:'vertrag',lieb:0,n:0};
  if(team===a.team){ K.liga={...a,r}; const c=rollencheck(K,1); if(!rolle||ORDNUNG.indexOf(c.nach)>ORDNUNG.indexOf(rolle)) rolle=c.nach; if(rolle!==a.rolle) notiz.push('Neue Rolle: '+rolle+'.'+(rolle===c.nach?' '+c.text:'')); } if(S.alt) notiz.unshift(S.alt+'.'); if(S.ruhe) notiz.unshift('Der Trade ist vom Tisch.'); if(a.verl) notiz.push('Du bist wieder fit.');
  saison(K,{jahr:a.jahr+1,alter:a.alter+1,tour:a.alter+1>=X.ruhm.RW.ende.max?1:0,team,neu:team!==a.team?1:0,rolle,r,notiz}); for(const [art,text,g] of M) moment(K,art,text,null,g); if(S.tr){ K.liga.tr=S.tr; weiter(K); } }
 
@@ -168,7 +168,7 @@ function start(K){ const L=K.liga,p=plan(K),bank=L.rolle==='Bank'&&X.er.lage(K)!
  X.er.anpfiff(K,S); if(!bank){ const z=S.zeiten[0]; S.zeiten=top?[z,13,25,38]:[z,14,26,37]; S.plan=EINSATZ[top?wenig?1:2:0]; S.n=S.plan[0]; } if(S.plan&&Math.random()<X.EIN.p){ const q=1+Math.floor(Math.random()*(S.zeiten.length-1)); S.einAb=q; S.zeiten.splice(q,0,q*12-.034); S.plan=[...S.plan.slice(0,q),1,...S.plan.slice(q)]; } X.er.vorlauf(K,S,()=>X.vor(K,S.zeiten[0])); K.er=null; S.karte={titel:S.zeiten[0]?'Du wirst eingewechselt':'Tip-Off',text:p.milo?'Dein Mann: '+N.RIVALE.name+'.':p.mi===0||stern(K).m?'Dein Mann: '+p.star.name+'.':'',spruch:p.top?X.um.auftrag(K,S,p):''}; }
 /* Der Star des Gegners in der eigenen Defense (spannung.js). Einen Flügelspieler deckt Lukas selbst, außer in den Alltagsspielen der ersten Saison */
 const stern=K=>{ const L=K.liga,p=plan(K),S=K.spiel; return {i:p.mi,f:S&&S.sf||0,m:!p.kalt&&p.mi===3&&(L.jahr>1||!!p.top||!!L.po)?1:0,kalt:p.kalt?1:0}; };
-const darfCrunch=K=>K.coach>=LW.crunchAb[K.liga.rolle];
+const darfCrunch=K=>K.coach>=LW.crunchAb[K.liga.rolle]||!!X.hd.hat(K,'wurf');
 
 /* ---------- Nach dem Abpfiff ---------- */
 function abpfiff(K,S,r){
@@ -233,6 +233,7 @@ function weiter(K){ const L=K.liga,v=L.verl,S=K.sommer; K.echo=null; if(K.ende) 
  if(!L.po&&L.nr===LW.block*2&&!L.as) X.ruhm.allstar(K);
  if(L.as&&L.as.neu&&L.as.platz&&L.as.platz<=X.ruhm.RW.allstar.knapp){ K.phase='allstar'; return; } if(L.drei&&!L.drei.weg){ K.phase='dreier'; return; }
  if(L.ehrNeu&&L.ehrNeu.length&&(X.bl.frei(K)||L.nr%LW.block===0)){ K.phase='ehrung'; X.bl.stoere(K); return; }
+ if(frei&&X.hd.schritt(K)){ X.bl.stoere(K); return; }
  if(X.trade.schritt(K)) return;
  if(L.nr>=LW.spiele){ poStart(K); return weiter(K); }
  if(v&&!v.hurt&&v.rest>0){ pausiere(K); return; }
@@ -267,7 +268,7 @@ function fertig(K){ const L=K.liga,P=L.po,C=chronik(K),st=L.st[L.team],z=zielSta
   milo:{team:L.milo.team,g:L.milo.g,pkt:L.milo.pkt,s:L.st[L.milo.team][0]},liga:{meister:P.meister,finale:P.finale,scorer:T.slice(0,5).map(q=>[q.name,q.team,Math.round(q.s*10)/10,q.ich?1:0]),beste:IDS.map(i=>[i,L.st[i][0]]).sort((a,b)=>b[1]-a[1]).slice(0,4)}};
  if(e.titel) Object.assign(e.po,{weg:poWeg(L),best:poBest(L)}); C.saisons.push(e); const warum=X.um.saisonende(K,e); X.ruhm.finale(K); e.ehren=L.ehren||{}; e.mvp=X.ruhm.mvpPlatz(K); e.bez={coach:K.coach,team:K.team,image:K.image,milo:K.milo}; e.spons=X.um.abrechnung(K); L.ende={coach:[c0,K.coach],ziel:z,warum}; K.szenen=STORY.szenen(K,'ende'); }
 /* Formate der Liga aus älteren Versionen hier nachziehen. Neue Felder immer mit Vorgabe, damit Stände aus 0.8 in 0.9 und 0.10 weiterlaufen. */
-function lade(K){ const alt=K.schub==null; K.gesehen=K.gesehen||{}; chronik(K); if(!K.liga.fokus) K.liga.fokus=K.training||'drei'; X.um.lade(K); X.gd.lade(K); X.platz.lade(K); schub(K); X.lg.lade(K); X.ruhm.lade(K); X.sh.lade(K); X.bl.lade(K); X.er.lade(K); { const L=K.liga; if(L.ziel&&!L.fertig&&!L.von&&!L.ziel.tv&&istMeister(K,L.team)) L.ziel=verteidigen(); const e=L.fertig&&L.po&&L.po.alt&&K.chronik.saisons.find(s=>s.j===L.jahr); if(e&&e.titel&&e.po&&!e.po.weg) Object.assign(e.po,{weg:poWeg(L),best:poBest(L)}); } if(alt&&K.liga.los&&K.liga.nr&&!K.liga.fertig&&!K.sommer) K.neustart=1; }
+function lade(K){ const alt=K.schub==null; K.gesehen=K.gesehen||{}; chronik(K); if(!K.liga.fokus) K.liga.fokus=K.training||'drei'; X.um.lade(K); X.gd.lade(K); X.hd.lade(K); X.platz.lade(K); schub(K); X.lg.lade(K); X.ruhm.lade(K); X.sh.lade(K); X.bl.lade(K); X.er.lade(K); { const L=K.liga; if(L.ziel&&!L.fertig&&!L.von&&!L.ziel.tv&&istMeister(K,L.team)) L.ziel=verteidigen(); const e=L.fertig&&L.po&&L.po.alt&&K.chronik.saisons.find(s=>s.j===L.jahr); if(e&&e.titel&&e.po&&!e.po.weg) Object.assign(e.po,{weg:poWeg(L),best:poBest(L)}); } if(alt&&K.liga.los&&K.liga.nr&&!K.liga.fertig&&!K.sommer) K.neustart=1; }
 
 /* Rückblick und Vitrine sind zwei Bildschirme, ehrung zeigt eine Auszeichnung nach der anderen */
 function rueck(K){ const L=K.liga,C=chronik(K),p=X.ruhm.vermaechtnis(K).punkte; L.rueck=1; L.vmPlus=C.vm==null&&L.jahr>1?0:p-(C.vm||0); C.vm=p; weiter(K); } // vmPlus: neue Vermächtnispunkte dieser Saison

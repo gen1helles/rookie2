@@ -17,7 +17,7 @@ const TW={
 
 /* ---------- Wer darf was ---------- */
 const treue=K=>{ let n=0; for(const e of [...K.chronik.saisons].reverse()){ if(e.team!==K.liga.team) break; n++; if(e.von) break; } return n; }; // volle Saisons am Stück beim jetzigen Verein
-const veto=K=>treue(K)>=TW.veto, offen=K=>{ const T=K.liga.tr; return !!T&&T.stand==='offen'; };
+const veto=K=>treue(K)>=TW.veto||!!X.hd.hat(K,'veto'), offen=K=>{ const T=K.liga.tr; return !!T&&T.stand==='offen'; };
 const schwer=L=>!!L.verl&&!L.verl.hurt&&L.verl.rest>0;
 /* Selbst fordern: vor der Saison oder bis zum Ende von Block 3, einmal je Saison. Wer gerade erst unterschrieben hat, muss warten, bis die Saison läuft. */
 function darf(K){ const L=K.liga,T=L.tr; return !K.ende&&!K.sommer&&!K.kasse&&L.jahr>=TW.ab&&!L.tour&&!L.po&&!L.fertig&&L.nr<TW.frist&&!K.spiel&&!schwer(L)&&(!T||T.art==='geruecht'&&T.stand==='offen')&&(L.los||K.vertrag.von<L.jahr); }
@@ -34,9 +34,9 @@ function urteil(K){ const L=K.liga,T=L.tr,z=ziel(K); T.neu=1; T.z=z; T.c=stand(K
 
 /* ---------- Selbst fordern ---------- */
 function chance(K,W){ const L=K.liga,Q=TW.forderung,f=L.los&&L.erw.n?A.leistung(L):(K.chronik.saisons[K.chronik.saisons.length-1]||{form:0}).form; const je=t=>{ const n=X.gd.rang(L.r,t); return (X.gd.rolleBei(K,L.r[t])==='Bank'?Q.bank:0)+(n<=6?Q.stark:n>=20?Q.schwach:0); };
- return clamp(Q.chance+f*Q.form+(L.tr&&L.tr.art==='geruecht'?Q.einig:0)+W.reduce((s,t)=>s+je(t),0)/(W.length||1),Q.min,Q.max); }
+ return clamp(Q.chance+f*Q.form+(L.tr&&L.tr.art==='geruecht'||K.vertrag.wort?Q.einig:0)+W.reduce((s,t)=>s+je(t),0)/(W.length||1),Q.min,Q.max); }
 function fordere(K,W){ const L=K.liga,Q=TW.forderung,T=L.tr; if(!darf(K)||W.length!==2||W[0]===W[1]||W.some(t=>!teams(K).includes(t))) return false;
- L.tr={...T,art:'forderung',stand:'offen',neu:0,w:W,chance:chance(K,W)}; K.coach=clamp(K.coach+Q.coach,0,100); K.image=clamp(K.image+Q.image,0,100); A.moment(K,'forderung','Trade gefordert'); if(!L.los) antwort(K); A.weiter(K); return true; }
+ L.tr={...T,art:'forderung',stand:'offen',neu:0,w:W,chance:chance(K,W)}; K.coach=clamp(K.coach+Q.coach,0,100); if(!K.vertrag.wort) K.image=clamp(K.image+Q.image,0,100); A.moment(K,'forderung','Trade gefordert'); if(!L.los) antwort(K); A.weiter(K); return true; }
 /* Die Antwort: Ein Wunschteam greift zu oder keins. Hatte der Verein dich ohnehin abgeben wollen, gilt danach wieder sein Plan. */
 function antwort(K){ const T=K.liga.tr; T.neu=1; if(Math.random()<T.chance){ T.stand='ja'; T.t=pick(T.w); } else if(T.t){ urteil(K); T.art='geruecht'; } else T.stand='nein'; }
 
@@ -48,7 +48,7 @@ function gelesen(K){ K.liga.tr.neu=0; A.weiter(K); }
 /* Bildschirm trade bestätigt: Trade ausführen, Veto einlegen oder einfach weiter */
 function fertig(K,nein){ const T=K.liga.tr; if(T.stand==='weg'&&nein){ if(!veto(K)) return; T.stand='veto'; A.moment(K,'veto','Veto eingelegt'); } else if(T.stand==='weg'||T.stand==='ja'){ tausche(K,T.t,T.art); return A.weiter(K); } gelesen(K); }
 function tausche(K,t,art){ const L=K.liga,alt=L.team,T=L.tr,jahre=treue(K),st=L.st[alt],rolle=X.gd.rolleBei(K,L.r[t]),V=K.vertrag;
- K.ex={t:alt,j:L.jahr,art,lieb:art!=='forderung'&&jahre>=TW.ex.lieb?1:0,n:0}; K.merk.trades=(K.merk.trades||0)+1; [K.coach,K.team]=TW.neu; V.huerde=0; if(V.folge) V.folge.rolle=rolle; T.stand='fertig'; T.neu=0; K.vers=null;
+ K.ex={t:alt,j:L.jahr,art,lieb:art!=='forderung'&&jahre>=TW.ex.lieb?1:0,n:0}; K.merk.trades=(K.merk.trades||0)+1; [K.coach,K.team]=TW.neu; V.huerde=0; if(V.folge) V.folge.rolle=rolle; T.stand='fertig'; T.neu=0; K.vers=null; X.hd.raeume(K); delete V.wort;
  if(L.los){ L.von=[...(L.von||[]),[alt,L.nr,st[0],st[1]]]; L.team=t; L.rolle=rolle; L.huerde=0; L.ex=alt; L.check=null; L.aufAlt=[]; L.vorher=null; A.planNeu(K); } else A.umzug(K,t,rolle);
  A.moment(K,'trade',(art==='forderung'?'Trade gefordert und bekommen: ':'Getauscht: ')+'von den '+A.team(alt).name+' zu den '+A.team(t).name,null,alt); K.szenen=[...K.szenen.filter(i=>!/^i_/.test(i)),...X.nba.szenen(K,'trade')]; }
 
