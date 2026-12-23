@@ -12,6 +12,7 @@ def open_page(p,w=390,h=800,dpr=1.5,sw='block',init=''):
     c=b.new_context(viewport={'width':w,'height':h},device_scale_factor=dpr,has_touch=True,service_workers=sw)
     pg=c.new_page(); errs=[]
     pg.on('pageerror',lambda e:errs.append(str(e)+' @ '+' < '.join(x.strip().split('/')[-1].rstrip(')') for x in (e.stack or '').split('\n')[1:5]))); pg.on('console',lambda m:errs.append(m.text) if m.type=='error' else None)
+    if os.environ.get('DATUM'): init="window.__datum='%s';"%os.environ['DATUM']+init # z. B. DATUM=2026-12-24T18:30 für Weihnachten
     pg.add_init_script('window.__test=true;'+init)
     pg.goto('http://127.0.0.1:%d/index.html'%srv.server_port); pg.wait_for_function('window.__G',timeout=60000)
     return b,pg,errs

@@ -1,6 +1,6 @@
 # Baut die Klangdateien in klang/. Aufruf: python3 dev/klaenge.py Quellen [Name ...]   (braucht numpy, scipy, ffmpeg)
 # Quellen (Ordner): applaus_gross.flac und applaus_klein.flac aus dem npm-Paket @fastmotion/sfx (sounds/celebration, CC0),
-#   481964.mp3 (Freesound, ahriik, CC0: ruhige Siedlung) für frei, 640635.mp3 (Freesound, soundofsong, CC0: ferner Verkehr bei Nacht) für nacht, 396309.mp3 (cribbler, CC0) für den Ball draußen, 505628.mp3 (Blankened, CC0) für den Ball in der Halle, 244348.mp3 (reedhos, CC0) für den Ring, 324247.mp3 (PerMagnusLindborg, CC0) für das Brett, jubel.wav aus dem Ubuntu-Paket tuxmath-data (cheer.wav, gemeinfrei; vorn trötet bis 1,4 s eine echte Fan-Tröte, nur über quellen() benutzen), dazu Stimmen aus pico2wave und flite:
+#   481964.mp3 (Freesound, ahriik, CC0: ruhige Siedlung) für frei, 640635.mp3 (Freesound, soundofsong, CC0: ferner Verkehr bei Nacht) für nacht, 396309.mp3 (cribbler, CC0) für den Ball draußen, 505628.mp3 (Blankened, CC0) für den Ball in der Halle, 244348.mp3 (reedhos, CC0) für den Ring, 324247.mp3 (PerMagnusLindborg, CC0) für das Brett, 381410.mp3 (fattirewhitey, CC0) für das Netz, 442575.mp3 (TimDun, CC0) für das Fangen, jubel.wav aus dem Ubuntu-Paket tuxmath-data (cheer.wav, gemeinfrei; vorn trötet bis 1,4 s eine echte Fan-Tröte, nur über quellen() benutzen), dazu Stimmen aus pico2wave und flite:
 #   b_*.wav = je 20 bis 30 s Geplauder je Sprecher, w1_ bis w10_*.wav = M, V, P, Dee, fence, Yeah, Woo, Let's go, Come on, Oh.
 # Alles andere ist gerechnet. Schleifen laufen nahtlos: vorn und hinten hängt je RAND Sekunden Überhang, kulisse.js spielt nur die Mitte.
 import sys,os,glob,subprocess,numpy as np
@@ -102,10 +102,6 @@ def _jubel(name,seed,rate,ton):
     B=raum(B,r,1.6,.34)[:,:int(5.2*SR)]; schreib(name,B*huell(B.shape[1],.05,1.3,1.15),-19,72)
 def jubel1(): _jubel('jubel1',3,1.0,(1,1.03,1,.93))
 def jubel2(): _jubel('jubel2',4,.93,(1.02,1.04,1,.92))
-def jubelk(): # die paar Leute am Freiplatz
-    r=np.random.default_rng(5); B=np.zeros((2,int(2.6*SR))); k=quellen()[2]; dazu(B,k,.12,.8,.2); W=wort(6)+wort(7)+wort(8); 
-    for i in range(7): dazu(B,np.tanh(1.6*tempo(W[r.integers(len(W))],r.uniform(.88,1.2))),abs(r.normal(.05,.22)),r.uniform(.35,.7),r.uniform(-.8,.8))
-    C=chor(.8,9,JE,(1,1.03,.93),(.3,1,.8,0),r,.12,.3,WEIT); C=C/rms(C)*.5; B[:,:C.shape[1]]+=C; B=raum(B,r,.35,.12); schreib('jubelk',B*huell(B.shape[1],.01,1.2,.5),-20,56)
 def ohh():
     r=np.random.default_rng(6); C=chor(1.5,64,OO,(1.06,1.08,1,.86),(.15,1,1,.6,0),r,.12); C/=rms(C); j=quellen()[0]; dazu(C,j[int(.05*SR):int(1.75*SR)]*np.hanning(int(1.7*SR)),.25,.35); B=raum(C,r,1.7,.4); schreib('ohh',B[:,:int(3.4*SR)]*huell(int(3.4*SR),.02,1.4,.6)[:B.shape[1]],-20,64)
 def raunen():
@@ -151,7 +147,7 @@ def regen():
     for i in range(1100): m=np.arange(int(.03*SR))/SR; f=r.uniform(700,3200); dazu(B,np.sin(2*np.pi*f*(1+m*4)*m)*np.exp(-m/r.uniform(.002,.007)),r.uniform(0,s),r.uniform(.2,1.6),r.uniform(-1,1),True)
     schreib('regen',B,-24,56,True)
 # ---------- Spielgeräusche: alle in einer Datei, je RASTER Sekunden ein Klang (Reihenfolge = FX in ton.js) ----------
-RASTER=1.2; FX=['ball1','ball2','ball3','ball4','ball5','ballh','netz1','netz2','netz3','ring1','ring2','ring3','ring4','ring5','brett','dunk','schuh1','schuh2','schuh3','schuh4','schuh5','kies1','kies2','schritt1','schritt2','fang1','fang2','pfiff','hupe','block','klatsch']
+RASTER=1.2; FX=['ball1','ball2','ball3','ball4','ball5','ballh','netz','ring1','ring2','ring3','ring4','ring5','brett','dunk','schuh1','schuh2','schuh3','schuh4','schuh5','kies1','kies2','schritt1','schritt2','fang','pfiff','hupe','block','klatsch']
 def ton(f,d,n,f2=None,p=0): t=np.arange(n)/SR; w=np.linspace(f,f2,n) if f2 else f; return np.sin(2*np.pi*np.cumsum(np.full(n,w) if np.isscalar(w) else w)/SR+p)*np.exp(-t/d)
 def ohr(y): z=band(y,250); return np.sqrt(uniform_filter1d(z**2,int(.06*SR)).max())+1e-9 # Lautheit auf einem Handylautsprecher: ab 250 Hz, lauteste 60 ms
 def schlaege(quelle,zeiten,lang,aus,tief,laut): # Einzelne Treffer aus einer echten Aufnahme: genau am Anschlag geschnitten, alle gleich laut (Lukas hat sie auf einer Hörseite gewählt, 1.0.6.3)
@@ -160,18 +156,20 @@ def schlaege(quelle,zeiten,lang,aus,tief,laut): # Einzelne Treffer aus einer ech
         a=int((z-.03)*SR); s=np.abs(x[max(0,a):a+int(.12*SR)]); a=max(0,max(0,a)+int(np.argmax(s>.15*s.max()))-int(.004*SR)); y=x[a:a+int(lang*SR)].copy(); m=int(aus*SR); y[-m:]*=np.cos(np.linspace(0,np.pi/2,m))**2; m=int(.003*SR); y[:m]*=np.linspace(0,1,m)
         y*=laut/ohr(y); L.append(np.pad(np.tanh(y/.95)*.95 if np.max(np.abs(y))>.95 else y,(0,int(.9*SR)-len(y))))
     return L
+def weich(quelle,ab,bis,tief,laut): # Ein Zischen ohne harten Anschlag: weich ein- und ausgeblendet
+    y=band(lies(Q+'/'+quelle+'.mp3'),tief)[int(ab*SR):int(bis*SR)].copy(); m=int(.008*SR); y[:m]*=np.linspace(0,1,m); m=int(.35*len(y)); y[-m:]*=np.cos(np.linspace(0,np.pi/2,m))**2; y*=laut/ohr(y); return np.pad(np.tanh(y/.95)*.95 if np.max(np.abs(y))>.95 else y,(0,int(.9*SR)-len(y)))
 def fx():
     r=np.random.default_rng(16); n=int(.9*SR); t=np.arange(n)/SR; Z=np.zeros(int(.1*SR)); R={}
     rau=lambda lo,hi,d,a=.0008: band(r.standard_normal(n),lo,hi)*np.exp(-t/d)*np.clip(t/a,0,1); mit=lambda x,rt,g: x+g*falte(x,hall(r,rt,5000,.018))[:n]/1.0
     nor=lambda x,s: x*s/np.max(np.abs(x))
-    for name,L in (('ball',schlaege('396309',(2.118,2.75,3.635,4.407,5.144),.32,.2,45,.08)),('ballh',schlaege('505628',(.041,),.24,.12,45,.08)),('ring',schlaege('244348',(.167,1.719,3.205,4.557,5.928),.7,.35,90,.14)),('brett',schlaege('324247',(.027,),.55,.3,70,.14))):
+    for name,L in (('netz',[weich('381410',5.40,5.78,300,.13)]),('fang',schlaege('442575',(.05,),.22,.14,90,.065)),('ball',schlaege('396309',(2.118,2.75,3.635,4.407,5.144),.32,.2,45,.08)),('ballh',schlaege('505628',(.041,),.24,.12,45,.08)),('ring',schlaege('244348',(.167,1.719,3.205,4.557,5.928),.7,.35,90,.14)),('brett',schlaege('324247',(.027,),.55,.3,70,.14))):
         for i,y in enumerate(L): R[name+(str(i+1) if len(L)>1 else '')]=y
     for i in range(3):
         q=1+.05*(i-1); an=np.clip(t/.0012,0,1)
-        # Netz: Schnüre reiben kurz nacheinander am Ball, dann schlägt das Netz nach
+        # Netz und Fangen, gerechnet: nicht mehr zu hören (Lukas wählte Aufnahmen, 1.0.6.5), halten nur die Zufallsfolge der übrigen Klänge gleich. Schnüre reiben kurz nacheinander am Ball, dann schlägt das Netz nach
         z=np.zeros(n); 
         for k in range(60): a=int(SR*(.012+.2*r.beta(1.6,2.6))); m=int(.02*SR); z[a:a+m]+=band(r.standard_normal(m),2200,8500)*np.exp(-np.arange(m)/SR/.0035)*r.uniform(.3,1)
-        w=band(r.standard_normal(n),1500,6500)*np.exp(-((t-.07)/.05)**2)*1.1+band(r.standard_normal(n),900,3200)*np.exp(-((t-.21)/.035)**2)*.45; R['netz%d'%(i+1)]=nor(mit(z+w,.8,.2),.62)
+        w=band(r.standard_normal(n),1500,6500)*np.exp(-((t-.07)/.05)**2)*1.1+band(r.standard_normal(n),900,3200)*np.exp(-((t-.21)/.035)**2)*.45; R['_netz%d'%(i+1)]=nor(mit(z+w,.8,.2),.62)
         # Ring und Brett, gerechnet: stecken seit 1.0.6.2 nur noch im Dunk. Stahl mit leicht verstimmten Paaren (schwebt), dazu das Klappern der Halterung
         x=sum(g*(ton(f*q*(1+.03*(i-1)),d,n)+.7*ton(f*q*1.007*(1+.03*(i-1)),d*.9,n,p=1)) for f,g,d in ((318,.7,.16),(508,1,.2),(837,.75,.17),(1262,.5,.12),(1935,.34,.08),(2870,.2,.05),(4100,.1,.03))); x=x*an+.9*ton(142,.04,n)+.8*rau(700,3800,.008)
         for k in range(3): a=int(SR*(.05+.045*k+r.uniform(0,.02))); x[a:]+=.35/(k+1)*(rau(1200,5000,.006)+.4*ton(1262*q,.03,n))[:n-a]
@@ -179,7 +177,7 @@ def fx():
     for i in range(2):
         q=1+.06*i; x=np.clip(t/.001,0,1)*(1.0*ton(124*q,.05,n)+.7*ton(214*q,.045,n)+.45*ton(377*q,.03,n)+.25*ton(980*q,.02,n))+.6*rau(400,2400,.009)
         for k in range(5): a=int(SR*(.03+.03*k)); x[a:]+=.18/(k+1)*rau(1500,4500,.005)[:n-a]
-        R['_brett%d'%(i+1)]=nor(mit(x,.9,.3),.72); R['schritt%d'%(i+1)]=nor(mit(.9*ton(88*q,.02,n)+.35*rau(300,1500,.008,.002),.7,.25),.4); R['fang%d'%(i+1)]=nor(mit(.6*ton(210*q,.018,n)+.3*ton(760*q,.02,n)+rau(600,3200,.009),.7,.16),.5)
+        R['_brett%d'%(i+1)]=nor(mit(x,.9,.3),.72); R['schritt%d'%(i+1)]=nor(mit(.9*ton(88*q,.02,n)+.35*rau(300,1500,.008,.002),.7,.25),.4); R['_fang%d'%(i+1)]=nor(mit(.6*ton(210*q,.018,n)+.3*ton(760*q,.02,n)+rau(600,3200,.009),.7,.16),.5)
         x=np.zeros(n)
         for k in range(26): a=int(SR*(.004+.11*r.beta(1.3,1.8))); m=int(.012*SR); x[a:a+m]+=band(r.standard_normal(m),900,5200)*np.exp(-np.arange(m)/SR/.003)*r.uniform(.2,1)
         R['kies%d'%(i+1)]=nor(x+.5*rau(500,2500,.035,.01),.34)
@@ -215,7 +213,7 @@ def musik():
         if k in (4,6,9,11,12,14,15): # kleine Melodie, nicht in jedem Takt
             for o,j in zip(((.5,1,2.6),(1.6,2,3))[k%2],r.permutation(4)[:3]): dazu(B,taste(C[j]+12,.7*b,.1),t+o*b,1,.4,True)
     B=raum(B,r,1.1,.16,True,5000); schreib('musik',B,-20,64,True)
-ALLE=[menge,laut,jubel1,jubel2,jubelk,ohh,raunen,buh,rhythmus,defense,mvp,applaus,frei,nacht,regen,fx,musik]
+ALLE=[menge,laut,jubel1,jubel2,ohh,raunen,buh,rhythmus,defense,mvp,applaus,frei,nacht,regen,fx,musik]
 if __name__=='__main__':
     os.makedirs(ZIEL,exist_ok=True); W=[f for f in ALLE if f.__name__ in sys.argv[2:]] or ALLE
     with ProcessPoolExecutor(4) as ex: [q.result() for q in [ex.submit(f) for f in W]]
