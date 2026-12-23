@@ -57,7 +57,7 @@ function teil(d){ const f=d.def||[0,0,0],alt=f.length<4,sp=d.sp||[],n=spiele(d),
  H.push('Gegen Variante: '+L(d.va,(k,v)=>`${k} ${v[0]}×, ${k1(v[1]/v[0])} P (${weg(v)})`), 'Fastbreak: '+L(d.fb,(k,v)=>`${k} ${v[0]}×, ${k1(v[1]/v[0])} P (${weg(v)})`), 'Aktionen: '+L(d.mv,(k,v)=>k+' '+v[0]), 'Fehler: '+((d.F||[]).map(f=>f[1]+'× '+f[0]).join(' | ')||'keine'));
  return H.join('\n'); }
 /* Frühere Saisons stehen im Spielstand, auch aus Versionen, deren Zählung noch gelöscht wurde (bis 1.0.2) */
-function karriere(){ const K=window.KAR&&KAR.K,C=K&&K.chronik; if(!C||!C.saisons||!C.saisons.length) return ''; return 'Karriere laut Spielstand: '+C.saisons.slice(-10).map(s=>{ const q=s.sum,n=q&&q.sp; return n?`Jahr ${s.jahr} ${s.rolle} ${s.s}–${s.n}, ${k1(q.box.pkt/n)} P, ${pz(q.box.t,q.box.w)}, Bewertung ${k1(q.note/n)}`:''; }).filter(Boolean).join(' | '); }
+function karriere(){ const K=window.KAR&&KAR.K,C=K&&K.chronik; if(!C||!C.saisons||!C.saisons.length) return ''; return 'Karriere laut Spielstand: '+C.saisons.map((s,i)=>({...s,jahr:i+1})).slice(-10).map(s=>{ const q=s.sum,n=q&&q.sp; return n?`Jahr ${s.jahr} ${s.rolle} ${s.s}–${s.n}, ${k1(q.box.pkt/n)} P, ${pz(q.box.t,q.box.w)}, Bewertung ${k1(q.note/n)}`:''; }).filter(Boolean).join(' | '); }
 /* Neueste Version zuerst, ausführlich höchstens MAX, dahinter die älteren. Passt eine nicht mehr ganz hinein, bleibt ihre Bilanz */
 function text(){ const B=D.bild, kurz=(t,m)=>t.length>m?t.slice(0,m-1)+'…':t, ende='\nMein Eindruck: ';
  let t=kurz([`Rookie Testdaten | ${spiele(D)+D.alt.reduce((s,d)=>s+spiele(d),0)} Spiele in ${1+D.alt.length} ${D.alt.length?'Versionen':'Version'} | ${innerWidth}×${innerHeight}`,karriere(),teil(D),
