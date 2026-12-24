@@ -21,7 +21,7 @@ with sync_playwright() as p:
         pg.evaluate("()=>{ const G=GNUI.G; G.m=9; G.g=15; G.erg.push([G.wer.id,9,15,2,0]); G.st='aus'; "+lade+" }"); bild('7_verloren'); tipp('#kN'); bild('8_ende')
         pg.evaluate("()=>{ const G=GNUI.G; G.gebucht=0; G.nr=7; G.wer={id:'alte'}; "+lade+" }"); bild('9_alles'); tipp('#kW'); bild('1_typ_danach'); tipp('[data-t=shooter]')
         pg.evaluate("()=>{ const G=GNUI.G; G.nr=6; GOTNEXT.dran(G,{}); "+lade+" }"); bild('2_wahl7'); tipp('#kW'); lauf(200); bild('3_spiel7')
-    if T=='halt': # S6: App beenden zu zufälligen Zeitpunkten. Szene, Spielstand, Auswahl und Karten müssen danach gleich sein, die Zeit läuft nie zurück
+    if T=='halt': # S6: App beenden zu zufälligen Zeitpunkten. Vor dem ersten Schritt (ready) beginnt der Angriff neu, da ist noch nichts passiert. Szene, Spielstand, Auswahl und Karten müssen danach gleich sein, die Zeit läuft nie zurück
         import random; random.seed(NR+1); ev=pg.evaluate; still="()=>{ __G.B.r.render=()=>{}; __G.SV.tipps=__G.SV.tippsD=9; }"
         def neu(): pg.goto(pg.url); pg.wait_for_function('window.__G',timeout=60000); ev(still); tipp('#zuHirsch')
         ev(still); tipp('#zuHirsch'); tipp('[data-t=slasher]'); stand="()=>{ const {gez,...g}=GNUI.G; return JSON.stringify(g); }"; szene="()=>JSON.stringify(SCHNAPP.packe(__G.sim))"; ende="v=>{ Object.defineProperty(document,'hidden',{configurable:true,get:()=>v}); document.dispatchEvent(new Event('visibilitychange')); }"; zahl={}
@@ -32,8 +32,9 @@ with sync_playwright() as p:
                 for _ in range(random.randrange(20,900)):
                     if ev("()=>{ const s=__G.sim; if(__G.state!=='play') return 1; if(!s.hero.shot&&Math.random()<.05) s.press(); else if(s.hero.shot&&s.hero.shot.mp>.75) s.release(); __G.schritt(1/60); return 0; }"): break
             if i%9==8: ev("()=>{ const G=GNUI.G; G.erg.push([(G.wer||G.ang[0]).id,15,9,1,0]); G.nr=Math.min(5,G.nr+1); G.st='sieg'; G.nimm=1; G.zug=1; G.karten=[{art:'mit'},{art:'auf',id:'attack'},{art:'vor',id:'heat'}].slice(G.wer?0:1); KARH.heim(); localStorage.setItem('rookie2_gotnext',JSON.stringify(G)); GNUI.auf(); }")
-            st=ev('GNUI.G.st'); lebt=st=='spiel' and ev("__G.state==='play'"); ev(ende,True); a=(ev(stand),ev(szene) if lebt else ''); neu(); b2=(ev(stand),ev(szene) if lebt else ''); zahl[st]=zahl.get(st,0)+1
-            if a!=b2: print('ANDERS',i,st,[k for k in json.loads(a[0]) if json.loads(a[0])[k]!=json.loads(b2[0]).get(k)],'Szene',a[1]==b2[1]); break
+            ev(ende,True); st=ev('GNUI.G.st'); lebt=st=='spiel' and ev("['play','pause'].includes(__G.state)&&__G.sim.phase!=='ready'"); a=(ev(stand),ev(szene) if lebt else ''); neu(); b2=(ev(stand),ev(szene) if lebt else ''); zahl[st]=zahl.get(st,0)+1
+            if '"phase":"ready"' in a[1]: a=(a[0],''); b2=(b2[0],'') # genau zwischen zwei Angriffen: der neue beginnt noch einmal
+            if a!=b2: print('ANDERS',i,st,[k for k in json.loads(a[0]) if json.loads(a[0])[k]!=json.loads(b2[0]).get(k)],'Szene',a[1]==b2[1]); j=next((j for j,(x,y) in enumerate(zip(a[1],b2[1])) if x!=y),0); print(a[1][max(0,j-160):j+60],'\n=>',b2[1][max(0,j-160):j+60]); break
             if lebt: ev("()=>{ const z=document.getElementById('einZu'); if(document.getElementById('ein').offsetParent) z.click(); }"); lauf(200)
             if st=='aus': tipp('#kN'); tipp('#kW'); tipp('[data-t=shooter]')
             if st=='sieg' and i%9!=8: tipp('[data-i="1"]'); tipp('#kW')
