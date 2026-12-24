@@ -89,7 +89,11 @@ with sync_playwright() as p:
             r=pg.evaluate('''takt=>{ for(let k=0;k<takt*60;k++){ if(__G.state!=='play') return {ende:1}; const s=__G.sim; let z=null; const st=s.emit; __G.schritt(1/60); const m=s.gn&&s.gn.mem.b; if(m&&m.ruf!==window.__ruf&&m.ruf>=0&&!s.def){ window.__ruf=m.ruf; for(let j=0;j<16;j++) __G.schritt(1/60); __male(); return {ruf:1,n:window.__n,p:__G.pts+':'+__G.geg}; } window.__ruf=m?m.ruf:null; } __male(); return {n:window.__n,p:__G.pts+':'+__G.geg}; }''',takt)
             if r.get('ende'): break
             pg.wait_for_timeout(30); pg.screenshot(path=f'{O}/s{i:03}{"_ruf" if r.get("ruf") else ""}.png'); i+=1
-        lauf(200); pg.evaluate('__echt()'); pg.wait_for_timeout(600); pg.screenshot(path=f'{O}/zende.png'); print('Ende',pg.evaluate("()=>[GNUI.G.st,GNUI.G.m,GNUI.G.g,document.getElementById('kar').innerText.slice(0,40),JSON.stringify(GNUI.G.mem&&GNUI.G.mem.b.r)]"),i,'Bilder')
+        lauf(200); pg.evaluate('()=>{ __echt(); __G.schritt(1/60); }'); pg.wait_for_timeout(100); pg.screenshot(path=f'{O}/zende.png')
+        if T=='spiel': # danach das Ende der Serie mit der besten Szene
+            print('Beste Szene',pg.evaluate("()=>{ const G=GNUI.G; G.st='ende'; localStorage.setItem('rookie2_gotnext',JSON.stringify(G)); KARH.heim(); GNUI.auf(); return !!GNUI.film; }"))
+            for k in range(10): pg.evaluate('()=>{ __male(); for(let i=0;i<30;i++) __G.schritt(1/60); __male(); }'); pg.screenshot(path=f'{O}/zfilm{k}.png')
+        print('Ende',pg.evaluate("()=>[GNUI.G.st,GNUI.G.m,GNUI.G.g,document.getElementById('kar').innerText.slice(0,40),JSON.stringify(GNUI.G.mem&&GNUI.G.mem.b.r)]"),i,'Bilder')
     pg.wait_for_timeout(1700); print(pg.evaluate("()=>DATEN.text().split('\\n').filter(z=>/^Platzhirsch|^Fehler/.test(z)).join('\\n')"))
     if errs: print('FEHLER',errs[:5])
     b.close()
