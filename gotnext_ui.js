@@ -1,57 +1,81 @@
 'use strict';
-/* Bildschirme von Platzhirsch (Vorschau, geöffnet über die Einstellungen im Hauptmenü). Regeln in gotnext.js. Eigener Speicherplatz, die Karriere bleibt unberührt.
-   GNUI: auf() öffnet, an() ist die Testansicht (fünfmal auf „Einstellungen“ tippen): zeigt über jedem Gegner, was er vorhat, und was seine Mannschaft sich gemerkt hat. */
+/* Bildschirme von Platzhirsch. Regeln in gotnext.js, Crews in crews.js, Symbole in zeichen.js. Eigener Speicherplatz je Spielstand, Rekorde gelten für alle (rookie2_gn_rekord), die Karriere bleibt unberührt.
+   GNUI: auf() öffnet, test() ist die Testansicht (fünfmal auf „Einstellungen“ tippen): zeigt über jedem Gegner, was er vorhat, und was seine Mannschaft sich gemerkt hat. */
 {
-const $=i=>document.getElementById(i), N=GOTNEXT, {G:knopf,klick,esc,hex}=KARH, KEY='rookie2_gotnext', SZ='rookie2_szene_gn', TEST='rookie2_gn_test';
+const $=i=>document.getElementById(i), N=GOTNEXT, {G:knopf,klick,esc,hex}=KARH, TEST='rookie2_gn_test', REK='rookie2_gn_rekord', ENDG=['','_2','_3'];
 const lies=k=>{ try{ return localStorage.getItem(k); }catch(e){ return null; } }, setze=(k,t)=>{ try{ localStorage.setItem(k,t); }catch(e){} };
-let G=null, zeig=lies(TEST)==='1';
-const sichern=()=>setze(KEY,JSON.stringify(G)), kenn=()=>SCHNAPP.kenn(lies(KEY)||'');
-const ZEIT=['tag','abend','nacht'], zeit=()=>({jahr:'sommer',tag:ZEIT[G.nr]});
-const farben=()=>{ const c=N.crew(G.nr); return {...c.farbe,name:c.name,kurz:c.kurz}; }, koepfe=()=>({A:{1:G.team[0].look,2:G.team[1].look},B:Object.fromEntries(N.crew(G.nr).leute.map((p,i)=>[i,p.look]))});
-const zeige=html=>{ KARH.zeige(html,1); $('ecke').hidden=false; $('eEin').hidden=true; };
-const hinten=()=>SPIEL.platz({ort:'frei',k:koepfe(),geg:farben(),zeit:zeit()});
-const BAR=[['wurf','Wurf'],['angriff','Angriff'],['abwehr','Abwehr']];
+let G=null, R=N.ladeR(lies(REK)), platz=0, zeig=lies(TEST)==='1', wahl=0, offen=-1;
+const KEY=()=>'rookie2_gotnext'+ENDG[platz], SZ=()=>'rookie2_szene_gn'+ENDG[platz], sichern=()=>setze(KEY(),JSON.stringify(G)), kenn=()=>SCHNAPP.kenn(lies(KEY())||''), rekord=()=>setze(REK,JSON.stringify(R));
+const ZEIT=['tag','tag','tag','abend','abend','abend','flut'], zeit=()=>({jahr:'sommer',tag:ZEIT[Math.min(6,G.nr-(G.st==='sieg'||G.st==='tausch'||G.st==='ende'&&G.nr>6?1:0))]});
+/* Wer gerade gegenübersteht: beim Wählen die angetippte Crew, sonst der letzte Gegner */
+const gegner=()=>{ const a=G.st==='wahl'?G.ang[wahl]||G.ang[0]:G.wer,nr=G.st==='sieg'||G.st==='tausch'||G.st==='ende'&&G.nr>6?G.nr-1:G.nr; return a?N.crew(G,a,Math.min(nr,N.GW.spiele-1)):null; };
+const farben=()=>{ const c=gegner(); return c?{...c.farbe,name:c.name,kurz:c.kurz}:TEAMS[0]; }, koepfe=()=>{ const c=gegner(); return {A:{1:G.team[0].look,2:G.team[1].look},B:c?Object.fromEntries(c.leute.map((p,i)=>[i,p.look])):{}}; };
+const zeige=(html,voll)=>{ KARH.zeige(html,!voll); $('ecke').hidden=false; $('eEin').hidden=true; };
+const rand=()=>({da:!(G.wer&&G.wer.id==='alte'&&G.st!=='wahl'||G.st==='wahl'&&G.ang[0].id==='alte'),stuhl:!!R.stuhl,licht:zeit().tag==='flut'});
+const hinten=()=>SPIEL.platz({ort:'frei',k:koepfe(),geg:farben(),zeit:zeit(),rand:rand()});
+const BAR=[['wurf','Wurf'],['angriff','Angriff'],['abwehr','Abwehr']], WERTE=[['lay','Korbleger &amp; Dunk'],['mid','Midrange'],['drei','Dreier'],['drib','Ballhandling'],['pas','Passing'],['def','Defense'],['reb','Rebound'],['ath','Athletik']];
 const balken=w=>{ const b=N.bar(w); return '<span class="gnb">'+BAR.map(([k,t])=>`<span>${t}</span><i><u style="width:${b[k]}%"></u></i><b>${b[k]}</b>`).join('')+'</span>'; };
 /* Kopfbild eines Spielers im Trikot seiner Mannschaft */
-const BILD={}, WIR={jersey:0xffd23f,shorts:0xfff4dc,num:'#1f1c4d'}, bild=(p,t)=>{ const k=p.name+t.jersey; if(!(k in BILD)){ BILD[k]=''; try{ BILD[k]=SPIEL.portraet({...p.look,jersey:t.jersey,shorts:t.shorts,numCol:t.num,band:t.shorts,sleeve:p.look.sleeve??p.look.skin},{w:220,h:275}).toDataURL(); }catch(e){} } return BILD[k]?`<img src="${BILD[k]}" alt="">`:''; };
+const BILD={}, WIR={jersey:0xffd23f,shorts:0xfff4dc,num:'#1f1c4d'}, bild=(p,t,q)=>{ const k=p.name+t.jersey+(p.look.skin||'')+(q?q.pose:''); if(!(k in BILD)){ BILD[k]=''; try{ BILD[k]=SPIEL.portraet({...p.look,jersey:t.jersey,shorts:t.shorts,numCol:t.num,band:t.shorts,sleeve:p.look.sleeve??p.look.skin},{w:220,h:275,...q}).toDataURL(); }catch(e){} } return BILD[k]?`<img src="${BILD[k]}" alt="">`:''; };
+const HELD={name:'Du',look:{skin:0xc98658,hair:'band',hairCol:0x241a1a,shoe:0xffffff,num:'7'}}, held=()=>{ let h=null; try{ h=KAR.held(); }catch(e){} return {name:h&&h.name||HELD.name,look:h?{skin:h.skin,hair:h.hair,hairCol:h.hairCol,shoe:h.shoe,num:h.num,...(h.sleeve!=null?{sleeve:h.sleeve}:{})}:HELD.look}; };
 const plus=d=>d>0?`<em class="plus">▲ +${d}</em>`:d<0?`<em class="minus">▼ −${-d}</em>`:'<em>=</em>';
 /* Tausch: neuer und alter Balken übereinander, dahinter der Unterschied */
 const vergleich=(alt,neu)=>{ const a=N.bar(alt),n=N.bar(neu); return '<div class="gnv">'+BAR.map(([k,t])=>`<span>${t}</span><i><u style="width:${n[k]}%"></u><u class="alt" style="width:${a[k]}%"></u></i>${plus(n[k]-a[k])}`).join('')+'</div>'; };
-const punkte=n=>`<div class="pkte">${N.GW.spiele.map((_,i)=>`<i class="${i<n?'s':''}"></i>`).join('')}</div>`;
+const punkte=()=>`<div class="pkte" role="img" aria-label="${G.nr} von ${N.GW.spiele} Siegen">${Array.from({length:N.GW.spiele},(_,i)=>`<i class="${i<G.nr?'s':''}"></i>`).join('')}</div>`;
+const tippe=(s,f)=>{ for(const b of document.querySelectorAll('#kar '+s)) b.onclick=()=>{ Ton.init(); Ton.klick(); f(b); }; };
 
-function typ(){ zeige('<h2>'+N.NAME+'</h2><div class="gnt">'+Object.entries(N.TYP).map(([k,t])=>`<button data-t="${k}"><b>${t.name}</b>${balken(Object.fromEntries(N.KEYS.map((q,i)=>[q,t.w[i]])))}</button>`).join('')+'</div>');
- for(const b of document.querySelectorAll('#kar [data-t]')) b.onclick=()=>{ Ton.init(); Ton.klick(); N.waehle(G,b.dataset.t); sichern(); weiter(); }; }
-function crew(){ hinten(); const c=N.crew(G.nr),w=Object.fromEntries(N.KEYS.map(k=>[k,c.leute.reduce((a,p)=>a+p.w[k],0)/3]));
- zeige(punkte(G.nr)+`<div class="karte" style="border-color:${hex(c.farbe.rand||c.farbe.jersey)}"><b>${esc(c.name)}<i>${c.wort}</i></b>${balken(w)}</div>`+knopf('Check Ball','kW')); klick('kW',()=>{ N.los(G); sichern(); weiter(); }); }
-const stand=()=>`<p class="gns">${G.m}<span>:</span>${G.g}</p>`;
-/* Nach dem Sieg: oben der Neue, darunter meine zwei. Wer angetippt ist, wird verglichen. Der größte Gewinn ist vorgewählt */
-let geht=-1; function sieg(){ hinten(); const n=N.neuer(G),t=farben(),D=G.team.map(p=>N.gesamt(n.w)-N.gesamt(p.w)),moegl=[0,1].filter(i=>N.tauschbar(G,i)); if(!moegl.includes(geht)) geht=moegl.sort((a,b)=>D[b]-D[a])[0]; const p=G.team[geht],d=D[geht];
- const kopf=(p,t)=>`${bild(p,t)}<span><b>${esc(p.name)}${p.star?' ★':''}</b><small>${N.EIG[p.eig]}</small></span><strong>${N.gesamt(p.w)}</strong>`;
- zeige(`<h2>Sieg ${G.m}:${G.g}</h2><div class="gnk neu">${kopf(n,t)}</div><p class="gnf">Wer geht?</p><div class="gnw">`+G.team.map((p,i)=>`<button class="gnk" data-i="${i}" aria-pressed="${i===geht}" ${N.tauschbar(G,i)?'':'disabled'}>${kopf(p,WIR)}</button>`).join('')+`</div><div class="gnu ${d>0?'plus':d<0?'minus':''}">${d>0?'▲ Upgrade +'+d:d<0?'▼ Schwächer −'+-d:'Gleich stark'}</div>`+vergleich(p.w,n.w)+(d>0?knopf(esc(p.name)+' tauschen','kT')+knopf('Team behalten','kN','leise'):knopf('Team behalten','kN')+knopf(esc(p.name)+' tauschen','kT','leise')));
- const nimm=i=>{ const alt=i<0?null:G.team[i]; N.tausche(G,i); if(window.DATEN&&DATEN.hirsch) DATEN.hirsch('tausch',alt?d:null); geht=-1; sichern(); weiter(); }; for(const b of document.querySelectorAll('#kar [data-i]')) b.onclick=()=>{ Ton.init(); Ton.klick(); geht=+b.dataset.i; sieg(); }; klick('kT',()=>nimm(geht)); klick('kN',()=>nimm(-1)); }
-function aus(){ hinten(); zeige('<h2>Verloren</h2>'+stand()+punkte(G.nr)+knopf('Noch mal','kW')+knopf('Neue Serie','kN','leise')); klick('kW',()=>{ N.nochmal(G); N.los(G); sichern(); weiter(); }); klick('kN',frisch); }
-function ende(){ hinten(); zeige('<h2>Alle geschlagen!</h2>'+stand()+punkte(3)+knopf('Noch mal','kW')); klick('kW',frisch); }
-function frisch(){ G=N.neu(); sichern(); weiter(); }
+/* 1. Start: drei Spielertypen */
+const POSE={shooter:'wurf',slasher:'dunk',playmaker:'drib'};
+function typ(){ const h=held(); SPIEL.platz({ort:'frei',k:{A:koepfe().A,B:{}},geg:TEAMS[0],zeit:zeit(),rand:rand()}); zeige('<h2>'+N.NAME+'</h2>'+(R.n?(R.best?`<p class="gnf">Beste Serie: <b>${R.best}</b></p>`:''):'<p class="gnf">Wer gewinnt, bleibt. Nach jedem Sieg wählst du eine Belohnung.</p>')+'<div class="gnd typen">'+Object.entries(N.TYP).map(([k,t])=>`<button data-t="${k}">${bild({name:'typ'+h.name,look:h.look},WIR,{pose:POSE[k],w:240,h:360})}<b>${t.name}</b>${R.typ[k]?`<small>${ZEICHEN('oneman')} ${R.typ[k]}</small>`:''}</button>`).join('')+'</div>');
+ tippe('[data-t]',b=>{ N.waehle(G,b.dataset.t,R); wahl=0; sichern(); weiter(); }); }
+/* 2. Who's got next? */
+const wort=c=>{ const s=SPIELWEISE[c.wort||c.stil]; return `<small>${ZEICHEN(c.wort||c.stil)} ${s[0]}</small>`; };
+function next(){ if(wahl>=G.ang.length) wahl=0; hinten(); const scout=G.vor.includes('scout'),letzte=G.nr>=N.GW.spiele-1;
+ zeige(punkte()+`<h2 class="mitte">${letzte?'„We got next.“':'Who’s got next?'}</h2><div class="gnc">`+G.ang.map((a,i)=>{ const c=N.crew(G,a); return `<button data-i="${i}" aria-pressed="${i===wahl}" style="border-color:${hex(c.farbe.rand||c.farbe.jersey)}"><b>${esc(c.name)}${c.hart?`<i class="hart" aria-label="schwer, 2 Belohnungen">${ZEICHEN('heat')}</i>`:''}</b>${wort(c)}${i===wahl?balken(N.team(c.leute))+(scout&&!letzte?`<em>${SPIELWEISE[c.stil][1]}</em>`:''):''}</button>`; }).join('')+'</div>'+knopf('Check Ball','kW')+knopf('Mein Team','kM','leise'));
+ tippe('[data-i]',b=>{ wahl=+b.dataset.i; next(); }); klick('kW',()=>{ N.los(G,G.ang[wahl],R); wahl=0; sichern(); weiter(); }); klick('kM',()=>{ offen=-1; mein(); }); }
+/* 4. Drei Karten */
+const karte=k=>{ if(k.art==='mit'){ const p=N.neuer(G); return {n:p.name,b:bild(p,farben()),t:`${N.EIG[p.eig][0]}: ${N.EIG[p.eig][1]}`,s:p.star}; } if(k.art==='auf'){ const f=N.schaltet(G,k.id); return {n:N.AUF[k.id][0],b:ZEICHEN(k.id),t:N.AUF[k.id][2],f}; } return {n:N.VOR[k.id][0],b:ZEICHEN(k.id),t:N.VOR[k.id][1]}; };
+function sieg(){ hinten(); const e=G.erg[G.erg.length-1],K=G.karten.map(karte),k=K[offen]; zeige(`<h2 class="mitte">Sieg ${e[1]}:${e[2]}</h2><div class="gnd karten">`+K.map((q,i)=>`<button data-i="${i}" class="${G.karten[i].art}" aria-pressed="${i===offen}"><span class="zb">${q.b}${q.s?'<i class="stern">★</i>':''}</span><b>${esc(q.n)}</b></button>`).join('')+'</div>'+(k?`<p class="gnx">${k.f&&k.f.length?`<b>Schaltet ${k.f.join(' und ')} frei</b>`:esc(k.t)}</p>`+knopf(G.karten[offen].art==='mit'?'Ansehen':'Nehmen','kW'):`<p class="gnx">${G.nimm>1?`Wähle ${G.nimm} Belohnungen`:'Wähle eine Belohnung'}</p>`));
+ tippe('[data-i]',b=>{ offen=+b.dataset.i; sieg(); }); if(k) klick('kW',()=>{ const i=offen; offen=-1; N.nimm(G,i,R); geht=-1; if(G.st!=='tausch') Ton.perfekt&&Ton.perfekt(); sichern(); weiter(); }); }
+/* 5. Tausch: oben der Neue, darunter meine zwei. Wer angetippt ist, wird verglichen. Der größte Gewinn ist vorgewählt */
+let geht=-1; function tausch(){ hinten(); const n=N.neuer(G),t=farben(),D=G.team.map(p=>N.gesamt(n.w)-N.gesamt(p.w)),moegl=[0,1].filter(i=>N.tauschbar(G,i,n)); if(!moegl.includes(geht)) geht=moegl.sort((a,b)=>D[b]-D[a])[0]; const p=G.team[geht],d=D[geht];
+ const kopf=(p,t,nur)=>`${bild(p,t)}<span><b>${esc(p.name)}${p.star?' ★':''}</b><small>${nur?ZEICHEN(p.eig):N.EIG[p.eig][0]}</small></span><strong>${N.gesamt(p.w)}</strong>`;
+ zeige(`<div class="gnk neu">${kopf(n,t)}</div><p class="gnf">Wer geht?</p><div class="gnw">`+G.team.map((p,i)=>`<button class="gnk" data-i="${i}" aria-pressed="${i===geht}" ${N.tauschbar(G,i,n)?'':'disabled'}>${kopf(p,WIR,1)}</button>`).join('')+`</div><div class="gnu ${d>0?'plus':d<0?'minus':''}">${d>0?'▲ Upgrade +'+d:d<0?'▼ Schwächer −'+-d:'Gleich stark'}</div>`+vergleich(p.w,n.w)+knopf(esc(p.name)+' tauschen','kT')+knopf('Zurück','kN','leise'));
+ tippe('[data-i]',b=>{ geht=+b.dataset.i; tausch(); }); klick('kT',()=>{ N.tausche(G,geht,R); if(window.DATEN&&DATEN.hirsch) DATEN.hirsch('tausch',d); geht=-1; sichern(); weiter(); }); klick('kN',()=>{ N.tausche(G,-1,R); geht=-1; sichern(); weiter(); }); }
+/* 6. Mein Team, zwischen den Spielen */
+let wv=-1,frage=0; function mein(){ const h=held(),L=[{...h,w:G.w,ich:1},...G.team]; zeige('<h2>Mein Team</h2><div class="gne">'+L.map((p,i)=>`<button class="gnk" data-i="${i}" aria-expanded="${i===offen}">${bild(p,WIR)}<span><b>${esc(p.name)}${p.star?' ★':''}</b><small>${p.ich?N.TYP[G.typ].name:ZEICHEN(p.eig)+' '+N.EIG[p.eig][0]}</small></span><strong>${N.gesamt(p.w)}</strong></button>`+(i===offen?`<div class="gna">${WERTE.map(([k,t])=>`<span>${t}</span><i><u style="width:${p.w[k]}%"></u></i><b>${p.w[k]}</b>`).join('')}</div>`:'')).join('')+'</div>'+(G.vor.length?'<div class="gnz">'+G.vor.map((k,i)=>`<button data-v="${i}" aria-pressed="${i===wv}" aria-label="${N.VOR[k][0]}">${ZEICHEN(k)}</button>`).join('')+'</div>'+(wv>=0&&G.vor[wv]?`<p class="gnx"><b>${N.VOR[G.vor[wv]][0]}</b> ${N.VOR[G.vor[wv]][1]}</p>`:''):'')
+  +(frage?'<p class="gnf">Serie wirklich beenden?</p><div class="zwei">'+knopf('Weiterspielen','kN','leise')+knopf('Beenden','kJ','leise rot')+'</div>':knopf('Zurück','kZ')+knopf('Serie beenden','kE','leise')),1);
+ tippe('[data-i]',b=>{ const i=+b.dataset.i; offen=offen===i?-1:i; wv=-1; mein(); }); tippe('[data-v]',b=>{ const i=+b.dataset.v; wv=wv===i?-1:i; offen=-1; mein(); });
+ if(frage){ klick('kN',()=>{ frage=0; mein(); }); klick('kJ',()=>{ frage=0; offen=wv=-1; N.beende(G); sichern(); weiter(); }); } else { klick('kZ',()=>{ offen=wv=-1; weiter(); }); klick('kE',()=>{ frage=1; offen=wv=-1; mein(); }); } }
+/* Niederlage: noch einmal gegen dieselben, wenn noch eine Wiederholung da ist. Sonst ist Schluss */
+function aus(){ if(G.rib<1){ N.beende(G); sichern(); weiter(); return; } hinten(); zeige(`<h2 class="mitte">Verloren</h2><p class="gns">${G.m}<span>:</span>${G.g}</p>`+knopf('Run it back','kW')+knopf('Serie beenden','kN','leise')); klick('kW',()=>{ N.nochmal(G,R); sichern(); weiter(); }); klick('kN',()=>{ N.beende(G); sichern(); weiter(); }); }
+/* 7. Ende */
+function ende(){ if(!G.gebucht){ N.buche(R,G,held()); rekord(); if(window.DATEN&&DATEN.hirsch) DATEN.hirsch('serie',{typ:N.TYP[G.typ].name,nr:G.nr,log:G.log,vor:G.vor}); sichern(); } hinten(); const alles=G.nr>=N.GW.spiele; zeige((alles?`<h2 class="mitte gnkr">${ZEICHEN('oneman')} ${N.NAME}!</h2>`:'')+`<div class="gnn"><strong>${G.nr}</strong><span>${G.nr===1?'Sieg':'Siege'}</span></div>${G.rekord?'<p class="gnf gnrek">Neuer Rekord</p>':''}<div class="gnd dreier">${[held(),...G.team].map(p=>`<div>${bild(p,WIR)}${p.star?'<i class="stern">★</i>':''}<b>${esc(p.name)}</b></div>`).join('')}</div>`+knopf('Noch mal','kW')); klick('kW',frisch); }
+function frisch(){ G=N.neu(); wahl=0; offen=geht=wv=-1; frage=0; sichern(); weiter(); }
 
 /* ---------- Spiel ---------- */
+/* Im Spiel ist von den Vorteilen nichts zu sehen. Wirkt einer, erscheint sein Symbol kurz unter dem Spielstand */
+function leiste(){ const L=$('vorL'),k=G.st==='spiel'?G.vor.join():''; if(L.stand!==k){ L.stand=k; L.innerHTML=G.vor.map(v=>`<i data-k="${v}">${ZEICHEN(v)}</i>`).join(''); } L.hidden=!k; }
+const leuchte=k=>{ const e=$('vorL').querySelector(`[data-k="${k}"]`); if(!e) return; e.classList.remove('an'); void e.offsetWidth; e.classList.add('an'); };
 /* Testdaten: mitzählen (G.z) und jedes beendete Spiel einmal melden (G.gez = schon gemeldet). Darf das Spiel nie stören */
 function zaehle(e,s){ const z=G.z; if(!z) return; const h=s.hero,t=e.type; if(t==='wechsel') z[s.def?'a':'b']++; else if(t==='zuruf') z.ruf++; else if(t==='mshot'&&!s.def&&s.passer===h){ z.x[0]++; if(e.made) z.x[1]++; } else if(t==='steal'||t==='block'){ const p=e.d||e.by; if(p&&p.team==='a'){ z.x[2]++; if(p===h) z.x[3]++; } } else if(t==='foul'&&!s.def) z.x[4]++;
  else if(t==='shot'&&!s.ft){ const k=e.art?'Dunk':e.lay?'Korbleger':e.three?'Dreier':'Midrange',w=z.w[k]||(z.w[k]=[0,0,0,0,0,0,0]),f=['perfekt','gut','früh','spät'].indexOf(e.gr); w[0]++; if(e.made) w[1]++; if(f>=0) w[2+f]++; if(e.c>.6) w[6]++; } }
-function melde(){ if(!window.DATEN||!DATEN.hirsch) return; for(let i=G.gez||0;i<G.erg.length;i++){ const [nr,m,g]=G.erg[i]; DATEN.hirsch('spiel',{m,g,crew:N.crew(nr).kurz+' (Stufe '+N.GW.spiele[nr].st+')',z:i===G.erg.length-1&&G.st!=='spiel'&&G.gez!=null?G.z:null}); } G.gez=G.erg.length; }
-const tur={get S(){ return G; },get ziel(){ return N.ziel(G); },ort:'frei',get zeit(){ return zeit(); },gn:1,params:()=>N.params(G,zeig),koepfe,team:farben,live(){},korb:(wir,pts)=>N.korb(G,wir,pts),matchball:()=>N.matchball(G),
- weiter(o,side,foul,bonus){ const s=SPIEL.sim,z=G.z; if(z){ z.t+=s?s.t:0; if(!G.ft&&!(o.why==='foul'&&!o.ft)) z[side==='off'?'a':'b']++; } const e=N.weiter(G,o,side,foul,bonus,s&&s.gn&&s.gn.mem); melde(); sichern(); return e; },
- ereignis(e,s){ if(e.type==='cross'&&e.res==='ankle') G.anks++; zaehle(e,s); },
- halte(z){ sichern(); setze(SZ,JSON.stringify({...z,k:kenn()})); },
- szene(){ let z; try{ z=JSON.parse(lies(SZ)); }catch(e){} return z&&z.v===VERSION&&z.k===kenn()?z:null; },
- fertig:()=>weiter()};
-function spiel(){ $('kar').hidden=$('ecke').hidden=true; SPIEL.turnier(tur); }
-function weiter(){ ({typ,crew,spiel,sieg,aus,ende}[G.st])(); }
+function melde(){ if(!window.DATEN||!DATEN.hirsch) return; for(let i=G.gez||0;i<G.erg.length;i++){ const [id,m,g,st,hart]=G.erg[i],c=N.CREWS[id]||N.FINALE[id]; DATEN.hirsch('spiel',{nr:G.erg.slice(0,i).filter(e=>e[1]>e[2]).length+1,m,g,crew:c.kurz,st,hart,r:Object.keys(G.mem&&G.mem.b.r||{}).filter(k=>G.mem.b.r[k]>.5),z:i===G.erg.length-1&&G.st!=='spiel'?G.z:null}); } G.gez=G.erg.length; }
+const tur={get S(){ return G; },get ziel(){ return N.ziel(G); },ort:'frei',get zeit(){ return zeit(); },get rand(){ return rand(); },gn:1,params:()=>{ leiste(); return N.params(G,zeig); },koepfe,team:farben,live(){},korb:(wir,pts)=>N.korb(G,wir,pts),matchball:()=>N.matchball(G),
+ weiter(o,side,foul,bonus){ const s=SPIEL.sim,z=G.z; if(z){ z.t+=s?s.t:0; if(!G.ft&&!(o.why==='foul'&&!o.ft)) z[side==='off'?'a':'b']++; } const e=N.weiter(G,o,side,foul,bonus,s&&s.gn); if(e) melde(); sichern(); return e; },
+ ereignis(e,s){ if(e.type==='cross'&&e.res==='ankle') G.anks++; if(e.type==='vorteil') leuchte(e.k); zaehle(e,s); }, name:k=>N.VOR[k][0],
+ halte(z){ sichern(); setze(SZ(),JSON.stringify({...z,k:kenn()})); },
+ szene(){ let z; try{ z=JSON.parse(lies(SZ())); }catch(e){} return z&&z.v===VERSION&&z.k===kenn()?z:null; },
+ fertig:()=>{ $('vorL').hidden=true; offen=-1; weiter(); }};
+function spiel(){ $('kar').hidden=$('ecke').hidden=true; SPIEL.turnier(tur); leiste(); }
+function weiter(){ $('vorL').hidden=true; ({typ,wahl:next,spiel,sieg,tausch,aus,ende}[G.st])(); }
 
 /* Testansicht: je Gegner die gewählte Aktion mit Wert, oben links das Gedächtnis (Stärke der Reaktion 0 bis 1) */
 function test(g,sim,proj){ if(!zeig||!sim.gn) return; g.save(); g.font='600 13px Kanit,sans-serif'; g.textAlign='center'; g.lineWidth=4; g.strokeStyle='#1f1c4d'; const T=(t,x,y,f)=>{ g.strokeText(t,x,y); g.fillStyle=f; g.fillText(t,x,y); };
  for(const p of sim.B){ const q=proj(p.x,2.3,p.z),k=p.k||{}; T(sim.def?(p===sim.H&&k.sagt||k.art||'steht'):sim.kh.d===p?'hilft '+sim.kh.art:p.man===sim.H?'am Ball'+(p.hal?' '+p.hal:''):p.hal||'deckt '+(p.man?p.man.i:''),q.x,q.y-8,'#fff4dc'); }
- g.textAlign='left'; const m=sim.gn.mem.b,L=Object.entries(m.r).map(([k,v])=>k+' '+v); ['Stufe '+sim.gn.st.b+', '+m.n+' Angriffe'+(m.plan?', '+m.plan:''),...L].forEach((t,i)=>T(t,12,100+i*17,i?'#ffd23f':'#8df0ff')); g.restore(); }
+ g.textAlign='left'; const m=sim.gn.mem.b,L=Object.entries(m.r).map(([k,v])=>k+' '+v); ['Stufe '+sim.gn.st.b+', '+m.n+' Angriffe'+(m.plan?', '+m.plan:''),...L].forEach((t,i)=>T(t,12,130+i*17,i?'#ffd23f':'#8df0ff')); g.restore(); }
 let zahl=0; $('einT').addEventListener('click',()=>{ if(++zahl<5) return; zahl=0; zeig=!zeig; setze(TEST,zeig?'1':'0'); Ton.init(); Ton.klick(); $('einT').textContent=zeig?'Testansicht an':'Testansicht aus'; });
-$('gnB').textContent=N.NAME+' (Vorschau)'; $('gnB').onclick=()=>{ Ton.init(); Ton.klick(); $('ein').hidden=true; GNUI.auf(); };
-window.GNUI={auf(){ G=N.lade(lies(KEY))||N.neu(); melde(); sichern(); if(G.st==='typ') SPIEL.menue(); weiter(); },test,get G(){ return G; }};
+/* Öffnen: die laufende Serie dieses Spielstands oder eine neue */
+window.GNUI={auf(){ platz=KARH.platz||0; R=N.ladeR(lies(REK)); G=N.lade(lies(KEY()))||N.neu(); wahl=0; offen=geht=wv=-1; frage=0; melde(); sichern(); weiter(); },test,get G(){ return G; },get R(){ return R; },
+ /* Für den Knopf im Hauptmenü: wie weit ist die laufende Serie? */ stand(i){ const g=N.lade(lies('rookie2_gotnext'+ENDG[i])); return g&&g.st!=='typ'&&g.st!=='ende'?g.nr+1:0; }};
 }

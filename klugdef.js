@@ -96,4 +96,4 @@ Object.assign(Sim.prototype,{
 if(typeof module!=='undefined') module.exports={DW};
 else Object.assign(window,{DW});
 })(typeof module!=='undefined'?{...require('./sim.js'),...require('./klug.js'),...require('./gedaechtnis.js')}:{Sim,rimD,dist,hyp,clamp,rand,lerp,KG,STILE,quote,get MW(){ return window.MW; }});
-if(typeof module!=='undefined') Object.assign(module.exports,require('./gedaechtnis.js'));
+if(typeof module!=='undefined') Object.assign(module.exports,require('./gedaechtnis.js'),require('./vorteile.js'));
