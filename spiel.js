@@ -98,7 +98,8 @@ function gewinn(w,e,laeuft){ const h=sim.hero,p=e.by||sim.ball.holder||h; if(w==
  if(w==='rebound'){ if(e.by===h){ st.r++; pop(h,'Rebound','#5dff9b',1); B.ring(h.x,h.z,'#5dff9b'); buzz(25); } Kulisse.regung(.45); } }
 /* Kurz abdunkeln, dann f. Kam in dieser Zeit eine Pause, wartet f, bis es weitergeht. Ging es ins Hauptmenü, fällt f weg: Der Spielstand weiß, wo es weitergeht. */
 let lauf=0; function gleich(f){ const m=lauf,s=sim; $('schleier').style.opacity=1; const los=()=>{ if(m!==lauf||s!==sim){ $('schleier').style.opacity=0; return; } if(paused){ $('schleier').style.opacity=0; setTimeout(los,120); return; } f(); $('schleier').style.opacity=0; }; setTimeout(los,170); }
-function weiter(){ const o=sim.over; if(TU()){ if(tur.ein&&!sim.lehre){ const [L,k]=tippS(); if(SV[k]<L.length){ SV[k]++; save(); } } const e=tur.weiter(o,side,foul,BONUS); gleich(()=>{ if(e){ hudWeg(); tur.fertig(); } else runde(); }); return; }
+function weiter(){ const o=sim.over; if(TU()){ if(tur.ein&&!sim.lehre){ const [L,k]=tippS(); if(SV[k]<L.length){ SV[k]++; save(); } } sim.gebucht=1; const e=tur.weiter(o,side,foul,BONUS); // ab hier gilt der neue Stand: Wer jetzt neu startet, beginnt mit dem nächsten Angriff
+  gleich(()=>{ if(e){ hudWeg(); tur.fertig(); } else runde(); }); return; }
  const reach=o.why==='foul'&&!o.ft, fw=o.ft||(reach&&foul[side]>=BONUS?2:0); const [L,k]=tippS(); if(!sim.solo&&SV[k]<L.length){ SV[k]++; save(); }
  if(WT()){ const f=wett.fertig,n=ZG()?sim.lehre.ok:mein; gleich(()=>{ hudWeg(); f(n); }); return; }
  if(KA()){ gleich(()=>KAR.weiter()); return; }
@@ -115,7 +116,7 @@ function fazit(){ state='sum'; freiWeg(); $('ruf').classList.remove('los'); for(
 /* ---------- Szene festhalten (schnapp.js) ---------- Beim Verlassen und immer, wenn der Spielstand mitten in einer Szene gespeichert wird. Karriere, Turnier und Dreierwettbewerb gehören zum Spielstand (KAR.halte), die freie Partie hat einen eigenen Platz.
    Zu wiederholen gibt es nichts: Es geht mit denselben Spielern, Bällen und Sekunden weiter. Zwischen zwei Szenen reicht der Spielstand. */
 const FREI='rookie2_szene_frei', HALT=1.5; let neuFest=0, gezaehlt=0;
-function festhalten(){ neuFest=0; if(state!=='play'||!sim) return; const frei=art==='partie'; if(!frei&&!(KA()?KAR.offen:TU()?tur.S.st==='spiel'&&sim.phase!=='ready':WT()&&wett.art==='dreier'&&!sim.over)) return;
+function festhalten(){ neuFest=0; if(state!=='play'||!sim) return; const frei=art==='partie'; if(!frei&&!(KA()?KAR.offen:TU()?tur.S.st==='spiel'&&sim.phase!=='ready'&&!sim.gebucht:WT()&&wett.art==='dreier'&&!sim.over)) return;
  try{ const z={v:VERSION,art,side,n,mein,geg,gt,foul,ftN,ot,aus,fb,LA,st,next,sim:SCHNAPP.packe(sim)}; if(!frei) (TU()&&tur.halte||KAR.halte)(z); else localStorage.setItem(FREI,JSON.stringify({...z,wahl:{team:SV.team,lvl:SV.lvl,ort:SV.ort,dauer:SV.dauer}})); }catch(e){} }
 const freiWeg=()=>{ try{ localStorage.removeItem(FREI); }catch(e){} }, freiSzene=()=>{ try{ const z=JSON.parse(localStorage.getItem(FREI)); return z&&z.v===VERSION?z:null; }catch(e){ return null; } };
 /* Freies Spiel: Eine angefangene Partie geht weiter, daneben steht der Knopf für eine neue */
