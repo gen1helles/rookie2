@@ -63,5 +63,5 @@ Object.assign(Sim.prototype,{
   a.hw-=dt; if(a.hw<=0){ a.hw=rand(.7,1.35); this.side*=-1; this.cutT=0; this.emit('dreh'); }
  }
 });
-if(typeof module!=='undefined') module.exports={FL};
+if(typeof module!=='undefined') module.exports={FL}; else window.FL=FL;
 })(typeof module!=='undefined'?{...require('./sim.js'),GEG:require('./gegner.js').GEG}:{Sim,rimD,dist,hyp,clamp,rand,lerp,GEG:window.GEG});

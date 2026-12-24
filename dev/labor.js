@@ -1,7 +1,7 @@
 // KI-Labor für die klugen Mannschaften (klug.js), ohne Bild. node dev/labor.js Prüfung [Spiele] [weiteres], Prüfungen k1 bis k9, spiel (eine Partie als Text), bild (Kennzahlen je Stufe). Alle Zahlen je Kern, mehrere Prüfungen parallel starten
 const S=require('../gegner.js'),{Sim,DT,rimD,dist,hyp,clamp,rand,STILE,quote,leerMem}=S;
 const W=(v,o={})=>({lay:v,mid:v,drei:v,drib:v,pas:v,def:v,reb:v,ath:v,...o}), gleich=(v=.6)=>[W(v),W(v),W(v)];
-const HOCH={klemmt:0}; Object.assign(S.KG,JSON.parse(process.env.KGX||'{}')); // Stellwerte zum Ausprobieren: KGX='{"ende":.9}' davor
+const HOCH={klemmt:0}; Object.assign(S.KG,JSON.parse(process.env.KGX||'{}')); Object.assign(S.DW,JSON.parse(process.env.DWX||'{}')); // Stellwerte zum Ausprobieren: KGX='{"ende":.9}' davor
 /* Eine Partie bis ziel. o: {A,B,st,stil,bot (steuert Lukas),ziel,seh(sim,schritt)}. Ergebnis: {a,b,ang:{a:[Punkte je Angriff],b:[]},...} */
 function partie(o){
  const ziel=o.ziel||15,r={a:0,b:0,ang:{a:[],b:[]},xp:[],xq:[],xw:{a:[],b:[]},wer:{},t:0,steht:[0,0],ev:{},gut:[0,0],ende:{},akt:[]},mem={a:leerMem(),b:leerMem()}; let side=o.erst||'a',anks=0; const auto=!o.bot; const lauf={a:0,b:0};

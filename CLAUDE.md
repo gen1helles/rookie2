@@ -41,6 +41,7 @@ Lies zuerst ENTWICKLUNG.md. Mehr ist zum Einstieg nicht nötig. Wie ein Bereich 
 - Weihnachten: `python3 dev/test_fest.py Ordner [ort|besuch|platz|karte|aus]`; andere Browser-Tests mit `DATUM=2026-12-24T18:30` davor.
 - Geräte: `node dev/grafik_test.js`, `python3 dev/test_geraete.py 4` (Startzeit gedrosselt, ohne Netz), `python3 dev/test_webkit.py Ordner` (iPhone-Größen im Kern von Safari).
 - Ton: `python3 dev/test_ton.py Ordner` (schneidet mit und misst Pegel, 45 s).
+- Spielt sich Platzhirsch wie der Freiplatz: `node dev/gleich_test.js` (15 s, muss „alles gleich“ melden, vor jeder Version nach Änderungen am Spiel).
 - Kluge Mannschaften und neuer Modus: `node dev/labor.js k1 100 5 4` und weitere (TECHNIK.md), `node dev/gotnext_test.js 15 klug`, im Browser `python3 dev/test_gotnext.py Ordner [bilder|spiel] [0..2]` (`ART=rechts`, `TAKT=2`, `TEST=1`).
 - Browser-Tests: In der Cloud zuerst `pip install playwright pillow`; `PORT` ändern, um Tests parallel zu starten.
 
@@ -106,7 +107,7 @@ Lies zuerst ENTWICKLUNG.md. Mehr ist zum Einstieg nicht nötig. Wie ein Bereich 
 | `manifest.json`, `icon/` | App-Icon, Vorlage ist `icon/icon.svg`; Vorschaubild zum Teilen, gebaut mit `dev/vorschau.py` |
 | `dev/bots.js`, `dev/bots_def.js`, `dev/bots_fluss.js`, `dev/bots_ohne.js`, `dev/bots_brk.js`, `dev/bots_team.js`, `dev/wurf_test.js` | Testspieler für das Balancing (Offense, Defense, ohne Ball, Trefferquoten) |
 | `dev/karriere_test.js`, `dev/leistung_test.js`, `dev/spannung_test.js`, `dev/nba_test.js`, `dev/handel_test.js`, `dev/test_handel.py`, `dev/test_wechsel.py`, `dev/test_liga.py`, `dev/test_karriere.py`, `dev/test_nba.py`, `dev/test_klick.py`, `dev/test_geld.py`, `dev/test_plaetze.py`, `dev/test_platz.py`, `dev/turnier_test.js`, `dev/test_sicherung.py`, `dev/dreier_test.js`, `dev/lehre_test.js`, `dev/test_einstieg.py`, `dev/test_hinweise.py`, `dev/test_bilder.py`, `dev/test_momente.py`, `dev/test_lagen.py`, `dev/test_ereignis.py`, `dev/test_daten.py`, `dev/test_app.py`, `dev/test_install.py`, `dev/test_gefuehl.py`, `dev/test_bewegung.py`, `dev/test_fest.py`, `dev/blitz_test.js`, `dev/test_blitz.py`, `dev/test_blitz_halt.py`, `dev/test_fenster.py`, `dev/test_unterbrechen.py`, `dev/test_affe.py`, `dev/test_pokal.py`, `dev/schnapp_test.js`, `dev/grafik_test.js`, `dev/test_geraete.py`, `dev/test_webkit.py`, `dev/alte_staende.sh`, `dev/pruefe.js` | Tests für Karriere (Bots, Browser), Spielstände, App und Vollständigkeit |
-| `dev/labor.js`, `dev/labor_bots.js`, `dev/labor_bild.py`, `dev/gotnext_test.js`, `dev/test_gotnext.py` | KI-Labor mit Testspielern, neuer Modus ohne und mit Bild |
+| `dev/labor.js`, `dev/labor_bots.js`, `dev/labor_bild.py`, `dev/gotnext_test.js`, `dev/gleich_test.js`, `dev/test_gotnext.py` | KI-Labor mit Testspielern, neuer Modus ohne und mit Bild |
 | `dev/seite.py`, `dev/bildfolge.py`, `dev/test_partie.py` | Browser-Tests (ganze Partie ohne Bild), Bildfolgen für Animationen |
 
 Die Logik meldet Ereignisse über `sim.ev`; `spiel.js` macht daraus Ton, Text und Effekte.
