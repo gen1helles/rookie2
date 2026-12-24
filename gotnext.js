@@ -18,7 +18,7 @@ const VOR={heat:['Heat Check','Nach 2 Treffern in Folge: nächster zählt +1'],a
  poster:['Poster','Nach deinem Dunk wackelt ihr nächster Angriff'],corner:['Green Light','Mitspieler treffen Dreier besser'],screen:['Screen Time','Blöcke halten Verteidiger länger fest'],dime:['Dime Time','Ab deinem 1. Assist: Mitspieler +8'],glass:['Glass Cleaners','Mehr Offensiv-Rebounds fürs Team'],
  clamps:['Clamps','Ihr Star trifft schlechter'],pick:['Pickpocket','Steals gelingen leichter'],stops:['Get Stops','Nach 2 Stopps: nächster Angriff zählt +1'],poker:['Poker Face','Sie durchschauen dich nur halb so schnell'],scout:['Scouting Report','3 Crews zur Wahl, Schwächen sichtbar',4],
  spot:['Spot Me','Start 0:3, dafür immer 2 Belohnungen',4],gun:['Gunslinger','Deine Dreier zählen 4, alles andere 1'],runback:['Run It Back','Ein Wiederholungsspiel mehr',5,.25]};
-const MOVES={euro:['lay',58,'Eurostep'],step:['drib',62,'Stepback'],float:['mid',66,'Floater'],dreh:['drib',74,'Spin Move']};
+const MOVES={euro:['lay',58,'Eurostep'],step:['drib',62,'Stepback'],float:['mid',66,'Floater'],lob:['pas',68,'Alley-oop'],dreh:['drib',74,'Spin Move']};
 const L=(skin,hair,hairCol,shoe,num,m={})=>({skin,hair,hairCol,shoe,num,...m});
 /* Mit diesen beiden fängt jede Serie an: schwach, aber jeder kann eine Sache */
 const START=[{name:'Benny',eig:'ecke',w:[42,46,60,42,44,40,42,44],look:L(0xf0c19a,'dutt',0xb5532a,0xffffff,'12')},{name:'Otis',eig:'brett',w:[48,40,38,40,42,48,60,44],look:L(0x7d4c31,'glatze',0x241a1a,0x1cbcab,'44')}];

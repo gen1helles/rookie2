@@ -19,6 +19,7 @@ const KG={stufen:[null,
  lust:.04, zweite:.2, frei:[.12,.04], takt:.17, ende:.9, warten:.1,                             // Wert möglicher Fouls beim Wurf; so gern holt er statt zu warten einen Block; Wert der Chance auf den eigenen Rebound; Sekunden zwischen zwei Entscheidungen; Schwelle kurz vor Schluss; so viel weniger als die Schwelle ist Warten wert
  trab:.6, dtrab:[.35,1,3.2], ruhe:[1.2,2], offen:.6, schau:[.3,.6], // Ruhe im Spiel, damit das Tempo dem alten Freiplatz entspricht: Anteil des Lauftempos ohne Ball; Defense abseits vom Ball (Anteil bei kurzem Weg, ab so viel Metern läuft sie voll); Sekunden vor dem ersten Zug eines Angriffs, so viel früher nimmt er einen ganz freien Wurf, nach einem gefangenen Pass
  haelt:.4, // so lange hat jeder den Ball mindestens in der Hand, bevor er ihn weiterspielt (wie auf dem Freiplatz)
+ selbst:{warte:1,rate:.45,wer:2,lob:1}, // so helfen die eigenen Mitspieler, was es in der Partie auf dem Freiplatz sonst nicht gibt (Wunsch von Lukas): Hält er den Ball so lange draußen (s), kommt mit dieser Rate je Sekunde von selbst ein Block, höchstens so oft je Angriff; Alley-oop wie in der Halle
  T:{step:.26}, gap:{weit:1.75,linie:1.38,mitte:1.02,korb:.82},
  spots:[[5.85,1],[-5.85,1],[5.15,3.9],[-5.15,3.9],[2.7,6.3],[-2.7,6.3],[0,6.95]], kurz:[[2.3,.9],[-2.3,.9]],
  sieht:.3, griff:[.12,.75],   // so lange braucht ein Verteidiger im Schnitt, bis er einen Wurf sieht; so oft greift die Hilfe nach dem Ball, wenn sie den Zug nicht oder sehr wohl erwartet
@@ -56,7 +57,7 @@ Object.assign(Sim.prototype,{
   const G=this.gn; this.all.forEach((p,i)=>{ p.nr=i; p.k={hold:0,fx:0,fz:0,ft:0,t:rand(0,.17),art:'',u:0,z:null,zt:0,cut:0,gut:0,irr:0,irrT:0,aus:0,ausT:rand(1,4)}; p.sl=1; });
   this.wait=G.auto?.3:.9; this.zufall=false;
   this.kgWerte(); this.kgRang();
-  this.kh={art:'',t:0,d:null,err:0}; this.falleT=0; this.kgSp=null; this.kgLast=null; this.gb=null; if(!this.ft){ this.kgZuteil(1); if(this.kgEr) this.kgPlaetze(); if(!this.def&&!G.auto&&this.O[0]!==this.hero) throw new Error('Aufstellung'); }
+  this.selbN=0; this.kh={art:'',t:0,d:null,err:0}; this.falleT=0; this.kgSp=null; this.kgLast=null; this.gb=null; if(!this.ft){ this.kgZuteil(1); if(this.kgEr) this.kgPlaetze(); if(!this.def&&!G.auto&&this.O[0]!==this.hero) throw new Error('Aufstellung'); }
   const n=48*24; this.gh=[]; for(let i=0;i<48;i++) for(const p of this.all) this.gh.push(p.x,p.z,0,0); if(this.gh.length!==n) this.gh.length=n; this.gi=0; this.gz=0; this.kgNeu&&this.kgNeu(); },
  /* Stärke der Mannschaften für die Regeln des Freiplatzes (lvl, mlvl, tr), aus den Werten der Spieler */
  kgRang(){
@@ -239,12 +240,15 @@ um('step',function(alt){
 um('heroStep',function(alt,dt){ if(!this.gn.auto) alt.call(this,dt); });
 um('heroDef',function(alt,dt){ if(!this.gn.auto) alt.call(this,dt); });
 um('lead',function(){});
-um('mates',function(alt,dt){ if(this.kgEr) this.kgOff(dt); else alt.call(this,dt); });
+um('mates',function(alt,dt){ if(this.kgEr) this.kgOff(dt); else { this.kgHilf(dt); alt.call(this,dt); } });
+/* Von selbst ein Block für Lukas: derselbe Block wie auf Knopfdruck, unter denselben Bedingungen wie in der Halle (zusammen.js) */
+P.KG=KG;
+P.kgHilf=function(dt){ const Q=KG.selbst,h=this.hero; if(!Q.rate||!this.mine||this.raus||this.over||this.phase!=='live'||h.shot||this.scr||this.scrCd>0||this.selbN>=Q.wer||this.catchT<Q.warte||this.clock<3||this.O[2]===h||this.O[2].act!=='spot'||hyp(h.vx,h.vz)>4.3||Math.abs(rimD(h)-this.C.r3-.6)>2||dist(this.onBall,h)>2.6) return; if(Math.random()<dt*Q.rate&&this.screen(1)) this.selbN++; };
 um('defense',function(alt,dt){ if(this.def&&!this.gn.auto) alt.call(this,dt); else this.kgDef(dt); });
 /* Beim Gegner führt immer der den Angriff, der den Ball hat */
 um('ballStep',function(alt,dt){ const b=this.ball,w=b.holder,st=b.st; alt.call(this,dt); const m=b.holder; if(!m||m===w||this.over||!this.O.includes(m)) return; if(this.kgEr){ this.kgFang(m,st==='pass'?'pass':'oreb'); if(st==='pass') m.k.von=b.from; else this.kgPlaetze(); } else if(this.kgBekommt) this.kgBekommt(m,st); });
 um('lvOf',function(alt,p){ return p&&p.w?clamp(p.w.def+(p.k.wach||0),0,1):this.lvl; });
-um('wechsel',function(alt,f){ const w=this.ball.holder; for(const p of this.all) p.k={...p.k,art:'',z:null,cut:rand(.4,2),nach:0,um:null}; this.kgSp=null; this.kgR=null; this.kh={art:'',t:0,d:null,err:0}; alt.call(this,f); if(this.kgEr){ this.kgFang(w,'wechsel'); this.kontaktH=w===this.hero; this.kgPlaetze(); } });
+um('wechsel',function(alt,f){ const w=this.ball.holder; for(const p of this.all) p.k={...p.k,art:'',z:null,cut:rand(.4,2),nach:0,um:null}; this.kgSp=null; this.kgR=null; this.selbN=0; this.kh={art:'',t:0,d:null,err:0}; alt.call(this,f); if(this.kgEr){ this.kgFang(w,'wechsel'); this.kontaktH=w===this.hero; this.kgPlaetze(); } });
 um('stell',function(alt){ if(this.kgEr) this.kgPlaetze(); else alt.call(this); });
 um('zieh',function(alt,schnell){ const p=this.H,k=p.k; if(this.kgIch(p)||!k) return; if(!schnell){ k.t=.02; return; } k.art='zug'; k.zugT=.25; k.stop=0; k.burst=.5; k.t=.2; const d=this.onBall,r=rimD(p)||1; k.dir=-(Math.sign((d.x-p.x)*(p.z/r)-(d.z-p.z)*(p.x/r))||1); });
 um('throwTo',function(alt,p,m){ alt.call(this,p,m); this.passT=this.lz; if(this.kgPasst) this.kgPasst(p,m); });
