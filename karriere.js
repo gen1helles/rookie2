@@ -58,7 +58,7 @@ const sz=K=>{ const S=STORY.SZENEN,i=K.szenen[0]; return K.erbe&&S[i+'_e']||K.me
 function szene(K){ const s=sz(K); return s?{wer:auf(s.wer,K),text:auf(s.text,K),wahl:s.wahl?s.wahl.map(w=>auf(w.t,K)):null}:null; }
 function folgen(K,e){ const L=[]; for(const [k,n] of [['coach','Coach'],['team','Team'],['milo',N.RIVALE.kurz],['image','Image'],['hype','Draft'],['en','Energie']]) if(e&&e[k]){ if(k==='en') K.liga.en=clamp(K.liga.en+e.en,0,100); else if(k==='hype') K.hype+=e.hype; else K[k]=clamp((K[k]??50)+e[k],...X.um.GRENZE[k]); L.push([n,e[k]]); } return L; }
 /* Antwort i geben (oder ohne Wahl weiter). Danach steht in K.echo, was passiert ist. */
-function antwort(K,i){ const s=sz(K); if(!s){ K.szenen.shift(); return weiter(K); } const w=s.wahl?s.wahl[i]:s; if(!w) return; const echo=s.wahl?auf(w.echo,K):null, L=folgen(K,auf(w.e,K)); Object.assign(K.merk,w.merk); if(w.vers) K.vers=w.vers(K); const id=K.szenen.shift(); if(echo) K.echo={id,wer:w.wer||auf(s.wer,K),text:echo,folgen:L}; else weiter(K); }
+function antwort(K,i){ const s=sz(K); if(!s){ K.szenen.shift(); return weiter(K); } const w=s.wahl?s.wahl[i]:s; if(!w) return; const echo=s.wahl?auf(w.echo,K):null, L=folgen(K,auf(w.e,K)); Object.assign(K.merk,w.merk); if(w.vers) K.vers=w.vers(K); const id=K.szenen.shift(); if(id.startsWith('i_')) (K.sagt=K.sagt||{})[id.slice(2)]=[i,K.liga.jahr,K.liga.nr,K.liga.team]; if(echo) K.echo={id,wer:w.wer||auf(s.wer,K),text:echo,folgen:L}; else weiter(K); }
 function weiter(K){ K.echo=null; if(K.liga) X.nba.weiter(K); else if(K.szenen.length) K.phase='szene'; else if(K.nr<SPIELE) K.phase='saison'; else if(!K.draft){ draft(K); K.phase='draft'; } else K.phase='ende'; }
 
 /* ---------- Spiel ---------- */

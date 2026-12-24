@@ -1,13 +1,15 @@
 'use strict';
 /* Lebendige Saison (NBA), ohne Grafik: Ereignisse, eine Geschichte je Saison, Wirkungen auf Zeit und Spiele mit besonderer Lage. Erweitert nba.js. Texte: story_ereignisse.js (Spoiler), Bildschirm: ereignis_ui.js.
    K.er = {id, teil (nur Geschichte), wahl, ja, plus, da}: das Ereignis vor dem nächsten Spiel. L.er = {n, nr}: wie viele diese Saison, nach welchem Spiel zuletzt. L.gs = {id, w, teil, nr, s, n, pkt, ziel, x}: die Geschichte der Saison.
-   L.mods = [{k, v, n}]: Wirkung k mit Stufe v für die nächsten n Spiele (wurf = eigenes grünes Feld, mit = Mitspieler, geg = Gegner, min = Spielzeit). L.lauf = {Team: Siege in Folge, Niederlagen negativ}. plan[].lage: siehe LAGEN. K.gesehen merkt sich je Ereignis (e_) und Geschichte (g_) die Saison. */
+   L.mods = [{k, v, n}]: Wirkung k mit Stufe v für die nächsten n Spiele (wurf = eigenes grünes Feld, mit = Mitspieler, geg = Gegner, min = Spielzeit). L.lauf = {Team: Siege in Folge, Niederlagen negativ}. plan[].lage: siehe LAGEN. K.gesehen merkt sich je Ereignis (e_) und Geschichte (g_) die Saison.
+   Gedächtnis: K.war = {Ereignis: [Antwort, Risiko 1/0/-1, Saison, Spiel, Team]}, K.gsw = {Geschichte: [[Antworten], Saison, Spiel, Team]}, K.sagt = {Interview: [Antwort, Saison, Spiel, Team]}, K.versL = [gehalten 1/0, Saison, Spiel]. frueher(K) macht daraus Fragen, die Ereignisse und Interviews stellen. Alles gilt nur im selben Verein. */
 (function(G){
 const node=typeof module!=='undefined', X=node?require('./karriere.js'):G.KARRIERE, S=node?require('./story_ereignisse.js'):G.STORYER, A=X.nba, LW=A.LW, BL=X.bl;
 const clamp=(v,a,b)=>v<a?a:v>b?b:v, pick=a=>a[Math.floor(Math.random()*a.length)];
 /* ---------- Stellwerte ---------- */
 const ZW={
- anzahl:8, sperre:3, passt:4,                              // Ereignisse je Saison (ohne Geschichte); so viele Saisons kommt keins doppelt; so viel eher kommt eins, das zur Lage passt
+ anzahl:8, sperre:4, passt:4, neu:3, nach:4,               // Ereignisse je Saison (ohne Geschichte); so viele Saisons kommt keins doppelt; so viel eher kommt eins, das zur Lage passt / das noch nie da war / das auf Früheres zurückkommt
+ frueher:[3,34,60],                                        // Darauf kommt etwas zurück: frühestens und spätestens nach so vielen Spielen, bei Geschichten spätestens
  teile:[[1,4],[7,11],[13,17]], abstand:4, frueh:.45,       // Geschichte: jeder Teil frühestens und spätestens nach diesem Spiel, Spiele dazwischen, Chance in dieser Zeit
  wurf:.09, mit:{wurf:.03,r:4}, geg:{lvl:.035,r:4}, min:5,  // Wirkung je Stufe: Breite des grünen Feldes, Quote und Stärke der Mitspieler, Stärke der Gegner, Minuten
  geld:[.015,50], gr:[.6,1.3],                              // Stufe Geld: Anteil am Jahresgehalt, gerundet auf so viele Tausend; Grenzen für das grüne Feld insgesamt
@@ -16,8 +18,21 @@ const ZW={
 
 /* ---------- Was gerade los ist ---------- */
 const lauf=(L,id=L.team)=>(L.lauf||{})[id]||0;
+/* Wie viele Spiele das her ist. Der Sommer zählt 4. */
+const her=(K,j,n)=>(K.liga.jahr-j)*24+K.liga.nr-n, frisch=(K,j,n,max=ZW.frueher[1])=>{ const h=her(K,j,n); return h>=ZW.frueher[0]&&h<=max; };
+/* war(Ereignis, Antwort, Risiko), gesch(Geschichte, Bedingung an die Antworten), sagte(Interview, Antwort, 1 = nur diese Saison) */
+function frueher(K){ const L=K.liga; return {
+ war:(id,i,ja)=>{ const m=(K.war||{})[id]; return !!m&&m[4]===L.team&&(i==null||m[0]===i)&&(ja==null||m[1]===ja)&&frisch(K,m[2],m[3]); },
+ gesch:(id,ok)=>{ const m=(K.gsw||{})[id]; return !!m&&m[3]===L.team&&(!ok||!!ok(m[0]))&&frisch(K,m[1],m[2],ZW.frueher[2]); },
+ sagte:(id,i,jetzt)=>{ const m=(K.sagt||{})[id]; return !!m&&m[3]===L.team&&m[0]===i&&(!jetzt||m[1]===L.jahr)&&frisch(K,m[1],m[2]); },
+ wort:K.versL&&her(K,K.versL[1],K.versL[2])<=8?K.versL[0]:undefined}; }
+/* Was dir gehört, wer zu dir gehört und was in der Liga los ist. Für Ereignisse und Interviews */
+function umwelt(K){ const L=K.liga,T=X.st,C=K.chronik.saisons,v=C[C.length-1],b=K.bericht&&K.bericht.nba?K.bericht:null,V=K.vertrag,W=K.sterne&&K.sterne.news&&K.sterne.news.j===L.jahr?K.sterne.news.w:[],pf=L.plan.findIndex(p=>p.top==='Pokalfinale'),m=v&&v.liga&&v.liga.mvp,n=b?T.neuBei(K,b.g):null,l=b&&(b.neu||[]).find(q=>/ überholt!$/.test(q)),t=X.gd.talentVon(K,L.team,0);
+ return {klubJ:L.jahr-K.klub.j+1,titel:C.filter(q=>q.titel).length,vorTitel:!!(v&&v.titel),ex:!!K.ex&&K.ex.j>=L.jahr-1,auslauf:V.bis===L.jahr&&!V.folge,auto:K.besitz.an.auto,hund:K.merk.hund||'',schuh:!!K.schuh&&K.schuh.paare>0,talent:t?t.name:'',sp:K.spons[0]||null,fp:K.platz?K.platz.stufe:0,kind:K.kind&&!K.kind.team&&X.platz.alter(K)<16?K.kind.name:'',
+  mvp:X.ruhm.mvpPlatz(K),mvpVor:!!(m&&m[2]),mvpName:m&&!m[2]?m[0]:'',pokal:!!L.pokal&&L.pokal.f===1&&L.nr>pf&&L.nr<=pf+6,miloSieg:!!(L.milo.last&&L.milo.last[1]),gegMilo:!!b&&b.g===L.milo.team,dunks:b?b.box.d:0,t3:b?b.box.t3:0,r:b?b.box.r:0,
+  leb:A.IDS.some(i=>i!==L.team&&[T.von(i),T.zweiter(i)].some(s=>s&&s.key==='leb')),neuS:n?{name:T.stern(n.k).name,n:n.d[0]+n.d[1]}:null,leg:X.leg.naechster(K,'pkt'),legN:l?l.replace(/ überholt!$/,''):'',starNeu:W.some(q=>q[1]===L.team&&q[0]===A.team(L.team).star.name),starWeg:K.klub.j<L.jahr?(W.find(q=>q[2]===L.team&&q[1]!==L.team)||[''])[0]:''}; }
 function fakten(K){ const L=K.liga,q=L.spiele[L.spiele.length-1],b=K.bericht&&K.bericht.nba?K.bericht:null,R=L.spiele.slice(-3),s=L.sum,l=lauf(L);
- return {siege:Math.max(0,l),nied:Math.max(0,-l),sieg:!!q&&q[1]>q[2],d:q?Math.abs(q[1]-q[2]):9,note:R.length>1?R.reduce((a,z)=>a+z[4],0)/R.length:6,pkt:q?q[5]:0,a:b?b.box.a:3,schnitt:s.sp?s.box.pkt/s.sp:0,en:L.en,coach:K.coach,team:K.team,image:K.image,milo:K.milo,geld:K.geld,rolle:L.rolle,jahr:L.jahr,alter:L.alter,nr:L.nr,platz:A.platz(L)}; }
+ return {siege:Math.max(0,l),nied:Math.max(0,-l),sieg:!!q&&q[1]>q[2],d:q?Math.abs(q[1]-q[2]):9,note:R.length>1?R.reduce((a,z)=>a+z[4],0)/R.length:6,pkt:q?q[5]:0,a:b?b.box.a:3,schnitt:s.sp?s.box.pkt/s.sp:0,en:L.en,coach:K.coach,team:K.team,image:K.image,milo:K.milo,geld:K.geld,rolle:L.rolle,jahr:L.jahr,alter:L.alter,nr:L.nr,platz:A.platz(L),...frueher(K),...umwelt(K)}; }
 
 /* ---------- Wirkungen ---------- */
 const summe=(K,k)=>((K.liga&&K.liga.mods)||[]).reduce((s,m)=>s+(m.k===k?m.v:0),0);
@@ -40,12 +55,12 @@ function plane(K){ const L=K.liga; if(L.po||L.fertig||!L.nr||L.nr>=LW.spiele) re
    if(L.nr<=bis+4){ const all=Object.keys(S.GESCHICHTEN).filter(i=>{ const w=S.GESCHICHTEN[i].teile[0].w; return darf(K,'g_'+i)&&(!w||w(F)); }),neu=all.filter(i=>K.gesehen['g_'+i]==null),id=pick(neu.length?neu:all); if(id) return {id,teil:0}; } } }
  let frei=0; for(let q=L.nr;q<LW.spiele;q++) if(q%LW.block) frei++; if(E.n>=ZW.anzahl||Math.random()>(ZW.anzahl-E.n)*2.2/frei) return null;
  const Q=Object.keys(S.LISTE).filter(i=>darf(K,'e_'+i)&&(!S.LISTE[i].w||S.LISTE[i].w(F))&&S.LISTE[i].a.every(z=>!z[1].geld||z[1].geld>0||K.geld>=-z[1].geld*preis(K))); if(!Q.length) return null;
- const W=Q.map(i=>S.LISTE[i].w?ZW.passt:1); let u=Math.random()*W.reduce((a,b)=>a+b,0); for(let i=0;i<Q.length;i++) if((u-=W[i])<0) return {id:Q[i]}; return {id:Q[0]}; }
+ const W=Q.map(i=>(S.LISTE[i].w?ZW.passt:1)*(K.gesehen['e_'+i]==null?ZW.neu:1)*(S.LISTE[i].nach?ZW.nach:1)); let u=Math.random()*W.reduce((a,b)=>a+b,0); for(let i=0;i<Q.length;i++) if((u-=W[i])<0) return {id:Q[i]}; return {id:Q[0]}; }
 /* Beim ersten Anzeigen: ab jetzt ist es verbraucht, auch wenn die App geschlossen wird */
 function zeige(K){ const e=K.er,L=K.liga; if(e.da) return; e.da=1; e.wahl=null; L.er=L.er||{n:0}; if(e.teil==null){ L.er.n++; K.gesehen['e_'+e.id]=L.jahr; return; }
  if(!e.teil){ const z=S.GESCHICHTEN[e.id].teile[0].ziel; L.gs={id:e.id,w:[],teil:0,ziel:z?z(fakten(K)):0,sp:L.sum.sp,p:L.sum.box.pkt}; K.gesehen['g_'+e.id]=L.jahr; } const g=L.gs,n=L.sum.sp-g.sp; g.pkt=n?Math.round((L.sum.box.pkt-g.p)/n*10)/10:0; g.nr=L.nr; }
 function waehle(K,i){ const e=K.er,L=K.liga; if(!e||e.wahl!=null) return; const a=karte(K,e).a[i]; if(!a) return; let w=a.e,t=a.echo; if(w.p!=null){ e.ja=Math.random()<w.p?1:0; w=e.ja?w.ja:w.nein; t=t[e.ja?0:1]; } if(typeof t==='function') t=t(K); e.wahl=i; e.echo=t; e.plus=wirke(K,w);
- if(e.teil!=null){ const g=L.gs; g.w.push(i); g.x=e.ja; g.teil=e.teil+1; g.s=g.n=0; } }
+ if(e.teil==null) (K.war=K.war||{})[e.id]=[i,e.ja??-1,L.jahr,L.nr,L.team]; else { const g=L.gs; g.w.push(i); g.x=e.ja; g.teil=e.teil+1; g.s=g.n=0; if(g.teil>2) (K.gsw=K.gsw||{})[g.id]=[[...g.w],L.jahr,L.nr,L.team]; } }
 function fertig(K){ K.er=null; A.weiter(K); }
 /* Verstecktes: das Bild antippen */
 function tippe(K){ const e=K.er; if(!e||e.wahl!=null||e.tipp||e.teil!=null) return ''; const q=S.LISTE[e.id].tipp; if(!q) return ''; e.tipp=1; A.energie(K.liga,q.en); return q.text; }
@@ -76,8 +91,9 @@ function anpfiff(K,s){ const k=lage(K); s.soll=clamp(s.soll+summe(K,'min')*ZW.mi
 function vorlauf(K,s,vor){ if(lage(K)!=='hinten') return vor(); const alt=JSON.stringify(s); let best=null,b=99; for(let i=0;i<80;i++){ for(const k in s) delete s[k]; Object.assign(s,JSON.parse(alt)); vor(); const d=s.m-s.g,q=d<ZW.eng[0]?ZW.eng[0]-d:d>ZW.eng[1]?d-ZW.eng[1]:0; if(q<b){ b=q; best=JSON.stringify(s); } if(!q) return; } for(const k in s) delete s[k]; Object.assign(s,JSON.parse(best)); }
 /* Serie aller Teams, aus eintrag() */
 function merkeLauf(L,sieger,verlierer){ const l=L.lauf||(L.lauf={}); l[sieger]=Math.max(0,l[sieger]||0)+1; l[verlierer]=Math.min(0,l[verlierer]||0)-1; }
-function lade(K){ if(K.er===undefined) K.er=null; }
+/* Texte, die es nicht mehr gibt: Wer genau dort aufgehört hat, sieht stattdessen einen, der immer passt */
+function lade(K){ if(K.er===undefined) K.er=null; if(K.er&&K.er.teil==null&&!S.LISTE[K.er.id]) K.er.id='wecker'; const q=X.fragen; if(q&&K.szenen) K.szenen=K.szenen.map(i=>/^i_/.test(i)&&!q.some(z=>z.id===i)?'i_ge21':i); }
 
-X.er={ZW,LAGEN,fakten,plane,zeige,karte,waehle,fertig,tippe,betrag,summe,gespielt,lage,lageWahl,lageText,zuschlag,gruen,kosten,bild,fehlt,anpfiff,vorlauf,merkeLauf,lauf,lade,SOFORT,TEXTE:S};
+X.er={ZW,LAGEN,fakten,frueher,umwelt,plane,zeige,karte,waehle,fertig,tippe,betrag,summe,gespielt,lage,lageWahl,lageText,zuschlag,gruen,kosten,bild,fehlt,anpfiff,vorlauf,merkeLauf,lauf,lade,SOFORT,TEXTE:S};
 if(node) module.exports=X;
 })(typeof window!=='undefined'?window:globalThis);

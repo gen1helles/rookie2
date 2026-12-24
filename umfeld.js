@@ -12,7 +12,7 @@ const UM={
  pass:{Bank:[1,3],Starter:[3,5],Star:[4,7]}, abend:[4,2,1], // Assists: darunter murrt das Team, ab hier freut es sich; „Zeit mit dem Team“ bei Teamwert unter 65, unter 85, darüber
  spiel:40, block:40, blind:.02, blindMax:.4,          // Teamwert 50 ± so viel = volle Wirkung auf Pässe und Blöcke; je Punkt unter 50 wird man so viel öfter übersehen
  rivale:{feind:-10,freund:10,eng:6,klar:15,haerte:.003}, // Schwellen wie in story_nba.js; knappes und klares Duell; so viel stärker spielt er je Punkt Feindschaft
- interview:{saison:5,po:2,abstand:2,chance:.4,sperre:2}, // höchstens je Saison, dazu in den Playoffs; Spiele dazwischen; Chance ohne großen Anlass; Saisons Pause je Frage
+ interview:{saison:5,po:2,abstand:2,chance:.4,vor:.15,allg:.5,sperre:2}, // höchstens je Saison, dazu in den Playoffs; Spiele dazwischen; Chance ohne großen Anlass, auch vor einem wartenden Ereignis; so oft kommt eine allgemeine Frage vor der zum Spiel; Saisons Pause je Frage
  sponsor:{ab:35,klasse:[0,55,70],geld:[[500,1000],[1500,3000],[3500,5000]],chance:.7,mehr:1.2,deckel:1.4,hoch:1.08}, // ab diesem Image; Image je Klasse; Tausend Dollar je Saison; Aufschlag bei Verlängerung; höchstens so viel mal das beste Angebot der Klasse; so viel mehr als dein Schnitt wird verlangt. Zwei Verträge zusammen bringen 1 bis 10 Mio. (Vorschlag Lukas)
  sommer:.15};
 
@@ -58,7 +58,7 @@ function nachSpiel(K,S,r,p,o){ const R=[],b=S.box,L=K.liga,bank=L.rolle==='Bank'
  if(p.ex) aender(K,R,'image',X.trade.TW.ex[r.sieg?'sieg':'nieder'],(r.sieg?'Sieg':'Niederlage')+' gegen dein altes Team');
  loese(K,R,r.sieg,b); return R.sort((x,y)=>Object.keys(NAME).indexOf(x[0])-Object.keys(NAME).indexOf(y[0])); }
 /* Versprechen: gilt für das nächste Spiel. Ohne dich (b fehlt) zählt nur das Ergebnis, ein Punkteversprechen verfällt. */
-function loese(K,R,sieg,b){ const v=K.vers; if(!v) return; K.vers=null; if(!b&&v.art!=='sieg') return; const ok=v.art==='sieg'?sieg:b.pkt>=v.n; aender(K,R,'image',ok?UM.versprechen:-UM.versprechen,ok?'Versprechen gehalten':'Versprechen gebrochen',1); }
+function loese(K,R,sieg,b){ const v=K.vers; if(!v) return; K.vers=null; if(!b&&v.art!=='sieg') return; const ok=v.art==='sieg'?sieg:b.pkt>=v.n; K.versL=[ok?1:0,K.liga.jahr,K.liga.nr]; aender(K,R,'image',ok?UM.versprechen:-UM.versprechen,ok?'Versprechen gehalten':'Versprechen gebrochen',1); }
 const versText=K=>K.vers?K.vers.art==='sieg'?'Du hast einen Sieg versprochen.':'Du hast '+K.vers.n+' Punkte versprochen.':'';
 /* Saisonende: Image */
 function saisonende(K,e){ const R=[]; if(e.titel) aender(K,R,'image',6,'Meister'); else if(e.finale) aender(K,R,'image',3,'Finale erreicht'); else if(!e.po) aender(K,R,'image',-2,'keine Playoffs'); if(!e.ziel.ok&&X.gd.hat(K,'extra','yacht')) aender(K,R,'image',X.gd.GW.yacht,'Yacht nach verfehltem Ziel'); return R; }
@@ -71,20 +71,24 @@ function fakten(K){ const L=K.liga,C=K.chronik,b=K.bericht,t=A.team(L.team),P=L.
  const D=C.momente.filter(m=>m.art==='milo'); F.duelle=D.length; F.duelleS=D.filter(m=>m.wert===1).length;
  if(b&&b.nba){ const x=b.box; Object.assign(F,{m:b.m,gg:b.gg,sieg:b.m>b.gg,d:Math.abs(b.m-b.gg),geg:A.team(b.g).name,gegStar:A.team(b.g).star.name,duell:b.duell,pkt:x.pkt,a:x.a,P:mehrz(x.pkt,'Punkt','Punkte'),note:b.note,top:b.top,rek:b.rek||null,sw:!!b.sw,zur:!!b.zur,gegMilo:b.g===L.milo.team}); let n=0; for(const q of [...L.spiele].reverse()){ if(q[10]!==(P?P.runde:0)||(q[1]>q[2])!==F.sieg) break; n++; } F.serie=n; }
  if(I){ F.s=I.s; F.n=I.n; F.stand=I.s>I.n?'Ihr führt '+I.s+':'+I.n:I.s<I.n?'Ihr liegt '+I.s+':'+I.n+' hinten':'In der Serie steht es '+I.s+':'+I.n; F.anp=P.anp?A.AKT[P.anp.art]:''; F.runde=A.RUNDEN[P.runde-1]; }
- F.weiter=P?!P.vorbei:L.nr<A.LW.spiele; return F; }
+ F.weiter=P?!P.vorbei:L.nr<A.LW.spiele; return Object.assign(F,X.er.frueher(K),X.er.umwelt(K)); }
 /* Anlässe nach dem letzten Spiel, die großen zuerst: [Name, sicher] */
 function anlass(K,F){ const R=[],q=(b,n,s)=>{ if(b) R.push([n,s?1:0]); }, L=K.liga, M=K.chronik.momente, rolle=a=>M.some(m=>m.art===a&&m.j===L.jahr&&m.sp===L.nr&&!L.po);
  if(L.po){ if(L.po.vorbei){ q(L.po.vorbei==='aus','raus',1); q(L.po.vorbei==='sieg'&&L.po.runde<4,'weiter'); return R; } q(F.sw,'siegwurf',1); q(F.gegMilo,F.sieg?'miloS':'miloN'); q(1,F.sieg?'poS':'poN'); return R; }
  q(K.chronik.summe.liga.sp===1,'debuet',1); q(F.sw,'siegwurf',1); q(F.gegMilo,F.sieg?'miloS':'miloN',1); q(F.rek&&F.jahr*20+F.nr>25,'rekord',1); q(rolle('star'),'star',1); q(rolle('starter'),'starter',1); q(F.zur,'zurueck',1);
- q(!F.sieg&&F.d>=14,'pleite',F.d>=20); q(F.serie>=4&&F.sieg,'serieS'); q(F.serie>=4&&!F.sieg,'serieN'); q(F.sieg&&F.top&&!F.gegMilo,'top'); q(!F.sieg&&F.note>=8.5&&F.pkt>=15,'allein'); q(F.sieg&&F.note<=5.9,'trotz'); q(F.a>=7,'pass'); q(!F.sieg&&F.d<=4,'knapp');
+ q(!F.sieg&&F.d>=14,'pleite',F.d>=20); q(F.serie>=4&&F.sieg,'serieS'); q(F.serie>=4&&!F.sieg,'serieN'); q(F.sieg&&F.top&&!F.gegMilo,'top'); q(/^Pokal/.test(F.top||''),F.sieg?'pokalS':'pokalN',1); q(F.neuS,'stern',1); q(F.legN,'leg'); q(F.nr>=12&&F.mvp>0&&F.mvp<=3,'mvp',1); q(!F.sieg&&F.note>=8&&F.pkt>=15,'allein'); q(F.sieg&&F.note<=6.3,'trotz'); q(F.a>=7,'pass'); q(!F.sieg&&F.d<=4,'knapp');
  for(let i=R.length-1;i>0;i--) if(!R[i][1]){ const j=R.findIndex(z=>!z[1]),t=j+Math.floor(Math.random()*(i+1-j)); [R[i],R[t]]=[R[t],R[i]]; }
- const a=R.length; if(a<2){ q(F.sp,'sponsor'); q(F.nr>=10&&F.platz<=3,'oben'); q(F.nr>=13&&F.nr<20&&F.platz>=7&&F.platz<=11,'rand'); q(F.nr>=12&&F.platz>=13,'keller'); q(F.nr>=4,'geruecht'); const Z=R.splice(a); while(Z.length) R.push(...Z.splice(Math.floor(Math.random()*Z.length),1)); }
+ { const a=R.length; q(F.sp,'sponsor'); q(F.nr>=10&&F.platz<=3,'oben'); q(F.nr>=13&&F.nr<20&&F.platz>=7&&F.platz<=11,'rand'); q(F.nr>=12&&F.platz>=13,'keller'); q(F.nr>=4,'geruecht'); const Z=R.splice(a),k=Math.random()<UM.interview.allg?R.filter(z=>z[1]).length:a,M=[]; while(Z.length) M.push(...Z.splice(Math.floor(Math.random()*Z.length),1)); R.splice(k,0,...M); }
+ if(offen(K,F,'frueher').length) R.splice(R.filter(z=>z[1]).length,0,['frueher',1]); // Fragen zu Früherem sind selten möglich, dann kommen sie sicher
+ const da=(L.iv||{}).da||[]; for(const z of R) if(da.includes(z[0])&&!/^milo/.test(z[0])) z[1]=0; // derselbe Anlass zählt je Saison nur einmal als groß
  return R; }
-function waehle(K,F,R){ const J=X.fragen,da=K.gesehen,jahr=K.liga.jahr; for(const [an] of R){ const Q=J.filter(q=>q.an===an&&(da[q.id]==null||jahr-da[q.id]>UM.interview.sperre)&&(F.weiter||!q.vers)&&(!q.wenn||q.wenn(F))); if(Q.length) return pick(Q); } return null; }
-/* Gibt es nach diesem Spiel (oder vor der Saison, an='start') ein Interview? Liefert die Liste für K.szenen. nurGross: Es wartet schon ein Ereignis, dann fragt nur jemand, wenn wirklich etwas war. */
+const offen=(K,F,an)=>X.fragen.filter(q=>q.an===an&&(K.gesehen[q.id]==null||K.liga.jahr-K.gesehen[q.id]>UM.interview.sperre)&&(F.weiter||!q.vers)&&(!q.wenn||q.wenn(F)));
+/* Noch nie gestellte Fragen zuerst */
+function waehle(K,F,R){ for(const [an] of R){ const Q=offen(K,F,an),neu=Q.filter(q=>K.gesehen[q.id]==null); if(Q.length) return pick(neu.length?neu:Q); } return null; }
+/* Gibt es nach diesem Spiel (oder vor der Saison, an='start') ein Interview? Liefert die Liste für K.szenen. nurGross: Es wartet schon ein Ereignis, dann fragt fast nur jemand, wenn wirklich etwas war. */
 function interview(K,an,nurGross){ const L=K.liga,I=UM.interview,n=L.spiele.length+L.aus,F=X.fakten(K); L.iv=L.iv||{n:0,po:0,zu:-9}; if(L.verl&&L.verl.neu) return []; let R=an?[[an,1]]:anlass(K,F); if(!R.length) return [];
- if(!an){ if(n-L.iv.zu<=I.abstand) return []; if(L.po?L.iv.po>=I.po:L.iv.n>=I.saison) return []; if(!R.some(q=>q[1])){ if(nurGross) return []; if(!L.po&&L.iv.n>=1+L.nr/4) return []; if(Math.random()>I.chance) return []; } else R=[...R.filter(q=>q[1]),...R.filter(q=>!q[1])]; }
- const q=waehle(K,F,R); if(!q) return []; K.gesehen[q.id]=L.jahr; L.iv[L.po?'po':'n']++; L.iv.zu=n; return [q.id]; }
+ if(!an){ if(n-L.iv.zu<=I.abstand) return []; if(L.po?L.iv.po>=I.po:L.iv.n>=I.saison) return []; if(!R.some(q=>q[1])){ if(!L.po&&L.iv.n>=1+L.nr/4) return []; if(Math.random()>(nurGross?I.vor:I.chance)) return []; } else R=[...R.filter(q=>q[1]),...R.filter(q=>!q[1])]; }
+ const q=waehle(K,F,R); if(!q) return []; K.gesehen[q.id]=L.jahr; L.iv[L.po?'po':'n']++; L.iv.zu=n; (L.iv.da=L.iv.da||[]).push(q.an); return [q.id]; }
 
 /* ---------- Sponsoren ---------- höchstens zwei, jeder mit einer Bedingung für die ganze Saison */
 const zahl2=v=>v%1?k1(v):String(v), jeSp=(s,k)=>s.sp?s.box[k]/s.sp:0;
