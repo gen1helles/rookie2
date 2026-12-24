@@ -6,6 +6,8 @@ const S=require('../gegner.js'),{Sim,DT,dist,hyp,rimD,rand,STILE}=S,P=Sim.protot
 const saat=n=>{ let a=n>>>0; Math.random=()=>{ a=a+0x6D2B79F5|0; let t=Math.imul(a^a>>>15,1|a); t=t+Math.imul(t^t>>>7,61|t)^t; return ((t^t>>>14)>>>0)/4294967296; }; };
 // Vorteile, die nur Punkte, Quoten oder Köpfe der Gegner ändern: Mit ihnen muss alles genauso gleich sein. Die übrigen ändern ausdrücklich etwas (grünes Feld: givego, quick; Block: screen; Steal: pick; Rebound: glass)
 const VOR=['heat','ankle','tough','poster','corner','dime','clamps','stops','poker','scout','spot','gun','runback']; let vor0=null;
+// Gewollte Abweichung (Lukas, 24.12.): Mitspieler stellen von selbst Blöcke, Alley-oop. Für den Vergleich aus, alles andere muss gleich sein
+S.KG.selbst={...S.KG.selbst,rate:0,lob:0};
 const V=.5, W=(v=V)=>({lay:v,mid:v,drei:v,drib:v,pas:v,def:v,reb:v,ath:v});
 const neu=(gn,def,v=V,st=5,stil='mann')=>new Sim({fluss:true,def,lvl:v,mlvl:v,st:{lay:v,mid:v,drei:v,drib:v,speed:v,pas:v,def:v,reb:v},...(gn?{gn:{A:[W(v),W(v),W(v)],B:[W(v),W(v),W(v)],st:{a:3,b:st},stil:{a:'mann',b:stil},mem:{},...(vor0?{vor:vor0}:{}),auto:0,lage:{m:0,g:0,ziel:15,lauf:{a:0,b:0}}}}:{})});
 let fehler=0; const melde=(ok,t)=>{ console.log((ok?'gleich   ':'ANDERS   ')+t); if(!ok) fehler++; };
