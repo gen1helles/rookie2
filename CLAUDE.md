@@ -42,7 +42,7 @@ Lies zuerst ENTWICKLUNG.md. Mehr ist zum Einstieg nicht nötig. Wie ein Bereich 
 - Geräte: `node dev/grafik_test.js`, `python3 dev/test_geraete.py 4` (Startzeit gedrosselt, ohne Netz), `python3 dev/test_webkit.py Ordner` (iPhone-Größen im Kern von Safari).
 - Ton: `python3 dev/test_ton.py Ordner` (schneidet mit und misst Pegel, 45 s).
 - Spielt sich Platzhirsch wie der Freiplatz: `node dev/gleich_test.js` (15 s, muss „alles gleich“ melden, vor jeder Version nach Änderungen am Spiel).
-- Platzhirsch: KI `node dev/labor.js k1 100 5 4` und weitere (TECHNIK.md), ganze Serien `node dev/serie_test.js s1 100` (auch `s2`, `s3`, `s4`), im Browser `python3 dev/test_gotnext.py Ordner [bilder|spiel|serie|halt] [0..6]`, Atmosphäre `atmo` mit `a`, `b` oder `c` (`ART=rechts`, `TAKT=2`, `TEST=1`).
+- Platzhirsch: KI `node dev/labor.js k1 100 5 4` und weitere (TECHNIK.md), ganze Serien `node dev/serie_test.js s1 100` (auch `s2`, `s3`, `s4`; `LV=3` Street Level, `WEITER=13` Weiterspielen davor), im Browser `python3 dev/test_gotnext.py Ordner [bilder|lang|spiel|serie|halt] [0..6]`, Atmosphäre `atmo` mit `a`, `b` oder `c` (`ART=rechts`, `TAKT=2`, `TEST=1`).
 - Browser-Tests: In der Cloud zuerst `pip install playwright pillow`; `PORT` ändern, um Tests parallel zu starten.
 
 ## Dateien (kein Build-Schritt, Ladereihenfolge wie in index.html)
