@@ -55,7 +55,7 @@ Object.assign(Sim.prototype,{
   const G=this.gn,T=G.auto?this.D[0].team:'b',m=G.mem[T],D=this.D[0].team===T,B=this.gb; if(B.gerufen||this.phase!=='live'||this.raus||this.over||this.lz<.5) return; const sagt=(L,k)=>{ const X=(D?this.D:this.O).filter(p=>p!==this.H&&p.fall<=0&&!this.kgIch(p)&&(!D||p.man!==this.H)),p=X[0]||this.D[1]; B.gerufen=1; m.ruf=m.n; this.emit('zuruf',{p,k,text:L[m.n%L.length]}); };
   if(D&&m.sag){ const k=m.sag; m.sag=''; sagt(MW.plan.arten[k],k); return; } if(!m.offen||!m.offen.length||m.n-m.ruf<MW.takt) return; const def=k=>/^d/.test(MW.gruppe[k]),k=m.offen.filter(k=>def(k)!==D&&this.kgGew(T,k)>.3&&!(m.n-(m.rufK||{})[k]<MW.nochmal)).sort((a,b)=>this.kgGew(T,b)-this.kgGew(T,a))[0]; if(k){ (m.rufK||={})[k]=m.n; m.offen=m.offen.filter(q=>q!==k); sagt(MW.rufe[k],k); } }
 });
-const um=(n,f)=>{ const P=Sim.prototype,alt=P[n]; P[n]=function(...a){ return this.gn?f.call(this,alt,...a):alt.apply(this,a); }; };
+const um=(n,f)=>{ const P=Sim.prototype,alt=P[n]; P[n]=function(...a){ return this.gn&&!this.ft?f.call(this,alt,...a):alt.apply(this,a); }; };
 um('wechsel',function(alt,f){ if(this.gb&&!this.gb.zu) this.kgBuch(); alt.call(this,f); this.kgObs(); });
 const X={MW,leerMem:leer,leerProfil:profil}; if(typeof module!=='undefined') module.exports=X; else Object.assign(window,X);
 })(typeof module!=='undefined'?{...require('./sim.js'),...require('./klug.js')}:{Sim,rimD,dist,hyp,clamp,rand,KG,STILE});

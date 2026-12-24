@@ -8,7 +8,7 @@ const Z={
  spot:'M2 5h20v14H2zM12 9.500v.1M12 14.500v.1M6 9v6M16 9h2v3h-2M18 12v3h-2',gun:'M12 5a7 7 0 1 0 0 14 7 7 0 1 0 0-14zM12 1v6M12 17v6M1 12h6M17 12h6',runback:'M5 8a8 8 0 1 1-1 6M5 3v5h5',
  shooting:'M2 20C4 9 12 5 18 11M13 14h9M15 14l1 6h3l1-6',attack:'M12 21V8M6 13l6-6 6 6M4 3h16',play:'M5 19 12 6l7 13M5 19h14|+M3 19a2 2 0 1 0 4 0 2 2 0 1 0-4 0M10 6a2 2 0 1 0 4 0 2 2 0 1 0-4 0M17 19a2 2 0 1 0 4 0 2 2 0 1 0-4 0',defense:'M12 2l8 3v6c0 5-3 9-8 11-5-2-8-6-8-11V5z',talk:'M3 4h18v12h-9l-5 5v-5H3zM8 10h8',mit:'M9 4a4 4 0 1 0 0 8 4 4 0 1 0 0-8zM2 21c0-5 3-7 7-7s7 2 7 7M19 5v6M16 8h6',
  runners:'M12 5l7 7-7 7M2 8h8M2 12h12M2 16h8',wall:'M3 5h18v14H3zM3 12h18M9 5v7M15 12v7',trappers:'M1 12h6M4 9l3 3-3 3M23 12h-6M20 9l-3 3 3 3|+M10 12a2 2 0 1 0 4 0 2 2 0 1 0-4 0',tricksters:'M3 6h10v14H3zM13 3l8 2-3 14-5-1M8 10l2 3-2 3-2-3z',switchers:'M7 20V5L3 9M17 4v15l4-4',oneman:'+M3 19h18l1-13-6 5-4-8-4 8-6-5z',old:'M7 2h10M7 22h10M8 2c0 5 8 6 8 10s-8 5-8 10M16 2c0 5-8 6-8 10s8 5 8 10',pokal:'M7 3h10v6a5 5 0 0 1-10 0zM12 14v5M8 21h8M7 5H3c0 4 1 5 4 5M17 5h4c0 4-1 5-4 5',
- lob:'M3 20C4 8 12 4 18 9M18 3v7h-7',turm:'M6 21V9H4V4h4v3h2V4h4v3h2V4h4v5h-2v12zM10 21v-5h4v5'};
+ korb:'M3 20C4 8 12 4 18 9M18 3v7h-7',turm:'M6 21V9H4V4h4v3h2V4h4v3h2V4h4v5h-2v12zM10 21v-5h4v5'};
 const GLEICH={shooters:'shooting',bruisers:'tough',mann:'old',alte:'old',champ:'pokal',ecke:'corner',screener:'screen',lock:'clamps',brett:'glass',dieb:'pick',general:'play'};
 window.ZEICHEN=n=>'<svg class="zei" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">'+(Z[n]||Z[GLEICH[n]]||'').split('|').map(d=>d[0]==='+'?`<path d="${d.slice(1)}" fill="currentColor"/>`:`<path d="${d}"/>`).join('')+'</svg>';
 }
