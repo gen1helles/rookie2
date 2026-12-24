@@ -48,6 +48,7 @@ button:focus-visible,input:focus-visible{outline:3px solid #fff;outline-offset:3
 #block.aus,#wurf.aus{opacity:.38}#block.ruf{background:var(--gelb)}
 #wurf.reb{font-size:21px}#wurf.fordern{background:var(--gelb);color:#2a1650;font-size:21px;line-height:1.05}#wurf.jetzt{background:var(--gelb);color:#2a1650}
 .links #wurf{right:auto;left:18px}.links #block{right:auto;left:134px}
+body:not(.pc) .nurPC,.pc .nurH{display:none}.pc #wurf::after,.pc #block::after{content:"Leertaste";position:absolute;left:50%;bottom:-20px;transform:translateX(-50%);padding:4px 9px 5px;border-radius:8px;background:var(--creme);color:#2a1650;font:700 14px/1 Kanit,sans-serif;box-shadow:0 2px 0 #0004}.pc #block::after{content:"E";bottom:-10px}
 #tipp{position:fixed;z-index:3;left:14px;right:14px;bottom:166px;text-align:center;pointer-events:none;font-weight:700;font-size:17px;line-height:1.25;color:#2a1650;text-wrap:balance}
 #tipp.hoch{bottom:264px}#tipp span{display:inline-block;background:var(--creme);border-radius:12px;padding:7px 14px;max-width:360px}
 /* Einstieg und Übungen: zeigende Hand (Fingerspitze im Nullpunkt), Überspringen, Ton immer erreichbar */
@@ -311,7 +312,7 @@ input[type=text]{width:100%;min-height:48px;border:0;border-radius:14px;backgrou
  <button class="leise" id="datB">Testdaten kopieren</button>
  <textarea id="datT" readonly hidden aria-label="Testdaten"></textarea>
  <details id="hilfe"><summary>Steuerung</summary>
- <dl class="steu">
+ <dl class="steu nurH">
   <dt>Daumen ziehen</dt><dd>laufen und dribbeln</dd>
   <dt>Richtung reißen</dt><dd>Crossover, mit Glück ein Ankle Breaker</dd>
   <dt>Wurf halten</dt><dd>im Grünen loslassen, nah am Korb Layup oder Dunk</dd>
@@ -321,6 +322,17 @@ input[type=text]{width:100%;min-height:48px;border:0;border-radius:14px;backgrou
   <dt>Screen ohne Ball</dt><dd>selbst stellen: auf den blauen Ring laufen</dd>
   <dt>Ball fordern</dt><dd>freilaufen, dann drücken. Beim Fangen halten: sofort werfen</dd>
   <dt>In der Defense</dt><dd>derselbe Knopf ist je nach Lage Steal, Block oder Rebound</dd>
+ </dl><dl class="steu nurPC">
+  <dt>WASD oder Pfeile</dt><dd>laufen und dribbeln</dd>
+  <dt>A und D im Wechsel</dt><dd>Crossover, mit Glück ein Ankle Breaker</dd>
+  <dt>Linke Maustaste</dt><dd>halten, im Grünen loslassen: Wurf, nah am Korb Layup oder Dunk</dd>
+  <dt>Kurz klicken</dt><dd>Pump Fake</dd>
+  <dt>Rechte Maustaste</dt><dd>Pass zum Mitspieler mit dem Pfeil</dd>
+  <dt>E mit Ball</dt><dd>ein Mitspieler blockt deinen Gegner</dd>
+  <dt>E ohne Ball</dt><dd>selbst stellen: auf den blauen Ring laufen</dd>
+  <dt>In der Defense</dt><dd>linke Maustaste, je nach Lage Steal, Block oder Rebound</dd>
+  <dt>Nur Tastatur</dt><dd>Leertaste statt linker, Q statt rechter Maustaste</dd>
+  <dt>Esc, Enter</dt><dd>Pause und zurück, großer Knopf</dd>
  </dl></details>
  <button class="gross" id="einZu">Fertig</button>
  <button class="leise" id="ende" hidden>Spiel abbrechen</button>
@@ -339,6 +351,7 @@ input[type=text]{width:100%;min-height:48px;border:0;border-radius:14px;backgrou
 </section>
 <script src="version.js"></script>
 <script src="lib/three.min.js"></script>
+<script src="pc.js"></script>
 <script src="sim.js"></script>
 <script src="schnapp.js"></script>
 <script src="gegner.js"></script>

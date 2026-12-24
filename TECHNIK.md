@@ -12,6 +12,13 @@ Seit 0.6:
 - Halle nur noch 5 gegen 5.
 - Ruckler: gleichmäßige Bewegung bei jeder Bildrate, weniger Speichermüll, die Grafikstufe wechselt nur zwischen zwei Angriffen (Abschnitt „Schwache Geräte“).
 
+## Computer: Tastatur und Maus (seit 1.1.5)
+- `pc.js` (`PC`): erkennt den Computer (`PC.an`, Klasse `pc` am body: Maus oder Spieltaste schaltet ein, Berührung aus), Laufrichtung aus den Tasten (`stick`, die letzte Taste gewinnt), Passziel (`waehle`), Tasten und Pfeil zeichnen, Menütasten (`menue`), Texte (`TIPPS` mit Zähler `SV.tippsPC`, `TEXT` = Handytext → Computertext, benutzt mit `PC.text()`). Neuer Text mit „Daumen“, „wischen“ oder „Joystick“: Eintrag in `TEXT`.
+- Eingaben in spiel.js: `drueck`/`lass` für den großen Knopf (`halter` = maus oder taste, nie beides), `zuspiel` für den Pass. Auf dem Feld zählen `mousedown`/`mouseup`, weil `pointerdown` bei einer zweiten Maustaste nicht kommt. Zeitpunkt wie beim Daumen über `genau(e)`.
+- Tasten gelten nach ihrer Lage (`e.code`). Escape ruft `ZURUECK()` (zurueck.js), Enter den ersten sichtbaren `.gross`. Klassen `nurPC` und `nurH` blenden Texte ein oder aus.
+- Info-Fenster: Eintrag `pc` in hinweise.js, `HINWEIS.pc()` im Hauptmenü und auf dem Titelbild, gemerkt in `rookie2_info`.
+- In Browser-Tests nur mit `window.__pc=1`. Test: `python3 dev/test_pc.py Ordner` (25 s), wild auf Tasten und Maus: `python3 dev/test_pc.py affe 40 1`.
+
 ## Werfen (seit 0.8.2)
 - Grün trifft immer, die Schwierigkeit steckt in der Breite des Feldes (`FELD` in sim.js). Ziele von Lukas bei Wert 50, frei / bedrängt: Dreier 45 / 20 %, Midrange 55 / 30 %, am Korb 75 / 45 %. Gemessen mit `node dev/wurf_test.js`: 46 / 22, 56 / 31, 77 / 49 %.
 - **Timing:** Das gilt für einen Daumen mit 15 ms Streuung. Das Spiel misst die ersten 30 eigenen Würfe, danach steht der Wert fest und das Feld wird im gleichen Verhältnis breiter oder schmaler (`TIMING`, `messen` in spiel.js, `takt` in der Sim). Bis dahin gilt ein Startwert von 30 ms. Neu messen nur in den Einstellungen.

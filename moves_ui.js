@@ -7,7 +7,7 @@ const ALLE=['euro','float','step','lob','dreh','drei','ball','nah'], VON=k=>SH.A
 const ST={lay:.8,mid:.8,drei:.8,drib:.8,speed:.6,pas:.8,def:.6,reb:.6,lob:.8}, FEST={drei:{drei:.95},ball:{drib:.95},nah:{lay:.95}};
 /* Eine Aktion üben: Der Computer macht sie vor, danach so viele Versuche wie nötig. dann() auch nach „Überspringen“ */
 function uebe(K,k,dann){ let zeig=1,vers=0,aus=0; const hof=R.platz.bild(K), zu=()=>{ if(aus) return; aus=1; SPIEL.menue(); $('heim').hidden=true; dann(); };
- const los=()=>SPIEL.wett({art:'zug',zug:k,zeig,vers,name:VON(k)[0],wie:VON(k)[1],hof,st:{...ST,...FEST[k]},ruf:zeig||vers?null:['Du bist dran',''],fertig(ok){ if(aus) return; if(zeig) zeig=0; else if(ok) return zu(); else vers++; los(); },weg:zu});
+ const los=()=>SPIEL.wett({art:'zug',zug:k,zeig,vers,name:VON(k)[0],wie:PC.text(VON(k)[1]),hof,st:{...ST,...FEST[k]},ruf:zeig||vers?null:['Du bist dran',''],fertig(ok){ if(aus) return; if(zeig) zeig=0; else if(ok) return zu(); else vers++; los(); },weg:zu});
  hausZu(); kar.hidden=$('heim').hidden=true; los(); }
 const reihe=(K,L,dann)=>L.length?uebe(K,L[0],()=>reihe(K,L.slice(1),dann)):dann();
 /* Neu freigeschaltet */
@@ -17,7 +17,7 @@ function mz(K){ const k=SH.neu(K); if(!k){ SH.gezeigt(K); sichern(); weiter(); r
 /* Seite „Moves“: Freigeschaltetes mit Steuerung zum Antippen und Üben, Gesperrtes mit dem nötigen Wert */
 const GRUND=[['Wurf','Halten, im Grünen loslassen'],['Korbleger, Dunk','Nah am Korb werfen'],['Crossover','Richtung reißen'],['Pump Fake','Wurf kurz antippen'],['Pass','Vom Wurf-Knopf hinwischen'],['Screen','Knopf drücken, eng vorbei']];
 function moves(K,zu){ const S=ALLE.slice().sort((a,b)=>hat(K,b)-hat(K,a)||SH.ab(a)-SH.ab(b));
- seite('<h2>Moves</h2><div class="tasten moves">'+S.map(k=>hat(K,k)?`<button data-m="${k}"><b>${VON(k)[0]}<i>Üben</i></b><small>${VON(k)[1]}</small></button>`:`<div class="zuM"><b>${VON(k)[0]}</b><span>${wertN(wert(k))} ${SH.ab(k)}</span></div>`).join('')+'</div><h3>Grundlagen</h3><dl class="steu">'+GRUND.map(q=>`<dt>${q[0]}</dt><dd>${q[1]}</dd>`).join('')+'</dl>',zu);
+ seite('<h2>Moves</h2><div class="tasten moves">'+S.map(k=>hat(K,k)?`<button data-m="${k}"><b>${VON(k)[0]}<i>Üben</i></b><small>${PC.text(VON(k)[1])}</small></button>`:`<div class="zuM"><b>${VON(k)[0]}</b><span>${wertN(wert(k))} ${SH.ab(k)}</span></div>`).join('')+'</div><h3>Grundlagen</h3><dl class="steu">'+GRUND.map(q=>`<dt>${q[0]}</dt><dd>${PC.text(q[1])}</dd>`).join('')+'</dl>',zu);
  for(const b of kar.querySelectorAll('[data-m]')) b.onclick=()=>{ Ton.init(); Ton.klick(); const haus=KARH.hintergrund(); uebe(K,b.dataset.m,()=>{ zeige('',0,haus); moves(K,zu); }); }; }
 Object.assign(NBAUI,{mz,moves});
 }

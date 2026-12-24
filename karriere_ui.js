@@ -44,7 +44,7 @@ const fern=(a,b)=>Math.hypot((a>>16)-(b>>16),(a>>8&255)-(b>>8&255),(a&255)-(b&25
 function gegTrikot(t=geg(),m=K.liga&&R.ich(K)){ if(!m) return t; if(fern(t.jersey,m.jersey)>120) return t; const hell=fern(0xf2f4ff,m.jersey)>150; return {...t,jersey:hell?0xf2f4ff:0x26242e,shorts:hell?t.jersey:t.shorts,num:hell?'#26242e':'#ffffff'}; }
 
 /* ---------- Hauptmenü ---------- */
-function heim(){ AUFTRITT.weg(); HINWEIS.weg(); clearTimeout(uhrId); clearInterval(raffT); SPIEL.menue(); frisch=Date.now(); hausZu(); kar.hidden=true; $('start').hidden=$('auf').hidden=true; if(EINSTIEG.offen){ EINSTIEG.heim(); return; } $('heim').hidden=false; weg=false; karten(); INST.spaeter(); }
+function heim(){ AUFTRITT.weg(); HINWEIS.weg(); clearTimeout(uhrId); clearInterval(raffT); SPIEL.menue(); frisch=Date.now(); hausZu(); kar.hidden=true; $('start').hidden=$('auf').hidden=true; if(EINSTIEG.offen){ EINSTIEG.heim(); HINWEIS.pc(); return; } $('heim').hidden=false; weg=false; karten(); INST.spaeter(); HINWEIS.pc(); }
 const wo=k=>k.liga?NBAUI.kurz(k):k.phase==='ende'?k.nba.team:'College · '+Math.min(k.nr+1,R.SPIELE)+'/'+R.SPIELE;
 /* Die drei Spielstände: Antippen wählt, der große Knopf spielt. Vor der allerersten Karriere bleiben sie weg. */
 function karten(){ const b=$('kLos'),k=$('kKarte'),leer=!PL.some(p=>p.K||p.sperre); b.hidden=!!sperre||weg; b.disabled=false; { const h=$('zuHirsch'),n=window.GNUI?GNUI.stand(platz):0; h.parentNode.hidden=weg; h.disabled=false; h.innerHTML='Platzhirsch'+(n?`<small>Spiel ${n}${n>7?'':' von 7'}</small>`:''); h.onclick=()=>{ Ton.init(); Ton.klick(); GNUI.auf(); }; } b.textContent=!K?'Karriere starten':fremd?'Hier weiterspielen':K.ende?'Karriere ansehen':K.phase==='ende'?'Weiter in die NBA':'Karriere fortsetzen';
