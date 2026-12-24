@@ -8,6 +8,7 @@ function zurueck(){
  if(offen('stats')) return druck('sZu'); if(offen('fazit')) return druck('fMenu'); if(offen('start')) return druck(offen('ueben')?'ubZu':'zuHeim');
  if(offen('kar')){ if(EINSTIEG.wahl) return false; const b=[...$('kar').querySelectorAll('button')].find(b=>!b.disabled&&(b.dataset.zu||/^(Zurück|Abbrechen|Verwerfen)$/.test(b.textContent.trim()))); b?b.click():KAR.heim(); return true; }
  return !!$('kNein')&&druck('kNein'); }
+window.ZURUECK=zurueck;
 let da=!!(history.state&&history.state.rookie); const lege=()=>{ if(da) return; da=true; try{ history.pushState({rookie:1},''); }catch(e){} };
 addEventListener('pointerup',lege,true); addEventListener('popstate',()=>{ da=false; if(zurueck()) lege(); });
 }

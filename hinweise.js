@@ -34,7 +34,11 @@ const HINWEIS=(()=>{
    bild:()=>svg('<path d="M30 110Q90 20 150 74T262 34" stroke="#ffd23f" stroke-width="6" stroke-dasharray="2 14" stroke-linecap="round" fill="none"/><g transform="translate(236 8) scale(2.200)" fill="#ff8a3c" stroke="'+O+'" stroke-width="2" stroke-linecap="round">'+BALL+'</g>'),kachel:'stat',zeig:K=>NBAUI.moves(K,weiter)},
   /* Hauptmenü: kommt nie von selbst (in leer), nur über das kleine i am Knopf, auch ohne Karriere */
   {id:'hirsch',in:[],titel:'Platzhirsch',text:'Sieben Spiele 3 gegen 3, die Crews werden immer stärker. Jeder Sieg bringt eine Belohnung. Unabhängig von der Karriere.',
-   bild:()=>svg([0,1,2,3,4,5,6].map(i=>`<rect x="${14+i*39}" y="${100-i*10}" width="39" height="${30+i*10}" fill="${i>5?'#ffd23f':i%2?'#1cbcab':'#5dff9b'}" stroke="${O}" stroke-width="5"/>`+T(33.5+i*39,122-i*10,i+1,18,O)).join('')+`<path d="M248 32 243 7l13 9 11.500-14L279 16l13-9-5 25z" transform="translate(0 2)" fill="#ffd23f" stroke="${O}" stroke-width="5" stroke-linejoin="round"/>`+`<g transform="translate(24 60) scale(1.600)" fill="#ff8a3c" stroke="${O}" stroke-width="2.200" stroke-linecap="round">${BALL}</g>`)}];
+   bild:()=>svg([0,1,2,3,4,5,6].map(i=>`<rect x="${14+i*39}" y="${100-i*10}" width="39" height="${30+i*10}" fill="${i>5?'#ffd23f':i%2?'#1cbcab':'#5dff9b'}" stroke="${O}" stroke-width="5"/>`+T(33.5+i*39,122-i*10,i+1,18,O)).join('')+`<path d="M248 32 243 7l13 9 11.500-14L279 16l13-9-5 25z" transform="translate(0 2)" fill="#ffd23f" stroke="${O}" stroke-width="5" stroke-linejoin="round"/>`+`<g transform="translate(24 60) scale(1.600)" fill="#ff8a3c" stroke="${O}" stroke-width="2.200" stroke-linecap="round">${BALL}</g>`)},
+  /* Computer (pc.js): einmal beim ersten Öffnen im Hauptmenü oder auf dem Titelbild, siehe pc() */
+  {id:'pc',in:[],titel:'Spielen am PC',text:'Maustaste halten, im Grünen loslassen. Der Pfeil zeigt, wer den Pass bekommt.',
+   bild:()=>{ const k=(x,y,t)=>`<rect x="${x-15}" y="${y-15}" width="30" height="30" rx="8" fill="#fff4dc" stroke="${O}" stroke-width="4"/>`+T(x,y+6,t,17,O); return svg(k(56,26,'W')+k(22,60,'A')+k(56,60,'S')+k(90,60,'D')+T(56,112,'Laufen')
+    +`<path d="M168 46V8a30 30 0 0 0-30 30v8z" fill="#ffd23f"/><path d="M168 46V8a30 30 0 0 1 30 30v8z" fill="#5dff9b"/><path d="M138 46h60v12a30 30 0 0 1-60 0z" fill="#fff4dc"/><path d="M138 38a30 30 0 0 1 60 0v20a30 30 0 0 1-60 0zM138 46h60M168 8v38" fill="none" stroke="${O}" stroke-width="5"/>`+T(143,112,'Wurf',16,'#ffd23f')+T(195,112,'Pass',16,'#5dff9b')+k(256,43,'E')+T(256,112,'Screen')); }}];
  const von=K=>K.info||(K.info={schon:[],um:-9}), wo=K=>K.liga?100*K.liga.jahr+K.liga.nr+(K.liga.posum?K.liga.posum.sp:0):K.nr;
  let da=null,seit=0;
  function merke(K,id){ const I=von(K); if(!I.schon.includes(id)) I.schon.push(id); I.um=wo(K); const L=lies(); if(!L.includes(id)) try{ localStorage.setItem(KEY,JSON.stringify([...L,id])); }catch(x){} sichern(); }
@@ -43,7 +47,7 @@ const HINWEIS=(()=>{
  /* selbst: kam von allein. Sonst hat man das kleine i angetippt, dann bleibt der Bildschirm, wie er ist. */
  function oeffne(K,h,selbst){ da=h.id; seit=Date.now(); const z=selbst&&h.zeig;
   e.innerHTML=`<div class="iF"><div class="iB">${h.bild(K)}</div><h2>${h.titel}</h2><p>${h.text}</p>${z?G('Ansehen','iA'):''}${G('Okay','iO',z?'leise':'gross')}</div>`; e.hidden=false;
-  const zu=f=>()=>{ if(Date.now()-seit<SPERRE) return; Ton.init(); Ton.klick(); weg(); if(h.in.length) merke(K,h.id); if(!selbst) return; f(); };
+  const zu=f=>()=>{ if(Date.now()-seit<SPERRE) return; Ton.init(); Ton.klick(); weg(); if(h.in.length) merke(K,h.id); else if(h.id==='pc') try{ localStorage.setItem(KEY,JSON.stringify([...lies(),'pc'])); }catch(x){} if(!selbst) return; f(); };
   e.querySelector('#iO').onclick=zu(()=>{ weiter(); leuchte(h.kachel); }); if(z) e.querySelector('#iA').onclick=zu(()=>h.zeig(K)); }
  function leuchte(k){ const b=k&&kar.querySelector(`[data-s=${k}]`); if(!b) return; b.classList.add('glanz'); b.scrollIntoView({block:'nearest'}); }
  for(const s of [kar,document.getElementById('heim')]) s.addEventListener('click',x=>{ const b=x.target.closest('[data-h]'); if(!b) return; Ton.init(); Ton.klick(); oeffne(KAR.K,LISTE.find(h=>h.id===b.dataset.h),0); });
@@ -51,4 +55,6 @@ const HINWEIS=(()=>{
  document.getElementById('hirschZ').insertAdjacentHTML('beforeend',knopf('hirsch'));
  return {LISTE,weg,knopf,naechster,get da(){ return da; },
   schau(K){ if(!K||da||kar.hidden||AUFTRITT.da||window.__test&&!window.__info) return; const h=naechster(K); if(h) oeffne(K,h,1); },
+  /* Neue Steuerung am Computer, einmal je Gerät, auch ohne Karriere */
+  pc(){ const D=i=>!document.getElementById(i).hidden; if(!PC.an||da||AUFTRITT.da||document.getElementById('los').disabled||!D('heim')&&!D('auf')||D('ein')||D('inst')||lies().includes('pc')||window.__test&&!window.__info) return; oeffne(null,LISTE.find(h=>h.id==='pc'),0); },
   kennt:(K,id)=>!!K.info&&K.info.schon.includes(id), will(K,id){ const I=von(K); (I.will=I.will||[]).push(id); }}; })();
