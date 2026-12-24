@@ -79,7 +79,7 @@ Object.assign(Sim.prototype,{
  kgOff(dt){
   const b=this.ball,H=this.H; for(const p of this.O){ if(this.kgIch(p)) continue; const k=p.k; k.u+=dt; let max=this.kgTempo(p); const acc=lerp(...GEG.acc,p.w.ath),zuB=Math.atan2(b.x-p.x,b.z-p.z);
    if(p.shot){ this.oppShot(p,dt); continue; }
-   if(this.over){ if(p.team==='a'&&(this.brustZu(p,dt)||this.traubeZu(p,dt))) continue; this.steer(p,p.x,p.z,1,12,dt); this.turn(p,zuB,dt); continue; }
+   if(this.over){ if(this.fuenfZu(p,dt)) continue; if(p.team==='a'&&(this.brustZu(p,dt)||this.traubeZu(p,dt))) continue; this.steer(p,p.x,p.z,1,12,dt); this.turn(p,zuB,dt); continue; }
    if(b.st==='loose'||b.st==='shot'){ this.kgBrett(p,dt,max); continue; }
    if(b.st==='pass'&&b.to===p){ this.steer(p,b.p1.x,b.p1.z,max*1.1,24,dt,7); this.turn(p,zuB,dt,12); continue; }
    if(b.holder===p) this.kgBall(p,dt,max,acc); else this.kgOhne(p,dt,max); } },

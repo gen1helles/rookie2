@@ -42,7 +42,7 @@ Lies zuerst ENTWICKLUNG.md. Mehr ist zum Einstieg nicht nötig. Wie ein Bereich 
 - Geräte: `node dev/grafik_test.js`, `python3 dev/test_geraete.py 4` (Startzeit gedrosselt, ohne Netz), `python3 dev/test_webkit.py Ordner` (iPhone-Größen im Kern von Safari).
 - Ton: `python3 dev/test_ton.py Ordner` (schneidet mit und misst Pegel, 45 s).
 - Spielt sich Platzhirsch wie der Freiplatz: `node dev/gleich_test.js` (15 s, muss „alles gleich“ melden, vor jeder Version nach Änderungen am Spiel).
-- Platzhirsch: KI `node dev/labor.js k1 100 5 4` und weitere (TECHNIK.md), ganze Serien `node dev/serie_test.js s1 100` (auch `s2`, `s3`, `s4`), im Browser `python3 dev/test_gotnext.py Ordner [bilder|spiel|halt] [0..6]` (`ART=rechts`, `TAKT=2`, `TEST=1`).
+- Platzhirsch: KI `node dev/labor.js k1 100 5 4` und weitere (TECHNIK.md), ganze Serien `node dev/serie_test.js s1 100` (auch `s2`, `s3`, `s4`), im Browser `python3 dev/test_gotnext.py Ordner [bilder|spiel|serie|halt] [0..6]`, Atmosphäre `atmo` mit `a`, `b` oder `c` (`ART=rechts`, `TAKT=2`, `TEST=1`).
 - Browser-Tests: In der Cloud zuerst `pip install playwright pillow`; `PORT` ändern, um Tests parallel zu starten.
 
 ## Dateien (kein Build-Schritt, Ladereihenfolge wie in index.html)
@@ -65,6 +65,7 @@ Lies zuerst ENTWICKLUNG.md. Mehr ist zum Einstieg nicht nötig. Wie ein Bereich 
 | `vorteile.js` | erweitert `sim.js`, nur mit `gn`: Eigenschaften, Vorteile, Form, Alley-oop im Platzhirsch, Stellwerte `VT` |
 | `crews.js`, `gotnext.js` | Platzhirsch: 16 Crews (Spoiler); Regeln der Serie ohne Grafik, Stellwerte `GW` |
 | `gotnext_ui.js`, `zeichen.js`, `rand.js` | Bildschirme dazu und Testansicht; Symbole (SVG); Leute am Feldrand |
+| `meute.js`, `einlauf.js`, `gn_karte.js` | nur Platzhirsch, nur Bild: Zuschauer (Stellwerte `ME`); Bilder hinter den Blättern; Teilen-Karte der Serie. Mit Überraschungen, nicht verraten |
 | `figuren.js` | 3D-Figuren, prozedurales Skelett, alle Posen in `Figur.update` |
 | `halle.js` | die Halle: Parkett, Tribünen, Bande, Hallenkorb (wird erst bei Bedarf gebaut) |
 | `buehne.js` | Freiplatz, Korb, Netz, Licht, Kamera, Partikel, Wechsel des Spielorts |

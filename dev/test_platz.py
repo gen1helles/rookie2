@@ -26,7 +26,7 @@ with sync_playwright() as p:
             K=kopie('geld:spaeter'); K['geld']=90000; K['platz'].update(stufe=s,boden={'f':s%5,'m':s%4} if s>=2 else None,neu=0); lade(K)
             pg.click('.fach[data-f=platz] summary'); pg.wait_for_timeout(50); pg.click('[data-a=platz] >> nth=-1'); g=ev('KARRIERE.gd.frei(KAR.K)'); s in (0,5) and bild('geld%d'%s,99)
             pg.click('#kW'); assert ph()=='ausbau' and ev('KAR.K.platz.stufe')==s+1 and ev('KAR.K.geld')<=g,(ph(),g); bild('bau%d'%(s+1))
-            if s==1: pg.click('[data-b=f] button:nth-child(4)'); pg.click('[data-b=m] button:nth-child(4)'); bild('boden'); assert ev('KAR.K.platz.boden')=={'f':3,'m':3,'nr':'5'}
+            if s==1: pg.click('[data-b=f] button:nth-child(4)'); pg.click('[data-b=m] button:nth-child(4)'); bild('boden'); assert ev('KAR.K.platz.boden')=={'f':3,'m':3,'nr':str(ev('KAR.K.spieler.num'))}
             neu(); assert ph()=='ausbau'; pg.click('#kLos'); pg.click('#kW'); assert ph()!='ausbau' and not ev('KAR.K.platz.neu'),ph(); assert not errs,errs
         K=kopie('nba:mitte'); K.pop('kach',None); K['platz'].update(stufe=3,boden={'f':1,'m':1},siege=2,typen=['opa','tina','dj']); lade(K); pg.click('[data-s=platz]'); bild('platz'); pg.click('.tip summary'); bild('platz_mehr',99); pg.click('#kW'); assert pg.query_selector('.leben')
     if TEIL in ('','turnier'):

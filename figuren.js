@@ -144,6 +144,7 @@ class Figur{
   if(m==='screen'){ g[0].set(.05,.98,.25); g[1].set(-.05,1.02,.27); }
   if(p.sitz){ g[0].set(-.17,.56,.36+p.beug); g[1].set(.17,.56,.36+p.beug); if(p.tu==='gesicht'){ g[0].set(-.14,1.02-p.beug*.3,.36+p.beug); g[1].set(.14,1.02-p.beug*.3,.36+p.beug); } }
   if(Z){ Z.h(g,this.gz,by-this.crouch*.5); k=[17,17]; } else if(this.cheer>0){ g[0].set(-.3,1.8+by,.1); g[1].set(.3,1.85+by,.1); }
+  if(this.zg>0){ this.zg-=dt; if(!Z&&!s&&!p.reb&&!p.poke&&m!=='drib'&&m!=='hold'&&this.zp){ const dx=this.zp.x-p.x,dz=this.zp.z-p.z,l=hyp(dx,dz)||1,r=(dx*R.x+dz*R.z)/l,f=(dx*F.x+dz*F.z)/l,i=r<0?0:1; g[i].set((i?.2:-.2)+r*.5,1.4+by,Math.max(-.2,f*.56)); k[i]=22; } } // zeigt auf jemanden (Zuruf)
   if(st){ if(sq<STURZ.boden){ for(let i=0;i<2;i++){ const q=sq*19+(i?Math.PI*.8:0); g[i].set((i?1:-1)*(.5+.1*Math.cos(q)),1.28+.36*Math.sin(q)+kipp*.15,.12+.34*Math.cos(q)); } k=[30,30]; } else if(hoch<.35){ g[0].set(-.5,.98,-.26); g[1].set(.5,1.02,-.24); k=[22,22]; } else { g[0].set(-.3,.82,.34); g[1].set(.26,.86,.36); k=[14,14]; } }
   else if(p.fall>0){ g[0].set(-.6,1.15,-.1); g[1].set(.6,1.1,-.12); }
   const bp=this.ballP; let has=0;
