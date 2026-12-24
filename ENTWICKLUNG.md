@@ -4,7 +4,7 @@ Online: https://gen1helles.github.io/rookie2/ (jeder Merge in `main` erscheint d
 
 **Wie etwas gebaut ist, steht je Bereich in `TECHNIK.md`.** Nicht am Stück lesen: `grep -n "^##" TECHNIK.md`, dann nur den passenden Abschnitt. Neue Technik dort eintragen, hier nur Stand, Regeln und Offenes.
 
-## Stand: Version 1.1.2 (24.12.2026), „Platzhirsch“
+## Stand: Version 1.1.3 (24.12.2026), „Platzhirsch“
 - **Freies Spiel** auf dem Freiplatz (3 gegen 3) und in der Halle (5 gegen 5), Übungen, sechs Gegnerteams, vier Stufen.
 - **Karriere:** College, Draft, NBA mit Playoffs, Pokal, Trades, Verträgen, Geld, Beziehungen, Auszeichnungen, Karriereende und nächster Generation. Drei Spielstände.
 - **Neu in 1.0.3 (nur NBA):** Gegnerischer Star gefährlicher, mit eigener Form (glüht, kühlt ab, wenn Lukas ihn stoppt). Riskante Pässe zum Abfangen. Auszeit des Gegners nach einem Lauf, eigene Form -1. Eigene Punkte im Zeitraffer -15 %. Blitzszenen zeigen Fehlwürfe, Blocks und Ballverluste nach echter Quote. Bedrängte „gut“-Würfe fallen öfter, Trefferquote gleich. Testdaten bleiben über alle Versionen.
@@ -20,6 +20,7 @@ Online: https://gen1helles.github.io/rookie2/ (jeder Merge in `main` erscheint d
 - **Neu in 1.1.0: Platzhirsch**, eigener Knopf im Hauptmenü. Serie 3 gegen 3 über sieben Spiele (bis 15, das letzte bis 21), zu Beginn Shooter, Slasher oder Playmaker. Vor jedem Spiel wählt man eine von zwei Crews (16 Crews, 8 Spielweisen, schwere Crews bringen mehr), nach jedem Sieg eine von drei Belohnungen: Mitspieler, Aufwertung, Vorteil (18 Vorteile). Einmal pro Serie „Run it back“. Gegner merken sich Gewohnheiten und reagieren, das Spiel selbst ist genau das vom Freiplatz, auch mit Vorteilen (`dev/gleich_test.js`). Läuft unabhängig von der Karriere, Speicher je Spielstand. Testdaten: eine Zeile je Serie. Testansicht: fünfmal auf „Einstellungen“ tippen.
 - **Neu in 1.1.1 (nur Platzhirsch):** Mitspieler stellen von selbst Blöcke und laufen Alley-oops, auf Wunsch von Lukas. Sonst bleibt alles wie auf dem Freiplatz.
 - **Neu in 1.1.2 (nur Platzhirsch, nur Bild):** Mit jedem Spiel wird es später, mit jedem Sieg voller am Zaun. Hinter den Blättern sieht man die nächste Crew, nach dem Spiel den Sieger, am Ende das eigene Team und die beste Szene der Serie. Dazu Gesten zwischen Mitspielern und eine Teilen-Karte für die Serie. Regeln, Tempo und Quoten unverändert, keine neuen Klänge. Behoben (auch Sommerturnier): Wer die App genau zwischen zwei Angriffen beendet, bekam den letzten Angriff in der Statistik doppelt gezählt. Einzelheiten sind Überraschungen und werden nicht verraten.
+- **Neu in 1.1.3:** Kleines „i“ am Knopf Platzhirsch im Hauptmenü erklärt den Modus in drei kurzen Sätzen. Kommt nie von selbst.
 - `FORMAT` ist 4, Stände seit 0.8 laufen weiter.
 - Reihenfolge der Versionen: 0.7 College, 0.8 NBA, 0.9 Beziehungen und Geld, 0.10 Karriere komplett, 0.11 Spielgefühl, 0.12 Aktionen und Spielzüge, 0.13 Look, 0.14 nichts geht verloren, 0.15 Einstieg, 0.16 Teilen-Karte, große Momente, Blitzszenen. Einzelheiten in den Pull Requests.
 

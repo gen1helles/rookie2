@@ -26,6 +26,12 @@ with sync_playwright() as p:
             if a=='en': L['en']=w
             else: K[a]=w
         return K
+    # Platzhirsch: i im Hauptmenü, ohne und mit Karriere, startet nichts und merkt sich nichts
+    for n,K in (('leer',None),('karriere',nba(schon=ALLE))):
+        if K: lade(K); ev('KAR.heim()')
+        else: ev('KAR.heim()')
+        assert not da(); bild('0_menue_'+n); pg.click('#heim .iK'); assert da()=='hirsch' and pg.is_visible('#heim'); bild('0_hirsch_'+n); pg.click('#iO'); assert not da() and pg.is_visible('#heim') and 'hirsch' not in (ev("localStorage.getItem('rookie2_info')") or '')
+    pg.click('#heim .iK'); ev('history.state&&history.back()'); pg.wait_for_timeout(150); assert not da() and pg.is_visible('#heim'),'Zurück-Geste im Hauptmenü'
     # College
     neu=lambda nr:ev("n=>{ const K=KARRIERE.neu({name:'Test',num:'5',skin:0xc98658,hair:'afro',hairCol:0x241a1a,shoe:0xff5a36}); K.merk={}; K.phase='saison'; K.szenen=[]; K.nr=n; return K; }",nr)
     lade(neu(0)); assert not da(); lade(neu(1)); assert da()=='weg'; bild('1_weg'); pg.click('#iO'); assert not da(); ev('KAR.weiterMenue()'); assert not da(); ev('KAR.K.nr=2; KAR.weiterMenue()'); assert not da()
@@ -41,7 +47,7 @@ with sync_playwright() as p:
     for id,h in (('hof','Vermächtnis'),('bez','Beziehungen'),('haus',None)):
         lade(nba(nr=6,schon=[i for i in ALLE if i!=id])); assert da()==id,da(); pg.click('#iA'); assert not da() and (not h or h in pg.inner_text('#kar h2')); bild('5_seite_'+id)
         if h: # das kleine i öffnet ihn wieder
-            pg.click('.iK'); assert da()==id and not pg.query_selector('#iA'); pg.click('#iO'); assert h in pg.inner_text('#kar h2')
+            pg.click('#kar .iK'); assert da()==id and not pg.query_selector('#iA'); pg.click('#iO'); assert h in pg.inner_text('#kar h2')
         pg.click('#kW'); assert ev('KAR.K.phase')=='nba' and not da()
     # Moves nur nach „Später“
     lade(nba(nr=9,schon=ALLE[:-1])); assert not da(); K=nba(nr=9,schon=ALLE[:-1]); K['info']['will']=['moves']; lade(K); assert da()=='moves'; bild('6_moves'); pg.click('#iA'); assert 'Moves' in pg.inner_text('#kar h2')
@@ -50,6 +56,6 @@ with sync_playwright() as p:
     # Freiplatz: im Sommer beim Geld, in alten Ständen vor dem nächsten Spiel, nie, wenn schon gebaut wird
     K=nba('geld:spaeter',2); K['geld']=9000; lade(K); assert da()=='platz',da(); bild('8_platz'); pg.click('#iA'); assert ev("document.querySelector('[data-f=platz]').open"); bild('8_platz_geld')
     K=nba(jahr=4,nr=7); del K['info']; del K['kach']; lade(K); assert da()=='platz',da(); ev("history.state&&history.back()"); pg.wait_for_timeout(150); assert not da(),'Zurück-Geste'; pg.wait_for_timeout(50); assert ev('KAR.K.phase')=='nba' and pg.query_selector('#kar:not([hidden])') and pg.query_selector('[data-s=platz].glanz')
-    lade(K); pg.click('#iA'); assert 'Freiplatz' in pg.inner_text('#kar h2'); bild('9_platz_seite'); pg.click('.iK'); assert da()=='platz'; pg.click('#iO'); pg.click('#kW'); assert not da()
+    lade(K); pg.click('#iA'); assert 'Freiplatz' in pg.inner_text('#kar h2'); bild('9_platz_seite'); pg.click('#kar .iK'); assert da()=='platz'; pg.click('#iO'); pg.click('#kW'); assert not da()
     K['platz']['stufe']=2; K['platz']['boden']={'f':1,'m':1}; lade(K); assert da()=='hof',da()
     print('Fehler',errs); assert not errs; b.close()
