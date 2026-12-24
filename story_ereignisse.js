@@ -6,7 +6,7 @@
    Regeln: Text und beide Knöpfe zusammen höchstens 20 Wörter, Echo höchstens 14. Jede Möglichkeit nützt und kostet etwas (dev/nba_test.js prüft das).
    GESCHICHTEN: drei Teile über die Saison. g = {w:[bisherige Antworten], s, n: Siege und Spiele, pkt: Punkte im Schnitt seit dem letzten Teil, ziel, x: letztes Risiko ging gut}. */
 (function(G){
-const node=typeof module!=='undefined', N=node?require('./namen.js'):G.NAMEN, tm=id=>N.NBA.find(t=>t[2]===id), star=K=>tm(K.liga.team)[8][0], coach=K=>tm(K.liga.team)[7], MI=N.RIVALE.kurz, GU='Gus';
+const node=typeof module!=='undefined', N=node?require('./namen.js'):G.NAMEN, tm=id=>N.NBA.find(t=>t[2]===id), star=K=>(node?require('./karriere.js'):G.KARRIERE).nba.team(K.liga.team).star.name, coach=K=>tm(K.liga.team)[7], MI=N.RIVALE.kurz, GU='Gus';
 const LISTE={
  /* ---------- Immer möglich ---------- */
  wecker:{b:['handy'],t:'Dein Wecker war aus. Das Training läuft schon.',a:[['Sofort losrennen',{coach:2,en:-8},'Zwei verschiedene Schuhe. Aber du bist da.'],['Krank melden',{en:12,coach:-4},'Der Coach schickt dir Suppe. Und ein Fragezeichen.']]},

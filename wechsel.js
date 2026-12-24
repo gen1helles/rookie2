@@ -32,8 +32,8 @@ function gehe(K,t,art,o={}){ const alt=K.liga.team,k=K.klub,da=saisons(K).filter
  K.klub={t,j:o.jahr||K.liga.jahr,art,sup:w==='sup'&&art!=='geruecht'&&!K.trikots[t]?1:0,heim:w==='heim'?1:0,v:Math.max(K.alte[t]||0,K.trikots[t]?WE.zurueck.dach:0)}; }
 /* Applaus nach Titel, Vertragsende, Trade durch den Verein oder gebrochenem Versprechen. Pfiffe nach einer Forderung. */
 const liebe=(art,titel,wort)=>art!=='forderung'||titel||wort?1:0;
-/* Wer von früher verteidigt Lukas? Ein geförderter Rookie, ein Star im Aufbau oder ein Spieler aus dem alten Team */
-function mitspieler(K,t){ const q=K.talente.find(q=>q.reif&&q.team===t); if(q) return {name:q.name,look:{...q.look},art:'talent'}; const s=A.team(t).star; if(s.pos==='g') return {name:s.name,art:'star'};
+/* Wer von früher verteidigt Lukas? ohne: der Star von damals ist nicht mehr dort. Ein geförderter Rookie, ein Star im Aufbau oder ein Spieler aus dem alten Team */
+function mitspieler(K,t,ohne){ const q=K.talente.find(q=>q.reif&&q.team===t); if(q) return {name:q.name,look:{...q.look},art:'talent'}; const s=A.team(t).star; if(s.pos==='g'&&!ohne) return {name:s.name,art:'star'};
  const da=K.talente.map(q=>q.name),p=['a','d'].map(x=>X.lg.person(K,t+x)).find(p=>!da.includes(p.name))||X.lg.person(K,t+'a'); let num; do num=String(3+Math.floor(Math.random()*90)); while(num===String(K.spieler.num)||num===s.num);
  return {name:p.name,art:'team',look:{skin:pick([0xf0c19a,0xe0aa7d,0xc98658,0x8a5638,0x7d4c31]),hair:pick(['band','zopf','afro','iro','dutt','glatze']),hairCol:0x241a1a,shoe:0xffffff,num}}; }
 const gegner=(K,g)=>X.trade.istEx(K,g)&&g!==K.liga.milo.team?K.ex.mit:null;
@@ -54,6 +54,6 @@ function ankunft(K){ const k=K.klub,n=K.merk.wechsel||1; k.an=k.heim?'w_heim':n%
 function lade(K){ const L=K.liga,S=saisons(K); K.trikots=K.trikots||{}; K.alte=K.alte||{}; if(!K.klub){ const n=[...S].reverse().findIndex(e=>e.team!==L.team); K.klub={t:L.team,j:Math.max(1,(n<0?1:S[S.length-n-1].j+1)),sup:0,heim:n>=0&&erster(K)===L.team?1:0,v:1}; for(const t of new Set(S.map(e=>e.team))) if(t!==L.team&&jahre(K,t)>=WE.treue) K.trikots[t]={num:String(K.spieler.num),j:S.filter(e=>e.team===t)[WE.treue-1].j}; }
  const x=K.ex; if(x&&!x.mit){ x.titel=S.some(e=>e.team===x.t&&e.titel)?1:0; x.lieb=liebe(x.art,x.titel,0); x.bez=x.bez??50; x.num=x.num||K.spieler.num; x.mit=mitspieler(K,x.t); } }
 
-X.we={WE,erster,duos,superteam,wert,titelArt,gehe,gegner,ton,nachSpiel,jahre,faellig,haenge,abschied,ankunft,lade};
+X.we={WE,erster,duos,superteam,wert,titelArt,gehe,gegner,mitspieler,ton,nachSpiel,jahre,faellig,haenge,abschied,ankunft,lade};
 if(node){ module.exports=X; require('./story_wechsel.js'); }
 })(typeof window!=='undefined'?window:globalThis);

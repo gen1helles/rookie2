@@ -24,7 +24,7 @@ const werte=K=>{ const w=K.werte; return {lay:w.nah/100,mid:w.mid/100,drei:w.dre
 function pokalsieg(K){ const L=K.liga,n=H.pokale(K).pokal; SPIEL.platz({...KAR.titel(),feier:1,pokal:1}); zeige(`<h2 class="mitte">Pokalsieger!</h2>${n>1?`<p class="unter mitte">Zum ${n}. Mal</p>`:''}<div class="konto mitte"><b>+${R.gd.dollar(R.bl.BW.pokal[1])}</b></div>`+G('Weiter','kW'),1); if(gerufen!=='pokal'+L.jahr){ gerufen='pokal'+L.jahr; Ton.jubel(1.4); Ton.perfekt(); } klick('kW',()=>{ A.geehrt(K); sichern(); SPIEL.menue(); weiter(); }); }
 
 /* ---------- Eine Auszeichnung ---------- */
-function ehrung(K){ if(K.liga.ehrNeu[0]==='pokal') return pokalsieg(K); const L=K.liga,k=L.ehrNeu[0],s=k==='fmvp'?L.fin:L.sum,d=q=>s.sp?k1(s.box[q]/s.sp):'–',n=H.pokale(K)[k];
+function ehrung(K){ if(K.liga.ehrNeu[0]==='pokal') return pokalsieg(K); if(/^leg:/.test(K.liga.ehrNeu[0])) return NBAUI.legTop(K); const L=K.liga,k=L.ehrNeu[0],s=k==='fmvp'?L.fin:L.sum,d=q=>s.sp?k1(s.box[q]/s.sp):'–',n=H.pokale(K)[k];
  zeige(`<h2>${H.name(k)}</h2>${n>1?`<p class="unter">Zum ${n}. Mal</p>`:''}`+zahlen(k==='dpoy'?[[d('s'),'Steals'],[d('b'),'Blocks'],[d('r'),'Rebounds']]:[[d('pkt'),'Punkte'],[d('a'),'Assists'],[d('r'),'Rebounds']])+G('Weiter','kW'),0,BILDER.bild('trophaee',K,k)); feiern(k+L.jahr,k==='mvp'||k==='fmvp'?'MVP!':k==='roy'?'Bester Rookie!':'Geschafft!'); weg('kW',()=>A.geehrt(K)); }
 
 /* ---------- Vitrine ---------- */

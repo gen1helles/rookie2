@@ -41,7 +41,7 @@ class Figur{
   for(const s of[1,-1]){ const m=new THREE.Mesh(GEO.num??=new THREE.PlaneGeometry(.3,.3),new THREE.MeshBasicMaterial({map:numTex(o.num,o.numCol),transparent:true,depthWrite:false})); m.position.set(0,.05,s*.183); if(s<0)m.rotation.y=Math.PI; this.torso.add(m); }
   this.neck=limb(.065,.06,skin,g);
   this.head=new THREE.Group(); g.add(this.head); ball3(.235,skin,this.head,[1,1.02,1]);
-  for(const s of[-1,1]){ const e=new THREE.Mesh(sph(.036),dark); e.position.set(s*.085,.02,.215); e.scale.set(1,1.35,.5); this.head.add(e); const w=new THREE.Mesh(sph(.012),white); w.position.set(s*.085+.012,.04,.236); this.head.add(w); const br=new THREE.Mesh(GEO.br??=new THREE.BoxGeometry(.09,.02,.03),hair); br.position.set(s*.088,.092,.21); br.rotation.z=-s*(o.team==='b'?.35:.12); this.head.add(br); const er=ball3(.05,skin,this.head); er.position.set(s*.235,-.01,0); }
+  this.ge={au:[],gl:[],br:[],w:[0,0,0,1,1],r0:o.team==='b'?-.35:-.12,ruhe:true,m:null}; for(const s of[-1,1]){ const e=new THREE.Mesh(sph(.036),dark); e.position.set(s*.085,.02,.215); e.scale.set(1,1.35,.5); this.head.add(e); const w=new THREE.Mesh(sph(.012),white); w.position.set(s*.085+.012,.04,.236); this.head.add(w); const br=new THREE.Mesh(GEO.br??=new THREE.BoxGeometry(.09,.02,.03),hair); br.position.set(s*.088,.092,.21); br.rotation.z=s*this.ge.r0; this.head.add(br); this.ge.au.push(e); this.ge.gl.push(w); this.ge.br.push(br); const er=ball3(.05,skin,this.head); er.position.set(s*.235,-.01,0); }
   this.hairs(o.hair,hair,band);
   if(o.brille){ const m=toon(0x1a1530); for(const s of[-1,1]){ const r=part(GEO.glas??=new THREE.TorusGeometry(.062,.014,6,18),m,null,this.head); r.position.set(s*.085,.02,.232); const b=part(GEO.bugel??=new THREE.BoxGeometry(.014,.024,.2),m,null,this.head); b.position.set(s*.2,.03,.13); b.rotation.y=s*.5; } const n=part(GEO.steg??=new THREE.BoxGeometry(.05,.016,.016),m,null,this.head); n.position.set(0,.03,.24); }
   if(o.bart){ const b=part(GEO.bart??=new THREE.SphereGeometry(.246,18,8,0,Math.PI,1.95,1.2),o.hair==='glatze'&&!o.hairCol?toon(0x241a1a):hair,null,this.head); b.position.set(0,.02,.004); }
@@ -51,7 +51,7 @@ class Figur{
   this.ua=[0,1].map(i=>limb(.062,.2,o.sleeve&&i===0?toon(o.sleeve):skin,g)); this.fa=[0,1].map(i=>limb(.054,.2,o.sleeve&&i===0?toon(o.sleeve):skin,g)); this.ha=[0,1].map(()=>ball3(.078,skin,g));
   this.mat={jer,sho,band}; this.nums=this.torso.children.filter(m=>m.geometry===GEO.num);
   // Zustand
-  this.ph=Math.random()*6; this.amp=0; this.lean=V(); this.pv={x:0,z:0}; this.crouch=0; this.fall=0; this.hand=[V(-.3,.8,.1),V(.3,.8,.1)]; this.db=0; this.side=1; this.hw=[V(),V()]; this.t=Math.random()*9; this.wide=0; this.sq=0; this.cheer=0; this.geste='arme'; this.gz=0; this.dreh=0;
+  this.ph=Math.random()*6; this.amp=0; this.lean=V(); this.pv={x:0,z:0}; this.crouch=0; this.fall=0; this.hand=[V(-.3,.8,.1),V(.3,.8,.1)]; this.db=0; this.side=1; this.hw=[V(),V()]; this.t=Math.random()*9; this.wide=0; this.sq=0; this.cheer=0; this.geste='arme'; this.gz=0; this.dreh=0; this.lu=null; this.luS=null; this.ldr=0; this.ko={k:0,r:0,f:0,h:0}; this.tau=0; this.mi=''; this.miT=0; this.nick=0;
   this.J={hip:V(),chest:V(),head:V(),k:V(),e:V(),f:V(),h:V(),s:V()}; this.ballP=V(); this.R=V();this.F=V();
  }
  /* Form 2 (heiß) bis -2 (kalt): Schein und Kopfhaltung. 0 = wie alle anderen */
@@ -67,38 +67,40 @@ class Figur{
   if(k==='band'||k==='afro'){ const b=add(GEO.hb??=new THREE.CylinderGeometry(.248,.248,.062,20,1,true),[0,.085,0],null,band); b.material=band.clone(); b.material.side=THREE.DoubleSide; }
   if(k==='zopf') for(let i=0;i<4;i++) add(sph(+(.07-i*.008).toFixed(3)),[0,.06-i*.1,-.27-i*.015]);
  }
- /* Weg des Balls beim Dunk (rechts, hoch, vor), e läuft von Absprung 0 bis Ring 1 */
- dunkBall(o,art,e,sd){ const S=(a,b)=>{ const u=clamp((e-a)/(b-a),0,1); return u*u*(3-2*u); };
-  if(art==='windmuehle'){ const f=lerp(-.35,-5.1,S(.02,.97)),r=lerp(.36,.64,S(0,.3)); return o.set(sd*lerp(.1,.24,S(0,.3)),1.3+r*Math.sin(f),r*Math.cos(f)); }
-  const u=S(.12,.68),v=S(.76,1); if(art==='tomahawk') return o.set(sd*lerp(.05,.17,u),lerp(lerp(1,1.74,u),1.92,v),lerp(lerp(.34,-.4,u),.3,v));
-  if(art==='zwei') return o.set(0,lerp(1,1.88,u),lerp(lerp(.34,-.12,u),.3,v));
-  return o.set(sd*lerp(.08,.2,u),lerp(1,1.92,u),lerp(lerp(.34,.02,u),.3,v)); }
+ /* Gesicht k für d Sekunden (MIENE in luft.js) */
+ miene(k,d=1.2){ this.mi=k; this.miT=d; }
+ /* Neue Szene: kein Gefühl, keine Aktion von vorher */
+ still(){ this.mi=''; this.miT=this.tau=this.dreh=this.ldr=this.nick=this.ko.k=0; this.lu=this.luS=this.nachher=null; LUFT.gesicht(this,'',1); }
  /* s: Zustand aus der Simulation */
  /* Schuh verloren: bleibt neben ihm liegen, bis der nächste Angriff beginnt */
  schuhAus(S,rx,rz){ if(this.los) return; const f=this.ft[1],l=Math.hypot(rx,rz)||1,o=f.clone(); o.position.copy(f.position).multiplyScalar(FS).add(this.g.position); o.position.x+=rx/l*.5; o.position.z+=rz/l*.5; o.position.y=.09; o.rotation.set(.1,this.ph*3,1.45); o.scale.multiplyScalar(FS); S.add(o); this.los={o,m:f.material}; f.material=SOCKE??=toon(0xffffff); f.scale.multiplyScalar(.82); }
  schuhAn(){ const q=this.los; if(!q) return; q.o.removeFromParent(); this.ft[1].material=q.m; this.ft[1].scale.divideScalar(.82); this.los=null; }
  update(dt,p,c){
-  vi=0;
+  vi=0; if(this.nachher&&(this.nachher[0]-=dt)<=0){ this.geste=this.nachher[1]; this.cheer=1.1; this.gz=0; this.nachher=null; }
   const T=this.t+=dt, J=this.J, Z=this.cheer>0&&!p.shot&&!(p.y>.02)?GESTEN[this.geste]:null; this.gz=Z?this.gz+dt:0; // Z: Jubelgeste (jubel.js)
-  { const zu=Z&&Z.blick?((.3*Math.sign(p.x||1)*-1-p.a+Math.PI*3)%TAU+TAU)%TAU-Math.PI:0; this.dreh+=(zu-this.dreh)*(1-Math.exp(-dt*8)); if(Math.abs(this.dreh)<.002) this.dreh=0; }
+  { const zu=Z&&Z.blick?((.3*Math.sign(p.x||1)*-1-p.a+Math.PI*3)%TAU+TAU)%TAU-Math.PI:0; const s=p.shot; if(s!==this.luS||s&&this.lu&&this.lu.d!==(s.dunk||null)){ if(this.ldr){ this.dreh+=this.ldr; this.ldr=0; } this.luS=s; this.lu=s&&s.lay?LUFT.waehle(s,p,c.eng):null; } const lu=this.lu; if(lu){ lu.e=s.done?Math.min(1,Math.max(lu.e,.3)+dt*3.6):clamp(s.mp/s.pt,0,1); this.ldr=LUFT.dreh(lu); } // luft.js: Art des Dunks oder Korblegers
+   this.dreh=zu+(((this.dreh-zu+Math.PI)%TAU+TAU)%TAU-Math.PI)*Math.exp(-dt*(this.tau>0?0:8)); if(Math.abs(this.dreh)<.002) this.dreh=0; }
   // Aktion (moves.js): dreh ganze Drehung, step Hüpfer nach hinten, euro Schritt zur einen, dann zur anderen Seite. mq 0..1, ein: 0 -> 1 -> 0
   const mv=p.mv, mq=mv?clamp(mv.t/mv.T,0,1):0, ein=mv?Math.sin(mq*Math.PI):0, step=mv&&mv.k==='step'?ein:0, seit=mv&&mv.k==='euro'?(mq<.42?-Math.sin(mq/.42*Math.PI):Math.sin((mq-.42)/.58*Math.PI))*-mv.s:0;
-  const a=p.a+this.dreh+(mv&&mv.k==='dreh'?mq*mq*(3-2*mq)*TAU*mv.s:0), F=this.F.set(Math.sin(a),0,Math.cos(a)), R=this.R.set(-Math.cos(a),0,Math.sin(a)); // R: rechts der Figur
+  const a=p.a+this.dreh+this.ldr+(mv&&mv.k==='dreh'?mq*mq*(3-2*mq)*TAU*mv.s:0), F=this.F.set(Math.sin(a),0,Math.cos(a)), R=this.R.set(-Math.cos(a),0,Math.sin(a)); // R: rechts der Figur
+  const lu=this.lu, rx=lu?-(p.x*R.x+p.z*R.z)/FS:0, rz=lu?-(p.x*F.x+p.z*F.z)/FS:0; // Ring aus Sicht der Figur
+  const ko=this.ko, kon=c.kon; { const z=kon?kon.k:0; ko.k+=(z-ko.k)*(1-Math.exp(-dt*(z>ko.k?26:7))); if(kon){ ko.r=kon.x*R.x+kon.z*R.z; ko.f=kon.x*F.x+kon.z*F.z; ko.h=kon.foul; } } const kk=ko.k>.02?ko.k:0; // Kontakt in der Luft
+  const ta=this.tau>0&&!(p.y>.02)&&!p.sturz&&!(p.fall>0)?this.tau/LU.taumel:0; if(ta) this.tau-=dt; // nach einem Foul gelandet, noch unsicher
   const vf=(p.vx*F.x+p.vz*F.z)/FS, vr=(p.vx*R.x+p.vz*R.z)/FS, sp=hyp(vf,vr);
   const ax=clamp((p.vx-this.pv.x)/Math.max(dt,.004),-26,26),az=clamp((p.vz-this.pv.z)/Math.max(dt,.004),-26,26); this.pv.x=p.vx; this.pv.z=p.vz;
   const lk=1-Math.exp(-dt*9); this.lean.x+=((ax*R.x+az*R.z)*.011+vr*.022-this.lean.x)*lk; this.lean.z+=((ax*F.x+az*F.z)*.011+vf*.034-this.lean.z)*lk; this.lean.x=clamp(this.lean.x,-.34,.34); this.lean.z=clamp(this.lean.z,-.2,.4);
   const hal=p.hal||'', guard=c.guard&&hal!=='ball', air=p.y>.02, s=p.shot, m=c.mode; // hal: Haltung in den Szenen ohne Ball
   // Beine
   const amp=clamp(sp*.088,0,.42); this.amp+=(amp-this.amp)*(1-Math.exp(-dt*14)); if(sp>.15) this.ph+=dt*sp*Math.PI/(2*Math.max(.13,amp)); else { const e=Math.round(this.ph/Math.PI)*Math.PI; this.ph+=(e-this.ph)*(1-Math.exp(-dt*8)); }
-  let cr=guard?.13:.03; if(m==='screen') cr=.1; if(m==='drib') cr=.09+(sp<1?.03:0); if(s&&!s.done&&!s.lay) cr=.03+.17*Math.sin(clamp(s.mp/.36,0,1)*Math.PI); if(p.land>0) cr=.24; if(m==='fake'||m==='reb') cr=.02; if(p.poke) cr=.2; if(hal==='eng') cr=.27; if(hal==='ball') cr=.01; if(hal==='sinkt'||hal==='taeuscht') cr=-.02; if(hal==='lauert') cr=.33; if(mv) cr=mv.k==='step'?(mq>.55?.2:.05):.15; if(Z&&Z.tief) cr=Z.tief(this.gz); if(p.sitz) cr=.4;
+  let cr=guard?.13:.03; if(m==='screen') cr=.1; if(m==='drib') cr=.09+(sp<1?.03:0); if(s&&!s.done&&!s.lay) cr=.03+.17*Math.sin(clamp(s.mp/.36,0,1)*Math.PI); if(p.land>0) cr=.24; if(m==='fake'||m==='reb') cr=.02; if(p.poke) cr=.2; if(hal==='eng') cr=.27; if(hal==='ball') cr=.01; if(hal==='sinkt'||hal==='taeuscht') cr=-.02; if(hal==='lauert') cr=.33; if(mv) cr=mv.k==='step'?(mq>.55?.2:.05):.15; if(Z&&Z.tief) cr=Z.tief(this.gz); if(p.sitz) cr=.4; if(ta) cr=.1+.14*ta;
   this.crouch+=(cr-this.crouch)*(1-Math.exp(-dt*(s||p.land>0?22:12)));
   // Selbst ausgespielt (p.sturz): Beine verheddern sich, Arme rudern, dann rücklings auf den Boden, kurz sitzen bleiben, aufstehen
   const st=p.sturz, sq=st?st.t:9, wank=st?clamp(sq/STURZ.kippt,0,1):0, kipp=st?clamp((sq-STURZ.kippt)/(STURZ.boden-STURZ.kippt),0,1):0, hoch=st?clamp((sq-STURZ.auf)/(STURZ.ende-STURZ.auf),0,1):0, prall=st&&sq>STURZ.boden?Math.sin(clamp((sq-STURZ.boden)/.18,0,1)*Math.PI)*.09:0;
   const fallT=st?(kipp*kipp-prall-.22*clamp((sq-.66)/.2,0,1))*(1-hoch*hoch*(3-2*hoch)):p.fall>0?clamp((1.35-p.fall)/.32,0,1)*clamp(p.fall/.3,0,1):0; if(st) this.fall=fallT-.12*Math.sin(wank*Math.PI)*(1-kipp); else this.fall+=(fallT-this.fall)*(1-Math.exp(-dt*16));
-  const rollT=st?st.s*(kipp?lerp(.42,.16,kipp)*(1-hoch):wank*.42+Math.sin(sq*34)*.1*(1-wank)):Z&&Z.neig?Z.neig(this.gz):seit*.3; this.roll=(this.roll||0)+(rollT-(this.roll||0))*(1-Math.exp(-dt*24)); const slip=p.stun>0&&p.fall<=0&&hal!=='haengt'?.22:0;
+  const rollT=st?st.s*(kipp?lerp(.42,.16,kipp)*(1-hoch):wank*.42+Math.sin(sq*34)*.1*(1-wank)):Z&&Z.neig?Z.neig(this.gz):seit*.3-ko.r*kk*(s?.34:.26)+ta*.2*Math.sin(T*15); this.roll=(this.roll||0)+(rollT-(this.roll||0))*(1-Math.exp(-dt*24)); const slip=p.stun>0&&p.fall<=0&&hal!=='haengt'?.22:0;
   const bob=Math.abs(Math.sin(this.ph))*Math.min(.05,sp*.012)+(sp<.3?Math.sin(T*2.6+p.seed)*.008:0)+(this.cheer>0&&!air&&!Z?Math.abs(Math.sin(T*9+p.seed))*.16:0); if(this.cheer>0) this.cheer-=dt;
   const up=p.y/FS+bob+step*.1, zehen=c.ft&&s?(s.done?1:clamp((s.mp-.4)/.4,0,1)):0; this.zeh=(this.zeh||0)+(zehen-(this.zeh||0))*(1-Math.exp(-dt*12)); const hipU=.8-this.crouch+up+this.zeh*.03; J.hip.set(-this.lean.x*.1,hipU,-this.lean.z*.12-(guard?.05:0));
-  let bo=0; if(s&&s.dunk){ const e=clamp(s.mp/s.pt,0,1); bo=s.done?.1:(s.dunk==='tomahawk'?-.2:s.dunk==='zwei'?-.12:-.05)*Math.sin(clamp((e-.2)/.8,0,1)*Math.PI); } if(hal==='haengt') bo=-.17; else if(hal==='eng') bo=.17; else if(hal==='sinkt') bo=-.17; else if(hal==='taeuscht') bo=-.18; else if(hal==='lauert') bo=.36; else if(step) bo=-.1; this.bow=(this.bow||0)+(bo-(this.bow||0))*(1-Math.exp(-dt*20));
+  let bo=0; if(s&&s.dunk){ const e=clamp(s.mp/s.pt,0,1); bo=s.done?(s.hang<.1?-.24:lu&&lu.k==='ruecken'?-.1:.1):(lu?LUFT.BEUG[lu.k]:0)*Math.sin(clamp((e-.2)/.8,0,1)*Math.PI); } else if(lu&&!s.done) bo=lu.k==='ruecken'?-.1*lu.e:lu.k==='schutz'?.12:0; if(kk) bo-=ko.f*kk*(s?s.dunk?.1:.2:.24); if(hal==='haengt') bo=-.17; else if(hal==='eng') bo=.17; else if(hal==='sinkt') bo=-.17; else if(hal==='taeuscht') bo=-.18; else if(hal==='lauert') bo=.36; else if(step) bo=-.1; else if(Z&&Z.beug) bo=Z.beug; this.bow=(this.bow||0)+(bo-(this.bow||0))*(1-Math.exp(-dt*20));
   const bend=(p.sitz?p.beug:0)+(guard?.13:0)+(m==='drib'?.1:0)+(m==='screen'?-.02:0)+this.bow; if(this.fm){ this.fo+=(this.fz-this.fo)*(1-Math.exp(-dt*5)); const an=scheinAn(this.fm,this.fo,T); if(an!==this.fan){ this.fan=an; for(const h of this.fh) h.visible=an; } } const kopf=this.fo<0&&!s&&sp<2.5?this.fo*.035:0; J.chest.set(this.lean.x*.72+slip*.5,hipU+.43-this.fall*.05,this.lean.z*.6+bend); J.head.set(J.chest.x*1.25,J.chest.y+.36+kopf,J.chest.z*1.2+.03-kopf*1.6);
   this.wide+=(((hal==='eng'?.24:hal==='sinkt'||hal==='taeuscht'?.05:guard?.17:m==='screen'?.17:.08)+(sp>3?-.05:0))-this.wide)*(1-Math.exp(-dt*9));
   const dirf=sp>.05?vf/sp:1,dirr=sp>.05?vr/sp:0;
@@ -110,13 +112,14 @@ class Figur{
   const tw=clamp((this.hand[1].z-this.hand[0].z)*.5,-.4,.4); // Schulterdrehung
   const x2=tv().copy(xax).multiplyScalar(Math.cos(tw)).addScaledVector(zax,Math.sin(tw)), z2=tv().crossVectors(x2,upv);
   _m.makeBasis(x2,upv,z2); this.torso.quaternion.setFromRotationMatrix(_m); this.torso.position.lerpVectors(H,C,.6); this.hips.quaternion.setFromRotationMatrix(_m.makeBasis(xax,upv,zax)); this.hips.position.copy(H).addScaledVector(upv,.04);
-  this.head.position.copy(HD); this.head.quaternion.setFromRotationMatrix(_m.makeBasis(xax,upv,zax)); if(c.look){ const yaw=clamp(((Math.atan2(c.look.x-p.x,c.look.z-p.z)-a+Math.PI*3)%TAU)-Math.PI,-1.1,1.1); this.yaw=(this.yaw||0)+(yaw-(this.yaw||0))*(1-Math.exp(-dt*8)); this.head.rotateY(this.yaw); if(c.look.y>2.3) this.head.rotateX(-.3); }
+  this.head.position.copy(HD); this.head.quaternion.setFromRotationMatrix(_m.makeBasis(xax,upv,zax)); if(c.look){ const auf=Z&&Z.blick&&!c.flach, yaw=auf?0:clamp(((Math.atan2(c.look.x-p.x,c.look.z-p.z)-a+Math.PI*3)%TAU)-Math.PI,-1.1,1.1); this.yaw=(this.yaw||0)+(yaw-(this.yaw||0))*(1-Math.exp(-dt*8)); this.head.rotateY(this.yaw); if(c.look.y>2.3&&!this.mi) this.head.rotateX(-.3); }
+  { /* Die Kamera im Spiel schaut von oben: Beim Jubeln und Ärgern hebt er das Gesicht zu ihr */ if(this.miT>0&&(this.miT-=dt)<=0) this.mi=''; const m=p.fall>0||st?'schmerz':this.mi||(kk>.35?'biss':s&&s.dunk?'biss':p.stun>0?'oh':''); LUFT.gesicht(this,m,dt); const nk=(MIENE[m]?MIENE[m].kopf:0)*(Z||p.sitz||m==='trau'?1:.35)+(Z?(Z.kopf||0)+(Z.blick&&c.look&&!c.flach?-.62:0):0); this.nick+=(nk-this.nick)*(1-Math.exp(-dt*10)); if(Math.abs(this.nick)>.01) this.head.rotateX(this.nick); if(Z&&Z.schuettel) this.head.rotateY(Z.schuettel(this.gz)); }
   span(this.neck,tv().copy(C).addScaledVector(upv,.1),HD);
   const kp=tv();
   for(let i=0;i<2;i++){ const sd=i?1:-1, ph=this.ph+(i?0:Math.PI), off=-Math.cos(ph)*this.amp, lift=Math.max(0,Math.sin(ph))*Math.min(.3,sp*.062);
    let fx=sd*(.09+this.wide)+dirr*off, fz=dirf*off-(guard?.02:0)+.0, fu=.07+lift+Math.max(0,up-bob)+(this.cheer>0?bob*.8:0);
-   if(air){ const k=clamp(p.y/.3,0,1); fz=lerp(fz,-.14-(i?.05:0),k*.8); fu=lerp(fu,hipU-.68,k); if(s&&s.dunk){ if(s.done){ fz=(i?.2:.1)*k; fu=hipU-.64; } else if(s.dunk==='zwei'||s.dunk==='tomahawk'){ fx+=sd*.05*k; fz=-(i?.3:.24)*k; fu=hipU-.5; } else if(i===(c.side>0?0:1)){ fz=.3*k; fu=hipU-.4; } else { fz=-.28*k; fu=hipU-.7; } }
-    else if(s&&(s.lay||s.float)){ if(i===(c.side>0?0:1)){ fz=.3*k; fu=hipU-.42; } else { fz=-.22*k; fu=hipU-.74; } } }
+   if(air){ const k=clamp(p.y/.3,0,1); fz=lerp(fz,-.14-(i?.05:0),k*.8); fu=lerp(fu,hipU-.68,k); const v=i===(c.side>0?0:1),b=lu?LUFT.bein(lu.k,!!s.dunk,i,v,s.done&&s.dunk?c.t-s.rel:null,lu.zwei&&s.hang>.1)||LUFT.bein(lu.k,false,i,v,null):s&&(s.lay||s.float)?v?[0,.3,.42]:[0,-.22,.74]:null; if(b){ fx+=sd*b[0]*k; fz=(b[1]+kk*.08)*k; fu=hipU-b[2]+kk*.07; } else if(kk){ fz-=.1*kk; fu+=.05*kk; } }
+   if(ta){ fx+=sd*.07; fz+=(i?1:-1)*.12*Math.sin(T*13)*ta; }
    if(step){ fx=sd*.15; fz=lerp(fz,.16+(i?.07:0),step); fu=.07+step*.12; } if(seit){ fx+=seit*.2; }
    if(p.sitz){ fx=sd*.15; fz=.4; fu=.07; } // auf der Bank (film.js)
    if(this.fall>.3){ fx=sd*.24; fz=.12; fu=hipU-.72+(i?.16:0); if(st){ const z=1-hoch; fx=sd*.2; fz=.12+(i?.34:.16)*z; fu=hipU-.72+(i?.3:.1)*z+(kipp<1?.25*Math.sin(kipp*Math.PI):0); } }
@@ -148,12 +151,15 @@ class Figur{
     const u=Math.abs(2*this.db-1),top=lerp(.86,.6,cross)-this.crouch*.4; const y=.12/FS+(top-.1)*(1-(1-u)*(1-u)); bp.set(this.side*.41,y,c.hinten?lerp(.27+sp*.028,-.3,cross):.27+sp*.028+cross*.12); const hy=Math.max(y+.1,top-.12); g[D].set(bp.x*.98,hy,bp.z-.03); k[D]=30; g[O].set((O?1:-1)*.36,1.02,.3-sw*.05); k[O]=14; }
   else if(m==='hold'||m==='fake'||m==='catch'){ has=1; const f=m==='fake'?Math.sin(clamp(1-p.fakeT/.3,0,1)*Math.PI):0; bp.set(.02,1.02+by+f*.62,.36-f*.08); g[0].set(-.12,bp.y,bp.z-.02); g[1].set(.13,bp.y-.02,bp.z-.04); k=[26,26]; }
   if(m==='reb'){ const y=lerp(1.05,1.86,clamp(p.y/.42,0,1))+by; for(let i=0;i<2;i++){ g[i].set((i?1:-1)*(c.got?.11:.15),y,.24); k[i]=c.got?34:26; } if(c.got){ has=1; bp.set(0,y+.05,.28); } }
-  if(s&&s.dunk){ const sd=D?1:-1; if(!s.done){ has=1; this.dunkBall(bp,s.dunk,clamp(s.mp/s.pt,0,1),sd); bp.y+=by;
-     if(s.dunk==='zwei'){ g[0].set(-.12,bp.y-.05,bp.z-.03); g[1].set(.12,bp.y-.05,bp.z-.03); } else { const sy=1.28+by,l=Math.max(.1,hyp(bp.y-sy,bp.z)); g[D].set(bp.x,bp.y-(bp.y-sy)/l*.08,bp.z-bp.z/l*.08); g[O].set(-sd*.44,1.22+by,.16); } k=[38,38]; }
-    else { const q=c.t-s.rel,an=q<(s.hang||0)+.03,ry=RIMY/FS+.03; g[D].set(sd*(an?.09:.3),an?ry:1.3+by,an?.36:.28); if(s.dunk==='zwei') g[O].set(-sd*(an?.13:.3),an?ry:1.3+by,an?.34:.28); else g[O].set(-sd*.46,1.25+by,.1); k=an?[44,44]:[12,12]; } }
-  else if(s){ if(!s.done){ has=1; const q=s.mp; if(s.lay||s.float){ const e=clamp(q/s.pt,0,1.1),r=clamp((q-.3)/.45,0,1); bp.set(lerp(.1,.2,r)*(D?1:-1),lerp(1.0,1.98,r*r*(3-2*r))+by,lerp(.34,.32,e)); if(s.float) bp.y+=.1*r; if(s.euro) bp.x+=seit*.34*(1-r*.6); g[D].set(bp.x,bp.y-.06,bp.z-.05); g[O].set((O?1:-1)*lerp(.12,.34,r),lerp(1.0,1.35,r)+by,.3); }
+  if(s&&s.dunk){ const sd=D?1:-1; if(!s.done){ has=1; LUFT.ball(bp,lu.k,clamp(s.mp/s.pt,0,1),sd,rx,rz); bp.y+=by;
+     if(lu.zwei){ g[0].set(-.12+bp.x,bp.y-.05,bp.z-.03); g[1].set(.12+bp.x,bp.y-.05,bp.z-.03); } else { const sy=1.28+by,l=Math.max(.1,hyp(bp.y-sy,bp.z)); g[D].set(bp.x,bp.y-(bp.y-sy)/l*.08,bp.z-bp.z/l*.08); g[O].set(-sd*.44,1.22+by,.16); } k=[38,38]; }
+    else { const q=c.t-s.rel,an=q<(s.hang||0)+.03,ry=RIMY/FS+.03, hx=lu.k==='ruecken'?rx*.7:0,hz=lu.k==='ruecken'?rz*.74:.36; g[D].set(an?hx+sd*.09:sd*.3,an?ry:1.3+by,an?hz:.28); if(s.hang<.1&&q<.35){ g[D].set(sd*.42,1.75+by,-.16); g[O].set(-sd*.42,1.5+by,-.1); } else if(lu.zwei) g[O].set(an?hx-sd*.13:-sd*.3,an?ry:1.3+by,an?hz-.02:.28); else g[O].set(-sd*.46,1.25+by,.1); k=an?[44,44]:[12,12]; } }
+  else if(s){ if(!s.done){ has=1; const q=s.mp; if(lu&&!s.euro) LUFT.lege(bp,g,lu.k,clamp(q/s.pt,0,1.1),D?1:-1,by,rx,rz); else if(s.lay||s.float){ const e=clamp(q/s.pt,0,1.1),r=clamp((q-.3)/.45,0,1); bp.set(lerp(.1,.2,r)*(D?1:-1),lerp(1.0,1.98,r*r*(3-2*r))+by,lerp(.34,.32,e)); if(s.float) bp.y+=.1*r; if(s.euro) bp.x+=seit*.34*(1-r*.6); g[D].set(bp.x,bp.y-.06,bp.z-.05); g[O].set((O?1:-1)*lerp(.12,.34,r),lerp(1.0,1.35,r)+by,.3); }
       else { const d1=clamp(q/.34,0,1),d2=clamp((q-.34)/.46,0,1),e=d2*d2*(3-2*d2); bp.set(.05,lerp(lerp(1.05,.86,Math.sin(d1*Math.PI)*.9),1.94,e)+by,lerp(.36,.2,e)); g[1].set(.09,bp.y-.07,bp.z-.07); g[0].set(-.09,bp.y-.01,bp.z-.01); } k=[34,34]; }
-    else { const q=c.t-s.rel; if(s.lay||s.float){ g[D].set((D?1:-1)*.16,1.95+by,.42); g[O].set((O?1:-1)*.34,1.2+by,.2); } else { g[1].set(.1,(q<.38?1.95:1.3)+by,.46); g[0].set(-.2,(q<.2?1.7:1.2)+by,.25); } k=[20,16]; } }
+    else { const q=c.t-s.rel; if(s.lay||s.float){ if(lu&&lu.k==='ruecken') g[D].set(rx*.55,1.95+by,rz*.55); else g[D].set((D?1:-1)*.16,1.95+by,lu&&lu.k==='roller'?.52:.42); g[O].set((O?1:-1)*.34,1.2+by,.2); } else { g[1].set(.1,(q<.38?1.95:1.3)+by,.46); g[0].set(-.2,(q<.2?1.7:1.2)+by,.25); } k=[20,16]; } }
+  if(kk&&s&&s.lay&&!lu.zwei&&!(s.dunk&&s.done)){ const w=Math.min(1,kk*1.3),q=g[O]; q.set(lerp(q.x,ko.r*.4-(D?1:-1)*.1,w),lerp(q.y,1.34+by,w),lerp(q.z,ko.f*.36+.1,w)); } // der freie Arm hält den Gegner weg
+  if(kk&&!s&&!p.reb){ const w=ko.h?kk:0; for(let i=0;i<2;i++){ g[i].x+=(i?1:-1)*.12*w; g[i].z+=.12*w; } }
+  if(ta){ for(let i=0;i<2;i++) g[i].set((i?1:-1)*(.52+.08*Math.sin(T*14+i*2)),1.08+.22*Math.sin(T*15+i*Math.PI),.12); k=[20,20]; }
   if(p.lobT&&!s){ const y=lerp(1.5,1.98,clamp(p.y/.35,0,1))+by; g[0].set(-.15,y,.22); g[1].set(.15,y,.22); k=[22,22]; } // Alley-oop: Arme hoch, der Ball kommt oben
   if(p.passT>0){ g[0].set(-.12,1.2,.62); g[1].set(.12,1.2,.62); k=[30,30]; }
   if(c.reach){ g[0].set(-.14,1.22,.5); g[1].set(.14,1.22,.5); k=[18,18]; }
