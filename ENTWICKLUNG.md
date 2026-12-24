@@ -4,7 +4,7 @@ Online: https://gen1helles.github.io/rookie2/ (jeder Merge in `main` erscheint d
 
 **Wie etwas gebaut ist, steht je Bereich in `TECHNIK.md`.** Nicht am Stück lesen: `grep -n "^##" TECHNIK.md`, dann nur den passenden Abschnitt. Neue Technik dort eintragen, hier nur Stand, Regeln und Offenes.
 
-## Stand: Version 1.0.8 (24.12.2026), „Legenden und Liga“
+## Stand: Version 1.0.8.1 (24.12.2026), „Legenden und Liga“
 - **Freies Spiel** auf dem Freiplatz (3 gegen 3) und in der Halle (5 gegen 5), Übungen, sechs Gegnerteams, vier Stufen.
 - **Karriere:** College, Draft, NBA mit Playoffs, Pokal, Trades, Verträgen, Geld, Beziehungen, Auszeichnungen, Karriereende und nächster Generation. Drei Spielstände.
 - **Neu in 1.0.3 (nur NBA):** Gegnerischer Star gefährlicher, mit eigener Form (glüht, kühlt ab, wenn Lukas ihn stoppt). Riskante Pässe zum Abfangen. Auszeit des Gegners nach einem Lauf, eigene Form -1. Eigene Punkte im Zeitraffer -15 %. Blitzszenen zeigen Fehlwürfe, Blocks und Ballverluste nach echter Quote. Bedrängte „gut“-Würfe fallen öfter, Trefferquote gleich. Testdaten bleiben über alle Versionen.
@@ -16,6 +16,7 @@ Online: https://gen1helles.github.io/rookie2/ (jeder Merge in `main` erscheint d
 - **Neu in 1.0.6.2:** Am Freiplatz ruhige echte Umgebung ohne Vögel, Grillen und Stimmen (Lukas: zu kurze Schleife, störend). **1.0.6.3:** Ball, Ring und Brett sind echte Aufnahmen, von Lukas auf einer Hörseite gewählt (Ball draußen Steinboden, in der Halle kurz und satt). Nicht mehr durch gerechnete Klänge ersetzen. **1.0.6.4:** Freiplatz und Platzhirsch klingen wie die Karriere (gleiches Publikum, keine „Ratsche“, kein Zischen beim Pass). **1.0.6.5:** Netz und Ballannahme sind ebenfalls echte Aufnahmen nach Lukas’ Wahl.
 - **Neu in 1.0.7:** Vom 24. bis 26.12. (Datum des Handys) ist überall auf dem Freiplatz Weihnachten: Schnee, Lichterketten, Mützen, dazu eine Überraschung (`fest.js`, nicht verraten). Die Teilen-Karten haben einen Festrahmen. Danach ist alles von selbst weg, nichts davon steht im Spielstand.
 - **Neu in 1.0.8 (nur NBA):** Bekannte Stars altern nicht, haben gute und schwächere Jahre und wechseln manchmal das Team. Höchstens drei neue Stars je Karriere, mit Einführung und Duellen. Nur Rollenspieler werden ersetzt. Teams steigen auf und fallen ab. Vor jeder Saison „Liga-News“, in der Chronik Meister und MVP jedes Jahres. Ewige Bestenliste (Ranglisten, Reiter „Legenden“): Überholen wird kurz gemeldet, die Top 10 bekommen einen eigenen Bildschirm. An der Schwierigkeit ändert das nichts.
+- **Neu in 1.0.8.1:** Platzhirsch spielt sich genau wie der Freiplatz: gleicher Code für Steuerung, Ball, Pässe, Würfe, Körper und Mitspieler. Eigen sind nur Entscheidungen und Stärke der Gegner und die Matchregeln. Der Shot-Meter springt beim perfekten Wurf rechts außen nicht mehr auf die andere Seite (alle Modi).
 - `FORMAT` ist 4, Stände seit 0.8 laufen weiter.
 - Reihenfolge der Versionen: 0.7 College, 0.8 NBA, 0.9 Beziehungen und Geld, 0.10 Karriere komplett, 0.11 Spielgefühl, 0.12 Aktionen und Spielzüge, 0.13 Look, 0.14 nichts geht verloren, 0.15 Einstieg, 0.16 Teilen-Karte, große Momente, Blitzszenen. Einzelheiten in den Pull Requests.
 
@@ -25,6 +26,7 @@ Online: https://gen1helles.github.io/rookie2/ (jeder Merge in `main` erscheint d
 ## Entscheidungen von Lukas
 - **Laufgefühl, Steuerung und Grafikstil nicht verändern**, außer er sagt es. Keine zusätzlichen Knöpfe.
 - Er steuert nur seinen eigenen Spieler und verteidigt selbst. Mitspieler verteidigen mal gut, mal schlecht und passen oft zurück: so lassen.
+- **Platzhirsch ist das Gameplay des Freiplatzes, unverändert**, als Serie ganzer Partien gegen stärker werdende Gegner. Keine eigenen Werte, `node dev/gleich_test.js` muss grün bleiben.
 - Crossover-Timing nicht anzeigen und nicht erklären. Rebound-Hinweis klein halten, auf keinen Fall zu leicht.
 - Fehlversuche bei Steal und Block spürbar, aber nicht hart bestrafen. Steal spammen darf keine Strategie sein.
 - Wenig Pop-ups, aber Hinweise zu Wichtigem, das man sonst nicht findet (Karriereziel, Freiplatz). Nicht überladen, manches soll man selbst entdecken. Dunks so häufig lassen. Kein Zurück in der Karriere. Team- und Starnamen leicht ironisch abgewandelt, statt Logos nur Farben.

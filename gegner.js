@@ -126,10 +126,14 @@ Object.assign(Sim.prototype,{
  /* Zum Korb, auf der Seite mit mehr Platz */
  zieh(schnell){ const a=this.ai,h=this.H,d=this.onBall,r=rimD(h)||1,ux=-h.x/r,uz=-h.z/r,off=((d.x-h.x)*-uz+(d.z-h.z)*ux)+(d.vx*-uz+d.vz*ux)*.22; a.dir=Math.abs(off)<.14?(Math.random()<.5?1:-1):-Math.sign(off); a.st='drive'; a.t=schnell?.3:0; a.stop=0; a.sah=0; a.gelegt=0; a.roll=0; a.zog=a.flo=0; a.geduld=rand(.14,.32); if(schnell) this.burst=.5; const s=a.dir>0?1:-1; if(s!==this.side){ this.side=s; } },
  oppCut(d,h,sp){
-  const a=this.ai,L=this.lvOf(h); this.side*=-1; this.cutT=0; this.burst=.34; a.dir*=-1; a.t=0; a.cuts++; let res='cut';
-  if(dist(d,h)<2.4&&d.stun<=0&&!d.air){ const com=(d.vx*h.vx+d.vz*h.vz)/(sp||1), q=clamp(com/3.8,0,1.1)*(.55+.6*L)*[1,.8,.6][Math.min(2,a.cuts-1)];
+  const a=this.ai; this.side*=-1; this.cutT=0; this.burst=.34; a.dir*=-1; a.t=0; a.cuts++; this.emit('oppCross',{res:this.oppTritt(d,h,sp,a.cuts,this.lvOf(h)),d});
+ },
+ /* Tritt der Verteidiger d beim n-ten Crossover ins Leere? */
+ oppTritt(d,h,sp,n,L){
+  let res='cut';
+  if(dist(d,h)<2.4&&d.stun<=0&&!d.air){ const com=(d.vx*h.vx+d.vz*h.vz)/(sp||1), q=clamp(com/3.8,0,1.1)*(.55+.6*L)*[1,.8,.6][Math.min(2,n-1)];
    if(com>1.1){ if(!this.ank&&com>3.6&&q>.72&&Math.random()<lerp(.03,.1,L)){ if(d===this.hero){ d.stun=d.fall=S.STURZ.ende; d.sturz={t:0,s:(d.vx*Math.cos(d.a)-d.vz*Math.sin(d.a))>0?-1:1}; d.vx*=.7; d.vz*=.7; } else { d.stun=1.2; d.fall=1.05; d.vx*=.5; d.vz*=.5; } res='ankle'; this.ank=1; } else if(q>.42+Math.random()*.5){ d.stun=.28; res='beat'; } } }
-  this.emit('oppCross',{res,d});
+  return res;
  },
 
  /* ---------- 3. Gegnerische Würfe ---------- */
@@ -157,12 +161,12 @@ Object.assign(Sim.prototype,{
   const d=hyp(s.sx,s.sz),c=this.contest(m),three=!s.lay&&!this.ft&&this.isThree(m),rd=rimD(m)||1; let by=null;
   for(const q of this.D){ if(!q.air||q.reb||q.y<GEG.blockHoehe||(q===this.hero&&q.vy<GEG.blockSpaet)) continue; // zu früh gesprungen: schon auf dem Weg nach unten
    const g=dist(q,m); if(g>GEG.blockWeite) continue;
-   const vor=((q.x-m.x)*-m.x+(q.z-m.z)*-m.z)/((g||1)*rd)>-.25; let k=q===this.hero?(g<1.05?.8:.5):c>.72?.05+.2*this.mlvl+(q.tr&&q.tr.block||0):0; if(q===this.hero) k*=.75+.5*this.st.def; if(!vor) k*=.4; if(s.dunk) k*=.6; if(Math.random()<k){ by=q; break; } }
+   const vor=((q.x-m.x)*-m.x+(q.z-m.z)*-m.z)/((g||1)*rd)>-.25; const ich=q===this.hero&&!(this.gn&&this.gn.auto); let k=ich?(g<1.05?.8:.5):c>.72?.05+.2*this.mlvl+(q.tr&&q.tr.block||0):0; if(ich) k*=.75+.5*this.st.def; if(!vor) k*=.4; if(s.dunk) k*=.6; if(Math.random()<k){ by=q; break; } }
   s.done=1; s.rel=this.t; s.hang=0;
   if(by){ this.swat(m,s,by); return; }
-  { const q=this.hero,g=dist(q,m); if(!this.ft&&!this.lehre&&q.air&&!q.reb&&g<.95){ const vor=((q.x-m.x)*-m.x+(q.z-m.z)*-m.z)/((g||1)*rd)>-.1; if(Math.random()<GEG.blockFoul[vor?0:1]) this.shootFoul(q,three); } this.kontakt(m,s.lay,three); }
-  const S0=this.tm,Y=this.stl(m),N=this.star?this.SP:null,[qp,qe]=N?this.spQuote(m):[0,1],p=s.dunk&&c<.35?1:clamp(this.ft?L2(GEG.ft,L):s.lay?L2(GEG.lay,L)+S0.lay+(Y.lay||0)+qp-c*(N?N.engLay:GEG.engLay)*qe*(1-S0.kontakt):L2(three?GEG.dreier:GEG.zweier,L)+(three?S0.drei+(Y.drei||0):S0.zwei+(Y.zwei||0))+qp-c*(N?N.eng:GEG.eng)*qe*(s.float?.6:1)-Math.max(0,d-this.C.r3-.5-(Y.weit||0))*.1-(this.nass&&!this.ft?.06:0),.02,.97), made=Math.random()<p;
-  s.hang=s.dunk?(made?HANG[s.dunk]:.04):0; this.last={mate:1,opp:1,c,three,d,made,lay:s.lay,dunk:!!s.dunk&&made}; this.emit('oshot',{...this.last,m}); this.launch(m,made,this.ft?1:three?3:2,made?0:pick([-.1,.1,0]),s.lay,s.dunk);
+  { const q=this.hero,g=dist(q,m); if(!this.ft&&!this.lehre&&this.D.includes(q)&&q.air&&!q.reb&&g<.95){ const vor=((q.x-m.x)*-m.x+(q.z-m.z)*-m.z)/((g||1)*rd)>-.1; if(Math.random()<GEG.blockFoul[vor?0:1]) this.shootFoul(q,three); } this.kontakt(m,s.lay,three); }
+  const S0=this.tm,Y=this.stl(m),N=this.star?this.SP:null,[qp,qe]=N?this.spQuote(m):[0,1],p=this.gn&&!this.ft?this.kgQuote(m,s,c,three,d):s.dunk&&c<.35?1:clamp(this.ft?L2(GEG.ft,L):s.lay?L2(GEG.lay,L)+S0.lay+(Y.lay||0)+qp-c*(N?N.engLay:GEG.engLay)*qe*(1-S0.kontakt):L2(three?GEG.dreier:GEG.zweier,L)+(three?S0.drei+(Y.drei||0):S0.zwei+(Y.zwei||0))+qp-c*(N?N.eng:GEG.eng)*qe*(s.float?.6:1)-Math.max(0,d-this.C.r3-.5-(Y.weit||0))*.1-(this.nass&&!this.ft?.06:0),.02,.97), made=Math.random()<p;
+  s.hang=s.dunk?(made?HANG[s.dunk]:.04):0; this.last={mate:1,opp:1,c,three,d,made,lay:s.lay,dunk:!!s.dunk&&made,q:p}; this.emit(this.def?'oshot':'mshot',{...this.last,m}); this.launch(m,made,this.ft?1:three?3:2,made?0:pick([-.1,.1,0]),s.lay,s.dunk);
  }
 });
 // Was der Knopf gerade tut: 'reb', 'block', 'steal' oder '' (zu weit weg). Getter überstehen Object.assign nicht, deshalb hier.

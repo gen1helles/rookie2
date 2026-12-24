@@ -29,7 +29,7 @@ const ziel=G=>G.nr===GW.spiele.length-1?GW.letztes:GW.ziel;
 function los(G){ Object.assign(G,{st:'spiel',m:0,g:0,side:'off',ft:0,foul:{off:0,def:0},lauf:{a:0,b:0},anks:0,mem:{a:leerMem(),b:leerMem()},z:{t:0,a:0,b:0,ruf:0,w:{},x:[0,0,0,0,0]}}); } // z = Zählung für die Testdaten
 const z100=w=>Object.fromEntries(KEYS.map(k=>[k,w[k]/100])), wer=p=>({...z100(p.w),eig:p.eig});
 /* Alles für new Sim (gn siehe klug.js) */
-function params(G,zeig){ const c=crew(G.nr),w=z100(G.w); return {ort:'frei',n:3,fluss:!G.ft,lvl:c.schnitt/100,anks:G.anks,knick:1,gn:{A:[w,...G.team.map(wer)],B:c.leute.map(wer),st:{a:GW.mates,b:c.st},stil:{a:'mann',b:c.stil},mem:G.mem,auto:0,lage:{m:G.m,g:G.g,ziel:ziel(G),lauf:{...G.lauf}},...(zeig?{zeig:1}:{})},st:{lay:w.lay,mid:w.mid,drei:w.drei,drib:w.drib,speed:w.ath,pas:w.pas,def:w.def,reb:w.reb}}; }
+function params(G,zeig){ const c=crew(G.nr),w=z100(G.w); return {ort:'frei',n:3,fluss:!G.ft,lvl:c.schnitt/100,gn:{A:[w,...G.team.map(wer)],B:c.leute.map(wer),st:{a:GW.mates,b:c.st},stil:{a:'mann',b:c.stil},mem:G.mem,auto:0,lage:{m:G.m,g:G.g,ziel:ziel(G),lauf:{...G.lauf}},...(zeig?{zeig:1}:{})},st:{lay:w.lay,mid:w.mid,drei:w.drei,drib:w.drib,speed:w.ath,pas:w.pas,def:w.def,reb:w.reb}}; }
 function korb(G,wir,pts){ G[wir?'m':'g']+=pts; G.lauf[wir?'a':'b']+=pts; G.lauf[wir?'b':'a']=0; return pts; }
 const vorbei=G=>G.m>=ziel(G)||G.g>=ziel(G), matchball=G=>Math.max(G.m,G.g)>=ziel(G)-GW.matchball;
 /* Nach einem Angriff: o = sim.over, side = wer zuletzt angegriffen hat (off = wir). Foul beim Wurf und jedes Reach-In ab dem 4. gibt einen Freiwurf */
