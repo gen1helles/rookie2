@@ -1,8 +1,8 @@
-# Platzhirsch im Browser (BREITE, HOEHE). Aufruf: test_gotnext.py Ordner [bilder|spiel|serie|halt] [Spiel 0..6]. serie: tippt sich durch ganze Serien (dritter Wert = Zufallszahl), der Testspieler spielt. halt: 50-mal mitten im Spiel und auf den Karten neu starten, alles muss gleich bleiben. bilder: jeder Bildschirm als Bild mit Wortzahl. spiel: eine ganze Partie mit dem Testspieler (Klug), alle paar Sekunden ein Bild (TAKT=Sekunden, STUFE=1..5 statt der vorgesehenen), dazu bei jedem Zuruf
+# Platzhirsch im Browser (BREITE, HOEHE). Aufruf: test_gotnext.py Ordner [bilder|atmo|spiel|serie|halt] [Spiel 0..6]. serie: tippt sich durch ganze Serien (dritter Wert = Zufallszahl), der Testspieler spielt. halt: 50-mal mitten im Spiel und auf den Karten neu starten, alles muss gleich bleiben. bilder: jeder Bildschirm als Bild mit Wortzahl. spiel: eine ganze Partie mit dem Testspieler (Klug), alle paar Sekunden ein Bild (TAKT=Sekunden, STUFE=1..5 statt der vorgesehenen), dazu bei jedem Zuruf
 import sys,os,json
 sys.path.insert(0,os.path.dirname(os.path.abspath(__file__)))
 from seite import *
-O=sys.argv[1]; T=sys.argv[2] if len(sys.argv)>2 else 'bilder'; NR=int(sys.argv[3]) if len(sys.argv)>3 else 0; os.makedirs(O,exist_ok=True)
+O=sys.argv[1]; T=sys.argv[2] if len(sys.argv)>2 else 'bilder'; NR=int(sys.argv[3]) if len(sys.argv)>3 and sys.argv[3].isdigit() else 0; os.makedirs(O,exist_ok=True)
 with sync_playwright() as p:
     b,pg,errs=open_page(p,int(os.environ.get('BREITE','390')),int(os.environ.get('HOEHE','800')),1.5)
     def bild(n):
@@ -21,6 +21,25 @@ with sync_playwright() as p:
         pg.evaluate("()=>{ const G=GNUI.G; G.m=9; G.g=15; G.erg.push([G.wer.id,9,15,2,0]); G.st='aus'; "+lade+" }"); bild('7_verloren'); tipp('#kN'); bild('8_ende')
         pg.evaluate("()=>{ const G=GNUI.G; G.gebucht=0; G.nr=7; G.wer={id:'alte'}; "+lade+" }"); bild('9_alles'); tipp('#kW'); bild('1_typ_danach'); tipp('[data-t=shooter]')
         pg.evaluate("()=>{ const G=GNUI.G; G.nr=6; GOTNEXT.dran(G,{}); "+lade+" }"); bild('2_wahl7'); tipp('#kW'); lauf(200); bild('3_spiel7')
+    # atmo: Tag und Publikum je Spiel, dazu die Bilder hinter den Blättern (dritter Wert a, b oder c, gleichzeitig startbar). a: Spiel 1 bis 7 auf dem Platz, b: Einlauf aller Crews, c: Sieg, Niederlage, Ende, Teilen-Karte
+    if T=='atmo':
+        teil=sys.argv[3] if len(sys.argv)>3 else 'abc'; NR=0; ev=pg.evaluate; ev("()=>{ const B=__G.B,re=B.r.render; window.__aus=()=>{ B.r.render=()=>{}; }; window.__an=()=>{ B.r.render=re; }; __G.SV.tipps=__G.SV.tippsD=9; }")
+        def lauf(n): ev("n=>{ __aus(); for(let i=0;i<n;i++) __G.schritt(1/60); __an(); __G.schritt(1/60); }",n)
+        def shot(n): pg.wait_for_timeout(60); worte(pg,n); pg.screenshot(path=f'{O}/{n}.png')
+        start="const N=GOTNEXT,C=Object.keys(N.CREWS); window.__neu=(nr,st,m)=>{ const G=N.neu(7); N.waehle(G,'slasher',GNUI.R); G.nr=nr; for(let i=0;i<nr;i++) G.erg.push([C[(i*5+2)%16],15,[8,11,13,9,12,13,17][i],1,0]); G.vor=Object.keys(N.VOR).slice(0,nr); const t=N.crew(G,{id:'karten'},2).leute[0]; if(nr>2) G.team[0]={...t}; Object.assign(G,{st:'wahl'},m||{}); localStorage.setItem('rookie2_gotnext',JSON.stringify(G)); KARH.heim(); GNUI.auf(); };"
+        ev("()=>{ "+start+" }"); tipp('#zuHirsch'); T='fertig'
+        if 'a' in teil:
+            for i in range(7): ev("i=>{ __neu(i,'wahl',{ang:i===6?[{id:'alte'}]:[{id:'dock'},{id:'regen'}]}); }",i); tipp('#kW'); lauf(90); shot(f'a_spiel{i+1}')
+            ev("()=>{ __G.sim.phase='live'; GNUI.G.m=20; GNUI.G.g=17; }"); lauf(30); shot('a_punkt')
+        if 'b' in teil:
+            for i,k in enumerate(ev("Object.keys(GOTNEXT.CREWS)")+['alte']): ev("([k,i])=>{ __neu(k==='alte'?6:i%6,'wahl',{ang:k==='alte'?[{id:k}]:[{id:k},{id:k==='dock'?'regen':'dock'}]}); }",[k,i]); lauf(35 if k!='alte' else 150); shot(f'b_{k}_1'); lauf(100 if k!='alte' else 330); shot(f'b_{k}_2')
+        if 'c' in teil:
+            karten="{st:'sieg',wer:{id:'dock'},nimm:1,zug:0,karten:[{art:'mit'},{art:'auf',id:'attack'},{art:'vor',id:'heat'}]}"
+            ev("()=>__neu(1,'sieg',"+karten+")"); lauf(100); shot('c_sieg1'); ev("()=>__neu(5,'sieg',"+karten+")"); lauf(60); shot('c_sieg5'); tipp('[data-i="0"]'); lauf(5); tipp('#kW'); lauf(20); shot('c_tausch')
+            ev("()=>__neu(3,'aus',{st:'aus',wer:{id:'pharao'},m:9,g:15})"); lauf(110); shot('c_aus'); tipp('#kN'); lauf(110); shot('c_ende3'); tipp('#kS'); pg.wait_for_selector('#kBild:not([hidden])'); pg.wait_for_timeout(200); shot('c_blatt'); ev("async()=>{ window.__k=await new Promise(r=>{ const i=document.getElementById('kBild'),c=document.createElement('canvas'); c.width=1080; c.height=1440; c.getContext('2d').drawImage(i,0,0); r(c.toDataURL('image/jpeg',.9)); }); }")
+            import base64; sichern=lambda n:open(f'{O}/{n}.jpg','wb').write(base64.b64decode(ev('__k').split(',')[1])); sichern('c_karte3'); tipp('#kW')
+            for w in('alte','champ'): ev("w=>__neu(7,'ende',{st:'ende',gebucht:0,wer:w==='alte'?{id:w}:{id:w,leute:GOTNEXT.crew(GOTNEXT.neu(3),{id:'gleis'},3).leute.map(p=>({...p,form:[0,0,0,0,0,0,0,0]})),stil:'mann'},m:21,g:17})",w); lauf(100); shot(f'c_ende7_{w}'); lauf(260); shot(f'c_ende7_{w}2')
+            tipp('#kS'); pg.wait_for_selector('#kBild:not([hidden])'); ev("async()=>{ window.__k=await new Promise(r=>{ const i=document.getElementById('kBild'),c=document.createElement('canvas'); c.width=1080; c.height=1440; c.getContext('2d').drawImage(i,0,0); r(c.toDataURL('image/jpeg',.9)); }); }"); sichern('c_karte7')
     if T=='halt': # S6: App beenden zu zufälligen Zeitpunkten. Vor dem ersten Schritt (ready) beginnt der Angriff neu, da ist noch nichts passiert. Szene, Spielstand, Auswahl und Karten müssen danach gleich sein, die Zeit läuft nie zurück
         import random; random.seed(NR+1); ev=pg.evaluate; still="()=>{ __G.B.r.render=()=>{}; __G.SV.tipps=__G.SV.tippsD=9; }"
         def neu(): pg.goto(pg.url); pg.wait_for_function('window.__G',timeout=60000); ev(still); tipp('#zuHirsch')
