@@ -7,16 +7,16 @@
 (S=>{
 const {leerMem,leerProfil,leerPz,MW,clamp,CREWS,FINALE,KEYS}=S, V=2;
 const GW={ziel:15,letztes:21,matchball:3,spiele:7, // Game Point ab ziel - matchball
- schnitt:[45,53,60,65,70,77,85],stufe:[1,2,2,3,4,4,5],hart:{von:1,bis:5,p:.6,plus:6,st:1}, // schwere Crew: ab welchem Spiel, wie oft, wie viel stärker
+ schnitt:[44,53,61,68,75,83,92],stufe:[1,2,2,3,4,5,5],hart:{von:1,bis:5,p:.6,plus:6,st:1}, // schwere Crew: ab welchem Spiel, wie oft, wie viel stärker
  rolle:[7,-2,-5],stark:7,mates:3, // Abstand zum Schnitt der Crew; ab so viel Vorsprung kommt der Star mit; Denkstufe der eigenen Mitspieler
  max:95,rib:1,spot:3,vorwissen:6.6,alt:.8,wieder:.5,champ:.5}; // vorwissen: Gewicht je Gruppe im Gedächtnis des letzten Gegners, alt: so viel zählen frühere Spiele der Serie
 const TYP={shooter:{name:'Shooter',w:[56,68,72,62,56,60,48,58]},slasher:{name:'Slasher',w:[72,56,48,68,56,58,52,70]},playmaker:{name:'Playmaker',w:[58,60,56,70,74,60,48,54]}};
-const EIG={ecke:['Corner Shooter','Trifft aus der Ecke'],korb:['Finisher','Trifft stark am Korb'],screener:['Screener','Stellt harte Blöcke'],lock:['Lockdown','Kaum zu schlagen'],turm:['Rim Protector','Stört Würfe am Korb'],brett:['Board Man','Holt mehr Rebounds'],dieb:['Ballhawk','Fängt Pässe ab'],general:['Floor General','Macht Mitspieler besser']};
+const EIG={ecke:['Sharpshooter','Trifft Dreier sicher'],korb:['Finisher','Trifft stark am Korb'],screener:['Screener','Stellt harte Blöcke'],lock:['Lockdown','Kaum zu schlagen'],turm:['Rim Protector','Stört Würfe am Korb'],brett:['Board Man','Holt mehr Rebounds'],dieb:['Ballhawk','Fängt Pässe ab'],general:['Floor General','Macht Mitspieler besser']};
 const AUF={shooting:['Shooting',{mid:7,drei:7,drib:7,ath:7},'Wurf, Ballhandling, Athletik +7'],attack:['Attack',{lay:10,drib:10,pas:8,ath:8},'Korbleger, Ballhandling +10, Passing, Athletik +8'],play:['Playmaking',{pas:10,drib:10,mid:8,lay:8},'Passing, Ballhandling +10, Midrange, Korbleger +8'],defense:['Defense',{def:12,reb:10,ath:10},'Defense +12, Rebound und Athletik +10'],talk:['Team Talk',null,'Beide Mitspieler: alles +4']};
 /* Vorteile: Name, höchstens 8 Wörter. bis: nach diesem Sieg nicht mehr angeboten, selten: Gewicht */
 const VOR={heat:['Heat Check','Nach 2 Treffern in Folge: nächster zählt +1'],ankle:['Ankle Tax','Nach Ankle Breaker: nächste 2 Treffer +1'],tough:['Tough Buckets','Eng verteidigte Treffer zählen +1'],givego:['Give and Go','Pass und Rückpass: grünes Feld größer'],quick:['Quick Trigger','Wurf direkt nach Fangen: grünes Feld größer'],
- poster:['Poster','Nach deinem Dunk wackelt ihr nächster Angriff'],corner:['Corner Office','Mitspieler treffen besser aus der Ecke'],screen:['Screen Time','Blöcke halten Verteidiger länger fest'],dime:['Dime Time','Ab 2 Assists: Mitspieler +7'],glass:['Glass Cleaners','Mehr Offensiv-Rebounds fürs Team'],
- clamps:['Clamps','Dein Gegenspieler trifft schlechter'],pick:['Pickpocket','Steals gelingen leichter'],stops:['Get Stops','Nach 2 Stopps: nächster Angriff zählt +1'],poker:['Poker Face','Sie durchschauen dich nur halb so schnell'],scout:['Scouting Report','3 Crews zur Wahl, Schwächen sichtbar',4],
+ poster:['Poster','Nach deinem Dunk wackelt ihr nächster Angriff'],corner:['Green Light','Mitspieler treffen Dreier besser'],screen:['Screen Time','Blöcke halten Verteidiger länger fest'],dime:['Dime Time','Ab deinem 1. Assist: Mitspieler +8'],glass:['Glass Cleaners','Mehr Offensiv-Rebounds fürs Team'],
+ clamps:['Clamps','Ihr Star trifft schlechter'],pick:['Pickpocket','Steals gelingen leichter'],stops:['Get Stops','Nach 2 Stopps: nächster Angriff zählt +1'],poker:['Poker Face','Sie durchschauen dich nur halb so schnell'],scout:['Scouting Report','3 Crews zur Wahl, Schwächen sichtbar',4],
  spot:['Spot Me','Start 0:3, dafür immer 2 Belohnungen',4],gun:['Gunslinger','Deine Dreier zählen 4, alles andere 1'],runback:['Run It Back','Ein Wiederholungsspiel mehr',5,.25]};
 const MOVES={euro:['lay',58,'Eurostep'],step:['drib',62,'Stepback'],float:['mid',66,'Floater'],dreh:['drib',74,'Spin Move']};
 const L=(skin,hair,hairCol,shoe,num,m={})=>({skin,hair,hairCol,shoe,num,...m});

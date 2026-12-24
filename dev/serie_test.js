@@ -13,7 +13,7 @@ function spiel(G,art,o={}){ const z={a:0,b:0,t:0,k7:[0,0],ev:{}}; let k=0,klemmt
   z.t+=s.t+1.6; if(klemmt){ console.log('KLEMMT',s.phase,G.ft,side,s.ball.st); G.st='aus'; break; } if(side==='off'&&!G.ft){ z.k7[1]++; z.k7[0]+=gut; } N.weiter(G,s.over,side,foul,4,s.gn); if(o.ang&&k>=o.ang) break; }
  return z; }
 /* Gemessener Wert jeder Belohnung in Punkten je Angriff (Prüfung s3; '#mit' und '#attack' usw. messen Mitspieler und Aufwertungen) */
-const WERT={mit:.0085,auf:{shooting:.09,attack:.05,play:.05,defense:.067,talk:.05},gun:{shooter:.12,slasher:.03,playmaker:.02},vor:{heat:.08,tough:.08,screen:.07,quick:.07,pick:.07,dime:.06,poster:.055,glass:.055,clamps:.05,givego:.05,stops:.05,corner:.045,spot:.04,ankle:.02,poker:.015}};
+const WERT={mit:.0085,auf:{shooting:.09,attack:.05,play:.05,defense:.067,talk:.05},gun:{shooter:.12,slasher:.03,playmaker:.02},vor:{heat:.12,stops:.09,tough:.06,clamps:.05,quick:.045,glass:.04,pick:.04,givego:.03,corner:.03,dime:.03,poster:.03,spot:.02,screen:.02,ankle:.02,poker:.01}};
 /* Klug gemischt: die Karte mit dem höchsten gemessenen Wert. nur: bevorzugt immer diese Art */
 function waehlt(G,nur){ const K=G.karten,i=a=>K.findIndex(k=>k.art===a); if(nur&&i(nur)>=0) return i(nur); if(nur==='mit') return i(['auf','vor'][G.nr%2]); if(nur) return 0; const n=N.neuer(G),d=i('mit')>=0?Math.max(...[0,1].filter(j=>N.tauschbar(G,j,n)).map(j=>N.gesamt(n.w)-N.gesamt(G.team[j].w))):0,V=k=>k.art==='mit'?d*WERT.mit:k.art==='auf'?WERT.auf[k.id]:k.id==='gun'?WERT.gun[G.typ]:k.id==='runback'?(G.nr>1?.12:.06):WERT.vor[k.id]||0; let b=0; G.karten.forEach((k,j)=>{ if(V(k)>V(G.karten[b])) b=j; }); return b; }
 function serie(art,typ,o={}){ const G=N.neu(),R=N.leerR(); if(o.champ) R.meister=o.champ; N.waehle(G,typ,R); const Z=[];
