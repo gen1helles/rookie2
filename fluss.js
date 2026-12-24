@@ -33,8 +33,10 @@ Object.assign(Sim.prototype,{
  stell(){
   const M=this.O.filter(p=>p!==this.H).sort((a,c)=>(a.i===2)-(c.i===2)),z=this.raus&&this.ziel||[this.H.x,this.H.z],weit=this.raus&&this.ball.holder!==this.H,ort=(q,m)=>{ const x=q[0]*m,y=q[1],k=weit&&!this.isThree({x,z:y})?FL.rand/hyp(x,y):1; return [x*k,y*k]; }, l2=z[0]*z[0]+z[1]*z[1]||1; let bv=1e9,bw=null;
   for(const f of this.C.form[this.n]) for(const m of [1,-1]){ let v=0; M.forEach((p,i)=>{ const [x,y]=ort(f[i],m); const t=clamp((x*z[0]+y*z[1])/l2,.2,1); v+=hyp(p.x-x,p.z-y)+(hyp(z[0]-x,z[1]-y)<2.8||hyp(z[0]*t-x,z[1]*t-y)<FL.gasse?4:0); }); if(v<bv){ bv=v; bw=M.map((p,i)=>ort(f[i],m)); } }
-  M.forEach((p,i)=>{ p.spot=bw[i]; p.act='spot'; p.actT=0; });
+  M.forEach((p,i)=>{ p.spot=p.weit&&!this.def?this.hinterLinie(bw[i]):bw[i]; p.act='spot'; p.actT=0; });
  },
+ /* Derselbe Platz, aber hinter der Dreierlinie */
+ hinterLinie([x,z]){ const C=this.C,k=Math.max(1,(C.r3+.45)/hyp(x,z)); x*=k; z*=k; return z<=C.r3z?[Math.sign(x)*Math.max(Math.abs(x),C.r3x+.4),z]:[x,z]; },
  /* Bester Weg hinter die Linie: kurz und möglichst ohne Verteidiger darin */
  rausZiel(p,dt){
   if((this.zielT-=dt)>0&&this.ziel) return this.ziel; this.zielT=FL.denk; let bv=1e9,bw=null;

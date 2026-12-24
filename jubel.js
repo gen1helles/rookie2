@@ -42,6 +42,9 @@ const GESTEN={
  salut:{blick:1,h(g,t,by){ const q=clamp(t/.14,0,1)*(1-clamp((t-1.7)/.18,0,1)); g[1].set(.36-.12*q,.86+.76*q+by,.06+.1*q); g[0].set(-.33,.84+by,0); }},
  krone:{blick:1,tief:()=>.02,h(g,t,by){ const q=clamp((t-.3)/.7,0,1),z=q*q*(3-2*q); for(let i=0;i<2;i++) g[i].set((i?1:-1)*(.2+.02*z),1.96-.28*z+by,.1); }}, // setzt sich die Krone auf
  diener:{beug:.62,kopf:.2,h(g,t,by){ g[1].set(-.02,1.02,.34); g[0].set(-.3,.9,-.26); }},
+ schere:{blick:1,neig:()=>-.08,h(g,t,by){ const z=Math.max(0,Math.sin(t*16)); g[1].set(.3-.05*z,1.5+.05*Math.sin(t*3)+by,.3+.04*z); g[0].set(-.12,1.14+by,.34); }}, // schneidet Haare
+ stoer:{blick:1,schuettel:t=>.12*Math.sin(t*21)*(Math.sin(t*3)>0?1:0),h(g,t,by){ g[0].set(-.3,1.62+by,.05); g[1].set(.3,1.62+by,.05); }}, // Hände an den Ohren, kein Empfang
+ heul:{blick:1,tief:()=>.04,kopf:-.34,h(g,t,by){ const z=.02*Math.sin(t*12); g[1].set(.14+z,1.46+by,.34); g[0].set(-.14-z,1.44+by,.34); }}, // heult den Mond an
  nicken:{blick:1,h(g,t,by){ g[0].set(-.14,.92+by,-.2); g[1].set(.14,.94+by,-.2); }}, // Hände auf dem Rücken
  huefte0:{blick:1,h(g,t,by){ g[0].set(-.34,.9+by,-.02); g[1].set(.34,.9+by,-.02); }},
  hand:{h(g,t,by){ const z=.05*Math.sin(clamp(t-.5,0,2.2)*13); g[1].set(.1,1.1+z+by,.5); g[0].set(-.33,.86+by,.04); }}, // gibt die Hand

@@ -6,7 +6,7 @@ const LU={
  eng:.45,                   // ab so viel Bedrängung kein Schnörkel mehr
  kurz:.5,                   // Mitspieler und Gegner springen kürzer ab (Sekunden): keine ganze Drehung
  kontakt:[1.12,.6],         // Abstand, ab dem sich zwei in der Luft berühren, und Abstand für volle Stärke
- kreisel:[.16,.36], tanzt:.45, // Fehlwurf: so lange rollt der Ball über den Ring, dann holt er seinen echten Weg ein; so oft
+ kreisel:[.16,.36], tanzt:.18, // Fehlwurf: so lange rollt der Ball über den Ring, dann holt er seinen echten Weg ein; so oft
  taumel:.75 };              // nach einem Foul in der Luft so lange unsicher auf den Beinen
 /* br: Augenbrauen [höher, innen tiefer (+) oder höher (-)], au: Augen [breit, hoch], m: Mund, kopf: Nicken (- = nach oben) */
 const MIENE={ froh:{m:'lach',br:[.022,-.2],au:[1.15,.6],kopf:-.22}, schrei:{m:'schrei',br:[-.004,.3],au:[1.2,.55],kopf:-.4}, stolz:{m:'grins',br:[.012,.12],au:[1.12,.62],kopf:-.18}, biss:{m:'zaehne',br:[-.016,.42],au:[1.15,.6],kopf:0},

@@ -1,6 +1,6 @@
 'use strict';
 /* Teilen-Karte einer Serie im Platzhirsch (1080 × 1440): Zahl der Siege, das Team, jedes Spiel mit Ergebnis, die Vorteile. Den Bildschirm dazu liefert KARTE.blatt (karte_ui.js).
-   D: {name, typ, nr, spiele, erg [[Kürzel, m, g, Farbe]], vor [Vorteile], team [Aussehen mit Trikot, zuerst man selbst], rekord}. Das letzte Spiel steht nie mit Namen da, wer es noch vor sich hat, soll es nicht erfahren */
+   D: {name, typ, nr, spiele, erg [[Kürzel, m, g, Farbe]], vor [Vorteile], marke (Street Level oder Woche, sonst leer), team [Aussehen mit Trikot, zuerst man selbst], rekord}. Das letzte Spiel steht nie mit Namen da, wer es noch vor sich hat, soll es nicht erfahren */
 const GNKARTE=(()=>{
  const W=1080,H=1440,F='Kanit,"Trebuchet MS",sans-serif',DU='#120f33',NA='#1f1c4d',GO='#ffd23f',LI='#343180';
  /* Himmel wie auf dem Platz: Je weiter die Serie, desto später der Tag */
@@ -16,7 +16,7 @@ const GNKARTE=(()=>{
   g.strokeStyle='#1f1c4d59'; g.lineWidth=4; g.beginPath(); for(let x=-420;x<W+420;x+=46){ g.moveTo(x,430); g.lineTo(x+420,850); g.moveTo(x+420,430); g.lineTo(x,850); } g.stroke(); g.lineWidth=12; g.strokeStyle='#1f1c4d'; g.beginPath(); g.moveTo(0,428); g.lineTo(W,428); for(let x=60;x<W;x+=240){ g.moveTo(x,428); g.lineTo(x,860); } g.stroke();
   const leute=Math.round(3+D.nr*3.2); g.fillStyle=NA; for(let i=0;i<leute;i++){ const x=((i*.618034+.07)%1)*W,h=600+(i*37)%70,hoch=(i*7)%3===0&&D.nr>2; g.beginPath(); g.arc(x,h,40,0,7); g.fill(); g.beginPath(); g.roundRect?g.roundRect(x-54,h+34,108,300,46):g.rect(x-54,h+34,108,300); g.fill(); if(hoch){ g.lineWidth=26; g.lineCap='round'; g.strokeStyle=NA; g.beginPath(); g.moveTo(x+40,h+70); g.lineTo(x+66,h-52); g.stroke(); if(D.nr>4){ rund(x+50,h-104,34,58,8,NA); g.fillStyle='#eaf2ff'; g.beginPath(); g.arc(x+67,h-84,9,0,7); g.fill(); g.fillStyle='#eaf2ff3a'; g.beginPath(); g.arc(x+67,h-84,34,0,7); g.fill(); g.fillStyle=NA; } } }
   // Name des Modus
-  g.textAlign='center'; passt(g,'PLATZHIRSCH',`italic 800 #px ${F}`,190,W-130); if(alles){ const y=g.createLinearGradient(0,70,0,230); y.addColorStop(0,'#fff3b8'); y.addColorStop(.55,GO); y.addColorStop(1,'#e09a12'); text('PLATZHIRSCH',W/2-6,236,y,30); } else text('PLATZHIRSCH',W/2-6,236,'#fff',30); g.font=`italic 800 36px ${F}`; text('Rookie: Legacy',W/2,82,GO,12);
+  g.textAlign='center'; passt(g,'PLATZHIRSCH',`italic 800 #px ${F}`,190,W-130); if(alles){ const y=g.createLinearGradient(0,70,0,230); y.addColorStop(0,'#fff3b8'); y.addColorStop(.55,GO); y.addColorStop(1,'#e09a12'); text('PLATZHIRSCH',W/2-6,236,y,30); } else text('PLATZHIRSCH',W/2-6,236,'#fff',30); g.font=`italic 800 36px ${F}`; text('Rookie: Legacy'+(D.marke?' · '+D.marke:''),W/2,82,GO,12);
   // Das Team
   let f=null; try{ const [ich,...mit]=D.team; f=SPIEL.portraet(ich,{w:1080,h:760,geste:'karte',team:mit,fest:FEST.an()}); }catch(e){} if(f) g.drawImage(f,0,214);
   { const y=g.createLinearGradient(0,760,0,960); y.addColorStop(0,DU+'00'); y.addColorStop(1,DU); g.fillStyle=y; g.fillRect(0,760,W,201); g.fillStyle=DU; g.fillRect(0,960,W,H); }
@@ -28,5 +28,5 @@ const GNKARTE=(()=>{
   // Vorteile
   const V=D.vor.slice(0,9),vb=Math.min(104,(W-88-(V.length-1)*14)/Math.max(1,V.length)),x0=(W-(V.length*vb+(V.length-1)*14))/2; V.forEach((k,i)=>{ const x=x0+i*(vb+14); rund(x,1268,vb,104,24,GO); symbol(g,k,x+vb/2,1320,62,'#2a1650'); });
   g.strokeStyle=alles?GO:'#fff4dc'; g.lineWidth=14; g.beginPath(); g.roundRect?g.roundRect(14,14,W-28,H-28,34):g.rect(14,14,W-28,H-28); g.stroke(); if(FEST.an()) FEST.rahmen(g,W,H,false); return c; }
- const text=n=>(n>=7?'Alle 7 geschlagen: Der Platz gehört mir.':n+(n===1?' Sieg':' Siege')+' am Stück bei Platzhirsch in Rookie: Legacy. Schaffst du mehr?');
- return {male,seite:(D,zu)=>KARTE.blatt({titel:'Deine Serie',name:'rookie-platzhirsch.jpg',text:text(D.nr),male:()=>male(D),zu})}; })();
+ const text=(n,m='')=>(n===7&&!m?'Alle 7 geschlagen: Der Platz gehört mir.':n+(n===1?' Sieg':' Siege')+' am Stück bei Platzhirsch in Rookie: Legacy'+(m?', '+m:'')+'. Schaffst du mehr?');
+ return {male,seite:(D,zu)=>KARTE.blatt({titel:'Deine Serie',name:'rookie-platzhirsch.jpg',text:text(D.nr,D.marke),male:()=>male(D),zu})}; })();

@@ -50,8 +50,8 @@ const FTX=[[2.95,.6],[-2.95,.6],[2.95,1.7],[-2.95,1.7],[4.4,5.6]], FTX5=[[2.95,.
    form Aufstellungen je Spielerzahl für O[1], O[2] (Center, stellt den Screen), O[3], O[4]. Die Halle hat echte FIBA-Maße. */
 const ORTE={
  frei:{hw:6.7,z0:-1.3,z1:9.4,aus:[6.95,-1.5,9.7],r3:6.1,r3x:5.75,r3z:2.04,uhr:12,start:8.1,
-  spots:[[5.85,1],[-5.85,1],[5.2,3.7],[-5.2,3.7],[3.6,6.1],[-3.6,6.1]],
-  form:{3:[[[5.2,3.7],[-3.9,3.4]],[[-5.2,3.7],[3.3,1.1]],[[5.7,1.2],[-3.6,4.4]],[[4.4,5.2],[-3.9,1.4]],[[-5.7,1.2],[3.7,3.9]]]}},
+  spots:[[6.15,1],[-6.15,1],[5.35,3.8],[-5.35,3.8],[3.6,6.1],[-3.6,6.1]], // alle mindestens 40 cm hinter der Linie, sonst sieht es aus, als stünden sie davor (Lukas)
+  form:{3:[[[5.35,3.8],[-3.9,3.4]],[[-5.35,3.8],[3.3,1.1]],[[6.15,1.2],[-3.6,4.4]],[[4.4,5.2],[-3.9,1.4]],[[-6.15,1.2],[3.7,3.9]]]}},
  halle:{hw:7.4,z0:-1.4,z1:12.2,aus:[7.5,-1.575,12.43],r3:6.75,r3x:6.6,r3z:1.415,uhr:14,start:8.5,
   spots:[[6.95,.6],[-6.95,.6],[6,4.1],[-6,4.1],[4,6.4],[-4,6.4]],
   form:{5:[[[6,4.1],[-3.4,1.3],[-6,4.1],[6.95,.6]],[[6.95,.6],[-3.6,4.6],[-6.95,.8],[5.4,4.9]],[[5,5.4],[3.2,1.3],[-6,4.1],[-6.95,.6]]]}}
@@ -300,14 +300,14 @@ class Sim{
  fuenfZu(m,dt){ const q=this.fuenf; if(!q||!q.includes(m)||m===this.hero) return false; const o=q[0]===m?q[1]:q[0],d=dist(m,o)||1; this.turn(m,Math.atan2(o.x-m.x,o.z-m.z),dt,12); if(o===this.hero&&this.inp.m<.15) this.turn(o,Math.atan2(m.x-o.x,m.z-o.z),dt,9); if(d<1.12){ this.fuenf=null; m.vx=m.vz=0; this.emit('fuenf',{q,x:(m.x+o.x)/2,z:(m.z+o.z)/2}); return true; } this.steer(m,o.x,o.z,5,18,dt,2); return true; }
  traubeZu(m,dt){ const z=this.traube; if(!z||z===m) return false; const w=m.i*2.4+.6; this.steer(m,z.x+Math.cos(w)*1.15,z.z+Math.sin(w)*1.15,5.2,16,dt); return true; }
  hesi(){ const h=this.hero,d=this.onBall; this.hes=0; this.burst=.4; if(dist(d,h)<2.3&&d.stun<=0&&Math.random()<(.45+.45*this.st.drib)*(1.1-.7*this.lvOf(d))*(this.hesN?.5:1)){ d.stun=.32; this.emit('hesi',{ok:1,d}); } else this.emit('hesi',{}); this.hesN=1; }
- /* ---------- Mitspieler ---------- */
+ /* ---------- Mitspieler ---------- weit (nur Platzhirsch, vorteile.js): Sharpshooter warten immer hinter der Dreierlinie, auch der Große. Sie schneiden nicht und gehen nach dem Block wieder raus */
  /* Freier Platz an der Dreierlinie: weit weg vom Ballführer, nicht dort, wo schon ein anderer steht */
  platz(m){ const h=this.zug||this.H; let bs=m.spot,bv=-99; for(const s of this.C.spots){ const q={x:s[0],z:s[1]}; let v=Math.min(dist(q,h),5)+Math.min(dist(q,this.O[2]),4)*.6-dist(q,m)*.5; for(const p of this.O) if(p!==m&&p!==h&&p.i!==2&&hyp(p.spot[0]-s[0],p.spot[1]-s[1])<2.4) v-=9; if(v>bv){ bv=v; bs=s; } } return bs; }
  /* Abpraller: zu dritt gehen alle hin. Bei mehr Spielern nur die nächsten (Defense 3, Offense 2), sonst gibt es ein Knäuel unter dem Korb. */
  holt(p){ if(this.n<4) return true; if(!this.jagd){ const l=this.land||this.ball; this.jagd=new Set(); for(const [T,k] of [[this.O,2],[this.D,3]]) T.filter(q=>q!==this.hero).sort((a,c)=>dist(a,l)-dist(c,l)).slice(0,k).forEach(q=>this.jagd.add(q)); } return this.jagd.has(p); }
  mates(dt){
   const h=this.zug||this.H,b=this.ball;
-  const viele=this.n>3; if(viele) this.zsStep(dt); for(const m of this.O){ if(m===this.H) continue; const big=m.i===2,max=(big?4.5:4.9)*(this.def?this.tm.tempo:1)*(m.tr&&m.tr.tempo||1); m.actT+=dt; let tx=m.spot[0],tz=m.spot[1],face=Math.atan2(b.x-m.x,b.z-m.z),fast=1;
+  const viele=this.n>3; if(viele) this.zsStep(dt); for(const m of this.O){ if(m===this.H) continue; const big=m.i===2&&!m.weit,max=(m.i===2?4.5:4.9)*(this.def?this.tm.tempo:1)*(m.tr&&m.tr.tempo||1); m.actT+=dt; let tx=m.spot[0],tz=m.spot[1],face=Math.atan2(b.x-m.x,b.z-m.z),fast=1;
    if(m.shot){ this.mateShot(m,dt); continue; }
    if(b.lob&&this.lobLauf(m,dt)) continue;
    if(this.fluss&&this.flussLauf(m,dt)) continue;
@@ -319,13 +319,13 @@ class Sim{
    if(b.st==='pass'&&b.to===m){ this.steer(m,b.p1.x,b.p1.z,max*1.1,24,dt,7); this.turn(m,face,dt,12); continue; }
    if(this.over){ if(this.fuenfZu(m,dt)) continue; this.brustZu(m,dt)||this.traubeZu(m,dt)||this.steer(m,m.x,m.z,1,12,dt); this.turn(m,face,dt); continue; }
    if(m.act==='toScreen'){ const d=this.onBall,rd=rimD(h)||1,ux=-h.x/rd,uz=-h.z/rd; const ab=.8+(this.def?0:Math.max(0,-this.wir.block))*BLOCK_GUT[2]; tx=d.x-uz*m.sg*ab-ux*.12; tz=d.z+ux*m.sg*ab-uz*.12; if(hyp(tx-m.x,tz-m.z)<.3){ m.act='screen'; m.actT=0; m.vx=m.vz=0; this.emit('screen',{m}); } else if(m.actT>2.6||!this.led||m.selbst&&rimD(h)<this.C.r3-1.6){ const lauf=m.selbst&&this.led; this.endScr(m); if(lauf){ m.act='cut'; m.actT=0; } } fast=1.4; }
-   if(m.act==='screen'){ m.vx=m.vz=0; if(this.ohne){ this.turn(m,Math.atan2(this.onBall.x-m.x,this.onBall.z-m.z),dt,5); continue; } this.turn(m,Math.atan2(this.onBall.x-m.x,this.onBall.z-m.z),dt,12); if(m.actT>1.7||(m.actT>.3&&(rimD(h)<rimD(m)-.1||dist(h,m)>3))){ m.act='roll'; m.actT=0; } continue; }
+   if(m.act==='screen'){ m.vx=m.vz=0; if(this.ohne){ this.turn(m,Math.atan2(this.onBall.x-m.x,this.onBall.z-m.z),dt,5); continue; } this.turn(m,Math.atan2(this.onBall.x-m.x,this.onBall.z-m.z),dt,12); if(m.actT>1.7||(m.actT>.3&&(rimD(h)<rimD(m)-.1||dist(h,m)>3))){ m.act='roll'; m.actT=0; if(m.weit){ this.endScr(m); m.spot=this.platz(m); } } continue; }
    if(m.act==='roll'){ tx=clamp(m.x*.35,-1.3,1.3); tz=1.15; fast=1.12; if(m.actT>2.4||hyp(tx-m.x,tz-m.z)<.4&&m.actT>.9){ this.endScr(m); m.spot=[Math.sign(m.x||1)*2.5,.9]; } }
-   if(m.act==='cut'){ tx=Math.sign(m.x)*.7; tz=1.1; fast=1.15; if(m.actT>1.7||hyp(tx-m.x,tz-m.z)<.35){ m.act='spot'; const s=Math.sign(m.x||1); m.spot=viele?this.platz(m):[-s*5.2,3.7]; } }
+   if(m.act==='cut'){ tx=Math.sign(m.x)*.7; tz=1.1; fast=1.15; if(m.actT>1.7||hyp(tx-m.x,tz-m.z)<.35){ m.act='spot'; const s=Math.sign(m.x||1); m.spot=viele||m.weit?this.platz(m):[-s*5.35,3.8]; } }
    if(big&&this.pk&&m.act==='spot'&&this.pk.m!==m) m.spot=[-Math.sign(this.pk.m.x||1)*3.3,.9]; // macht die Seite frei
    else if(m.act==='spot'&&m.actT>.5){ m.actT=0;
      if(!big){ const g=dist(m,h); if(g<2.7||(h.x*m.x>0&&rimD(h)<4&&Math.abs(h.x)>1.5&&m.z>2.5))m.spot=this.platz(m);
-       if(this.t>this.cutAt&&this.led&&rimD(this.O[2])>2.6&&dist(this.D.find(d=>d.man===m)||m,m)>1.9){ m.act='cut'; this.cutAt=viele?this.t+rand(2.5,5):99; } }
+       if(!m.weit&&this.t>this.cutAt&&this.led&&rimD(this.O[2])>2.6&&dist(this.D.find(d=>d.man===m)||m,m)>1.9){ m.act='cut'; this.cutAt=viele?this.t+rand(2.5,5):99; } }
      else if(dist(m,h)<2.4||(rimD(h)<3.6&&h.x*m.x>0&&Math.abs(m.x)<3.4)) m.spot=[-Math.sign(h.x||1)*(rimD(h)<4.5?3.0:3.8),rimD(h)<4.5?.9:2.6]; }
    if(viele&&!big&&m.act==='spot'){ const f=this.zsFrei(m,dt); tx+=f[0]; tz+=f[1]; if(f[2]) fast=1.2; }
    this.steer(m,tx,tz,max*fast*(m.act==='spot'?.8:1),15,dt); const sp=hyp(m.vx,m.vz); this.turn(m,sp>1.6?Math.atan2(m.vx,m.vz):face,dt,9);
