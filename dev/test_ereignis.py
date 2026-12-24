@@ -12,12 +12,12 @@ with sync_playwright() as p:
     b,pg,errs=open_page(p,390,800,1); foto=lambda:Image.open(io.BytesIO(pg.screenshot(type='jpeg',quality=88))).resize((292,600))
     pg.evaluate("k=>{ KAR.heim(); localStorage.setItem('rookie2_karriere',k); }",json.dumps(K)); pg.goto(pg.url); pg.wait_for_function('window.__G'); pg.evaluate("()=>{ __G.B.r.render=()=>{}; }"); pg.click('#kLos')
     if TEIL=='karten':
-        L=pg.evaluate("()=>[...Object.keys(KARRIERE.er.TEXTE.LISTE).map(i=>[i,null]),...Object.keys(KARRIERE.er.TEXTE.GESCHICHTEN).flatMap(i=>[[i,0],[i,1],[i,2]])]"); B=[]; nr=0
+        L=pg.evaluate("()=>[...Object.keys(KARRIERE.er.TEXTE.LISTE).map(i=>[i,null]),...Object.keys(KARRIERE.er.TEXTE.GESCHICHTEN).flatMap(i=>[[i,0],[i,1],[i,2]])]"); B=[]; nr=0; q,n=map(int,(os.environ.get('STUECK') or '0/1').split('/')); L=L[len(L)*q//n:len(L)*(q+1)//n]; TEILN=str(q) if n>1 else ''
         for i,(id,t) in enumerate(L):
             pg.evaluate("([id,t])=>{ const K=KAR.K,L=K.liga; K.geld=9000; L.mods=[]; K.er={id,...(t==null?{}:{teil:t}),da:1,wahl:null}; if(t!=null) L.gs={id,w:[0,1].slice(0,t),teil:t,ziel:12,pkt:14,s:2,n:3,sp:0,p:0,nr:0}; K.phase='ereignis'; NBAUI.ereignis(K); }",[id,t]); worte(pg,id+str('' if t is None else t),26); B.append(foto())
             if i%9==0: pg.click('#kar [data-i="%d"]'%(i%2)); worte(pg,id+' Echo',22); B.append(foto()); pg.click('#kW')
-            if len(B)>=12: bogen('karten%d'%nr,B[:12]); B=B[12:]; nr+=1
-        if B: bogen('karten%d'%nr,B)
+            if len(B)>=12: bogen('karten'+TEILN+'%d'%nr,B[:12]); B=B[12:]; nr+=1
+        if B: bogen('karten'+TEILN+'%d'%nr,B)
     else:
         B=[]
         for k in ['star','kalt','heiss','kader','start','b2b','tv','hinten']:
