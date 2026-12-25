@@ -42,7 +42,7 @@ def szenen(pg,wer):
         B=[bild(pg)]
         for k in range(17): pg.evaluate(LAUF,18); pg.wait_for_timeout(40); B.append(bild(pg))
         folge(pg,'szene_'+name,B); print(name,pg.evaluate('[__G.sim.over&&__G.sim.over.why,__G.sim.t.toFixed(1)]')); pg.evaluate('()=>{ window.__ctl=null; }')
-# Nachsetzen, Alley-oop, freier Ball (chancen.js), gespielt vom Testspieler: chancen [nach,oop,frei,ihrer]. SPAET=1: Lukas läuft spät los und muss hechten
+# Nachsetzen, Alley-oop, freier Ball (chancen.js), gespielt vom Testspieler: chancen [nach,oop,frei,ihrer]. HECHT=1: Lukas hechtet immer, NAH=1: Ausschnitt
 def chancen(pg,wer):
     src=open(os.path.join(os.path.dirname(os.path.abspath(__file__)),'bots_szenen.js')).read(); bot=src[src.index('const g=()=>{let u=0'):src.index('module.exports={mk,chance}')]
     pg.evaluate("()=>{ if(!GNUI.testAn) for(let i=0;i<5;i++) document.getElementById('einT').click(); __G.SV.tippsD=__G.SV.tipps=__G.SV.tippsB=9; }")
@@ -50,9 +50,9 @@ def chancen(pg,wer):
     for name,titel in [('nach','Nachsetzen'),('oop','Alley-oop'),('frei','Freier Ball'),('ihrer','Ball erobern')]:
         if wer and name not in wer: continue
         pg.evaluate("()=>{ SPIEL.menue(); SPIEL.probenL(); }"); pg.evaluate("t=>[...document.querySelectorAll('#proben button')].find(b=>b.textContent===t).click()",titel)
-        pg.evaluate("spaet=>{ const s=__G.sim,b=__mach('gut'); let w=0; if(s.ns) s.ns.rein=0; window.__stick=()=>s.inp; window.__ctl=s2=>{ if(s2!==s||s.over) return; if(s.phase==='live') w+=1/120; if(spaet&&s.rollt&&w<.62){ s.inp={x:0,z:0,m:0}; return; } b(s); }; }",os.environ.get('SPAET'))
-        B=[bild(pg)]
-        for k in range(int(os.environ.get('BILDER',17))): pg.evaluate(LAUF,int(os.environ.get('SCHRITT',16))); pg.wait_for_timeout(40); B.append(bild(pg))
+        pg.evaluate("hecht=>{ const s=__G.sim,b=__mach('gut'); let w=0; if(s.ns) s.ns.rein=0; window.__stick=()=>s.inp; window.__ctl=s2=>{ if(s2!==s||s.over) return; if(s.ob) s.phase='live'; if(s.phase==='live') w+=1/120; b(s); if(hecht&&s.rollt&&!s.hero.hecht&&dist(s.hero,s.ball)<1.5&&w>.1) s.press(); }; }",os.environ.get('HECHT'))
+        um='h' if os.environ.get('NAH') else None; pg.evaluate(LAUF,int(os.environ.get('AB',0))); B=[]
+        for k in range(int(os.environ.get('BILDER',18))): pg.evaluate(LAUF,int(os.environ.get('SCHRITT',16))); pg.wait_for_timeout(40); B.append(bild(pg,um))
         folge(pg,'chance_'+name,B); print(name,pg.evaluate('[__G.sim.over&&__G.sim.over.why,__G.sim.t.toFixed(1)]')); pg.evaluate('()=>{ window.__ctl=null; }')
 with sync_playwright() as p:
     b,pg,errs=open_page(p,dpr=1)

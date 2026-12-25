@@ -94,7 +94,7 @@ Object.assign(Sim.prototype,{ RB, OOP,
  /* true, solange er fliegt oder liegt */
  hechtStep(dt){ const h=this.hero,q=h.hecht,b=this.ball,Q=RB.hecht; if(!q) return false; q.t+=dt; const u=q.t/Q.fliegt; this.lv.x=this.lv.z=0; if(u<1){ h.vx=q.x*q.v; h.vz=q.z*q.v; h.y=.2*Math.sin(u*Math.PI); } else { const f=Math.exp(-dt*7); h.vx*=f; h.vz*=f; h.y=0; } h.a+=((Math.atan2(q.x,q.z)-h.a+Math.PI*3)%(Math.PI*2)-Math.PI)*(1-Math.exp(-dt*24));
   if(q.ok&&!q.hat&&q.t>=Q.greift&&b.st==='loose'&&!this.over){ q.hat=1; b.roll=0; b.st='held'; b.holder=h; if(this.def){ q.ab=1; this.steal(h); } else { this.clock=Math.max(this.clock,7); this.rbHat(h,1); } }
-  if(q.hat&&!q.ab&&q.t>=Q.gibt&&!this.over){ q.ab=1; let m=this.O[q.zu]; if(!q.zu||!m){ let bv=-9; for(const p of this.O) if(p!==h&&p.stun<=0){ const v=this.openness(p)-dist(p,h)*.06; if(v>bv){ bv=v; m=p; } } } this.throwTo(h,m); b.lob=null; b.sicher=true; b.p0.y=.4; b.bogen=1.1; }
+  if(q.hat&&!q.ab&&q.t>=Q.gibt&&!this.over){ q.ab=1; let m=this.O[q.zu]; if(!q.zu||!m){ let bv=-9; for(const p of this.O) if(p!==h&&p.stun<=0){ const v=this.openness(p)-dist(p,h)*.06; if(v>bv){ bv=v; m=p; } } } this.throwTo(h,m); b.lob=null; b.sicher=true; b.p0.x+=q.x*1.05; b.p0.z+=q.z*1.05; b.p0.y=.4; b.bogen=1.1; }
   if(q.t>=q.ende) h.hecht=null; return true; }
 });
 /* Getter überstehen Object.assign nicht. szNeu: Läuft gerade Nachsetzen oder ein freier Ball? Dann bewegt die Szene alle außer Lukas */

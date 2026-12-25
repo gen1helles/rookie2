@@ -101,7 +101,7 @@ Object.assign(Sim.prototype,{
   if(d<2.5&&c<Q.ring||cw<(frueh?m.zv?Q.frei:-1:Q.spaet)&&ich>=bv-(frueh?0:.1)&&rimD(m)<this.C.r3+.9){ this.mateWurf(m,d,c); return; }
   if(w&&(c>Q.c||bv>ich)){ this.zn.von=m; this.throwTo(m,w); return; } if(m.hold>.9&&this.lane(m,h)>.5&&this.contest(h)<.6){ this.throwTo(m,h); return; } if(m.hold>2.2&&c<.45||m.hold>3) this.mateWurf(m,d,c); },
  /* ---------- Ruf eines Mitspielers ---------- */
- rufStep(dt){ const r=this.ruf; if(this.over){ this.ruf=null; return; } if((r.ab-=dt)>0) return; const Z=this.hf||this.kon,L=this.A.filter(p=>p!==this.hero&&p!==this.ball.holder&&p.i!==2),p=this.hf?this.D[this.hf.d]:L.sort((a,b)=>dist(a,this.hero)-dist(b,this.hero))[0]; this.ruf=null; if(p) this.emit('zuruf',{p,k:Z?'szene':'zone',text:r.text}); }
+ rufStep(dt){ const r=this.ruf; if(this.over){ this.ruf=null; return; } if((r.ab-=dt)>0) return; const Z=this.hf||this.kon||this.ns||this.rb,L=this.A.filter(p=>p!==this.hero&&p!==this.ball.holder&&p.i!==2),p=this.hf?this.D[this.hf.d]:this.rb&&this.A[2]!==this.hero?this.A[2]:L.sort((a,b)=>dist(a,this.hero)-dist(b,this.hero))[0]; this.ruf=null; if(p) this.emit('zuruf',{p,k:Z?'szene':'zone',text:r.text}); }
 });
 
 /* ---------- Teil 3: Wann kommt die Zone? ----------
