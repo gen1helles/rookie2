@@ -4,7 +4,7 @@ Online: https://gen1helles.github.io/rookie2/ (jeder Merge in `main` erscheint d
 
 **Wie etwas gebaut ist, steht je Bereich in `TECHNIK.md`.** Nicht am Stück lesen: `grep -n "^##" TECHNIK.md`, dann nur den passenden Abschnitt. Neue Technik dort eintragen, hier nur Stand, Regeln und Offenes.
 
-## Stand: Version 1.1.5 (24.12.2026), „Tastatur und Maus“
+## Stand: Version 1.1.6 (25.12.2026), „Fastbreak der Mitspieler“
 - **Freies Spiel** auf dem Freiplatz (3 gegen 3) und in der Halle (5 gegen 5), Übungen, sechs Gegnerteams, vier Stufen.
 - **Karriere:** College, Draft, NBA mit Playoffs, Pokal, Trades, Verträgen, Geld, Beziehungen, Auszeichnungen, Karriereende und nächster Generation. Drei Spielstände.
 - **Neu in 1.0.3 (nur NBA):** Gegnerischer Star gefährlicher, mit eigener Form (glüht, kühlt ab, wenn Lukas ihn stoppt). Riskante Pässe zum Abfangen. Auszeit des Gegners nach einem Lauf, eigene Form -1. Eigene Punkte im Zeitraffer -15 %. Blitzszenen zeigen Fehlwürfe, Blocks und Ballverluste nach echter Quote. Bedrängte „gut“-Würfe fallen öfter, Trefferquote gleich. Testdaten bleiben über alle Versionen.
@@ -23,6 +23,7 @@ Online: https://gen1helles.github.io/rookie2/ (jeder Merge in `main` erscheint d
 - **Neu in 1.1.3:** Kleines „i“ am Knopf Platzhirsch im Hauptmenü erklärt den Modus in drei kurzen Sätzen. Kommt nie von selbst.
 - **Neu in 1.1.4 (Platzhirsch):** Fünf Street Levels nach dem ersten kompletten Durchlauf, jedes gilt zusätzlich zu den vorigen. Wochen-Serie: jede Kalenderwoche für alle dieselbe Serie, nur der erste Versuch zählt. Nach dem siebten Sieg kann man weiterspielen, bis man verliert. Street Levels schalten Trikots, Bälle und Plätze frei, nie Stärke. Sharpshooter warten immer hinter der Dreierlinie, die Plätze am Freiplatz liegen jetzt mindestens 40 cm dahinter (vorher in der Ecke 5 cm davor). Der Ball dreht sich nur noch bei 18 % statt 45 % der Fehlwürfe aus dem Korb, Quoten unverändert (alle Modi).
 - **Neu in 1.1.5 (nur Computer, Wunsch von Lukas):** Richtige Steuerung mit Tastatur und Maus: WASD oder Pfeile laufen, linke Maustaste oder Leertaste = großer Knopf, rechte Maustaste oder Q = Pass zum Mitspieler mit dem Pfeil, E = Screen, Esc = Pause/zurück, Enter = großer Knopf im Menü. Tutorial, Tipps, „Moves“ und Einstellungen nennen dort die Tasten. Einmaliges Info-Fenster beim ersten Öffnen am PC. Auf dem Handy ist alles wie vorher, eine Berührung schaltet sofort zurück.
+- **Neu in 1.1.6:** Die Figur, die in der Halle immer am Dreier stand und nicht anspielbar war, gehörte zu keiner Mannschaft: Sie blieb nach einer Blitzszene von der Bank stehen (`dev/test_geist.py`). Im Fastbreak machen auch nachrückende Mitspieler etwas mit dem Ball (Zug zum Korb, Wurf, Pass) statt stehen zu bleiben, wer läuft, dribbelt, und der gewischte Pass geht eher zum vorderen Mitspieler. Vor dem Spiel steht kein Hinweis mehr auf ein späteres Pokalspiel, dafür am Tag selbst ein großer Banner.
 - `FORMAT` ist 4, Stände seit 0.8 laufen weiter.
 - Reihenfolge der Versionen: 0.7 College, 0.8 NBA, 0.9 Beziehungen und Geld, 0.10 Karriere komplett, 0.11 Spielgefühl, 0.12 Aktionen und Spielzüge, 0.13 Look, 0.14 nichts geht verloren, 0.15 Einstieg, 0.16 Teilen-Karte, große Momente, Blitzszenen. Einzelheiten in den Pull Requests.
 
@@ -64,11 +65,14 @@ Online: https://gen1helles.github.io/rookie2/ (jeder Merge in `main` erscheint d
 
 **Platzhirsch:** Schritt 1 bis 5 fertig. Bei vollem Zaun auf echtem Handy ungeprüft: Bildrate. Fragen an Lukas: Auf welchem Street Level wird es zu schwer? Spielen Freunde die Wochen-Serie mit? Stehen Sharpshooter jetzt richtig? Balance nur über `GW.schnitt`, `GW.lv` und Fehlerquoten der KI, nie über das grüne Feld.
 
+**Fastbreak (1.1.6):** Fragen: Kommt der Pass jetzt beim Gemeinten an? Machen nachrückende Mitspieler das Richtige, oder geben sie den Ball zu selten zurück?
+
 **Computer (1.1.5):** Fragen: Trifft die Maus immer den gemeinten Mitspieler? Ist der Wurf mit der Maus zu leicht oder zu schwer (das Timing misst jedes Gerät für sich)? Auf dem Handy ist der Joystick in der Defense nicht zu sehen (`sim.halt` ist dort eine andere Größe), er funktioniert aber: zeigen?
 
 **Fragen, sobald Lukas getestet hat:** Klingen die neuen Ereignisse und Interviews natürlich, wiederholt sich etwas zu früh? Merkt er, dass sich Leute an seine Antworten erinnern? Sind 5 Interviews je Saison zu viel? Erkennt er auf dem Handy die verschiedenen Dunks und die Gesichter? Stört die Bank unter dem Korb? Überholt er in der Bestenliste oft genug jemanden? Fühlt sich die Liga lebendig an, oder wechseln Stars zu oft? Freut er sich auf die Duelle mit den neuen Stars? Fühlt sich ein Wechsel nach etwas an? Ist das Publikum in der alten Halle zu laut? Sieht er, dass mehr Fans sein Trikot tragen? Ist Verhandeln spannend, ohne zu nerven? Welche Boni nimmt er nie? Sind die Spiele jetzt spannend oder zu schwer (Ziel als Star 12 bis 14 Siege von 20)? Sieht er riskante Pässe rechtzeitig? Fühlt sich der glühende Star gefährlich an? Ist das erste Spiel bis 11 zu lang? Erkennt er in den drei Blitzszenen, was passiert? Sind die großen Momente lang genug? Lohnt sich Passen?
 
 **Annahmen, die Lukas ändern kann:**
+- 1.1.6: Vor der Saison steht weiter einmal „Pokal, Spiel 7 und 14“. Wer den Ball nah am Korb fängt, geht direkt mit zwei Schritten hoch, ohne zu dribbeln.
 - 1.1.5: Wer nur mit Tasten spielt, passt in Laufrichtung, im Stand zum freiesten Mitspieler. Das Bild am Computer bleibt, wie es war (kein eigenes Breitbild-Layout).
 - 1.1.4: Die Wochen-Serie läuft ohne Street Level und wechselt montags. Danach kann man sie üben, das zählt nicht. „Run it back“ ist dort erlaubt. Ähnelt das gewählte Trikot dem des Gegners, spielt man im gelben. Sharpshooter schneiden nicht mehr zum Korb. Der eigene Karriere-Platz ist weiter nicht spielbar.
 - 1.1.2: Keine Musik aus einer Box, obwohl sie im Dokument steht, weil Platzhirsch wie die Karriere klingen soll. Gespielt wird immer auf dem normalen Freiplatz, nicht auf dem selbst ausgebauten. „Teilen“ gibt es ab dem ersten Sieg. Die beste Szene gibt es nur, solange die App seitdem offen war.
