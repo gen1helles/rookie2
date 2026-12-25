@@ -4,7 +4,7 @@ Online: https://gen1helles.github.io/rookie2/ (jeder Merge in `main` erscheint d
 
 **Wie etwas gebaut ist, steht je Bereich in `TECHNIK.md`.** Nicht am Stück lesen: `grep -n "^##" TECHNIK.md`, dann nur den passenden Abschnitt. Neue Technik dort eintragen, hier nur Stand, Regeln und Offenes.
 
-## Stand: Version 1.1.10 (25.12.2026), „Mitten unter Legenden“
+## Stand: Version 1.1.12 (25.12.2026), „Schöner wohnen“
 - **Freies Spiel** auf dem Freiplatz (3 gegen 3) und in der Halle (5 gegen 5), Übungen, sechs Gegnerteams, vier Stufen.
 - **Karriere:** College, Draft, NBA mit Playoffs, Pokal, Trades, Verträgen, Geld, Beziehungen, Auszeichnungen, Karriereende und nächster Generation. Drei Spielstände.
 - **Neu in 1.0.3 (nur NBA):** Gegnerischer Star gefährlicher, mit eigener Form (glüht, kühlt ab, wenn Lukas ihn stoppt). Riskante Pässe zum Abfangen. Auszeit des Gegners nach einem Lauf, eigene Form -1. Eigene Punkte im Zeitraffer -15 %. Blitzszenen zeigen Fehlwürfe, Blocks und Ballverluste nach echter Quote. Bedrängte „gut“-Würfe fallen öfter, Trefferquote gleich. Testdaten bleiben über alle Versionen.
@@ -28,6 +28,7 @@ Online: https://gen1helles.github.io/rookie2/ (jeder Merge in `main` erscheint d
 - **Neu in 1.1.8 (Antworten von Lukas):** Freiwürfe wirft immer der Gefoulte, bei Mitspielern schaut Lukas zu (alle Modi). Die Wiederholung zeigt die letzte große Aktion: Legt Lukas nach dem Korb zur Führung noch einmal auf, sieht man genau diesen Assist, mit seinem Pass. Nach einem Ankle Breaker ist das grüne Feld 10 % größer statt 20 % kleiner. Vor einem riskanten Pass holt der Gegner sichtbar über dem Kopf aus, der andere winkt. Im Fastbreak spielt der Mitläufer zurück, wenn Lukas besser steht, und der Verteidiger bleibt öfter beim Mitspieler: Dann ist selbst gehen besser als abspielen. Mitspieler stellen öfter von selbst Screens. Energie: ab 70 abwärts 5 % kleineres grünes Feld (ab 60 wie bisher 10 %). Dreierwettbewerb leichter, Sommerturnier schwerer.
 - **Neu in 1.1.9 (nur NBA, Wunsch von Lukas):** Das eigene Team wird nicht mehr schwächer, wenn Lukas besser wird. Dafür sind alle Gegner ab der dritten Saison gleich viel stärker, die Siegquote bleibt (als Star rund 13 bis 14 von 20). Der Zeitraffer zählt das ganze Spiel, nicht nur die letzte Szene: Spielt Lukas gut und liegt zurück, holt das Team eher auf. Der Co-Star macht das Team spürbar stärker, trifft auf dem Feld besser und steht im Spielbericht. Kachel „Vertrag“ heißt „Verein“, Reiter „Manager“: Co-Star ansehen, einen besseren oder den eigenen Trade fordern, Antwort nach zwei Spielen. Spielt Lukas gut und das Team verliert, bittet der Manager zum Gespräch. Ausgänge sind Überraschungen (`buero.js`, `manager.js`), nicht verraten.
 - **Neu in 1.1.10 (nur NBA, Wunsch von Lukas):** In den ewigen Bestenlisten stehen auch die Stars, die noch spielen, mit ihren echten Karrierewerten, dazu Milo ab null. Sie steigen von Spiel zu Spiel, bei Titeln und MVPs von Saison zu Saison. Teamfarbe = spielt noch, grüner Pfeil = Plätze gutgemacht in dieser Saison. Überholt man einen Aktiven, zählt das wie bei einer Legende, je Spieler und Liste einmal.
+- **Neu in 1.1.12 (nur NBA, nur Bild, Wunsch von Lukas):** Das Zuhause ist in 3D: sechs Wohnungen, fünf Autos, Yacht und Jet, mit eigener Figur, Pokalen, Trikot, Schuhen und Extras, passend zu Tages- und Jahreszeit. Mit dem Finger drehbar, Antippen öffnet weiter die Übersicht. Läuft es auf einem Handy nicht flüssig, erscheint von selbst wieder das gezeichnete Bild. Das Spiel auf dem Feld ist unverändert. Behoben: Die Sterne für das Sparziel lagen beim Einkaufen seit 1.1.0 übereinander oben rechts.
 - `FORMAT` ist 4, Stände seit 0.8 laufen weiter.
 - Reihenfolge der Versionen: 0.7 College, 0.8 NBA, 0.9 Beziehungen und Geld, 0.10 Karriere komplett, 0.11 Spielgefühl, 0.12 Aktionen und Spielzüge, 0.13 Look, 0.14 nichts geht verloren, 0.15 Einstieg, 0.16 Teilen-Karte, große Momente, Blitzszenen. Einzelheiten in den Pull Requests.
 
@@ -71,6 +72,10 @@ Online: https://gen1helles.github.io/rookie2/ (jeder Merge in `main` erscheint d
 
 **Fragen zu 1.1.8:** Sieht er riskante Pässe jetzt rechtzeitig, ohne dass es geschenkt wirkt? Ist im Fastbreak manchmal Sprinten die bessere Wahl? Ist der Dreierwettbewerb jetzt schaffbar?
 
+**Fragen zu 1.1.12:** Läuft das Zuhause auf seinem Handy flüssig (Muster: 60 Bilder/s)? Welche Wohnung oder welches Auto wirkt noch schwach? Passt der Bildausschnitt?
+
+**Bilder aufwerten, Lukas’ Wahl „Mischen“ (25.12.):** Paket 1 Zuhause in 3D ist fertig. Paket 2: rund 12 große Momente der Story in 3D (Werkzeug in `modell.js`). Pakete 3 und 4: die übrigen rund 65 Ereignisse in `bilder.js` gezeichnet, aber mit Licht, Tiefe und Bewegung.
+
 **Fragen zu 1.1.10:** Kommen die Meldungen „überholt“ noch in der richtigen Menge (rund 6 statt 4 je Saison)? Liefert er sich mit Milo ein Rennen?
 
 **Fragen zu 1.1.9:** Fühlen sich Niederlagen jetzt verdient an? Merkt er, ob der Co-Star gut oder schwach ist? Kommt das Gespräch mit dem Manager zur richtigen Zeit?
@@ -78,6 +83,7 @@ Online: https://gen1helles.github.io/rookie2/ (jeder Merge in `main` erscheint d
 Alles andere hat Lukas am 25.12. beantwortet: so lassen (Fastbreak-Pässe, enge Dunks, Szenen ohne Ball, Gesten, Bank, Publikum, Vibration, Zeitraffer, Interviews, Einkaufen, Einstieg, Startbildschirm). Die Haltung der Defense liest er noch schwer, sieht das aber bei sich.
 
 **Annahmen, die Lukas ändern kann:**
+- 1.1.12: Die kleine Kachel „Zuhause“ zeigt ein Foto der 3D-Szene, sobald sie einmal zu sehen war, vorher die Zeichnung. Drehen geht nur ein Stück, damit das Auto im Bild bleibt.
 - 1.1.10: Weil Stars hier nicht altern, zählen für die ewigen Listen mit den Jahren immer weniger ihrer Spiele, je nach echtem Alter (LeBaron und Kurry nach der ersten Saison, junge Stars viel später). Sonst stünden nach zehn Jahren nur noch Aktive oben. Milo zählt immer voll. Eine sehr gute lange Karriere endet bei den Punkten auf Platz 4 bis 7 (vorher 2 bis 4). Aktive, die es im Spiel nicht gibt (z. B. Harden, Westbrook), fehlen. Rollenspieler zählen nicht. Zieht jemand an Lukas vorbei, sieht man das nur in der Liste. In alten Ständen sind die früheren Saisons der Stars geschätzt.
 - 1.1.9: Einen besseren Co-Star kann man einmal je Saison verlangen (Spiel 3 bis 18, Team −3), nicht von der Bank aus. Trade fordern geht jetzt bis Spiel 18 statt 15, weiter erst ab der zweiten Saison. Der Manager ruft ab einer Bewertung von 7 im Schnitt der letzten fünf Spiele bei mindestens drei Niederlagen, höchstens zweimal je Saison. Fordert man nach einem Gespräch den Trade, kostet das kein Image. Hohe Niederlagen trotz guten Spiels gibt es weiter, aber seltener.
 - 1.1.8: Mitspieler treffen etwa 70 % ihrer Freiwürfe, sie zählen in seiner Statistik nicht mit. Trade-Gerüchte kommen bei gutem Verhältnis zum Coach nur in rund 10 bis 30 % der Saisons, Markenzeichen ab einem Wert von 90: kein Fehler.

@@ -40,6 +40,7 @@ Lies zuerst ENTWICKLUNG.md. Mehr ist zum Einstieg nicht nötig. Wie ein Bereich 
 - Teilen-Karte und große Momente: `python3 dev/test_momente.py Ordner [karte|meister|draft|sieg|titel|hof|ton]` (in anderen Browser-Tests kommen die Momente nur mit `window.__auftritt=1`).
 - Blitzszenen: `node dev/blitz_test.js 100` (Regeln; `ALT=Ordner` davor vergleicht mit gleichem Zufall), Bilder `python3 dev/test_blitz.py Ordner z_,b_` (Anfang der Namen; `FORM=2` heiß, `EINFACH=1` schwaches Handy), Unterbrechungen `python3 dev/test_blitz_halt.py Ordner`, keine überzähligen Figuren `python3 dev/test_geist.py`. Der Zeitraffer läuft in Browser-Tests nur mit `window.__raffer=1` (Affentest: `RAFFER=1`).
 - Computer (Tastatur, Maus, Info-Fenster): `python3 dev/test_pc.py Ordner`, wild: `python3 dev/test_pc.py affe 40 1`.
+- Zuhause in 3D: `python3 dev/test_heim.py Ordner [orte|autos|gross|ablauf|langsam] [12:30,23:30]` (Bilder, Ablauf, Rückfall; andere Browser-Tests zeigen die Zeichnung, außer mit `window.__heim=1`).
 - Weihnachten: `python3 dev/test_fest.py Ordner [ort|besuch|platz|karte|aus]`; andere Browser-Tests mit `DATUM=2026-12-24T18:30` davor.
 - Geräte: `node dev/grafik_test.js`, `python3 dev/test_geraete.py 4` (Startzeit gedrosselt, ohne Netz), `python3 dev/test_webkit.py Ordner` (iPhone-Größen im Kern von Safari).
 - Ton: `python3 dev/test_ton.py Ordner` (schneidet mit und misst Pegel, 45 s).
@@ -101,7 +102,8 @@ Lies zuerst ENTWICKLUNG.md. Mehr ist zum Einstieg nicht nötig. Wie ein Bereich 
 | `ruhm.js`, `abschied.js` | Auszeichnungen, MVP-Rennen, Vermächtnis, Alter, Karriereende ohne Grafik, Stellwerte `RW`; Texte des Abschieds (Spoiler) |
 | `ruhm_ui.js`, `sicherung.js` | Bildschirme dazu; Spielstände als Datei sichern und laden |
 | `nba_ui.js`, `geld_ui.js` | Bildschirme der NBA; Vertrag, Geld und Zuhause |
-| `zuhause.js` | gezeichnete Wohnungen, Autos, Regal (SVG) |
+| `zuhause.js` | gezeichnete Wohnungen, Autos, Regal (SVG): kleine Kachel, bis 3D fertig ist, und schwache Handys; `daten` sagt, was zu sehen ist |
+| `modell.js`, `fahrzeuge.js`, `heim.js` | Zuhause in 3D: Werkzeug (runde Kanten, Himmel, Meer, Verschmelzen); fünf Autos, Yacht, Jet (Formen in `AUTO3`); sechs Wohnungen, eigene Sachen, Kamera, Ablauf, Stellwerte `HW3`, `LICHT3`, `ORT` |
 | `karriere_ui.js` | Bildschirme der Karriere, drei Spielstände (`rookie2_karriere`, `_2`, `_3`) |
 | `einstieg.js`, `moves_ui.js` | Titelbildschirm, erstes Spiel mit Tutorial, Wahl danach, zeigende Hand; Übungsszenen und Seite „Moves“ |
 | `hinweise.js` | einmalige Hinweise für neue Spieler, kleines i zum Nachlesen |
