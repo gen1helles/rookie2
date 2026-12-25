@@ -96,7 +96,7 @@ class Figur{
   this.crouch+=(cr-this.crouch)*(1-Math.exp(-dt*(s||p.land>0?22:12)));
   // Selbst ausgespielt (p.sturz): Beine verheddern sich, Arme rudern, dann rücklings auf den Boden, kurz sitzen bleiben, aufstehen
   const st=p.sturz, sq=st?st.t:9, wank=st?clamp(sq/STURZ.kippt,0,1):0, kipp=st?clamp((sq-STURZ.kippt)/(STURZ.boden-STURZ.kippt),0,1):0, hoch=st?clamp((sq-STURZ.auf)/(STURZ.ende-STURZ.auf),0,1):0, prall=st&&sq>STURZ.boden?Math.sin(clamp((sq-STURZ.boden)/.18,0,1)*Math.PI)*.09:0;
-  const fallT=st?(kipp*kipp-prall-.22*clamp((sq-.66)/.2,0,1))*(1-hoch*hoch*(3-2*hoch)):p.fall>0?clamp((1.35-p.fall)/.32,0,1)*clamp(p.fall/.3,0,1):0; if(st) this.fall=fallT-.12*Math.sin(wank*Math.PI)*(1-kipp); else this.fall+=(fallT-this.fall)*(1-Math.exp(-dt*16));
+  const he=p.hecht, fallT=he?-clamp(he.t/.2,0,1)*clamp((he.ende-he.t)/.34,0,1):st?(kipp*kipp-prall-.22*clamp((sq-.66)/.2,0,1))*(1-hoch*hoch*(3-2*hoch)):p.fall>0?clamp((1.35-p.fall)/.32,0,1)*clamp(p.fall/.3,0,1):0; if(st) this.fall=fallT-.12*Math.sin(wank*Math.PI)*(1-kipp); else this.fall+=(fallT-this.fall)*(1-Math.exp(-dt*16));
   const rollT=st?st.s*(kipp?lerp(.42,.16,kipp)*(1-hoch):wank*.42+Math.sin(sq*34)*.1*(1-wank)):Z&&Z.neig?Z.neig(this.gz):seit*.3-ko.r*kk*(s?.34:.26)+ta*.2*Math.sin(T*15); this.roll=(this.roll||0)+(rollT-(this.roll||0))*(1-Math.exp(-dt*24)); const slip=p.stun>0&&p.fall<=0&&hal!=='haengt'?.22:0;
   const bob=Math.abs(Math.sin(this.ph))*Math.min(.05,sp*.012)+(sp<.3?Math.sin(T*2.6+p.seed)*.008:0)+(this.cheer>0&&!air&&!Z?Math.abs(Math.sin(T*9+p.seed))*.16:0); if(this.cheer>0) this.cheer-=dt;
   const up=p.y/FS+bob+step*.2, zehen=c.ft&&s?(s.done?1:clamp((s.mp-.4)/.4,0,1)):0; this.zeh=(this.zeh||0)+(zehen-(this.zeh||0))*(1-Math.exp(-dt*12)); const hipU=.8-this.crouch+up+this.zeh*.03; J.hip.set(-this.lean.x*.1,hipU,-this.lean.z*.12-(guard?.05:0));
@@ -105,7 +105,7 @@ class Figur{
   this.wide+=(((hal==='eng'||hal==='zone'?.24:hal==='sinkt'||hal==='taeuscht'?.05:guard?.17:m==='screen'?.17:.08)+(sp>3?-.05:0))-this.wide)*(1-Math.exp(-dt*9));
   const dirf=sp>.05?vf/sp:1,dirr=sp>.05?vr/sp:0;
   // Kipp-Transformation beim Sturz, danach lokale -> Szene
- const fa=this.fall*1.36, cf=Math.cos(fa), sf=Math.sin(fa), w=(q,l)=>{ let u=l.y,f=l.z; let x=l.x; if(Math.abs(this.fall)>.01){ u=l.y*cf+l.z*sf+Math.max(0,sf)*.17; f=l.z*cf-l.y*sf; } if(Math.abs(this.roll)>.01){ const c1=Math.cos(this.roll),s1=Math.sin(this.roll); x=l.x*c1+u*s1; u=Math.max(.05,u*c1-l.x*s1*.6); } return q.set(R.x*x+F.x*f,u,R.z*x+F.z*f); };
+ const fa=this.fall*1.36, cf=Math.cos(fa), sf=Math.sin(fa), w=(q,l)=>{ let u=l.y,f=l.z; let x=l.x; if(Math.abs(this.fall)>.01){ u=l.y*cf+l.z*sf+(sf>0?sf*.17:-sf*.13); f=l.z*cf-l.y*sf; } if(Math.abs(this.roll)>.01){ const c1=Math.cos(this.roll),s1=Math.sin(this.roll); x=l.x*c1+u*s1; u=Math.max(.05,u*c1-l.x*s1*.6); } return q.set(R.x*x+F.x*f,u,R.z*x+F.z*f); };
   this.g.position.set(p.x,0,p.z);
   const H=w(tv(),J.hip),C=w(tv(),J.chest),HD=w(tv(),J.head);
   const upv=tv().subVectors(C,H).normalize(), xax=tv().crossVectors(upv,F).normalize(), zax=tv().crossVectors(xax,upv);
@@ -113,7 +113,7 @@ class Figur{
   const x2=tv().copy(xax).multiplyScalar(Math.cos(tw)).addScaledVector(zax,Math.sin(tw)), z2=tv().crossVectors(x2,upv);
   _m.makeBasis(x2,upv,z2); this.torso.quaternion.setFromRotationMatrix(_m); this.torso.position.lerpVectors(H,C,.6); this.hips.quaternion.setFromRotationMatrix(_m.makeBasis(xax,upv,zax)); this.hips.position.copy(H).addScaledVector(upv,.04);
   this.head.position.copy(HD); this.head.quaternion.setFromRotationMatrix(_m.makeBasis(xax,upv,zax)); if(c.look){ const auf=Z&&Z.blick&&!c.flach, yaw=auf?0:clamp(((Math.atan2(c.look.x-p.x,c.look.z-p.z)-a+Math.PI*3)%TAU)-Math.PI,-1.1,1.1); this.yaw=(this.yaw||0)+(yaw-(this.yaw||0))*(1-Math.exp(-dt*8)); this.head.rotateY(this.yaw); if(c.look.y>2.3&&!this.mi) this.head.rotateX(-.3); }
-  { /* Die Kamera im Spiel schaut von oben: Beim Jubeln und Ärgern hebt er das Gesicht zu ihr */ if(this.miT>0&&(this.miT-=dt)<=0) this.mi=''; const m=p.fall>0||st?'schmerz':this.mi||(kk>.35?'biss':s&&s.dunk?'biss':p.stun>0?'oh':''); LUFT.gesicht(this,m,dt); const nk=(MIENE[m]?MIENE[m].kopf:0)*(Z||p.sitz||m==='trau'?1:.35)+(Z?(Z.kopf||0)+(Z.blick&&c.look&&!c.flach?-.62:0):0); this.nick+=(nk-this.nick)*(1-Math.exp(-dt*10)); if(Math.abs(this.nick)>.01) this.head.rotateX(this.nick); if(Z&&Z.schuettel) this.head.rotateY(Z.schuettel(this.gz)); }
+  { /* Die Kamera im Spiel schaut von oben: Beim Jubeln und Ärgern hebt er das Gesicht zu ihr */ if(this.miT>0&&(this.miT-=dt)<=0) this.mi=''; const m=p.fall>0||st?'schmerz':he?'biss':this.mi||(kk>.35?'biss':s&&s.dunk?'biss':p.stun>0?'oh':''); LUFT.gesicht(this,m,dt); const nk=(MIENE[m]?MIENE[m].kopf:0)*(Z||p.sitz||m==='trau'?1:.35)+(Z?(Z.kopf||0)+(Z.blick&&c.look&&!c.flach?-.62:0):0); this.nick+=(nk-this.nick)*(1-Math.exp(-dt*10)); if(Math.abs(this.nick)>.01) this.head.rotateX(this.nick); if(Z&&Z.schuettel) this.head.rotateY(Z.schuettel(this.gz)); }
   span(this.neck,tv().copy(C).addScaledVector(upv,.1),HD);
   const kp=tv();
   for(let i=0;i<2;i++){ const sd=i?1:-1, ph=this.ph+(i?0:Math.PI), off=-Math.cos(ph)*this.amp, lift=Math.max(0,Math.sin(ph))*Math.min(.3,sp*.062);
@@ -122,11 +122,12 @@ class Figur{
    if(ta){ fx+=sd*.07; fz+=(i?1:-1)*.12*Math.sin(T*13)*ta; }
    if(step){ const v=i===(c.side>0?0:1); fx=sd*lerp(.15,.25,mq); fz=lerp(fz,v?.4:.02,step); fu=.07+step*(v?.34:.17); } // Stepback: abstoßen, vorderes Bein schwingt mit, breit landen if(seit){ fx+=seit*.2; }
    if(p.sitz){ fx=sd*.15; fz=.4; fu=.07; } // auf der Bank (film.js)
-   if(this.fall>.3){ fx=sd*.24; fz=.12; fu=hipU-.72+(i?.16:0); if(st){ const z=1-hoch; fx=sd*.2; fz=.12+(i?.34:.16)*z; fu=hipU-.72+(i?.3:.1)*z+(kipp<1?.25*Math.sin(kipp*Math.PI):0); } }
+   if(this.fall<-.2){ fx=sd*(.13+(i?.06:0)); fz=-.04-(i?.1:0); fu=.06+(i?.1:.02)+Math.max(0,up-bob); } // Hechten: Beine lang nach hinten
+   else if(this.fall>.3){ fx=sd*.24; fz=.12; fu=hipU-.72+(i?.16:0); if(st){ const z=1-hoch; fx=sd*.2; fz=.12+(i?.34:.16)*z; fu=hipU-.72+(i?.3:.1)*z+(kipp<1?.25*Math.sin(kipp*Math.PI):0); } }
    else if(st&&sq<STURZ.boden){ const q=Math.sin(sq*26+(i?0:Math.PI)); fx=sd*.1-st.s*(i===(st.s>0?1:0)?.34:-.06)*wank; fz=q*.2; fu=.07+Math.max(0,q)*.17; }
    const sl=slip?Math.sin(T*22+i*2)*.12:0; const hipL=tv(J.hip.x+sd*.1,J.hip.y-.02,J.hip.z), foot=tv(fx+sl,fu,fz), knee=tv().copy(ik(hipL,foot,.38,.38,tv(sd*.28,0,1),J.k));
    const a1=w(tv(),hipL),k1=w(tv(),knee),f1=w(tv(),foot); span(this.th[i],a1,tv().copy(k1).lerp(a1,.1)); span(this.sh[i],k1,f1); const so=tv().copy(f1).lerp(k1,.32); span(this.so[i],so,f1);
-   this.ft[i].position.copy(f1).addScaledVector(zax,.05).y-=.005; const tp=sp>.5&&!air?clamp(-Math.cos(ph)*.0+(Math.sin(ph)>0?.55*Math.cos(ph):0),-.6,.6)*dirf:air?.5:0; _m.makeBasis(xax,upv,zax); if(this.fall<.1){ this.ft[i].quaternion.setFromAxisAngle(YUP,a); } else this.ft[i].quaternion.setFromRotationMatrix(_m); this.ft[i].rotateX(tp+this.zeh*.3); }
+   this.ft[i].position.copy(f1).addScaledVector(zax,.05).y-=.005; const tp=sp>.5&&!air?clamp(-Math.cos(ph)*.0+(Math.sin(ph)>0?.55*Math.cos(ph):0),-.6,.6)*dirf:air?.5:0; _m.makeBasis(xax,upv,zax); if(Math.abs(this.fall)<.1){ this.ft[i].quaternion.setFromAxisAngle(YUP,a); } else this.ft[i].quaternion.setFromRotationMatrix(_m); this.ft[i].rotateX(tp+this.zeh*.3); }
   // Hände: Ziele je Handlung (rechts, hoch, vor)
   const sw=Math.sin(this.ph+Math.PI/2)*clamp(sp/4,0,1), g=[tv(),tv()]; let k=[12,12]; const D=c.side>0?1:0,O=1-D; const by=up;
   for(let i=0;i<2;i++){ const sd=i?1:-1; g[i].set(sd*(.27+clamp(sp*.012,0,.05)),.84+Math.abs(sw)*.12+by-this.crouch*.5,.08+(i?1:-1)*sw*.34);
@@ -167,6 +168,7 @@ class Figur{
   if(p.lobT&&!s){ const y=lerp(1.5,1.98,clamp(p.y/.35,0,1))+by; g[0].set(-.15,y,.22); g[1].set(.15,y,.22); k=[22,22]; } // Alley-oop: Arme hoch, der Ball kommt oben
   if(p.passT>0){ g[0].set(-.12,1.2,.62); g[1].set(.12,1.2,.62); k=[30,30]; }
   if(c.reach){ g[0].set(-.14,1.22,.5); g[1].set(.14,1.22,.5); k=[18,18]; }
+  if(he){ const l=clamp(-this.fall,0,1),ab=he.ende-he.t<.42; for(let i=0;i<2;i++) g[i].set((i?1:-1)*(ab?.36:has?.12:.17),lerp(1.15,ab?1.2:1.88,l)+by,lerp(.4,ab?.36:.18,l)); k=[26,26]; if(has) bp.set(0,lerp(1.15,1.94,l)+by,lerp(.44,.24,l)); }
   for(let i=0;i<2;i++){ const sd=i?1:-1,h=this.hand[i]; h.lerp(g[i],1-Math.exp(-dt*k[i])); const shl=tv(J.chest.x+sd*.23,J.chest.y+.07,J.chest.z+(i?1:-1)*Math.sin(tw)*.12), t=tv().copy(h), el=tv().copy(ik(shl,t,.29,.29,tv(sd*.7,-.55,-.6),J.e)); const a1=w(tv(),shl),e1=w(tv(),el),h1=w(tv(),t); span(this.ua[i],a1,e1); span(this.fa[i],e1,h1); this.ha[i].position.copy(h1); }
   if(has){ const q=w(tv(),bp); this.bw=(this.bwv??=V()).set(p.x+q.x*FS,q.y*FS,p.z+q.z*FS); } else this.bw=null;
  }

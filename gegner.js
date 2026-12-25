@@ -48,7 +48,7 @@ Object.assign(Sim.prototype,{
   if(p===this.H&&!p.shot&&g<2) this.zieh(true);
  },
  heroDef(dt){
-  const h=this.hero,I=this.inp,b=this.ball; this.sperre-=dt;
+  if(this.hechtStep(dt)) return; const h=this.hero,I=this.inp,b=this.ball; this.sperre-=dt;
   if(h.poke){ h.poke.t+=dt; if(h.poke.t>=.42&&!h.poke.hit&&!this.over){ if(b.st!=='pass'){ h.poke.hit=1; this.griff(); } } if(h.poke.t>.62) h.poke=null; }
   // Wer ist mein Mann? Läuft man klar zu einem anderen, tauscht der Mitspieler mit.
   if(!this.over&&b.st!=='loose'&&b.st!=='shot'&&!this.tauschZu){ const c=this.O.reduce((a,p)=>dist(p,h)<dist(a,h)?p:a); this.nah=c!==h.man&&dist(c,h)<1.7&&dist(h.man,h)>2.5?this.nah+dt:0; if(this.nah>.35){ const o=this.D.find(d=>d.man===c); if(o&&o!==h){ o.man=h.man; h.man=c; } this.nah=0; } }
@@ -171,7 +171,7 @@ Object.assign(Sim.prototype,{
  }
 });
 // Was der Knopf gerade tut: 'reb', 'block', 'steal' oder '' (zu weit weg). Getter überstehen Object.assign nicht, deshalb hier.
-Object.defineProperty(Sim.prototype,'knopf',{configurable:true,get(){ const b=this.ball,h=this.hero; if(b.st==='shot'||b.st==='loose') return 'reb'; if(this.shooter()) return 'block'; return hyp(b.x-h.x,b.z-h.z)<2.4?'steal':''; }});
+Object.defineProperty(Sim.prototype,'knopf',{configurable:true,get(){ const b=this.ball,h=this.hero; if(this.rollt) return 'hecht'; if(b.st==='shot'||b.st==='loose') return 'reb'; if(this.shooter()) return 'block'; return hyp(b.x-h.x,b.z-h.z)<2.4?'steal':''; }});
 if(typeof window!=='undefined') Object.assign(window,{TEAMS,STUFEN,GEG});
-if(typeof module!=='undefined'){ module.exports={...S,GEG,TEAMS,STUFEN}; Object.assign(module.exports,require('./spannung.js'),require('./ohneball.js'),require('./zuege.js'),require('./fluss.js'),require('./varianten.js'),require('./zone.js'),require('./fastbreak.js'),require('./konter.js'),require('./moves.js'),require('./zusammen.js'),require('./lehre.js'),require('./klug.js')); }
+if(typeof module!=='undefined'){ module.exports={...S,GEG,TEAMS,STUFEN}; Object.assign(module.exports,require('./spannung.js'),require('./ohneball.js'),require('./zuege.js'),require('./fluss.js'),require('./varianten.js'),require('./zone.js'),require('./fastbreak.js'),require('./konter.js'),require('./chancen.js'),require('./moves.js'),require('./zusammen.js'),require('./lehre.js'),require('./klug.js')); }
 })(typeof module!=='undefined'?require('./sim.js'):{Sim,DT,rimD,dist,hyp,clamp,rand,lerp,pick,HANG,STURZ});

@@ -21,14 +21,16 @@ const vorher=K=>{ const S=K.spiel; vor={m:S.m,g:S.g,sig:K.id+'|'+(K.liga?K.liga.
 function ereignis(K,e,s){ const S=K.spiel,h=s.hero; G.cr=S.crunch?1:0; G.az=S.azN||0; if(!A||A.s!==s) A={s,fake:0,mit:'',pkt:0};
  for(let i=vor.vl;i<S.vl.length;i++){ const a=S.vl[i][2]; if(a>0) G.gut++; else if(a<0) G.schl++; }
  const M=e.type==='cross'?e.mv:e.type==='move'&&e.p===h?e.k:e.type==='shot'&&h.shot&&h.shot.float?'float':e.type==='lob'&&!s.def?'lob':''; if(M) plus(D.mv,M,[1]); if(e.type==='score'&&s.last&&s.last.lob&&!s.def) plus(D.mv,'lob Treffer',[1]);
+ if(s.ns&&e.type==='oreb'&&e.m===h||e.type==='gerettet'||e.type==='shot'&&e.lob&&e.dunk) A.klappt=1;
  if(e.type==='fake') A.fake=1; else if(e.type==='mshot') A.mit=s.passer===h?'pass':'mit';
- else if(e.type==='shot'&&!s.ft){ const f=e.gr==='perfekt'?0:e.gr==='gut'?1:e.gr==='früh'?2:e.gr==='spät'?3:4,Z=[1,e.made?1:0,0,0,0,0,0,0]; if(f<4) Z[2+f]=1; Z[6]=e.c>.6?1:0; Z[7]=f===1&&e.made?1:0; plus(D.w,e.art?'Dunk':e.lay?'Korbleger':e.three?'Dreier':'Midrange',Z); A.mit='ich'; }
+ else if(e.type==='shot'&&!s.ft){ const f=e.gr==='perfekt'?0:e.gr==='gut'?1:e.gr==='früh'?2:e.gr==='spät'?3:4,Z=[1,e.made?1:0,0,0,0,0,0,0]; if(f<4) Z[2+f]=1; Z[6]=e.c>.6?1:0; Z[7]=f===1&&e.made?1:0; plus(D.w,e.tip?'Tip-in':e.art?'Dunk':e.lay?'Korbleger':e.three?'Dreier':'Midrange',Z); A.mit='ich'; }
  else if(e.type==='score'&&!s.def){ A.pkt+=e.pts; if(e.by===h) G.pg+=e.pts; }
  /* Defense: ein Angriff dauert bis zum Ballwechsel, Freiwürfe zählen mit. Bis 1.0.2 zählte jedes Foul als eigener Angriff ohne Punkte, die Werte waren dadurch rund 0,2 zu niedrig */
  if(s.def){ if(e.type==='score') D.def[1]+=e.pts; else if(e.type==='steal'||e.type==='block'){ const ich=(e.d||e.by)===h; D.def[2]++; if(ich){ D.def[3]++; if(e.type==='steal'&&e.pass&&s.ball.riskant) D.def[5]++; } } else if(e.type==='riskant') D.def[4]++; else if(e.type==='oshot'&&s.star&&s.istStar(e.m)){ D.sp[2]++; if(e.made) D.sp[3]+=e.three?3:2; } else if(e.type==='end'&&!A.zu&&(S.side!=='def'||S.phase!=='feld')){ A.zu=1; D.def[0]++; } }
  if(e.type==='score'&&s.def&&!s.ft) A.gg=e.pts;
- if(e.type==='end'&&!s.ft&&!A.aus){ A.aus=1; if(s.kon||s.hf) plus(D.sn||(D.sn={}),s.hf?'Helfen':s.kon.lage==='jagd'?'Hinterher':'Allein gegen zwei',[1,A.gg||0,s.eigenBall()||e.why==='charge'?1:0]); // seltene Szenen: Anzahl, zugelassene Punkte, selbst geklärt
-  if(!s.def){ const weg=A.mit==='pass'||A.mit==='mit'?1:A.fake?2:0,Z=[1,A.pkt,0,0,0]; Z[2+weg]=1; if(A.mit==='pass') plus(D,'pass',[1,A.pkt?1:0]); if(s.brk) plus(D.fb,s.brk.art,Z); else if(s.zn){ const h=A.mit; plus(D.zo||(D.zo={}),s.zn.art,[1,A.pkt,h==='ich'?1:0,h==='pass'&&A.pkt?1:0,e.knack?1:0]); } else if(s.vari||s.n>3) plus(D.va,s.vari||'normal',Z); } }
+ if(e.type==='end'&&!s.ft&&!A.aus){ A.aus=1; if(s.kon||s.hf) plus(D.sn||(D.sn={}),s.hf?'Helfen':s.kon.lage==='jagd'?'Hinterher':'Allein gegen zwei',[1,A.gg||0,s.eigenBall()||e.why==='charge'?1:0]); // seltene Szenen: Anzahl, Punkte (Defense: zugelassen), geklappt
+  const nq=s.ns?'Nachsetzen':s.rb?s.def?'Ball erobern':'Freier Ball':s.ob&&s.ob.art==='lob'?'Alley-oop':''; if(nq) plus(D.sn||(D.sn={}),nq,[1,s.def?A.gg||0:A.pkt,s.def?s.eigenBall()?1:0:A.klappt||0]);
+  if(!s.def&&!s.ns&&!s.rb){ const weg=A.mit==='pass'||A.mit==='mit'?1:A.fake?2:0,Z=[1,A.pkt,0,0,0]; Z[2+weg]=1; if(A.mit==='pass') plus(D,'pass',[1,A.pkt?1:0]); if(s.brk) plus(D.fb,s.brk.art,Z); else if(s.zn){ const h=A.mit; plus(D.zo||(D.zo={}),s.zn.art,[1,A.pkt,h==='ich'?1:0,h==='pass'&&A.pkt?1:0,e.knack?1:0]); } else if(s.vari||s.n>3) plus(D.va,s.vari||'normal',Z); } }
  merke(); }
 
 /* ---------- Ein Spiel ---------- p = plan() vor dem Abpfiff */
@@ -62,7 +64,7 @@ function teil(d){ const f=d.def||[0,0,0],alt=f.length<4,sp=d.sp||[],n=spiele(d),
  if(sp[4]) H.push(`Spannung: Schlussphase ${sp[0]}/${sp[4]}, Auszeiten ${sp[1]}, Star ${sp[3]} Punkte aus ${sp[2]} Würfen`);
  { const v=d.vh||{},w=v.w,b=v.b,u=v.u; if(w||u) H.push(`Verhandeln: ${w?`Wünsche ${w[0]}, ja ${w[1]}, Gegenvorschlag ${w[2]}, Team weg ${w[3]}, letztes Angebot ${w[4]}`:'–'}${b?`, Bluff ${b[1]}/${b[0]}`:''}${u?` | Verträge ${u[0]}, Gehalt ${u[1]<0?'':'+'}${Math.round(u[1]/u[0])}%, Boni ${k1(u[2]/u[0])}`:''}`); }
  { const z=Object.values(d.zo||{}),m=Object.values(d.va||{}),u=(q,i)=>q.reduce((s,v)=>s+v[i],0),n=u(z,0),nm=u(m,0); if(n) H.push(`Gegen Zone: ${n}×, ${(u(z,1)/n).toFixed(2).replace('.',',')} P (Mann ${nm}×, ${nm?(u(m,1)/nm).toFixed(2).replace('.',','):'–'} P), eigene Würfe ${pz(u(z,2),n)}, Assists ${pz(u(z,3),n)}, geknackt ${u(z,4)}× | `+L(d.zo,(k,v)=>`${k} ${v[0]}×, ${k1(v[1]/v[0])} P`)); }
- if(Object.keys(d.sn||{}).length) H.push('Seltene Szenen: '+L(d.sn,(k,v)=>`${k} ${v[0]}×, ${(v[1]/v[0]).toFixed(2).replace('.',',')} P zugelassen, geklärt ${v[2]}×`));
+ if(Object.keys(d.sn||{}).length) H.push('Seltene Szenen: '+L(d.sn,(k,v)=>`${k} ${v[0]}×, ${(v[1]/v[0]).toFixed(2).replace('.',',')} P${/Hinterher|zwei|Helfen|erobern/.test(k)?' zugelassen':''}, geklappt ${v[2]}×`));
  H.push('Gegen Variante: '+L(d.va,(k,v)=>`${k} ${v[0]}×, ${k1(v[1]/v[0])} P (${weg(v)})`), 'Fastbreak: '+L(d.fb,(k,v)=>`${k} ${v[0]}×, ${k1(v[1]/v[0])} P (${weg(v)})`), 'Aktionen: '+L(d.mv,(k,v)=>k+' '+v[0]), 'Fehler: '+((d.F||[]).map(f=>f[1]+'× '+f[0]).join(' | ')||'keine'));
  { const h=[serienText(d.gn),hirschText(d.gn)].filter(Boolean); if(h.length) H.splice(1,0,...h); }
  return H.join('\n'); }

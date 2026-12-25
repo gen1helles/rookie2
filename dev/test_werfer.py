@@ -1,4 +1,4 @@
-# Wer wirft, wer wird gezeigt: python3 dev/test_werfer.py Ordner [frei|pass|sieg]. frei: Der gefoulte Mitspieler wirft seine Freiwürfe selbst. pass: Der Gegner holt vor dem riskanten Pass sichtbar aus. sieg: Nach einem Korb zur Führung und einem späteren Assist zeigt die Wiederholung den Assist
+# Wer wirft, wer wird gezeigt: python3 dev/test_werfer.py Ordner [frei|pass|sieg|luft]. luft: Siegwurf per Tip-in und Alley-oop, die Wiederholung zeigt ihn. frei: Der gefoulte Mitspieler wirft seine Freiwürfe selbst. pass: Der Gegner holt vor dem riskanten Pass sichtbar aus. sieg: Nach einem Korb zur Führung und einem späteren Assist zeigt die Wiederholung den Assist
 import sys; sys.path.insert(0,__import__('os').path.dirname(__import__('os').path.abspath(__file__)))
 from seite import *
 from PIL import Image
@@ -42,4 +42,17 @@ with sync_playwright() as p:
             print('Wiederholung nach',erst,'dann',dann,pg.evaluate("[__G.pts,__G.sim.over.why,__G.sim.kontaktH,__G.gt]"),'zeigt',pg.evaluate("[__G.auf.tor.wer,__G.auf.tor.von>0]")); assert pg.evaluate("__G.auf.tor.wer")==dann,'falsche Szene'
             while pg.evaluate("!!__G.wh&&!__G.wh.aus") and len(B)<30: B.append(bild(pg)); lauf(pg,18)
             folge('sieg_%d_%d'%(erst,dann),B,8); pg.wait_for_timeout(300); lauf(pg,5)
+    if 'luft' in TEIL:
+        src=open(os.path.join(os.path.dirname(os.path.abspath(__file__)),'bots_szenen.js')).read(); bot=src[src.index('const g=()=>{let u=0'):src.index('module.exports={mk,chance}')]
+        pg.evaluate("b=>{ window.__mach=new Function('rand','clamp','hyp','rimD','dist','DT','mkOff','D','go',b+';return chance')(rand,clamp,hyp,rimD,dist,DT,()=>s=>{s.inp={x:0,z:0,m:0}},{mk:()=>s=>{}},(s,x,z)=>{ const h=s.hero,dx=x-h.x,dz=z-h.z,l=hyp(dx,dz); s.inp=l<.12?{x:0,z:0,m:0}:{x:dx/l,z:dz/l,m:Math.min(1,l*2.5)}; }); }",bot)
+        for art,k in [('nachsetzen','tip'),('alleyoop','lob')]:
+            pg.evaluate("a=>{ REGIE.wahl=(P,B,o)=>o.seite==='off'?a:''; }",art)
+            for v in range(30):
+                pg.evaluate(START,'h5'); pg.evaluate("()=>{ __G.gt=20; __G.SV.lay=95; const s=__G.sim,b=__mach('gut'); if(s.ns) s.ns.rein=0; window.__stick=()=>s.inp; window.__ctl=q=>{ if(q!==s||s.over) return; if(s.ob) s.phase='live'; b(s); if(s.last&&s.last.still&&s.ball.st==='shot') __G.gt=Math.min(__G.gt,.5); }; }")
+                bis(pg,'__G.sim.over',1500)
+                if pg.evaluate("k=>__G.pts===2&&__G.sim.last[k]===1&&__G.sim.over.why==='score'",k): break
+            else: raise Exception('kein Treffer '+art)
+            r=pg.inner_text('#ruf'); bis(pg,'__G.wh',600); B=[]; print(art,'Ruf',r,'zeigt',pg.evaluate("[__G.auf.tor.wer,__G.auf.tor.dunk,__G.auf.wurf&&__G.auf.wurf.t.toFixed(2),__G.auf.tor.t.toFixed(2),!!__G.auf.tor.von]")); assert pg.evaluate("__G.auf.tor.wer")==0
+            while pg.evaluate("!!__G.wh&&!__G.wh.aus") and len(B)<30: B.append(bild(pg)); lauf(pg,14)
+            folge('luft_'+k,B,8); pg.wait_for_timeout(300); lauf(pg,5)
     print('Fehler',errs); b.close()

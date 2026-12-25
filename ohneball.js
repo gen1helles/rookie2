@@ -23,16 +23,17 @@ const SZ={
  linie:{ich:[-3.9,.8],wache:[2.7,3.4],block:[2.5,1.5],ball:[1.3,8.4],rest:[[-4.6,5.6],[-6.6,1.6]]}, // an der Grundlinie entlang auf die andere Seite
  oben:{haft:.62,ich:[4.9,3.3],wache:[-.6,3.1],block:[2.5,5],ball:[-3.1,7.7],rest:[[-6.2,3.4],[-5.6,.7]]},  // vom Flügel über den Block zur Mitte
  einwurf:{ich:[-1.1,1.7],wache:[1.1,1.5],block:[1.5,4.3],ball:[7.35,5.3],rest:[[-5.4,4.4],[-6.6,.8]]}, // Einwurf an der Seitenlinie, nur mit new Sim({ein})
+ lob:{haft:1.2,ich:[5.5,4.5],wache:[-.8,3.7],block:[3.5,3.5],ball:[-3.2,7.5],rest:[[-6.95,.7],[1.6,8.3]]}, // ballferne Seite, der Center steht seinem Verteidiger im Rücken: der Alley-oop, nur über die Regie
  fluegel:{ich:[4.6,4.9],wache:[-1.6,1.4],block:[-2.9,1.5],ball:[-.3,8.4],rest:[[-5.4,4.6],[-6.9,1]]} // allein auf dem Flügel
 };
 const los=(p,q)=>{ p.x=q[0]; p.z=q[1]; }, wahl=(W,k)=>{ let r=Math.random()*Object.values(W).reduce((a,b)=>a+b,0); for(const n in W) if((r-=W[n])<0) return n; return k; };
 
 Object.assign(Sim.prototype,{
  obReset(){
-  const o=this.obOpt,art=SZ[o.art]?o.art:pick(Object.keys(SZ).filter(k=>k!=='einwurf')),z=SZ[art],s=o.seite||(Math.random()<.5?1:-1),q=a=>[a[0]*s+rand(-.2,.2),a[1]+rand(-.15,.15)],O=this.O,m=O[1];
-  los(O[0],q(z.ich)); los(m,q(z.ball)); los(O[2],q(z.block)); los(O[3],q(z.rest[0])); los(O[4],q(z.rest[1])); for(const p of O) p.spot=[p.x,p.z]; O[2].act='screen';
+  const o=this.obOpt,art=SZ[o.art]?o.art:pick(Object.keys(SZ).filter(k=>k!=='einwurf'&&k!=='lob')),z=SZ[art],s=o.seite||(Math.random()<.5?1:-1),q=a=>[a[0]*s+rand(-.2,.2),a[1]+rand(-.15,.15)],O=this.O,m=O[o.wer||1],R=[1,3,4].filter(i=>O[i]!==m).map(i=>O[i]);
+  los(O[0],q(z.ich)); los(m,q(z.ball)); los(O[2],q(z.block)); los(R[0],q(z.rest[0])); los(R[1],q(z.rest[1])); for(const p of O) p.spot=[p.x,p.z]; O[2].act='screen';
   const W={...(art==='fluegel'?OB.neiFluegel:OB.nei)},a=this.anp,L=this.lvl; W.ball*=1.2-.5*L+this.tm.hand+(this.tm.poke-1)*.4; W['']*=.8+.4*L; if(a){ W.eng+=a.drei*.35; W.ball*=1-.6*a.nah; W['']+=a.nah*.2; }
-  const nei=o.nei??wahl(W,''); this.ob={m,art,s,haft:(z.haft||1)*(1+this.wir.block*.25),t:0,aus:0,nei,blind:o.blind?1:0,ta:rand(...OB.allein),ruf:0,rk:0,rub:0,min:9,weg:0,bis:0,tb:rand(...OB.blick),x:m.x,z:m.z,wache:[z.wache[0]*s,z.wache[1]],px:O[0].x,pz:O[0].z}; this.fang=0; this.kontaktH=false; if(this.ein) this.clock=this.zeit??2; const gibt=!this.ein&&!o.blind&&Math.random()<OB.auftakt?O[3]:m; this.ob.gibt=gibt!==m;
+  const nei=o.nei??(art==='lob'?(Math.random()<.5?'ball':''):wahl(W,'')); this.ob={m,art,s,haft:(z.haft||1)*(1+this.wir.block*.25),t:0,aus:0,nei,blind:o.blind?1:0,ta:rand(...OB.allein),ruf:0,rk:0,rub:0,min:9,weg:0,bis:0,tb:rand(...OB.blick),x:m.x,z:m.z,wache:[z.wache[0]*s,z.wache[1]],px:O[0].x,pz:O[0].z}; this.fang=0; this.kontaktH=false; if(this.ein) this.clock=this.zeit??2; const gibt=!this.ein&&!o.blind&&art!=='lob'&&Math.random()<OB.auftakt?R[0]:m; this.ob.gibt=gibt!==m;
   this.ball={st:'held',holder:gibt,x:gibt.x,y:1,z:gibt.z}; m.side=-s; for(const d of this.D){ const p=d.man,r=rimD(p)||1; if(p===O[2]){ d.x=this.ob.wache[0]; d.z=this.ob.wache[1]; } else if(d.man===this.hero){ const t=this.obPlatz(p.x,p.z); d.x=t[0]; d.z=t[1]; } else { const g=p===m?1.35:1.3; d.x=p.x-p.x/r*g; d.z=p.z-p.z/r*g; } }
   for(const p of this.all) p.a=this.obBlick(p); this.onBall.hal=nei; },
  /* Läuft die Szene noch (Lukas hatte den Ball noch nicht)? */
@@ -51,6 +52,7 @@ Object.assign(Sim.prototype,{
   if(m!==ob.m){ this.steer(m,m.spot[0],m.spot[1],2,12,dt); this.turn(m,Math.atan2(ob.m.x-m.x,ob.m.z-m.z),dt,9); if(this.phase==='live'&&!this.over&&(ob.vor=(ob.vor||0)+dt)>.35){ this.throwTo(m,ob.m); this.ball.sicher=true; m.act='cut'; m.actT=0; } return; } // Auftakt: Pass zum Ballführer, dann schneidet der Passgeber
   m.hold=.1; if(this.phase==='live'&&!this.over) ob.t+=dt; this.steer(m,ob.x+(this.ein?0:Math.sin(this.t*1.7+m.seed)*.55),ob.z,2.2,12,dt,3); this.turn(m,this.obBlick(m),dt,7); if(this.over) return; if((ob.hw=(ob.hw??.8)-dt)<=0){ ob.hw=rand(.8,1.5); m.side*=-1; }
   if(ob.blind){ if(ob.t>ob.ta) this.obAllein(m); return; }
+  if(ob.art==='lob'&&this.phase==='live'){ const z=this.oopReif(); if(z){ this.oopPass(m,z); return; } }
   if(ob.ruf>0){ ob.ruf-=dt; if((ob.rk-=dt)<=0){ this.obPass(m); return; } }
   if(ob.t>this.obT(0)&&(this.lane(m,h)>.75&&this.obDeckung()<.3||ob.t>this.obT(1))) this.obPass(m,1);
  },

@@ -21,7 +21,7 @@ Lies zuerst ENTWICKLUNG.md. Mehr ist zum Einstieg nicht nötig. Wie ein Bereich 
 - Balancing ohne Bild prüfen: `node dev/bots.js 300 | cut -c1-140` (ca. 15–30 s), einzeln: `node dev/bots.js Anzahl Gegner Korbleger` (0..1), Defense: `node dev/bots_def.js 300 0.6`, ohne Ball: `node dev/bots_ohne.js 300 0.3`. Gegnerteam mit `TEAM=rain` davor (ids in `TEAMS`), Halle mit `N=5` davor (eigene Screens: Bots `pick,pop,spaet`). Ganze Partien auf dem Freiplatz mit Weiterspielen: `node dev/bots_fluss.js 40 0.3`. Stufen parallel starten. Screenshots nur bei Optik-Änderungen.
 - Zusammenspiel und Aktionen: `node dev/bots_team.js 250 .4 .5 teamspieler,moves` (Angriffe, Gegner, eigene Werte).
 - Zone: `node dev/bots_zone.js` (Kopf der Datei), ganze Spiele nur gegen Zone `ZONE=rein` vor `dev/spannung_test.js`. Stepback: `node dev/step_test.js 3000 .5`.
-- Seltene Szenen: `node dev/bots_szenen.js 400 .5 jagd,zwei,hilfe gut,mittel,nichts` (zugelassene Punkte), wann sie kommen: `node dev/regie_test.js`.
+- Seltene Szenen: `node dev/bots_szenen.js 400 .5 jagd,zwei,hilfe,nach,oop,frei,ihrer gut,mittel,nichts` (Punkte je Angriff), wann sie kommen: `node dev/regie_test.js`.
 - Trefferquoten je Wert: `node dev/wurf_test.js` (dahinter die Streuung des Daumens in ms, sonst 15).
 - Karriere: `node dev/karriere_test.js 10 mittel` (gut, mittel, schwach; mit `abbruch` dahinter wird mitten im Angriff geschlossen).
 - Zählt die eigene Leistung: `node dev/leistung_test.js 100 0` (Spiele je Rolle, Topspiel 0/1; `GEGNER=top` davor).
@@ -29,13 +29,13 @@ Lies zuerst ENTWICKLUNG.md. Mehr ist zum Einstieg nicht nötig. Wie ein Bereich 
 - NBA: `node dev/nba_test.js 4 mittel 2 echt` (Anzahl, Spielstärke, Jahre, Start; `schnell` dahinter = nur Regeln, ohne gespielte Angriffe), Bildschirme `python3 dev/test_nba.py Ordner`, schneller in acht Teilen gleichzeitig (`ablauf`, `a`, `b`, `r`, `t`, `x`, `k`, `m` dahinter, je eigener `PORT` und Ordner).
 - Übergänge der NBA: `python3 dev/test_klick.py mittel 3` tippt sich durch ganze Saisons (Angriffe gewürfelt). Vor jeder Version mit `gut` und `schwach` laufen lassen.
 - Nichts geht verloren: `python3 dev/test_unterbrechen.py` (Anruf, Zurück, Neustart in jeder Spielart), `node dev/schnapp_test.js 2600`. Affentest: `python3 dev/test_affe.py 200 1` (Sekunden, Zufallszahl), vor jeder Version viermal gleichzeitig. Alte Stände: `bash dev/alte_staende.sh Ordner`, dann `WECHSEL=.05 python3 dev/test_affe.py 240 0 Ordner/alle.json`. Pokal: `python3 dev/test_pokal.py Ordner`.
-- Lagen im Spiel als Bildfolge: `python3 dev/test_lagen.py Ordner [fb|fbpass|vari|mz|moves|zone|szenen]` (Fastbreak, Varianten der Defense, Markenzeichen, Aktionen und Einwurf). Fastbreak ohne Bild: `node dev/bots_brk.js`, Mitspieler mit Ball und Ziel des Passes: `node dev/brk_pass_test.js 200 [ziel]`. Ereigniskarten: `python3 dev/test_ereignis.py Ordner`. Testdaten: `python3 dev/test_daten.py Ordner 2`. Geld, Betreuer, Freiplatz einzahlen: `python3 dev/test_geld.py Ordner`, Meldungen zum Geld, Verkaufen, Haus am Meer: `python3 dev/test_meldung.py Ordner`.
+- Lagen im Spiel als Bildfolge: `python3 dev/test_lagen.py Ordner [fb|fbpass|vari|mz|moves|zone|szenen|chancen]` (Fastbreak, Varianten der Defense, Markenzeichen, Aktionen und Einwurf). Fastbreak ohne Bild: `node dev/bots_brk.js`, Mitspieler mit Ball und Ziel des Passes: `node dev/brk_pass_test.js 200 [ziel]`. Ereigniskarten: `python3 dev/test_ereignis.py Ordner`. Testdaten: `python3 dev/test_daten.py Ordner 2`. Geld, Betreuer, Freiplatz einzahlen: `python3 dev/test_geld.py Ordner`, Meldungen zum Geld, Verkaufen, Haus am Meer: `python3 dev/test_meldung.py Ordner`.
 - Verhandeln: `node dev/handel_test.js 1000` (wie oft Wünsche klappen, Gehalt), Bilder aller Zustände `python3 dev/test_handel.py Ordner`, Boni auf dem Feld `BONI=wurf,kumpel,mit` vor `dev/spannung_test.js`.
 - Vereinswechsel: `python3 dev/test_wechsel.py Ordner [szenen|spiel|halle|vertrag]` (vier Teile gleichzeitig, `ZUSTAND=Datei` merkt sich die Stände).
 - Stars der Liga und Bestenliste: `python3 dev/test_liga.py Ordner [news|legenden|stern|spiel]` (`ZUSTAND=Datei` merkt sich die Stände).
 - Turnier: `node dev/turnier_test.js 40 3 70` (Partien je Runde, Ausbaustufe, Gesamtwert), Bildschirme `python3 dev/test_platz.py Ordner` (Teile `bau`, `turnier`, `szene`, `ende`).
 - Dunks, Korbleger, Kontakt, Gesichter, Gesten, Bank: `python3 dev/test_bewegung.py Ordner [dunk|lay|kontakt|gesicht|geste|bank|fehl] [frei|h5]` (`SPIEL=1`: Kamera wie im Spiel).
-- Freiwürfe, riskanter Pass, Wiederholung des Assists: `python3 dev/test_werfer.py Ordner [frei|pass|sieg]`.
+- Freiwürfe, riskanter Pass, Wiederholung des Assists: `python3 dev/test_werfer.py Ordner [frei|pass|sieg|luft]` (`luft`: Siegwurf per Tip-in und Alley-oop).
 - Spielgefühl: `python3 dev/test_gefuehl.py Ordner [netz|jubel|sieg|brett] [frei|h5]` (Bildfolgen). Anleitung zum Installieren: `python3 dev/test_install.py Ordner`.
 - Einstieg für neue Spieler: `python3 dev/test_einstieg.py Ordner [ablauf|geraet|moves]`, Lernszenen ohne Bild `node dev/lehre_test.js`. Bilder über dem Blatt in vielen Größen, mit Übergängen: `python3 dev/test_bilder.py Ordner 0/3` (drei Teile gleichzeitig).
 - Hinweise: `python3 dev/test_hinweise.py Ordner` (`BREITE`, `HOEHE`; in anderen Browser-Tests nur mit `window.__info=1`).
@@ -68,6 +68,7 @@ Lies zuerst ENTWICKLUNG.md. Mehr ist zum Einstieg nicht nötig. Wie ein Bereich 
 | `varianten.js` | erweitert `sim.js`: vier Varianten der Gegner-Defense gegen Lukas (nur Halle), Stellwerte `VAR` |
 | `zone.js` | erweitert `sim.js`: Zonenverteidigung der Gegner und Mitspieler dagegen (nur Halle), wann ein Team Zone spielt, Stellwerte `ZO` |
 | `konter.js` | erweitert `sim.js`: Fastbreak gegen dich, Helfen, Offensivfoul (nur Halle), Stellwerte `KO`, `HI`, `OF` |
+| `chancen.js` | erweitert `sim.js`: Abschluss in der Luft (Tip-in), Nachsetzen, Alley-oop für Lukas, freier Ball und Hechten (nur Halle), Stellwerte `TIP`, `NS`, `OOP`, `RB` |
 | `regie.js` | wann welche seltene Szene kommt, ohne Grafik, Stellwerte `RE` |
 | `fastbreak.js` | erweitert `sim.js`: Fastbreak in der Halle, Stellwerte `FB` |
 | `dreier.js` | erweitert `sim.js`: allein auf dem Feld, Dreierwettbewerb, Stellwerte `WETT` |

@@ -14,7 +14,7 @@ const {Sim,DT,rimD,dist,hyp,clamp,rand,lerp}=S;
    unruhe: Jeder schnelle Pass (Ball höchstens schnell Sekunden gehalten) macht sie je Sekunden später und tempo langsamer, höchstens max. Wer den Ball ruht Sekunden hält, lässt sie zur Ruhe kommen. Deshalb lohnt sich Geduld
    mit: Mitspieler halten den Ball halt Sekunden, ab c Bedrängung spielen sie ihn weiter. frei: So frei müssen sie sein, um vor Pass ab selbst zu werfen, danach spaet (am Korb ring). kommt: So schnell rechnen sie mit dem Verteidiger (m/s). sucht: Bis zu dieser Bedrängung spielen sie Lukas an. ich: So viele Punkte mehr zählt der Pass zu Lukas [vorher, danach] */
 const ZO={rea:[.24,.12],gap:[1.25,.95],innen:4.2,weit:8.2,wartet:6.7,rand:.35,tempo:1,raus:.8,hoch:.5,neu:1.1,
- zu:{ab:5.4,v:1,nah:3.3,zweiter:1.7,ring:.9,haelt:.35},wand:{ab:3.1,weite:1.5,feld:.54,block:.5},prall:1.5,fehl:1.7,box:3,griff:1.6,abfang:.45,
+ zu:{ab:5.4,v:1,nah:3.3,zweiter:1.7,ring:.9,haelt:.35},wand:{ab:3.1,weite:1.5,feld:.46,block:.56},prall:2,fehl:2.2,box:3,griff:1.6,abfang:.45,
  unruhe:{je:.12,tempo:.09,raus:.16,max:3,schnell:1.1,ruht:1.3},mit:{halt:[.2,.3],c:.2,kommt:3.4,ab:6,sucht:.7,mitte:.35,frei:.15,spaet:.35,ring:.45,ich:[.9,.7]}};
 /* Eigenarten der Teams. rein: keine, nur wirklich schnelle Pässe helfen. spaet: verschiebt spät. breit: vorn höher und eng am Mann. turm: Der Center bleibt am Ring. falle: doppelt in der Ecke */
 const ZART={rein:{schnell:.75},spaet:{rea:.32},breit:{vorn:.6,gap:1},turm:{block:1.3,ab:3.6,z:1.1},falle:{}};
@@ -101,7 +101,7 @@ Object.assign(Sim.prototype,{
   if(d<2.5&&c<Q.ring||cw<(frueh?m.zv?Q.frei:-1:Q.spaet)&&ich>=bv-(frueh?0:.1)&&rimD(m)<this.C.r3+.9){ this.mateWurf(m,d,c); return; }
   if(w&&(c>Q.c||bv>ich)){ this.zn.von=m; this.throwTo(m,w); return; } if(m.hold>.9&&this.lane(m,h)>.5&&this.contest(h)<.6){ this.throwTo(m,h); return; } if(m.hold>2.2&&c<.45||m.hold>3) this.mateWurf(m,d,c); },
  /* ---------- Ruf eines Mitspielers ---------- */
- rufStep(dt){ const r=this.ruf; if(this.over){ this.ruf=null; return; } if((r.ab-=dt)>0) return; const Z=this.hf||this.kon,L=this.A.filter(p=>p!==this.hero&&p!==this.ball.holder&&p.i!==2),p=this.hf?this.D[this.hf.d]:L.sort((a,b)=>dist(a,this.hero)-dist(b,this.hero))[0]; this.ruf=null; if(p) this.emit('zuruf',{p,k:Z?'szene':'zone',text:r.text}); }
+ rufStep(dt){ const r=this.ruf; if(this.over){ this.ruf=null; return; } if((r.ab-=dt)>0) return; const Z=this.hf||this.kon||this.ns||this.rb,L=this.A.filter(p=>p!==this.hero&&p!==this.ball.holder&&p.i!==2),p=this.hf?this.D[this.hf.d]:this.rb&&this.A[2]!==this.hero?this.A[2]:L.sort((a,b)=>dist(a,this.hero)-dist(b,this.hero))[0]; this.ruf=null; if(p) this.emit('zuruf',{p,k:Z?'szene':'zone',text:r.text}); }
 });
 
 /* ---------- Teil 3: Wann kommt die Zone? ----------
