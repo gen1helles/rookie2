@@ -23,7 +23,7 @@ const SZ={
  linie:{ich:[-3.9,.8],wache:[2.7,3.4],block:[2.5,1.5],ball:[1.3,8.4],rest:[[-4.6,5.6],[-6.6,1.6]]}, // an der Grundlinie entlang auf die andere Seite
  oben:{haft:.62,ich:[4.9,3.3],wache:[-.6,3.1],block:[2.5,5],ball:[-3.1,7.7],rest:[[-6.2,3.4],[-5.6,.7]]},  // vom Flügel über den Block zur Mitte
  einwurf:{ich:[-1.1,1.7],wache:[1.1,1.5],block:[1.5,4.3],ball:[7.35,5.3],rest:[[-5.4,4.4],[-6.6,.8]]}, // Einwurf an der Seitenlinie, nur mit new Sim({ein})
- lob:{haft:1.7,ich:[5.5,4.5],wache:[-.9,4.9],block:[3.5,3.5],ball:[-3.2,7.5],rest:[[-6.95,.7],[1.6,8.3]]}, // ballferne Seite, der Center steht seinem Verteidiger im Rücken: der Alley-oop, nur über die Regie
+ lob:{haft:1.2,ich:[5.5,4.5],wache:[-.8,3.7],block:[3.5,3.5],ball:[-3.2,7.5],rest:[[-6.95,.7],[1.6,8.3]]}, // ballferne Seite, der Center steht seinem Verteidiger im Rücken: der Alley-oop, nur über die Regie
  fluegel:{ich:[4.6,4.9],wache:[-1.6,1.4],block:[-2.9,1.5],ball:[-.3,8.4],rest:[[-5.4,4.6],[-6.9,1]]} // allein auf dem Flügel
 };
 const los=(p,q)=>{ p.x=q[0]; p.z=q[1]; }, wahl=(W,k)=>{ let r=Math.random()*Object.values(W).reduce((a,b)=>a+b,0); for(const n in W) if((r-=W[n])<0) return n; return k; };

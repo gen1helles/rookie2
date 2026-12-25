@@ -372,6 +372,7 @@ class Sim{
  defense(dt){
   const Z=this.zug,h=Z||this.H,led=Z?true:this.led,b=this.ball,L=this.def?this.mlvl:this.lvl,S0=this.dtm,viele=this.n>3,max=(4.25+1.5*L)*S0.fuss*(this.wirr>0?this.RB.lahm:1),acc=lerp(12.5,20,L);
   if(b.st==='loose'&&!this.over){ const l=this.land||b; for(const d of this.D){ if(d===this.hero) continue; if(this.holt(d)) this.steer(d,l.x,l.z,max*(b.t<.14?.4:.97),14,dt); else this.steer(d,d.man.x*.75,d.man.z*.75,max*.6,14,dt); this.turn(d,Math.atan2(b.x-d.x,b.z-d.z),dt); d.hands=0; } return; }
+  if(b.lob&&b.lob.neu&&b.st==='pass') this.oopStoert();
   if(this.zn){ this.znDef(dt); return; }
   const D0=Z?this.D.find(d=>d.man===Z)||this.D[0]:this.onBall, rd=rimD(h); if(this.vari==='doppel'||this.vari==='finte') this.dpStep(D0,dt);
   // Hilfe, wenn der Mann geschlagen ist
