@@ -114,7 +114,7 @@ input[type=text]{width:100%;min-height:48px;border:0;border-radius:14px;backgrou
 @media(orientation:landscape){#tipp{bottom:14px;left:180px;right:220px}}
 @media(prefers-reduced-motion:reduce){#ruf.los{animation-name:ruf2}@keyframes ruf2{0%,100%{opacity:0}10%,85%{opacity:1}}}
 /* Das Haus deckt immer den ganzen Platz zu, auch während sich das Blatt bewegt. --hb: So hoch über dem unteren Rand sitzt die Zeichnung (karriere_ui.js) */
-#haus{position:fixed;z-index:4;inset:0;overflow:hidden;background:#2b1f5c}#haus.d3{background:none}#haus.d3 #hausB{opacity:0;transition:opacity .35s}#haus .alt{position:absolute;inset:0;pointer-events:none}#hausB svg,#haus .alt svg{position:absolute;left:50%;bottom:var(--hb,40%);width:max(100%,300px);max-width:620px;transform:translateX(-50%);display:block}#hausK{position:absolute;inset:0 0 var(--hb,40%);width:100%;background:none}
+#haus{position:fixed;z-index:4;inset:0;overflow:hidden;background:#2b1f5c}#haus.d3{background:none}#haus.d3 #hausB,#haus.wart #hausB{opacity:0}#haus::before{content:'';position:absolute;inset:0;background:var(--ruh);opacity:0;pointer-events:none}#haus.wart::before{opacity:1}#haus.d3::before{transition:opacity .4s}#haus canvas.alt{width:100%;height:100%}.kRuh svg{opacity:0;animation:kda .4s 6s forwards}@keyframes kda{to{opacity:1}}#haus .alt{position:absolute;inset:0;pointer-events:none}#hausB svg,#haus .alt svg{position:absolute;left:50%;bottom:var(--hb,40%);width:max(100%,300px);max-width:620px;transform:translateX(-50%);display:block}#hausK{position:absolute;inset:0 0 var(--hb,40%);width:100%;background:none}
 .plaetze{display:grid;gap:8px;margin-bottom:16px}.platz{display:flex;background:#2b286699;border-radius:14px;border-left:12px solid #4a4690}.platz.an{background:#343180;border-color:var(--gelb)}.platz .karte{flex:1;min-width:0;min-height:56px;margin:0;text-align:left;background:none;border:0}.platz .karte b{font-size:20px}.tonne{background:none;flex:none;width:50px;display:grid;place-items:center;color:#d9d3f5}.leise.rot{background:#b3261e;color:#fff}
 .angeb{display:grid;grid-template-columns:minmax(0,1fr)}.angeb .karte{position:relative;text-align:left;width:100%;min-height:72px;padding-right:32px}.angeb .karte::after{content:"";position:absolute;right:14px;top:50%;width:9px;height:9px;margin-top:-6px;border:solid #a9a3d8;border-width:3px 3px 0 0;transform:rotate(45deg);border-radius:1px}.angeb .reihe{gap:8px;white-space:nowrap}
 .neues.gut{background:#1f5f4d;color:#c9ffe2}.neues.schlecht{background:#6b2b3c;color:#ffd5ce}
@@ -420,6 +420,7 @@ input[type=text]{width:100%;min-height:48px;border:0;border-radius:14px;backgrou
 <script src="modell.js"></script>
 <script src="fahrzeuge.js"></script>
 <script src="heim.js"></script>
+<script src="momente.js"></script>
 <script src="buehne.js"></script>
 <script src="hof.js"></script>
 <script src="fest.js"></script>
