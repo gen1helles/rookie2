@@ -32,7 +32,7 @@ const FORM={gut:.25,einfluss:{Bank:.1,Starter:.24,Star:.34},wert:[26,28],spiel:.
 /* Spannung (seit 1.0.3, nur NBA). weniger: eigene Würfe im Zeitraffer. liga: So viele Punkte Teamstärke sind alle Gegner im Zeitraffer besser, je NBA-Saison. Hängt nie von dir ab: Bis 1.1.8 wurde das Team schlechter, je besser Lukas war, das wollte er nicht. kampf: Spielst du mindestens so gut (Bewertung), holt dein Team ab diesem Rückstand auf, je Punkt mehr, höchstens max.
    stern: Je Stufe Form zählt der gegnerische Star so viele Punkte Teamstärke. sternAb: ab so vielen Punkten in einem Zeitraffer wird er heißer, ohne Punkte kälter.
    lauf: Ab diesem Lauf nimmt der Gegner eine Auszeit (eigene Punkte minus lab mal ihre, ab null neu gezählt), höchstens max je Spiel, abstand Angriffe Pause dazwischen */
-const SPANN={weniger:.85,liga:[1,6,15],kampf:{note:6.5,ab:6,je:3,max:20},stern:6,sternAb:7,lauf:6,lab:1.5,max:2,abstand:4};
+const SPANN={weniger:.85,liga:[1,7,18],kampf:{note:6.5,ab:6,je:3,max:20},stern:6,sternAb:7,lauf:6,lab:1.5,max:2,abstand:4};
 const NOTEN={coach:[[-.33,.64],[-.505,.6]],um:[[1,3],[3.6,6],[6,7.6],[9.1,9.5],[10,10]],start:6,sockel:.6,traege:1.3,auf:4.25,ab:3.6,stat:{ab:36,start:7.5,je:.07,max:9.9}};
 /* Schlussphase: ab diesem Abstand werden die letzten Sekunden am Stück gespielt (nba: dort). zwischen: So lange dauert es, bis der Ball vorn ist. overtime: Sekunden, solange es unentschieden steht. angriff: rechnet mit so vielen Sekunden je Angriff */
 const SCHLUSS={abstand:8,nba:6,jagdAb:6,jagd:12,jagdP:.2,pause:5,auf:[.025,.06],ver:[.1,.18],stufen:4,zeit:120,zwischen:10,mindest:12,overtime:60,angriff:15};

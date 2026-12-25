@@ -8,13 +8,13 @@ const {Sim,DT,rimD,dist,hyp,clamp,rand,lerp}=S;
 /* rea: So spät sieht die Zone, wo der Ball ist [schwach, stark]. gap: Abstand am Ball [draußen, innen], innen: ab hier gilt innen. weit, wartet: Steht der Ball weiter weg, wartet der vordere Mann dort. rand: so weit über die Grenze, bis der Bereich wechselt (sonst zappelt sie). tempo: Lauftempo beim Verschieben, raus: beim Herauslaufen auf den, der den Ball seit höchstens neu Sekunden hat, hoch: der Center dabei, wenn er zur Freiwurflinie hinaufgeht
    zu: Zieht jemand näher als ab zum Korb (v Tempo, nah immer), stellen sich die drei nächsten in den Weg: vor ihn, zweiter Meter dahinter, ring Meter vor dem Korb; haelt Sekunden
    wand: Stehen beim Wurf am Ring (ab) zwei Verteidiger näher als weite, wird das grüne Feld feld-mal so breit und die Blockgefahr steigt um block
-   prall: nach einem Block in der Wand kommt Lukas so viele Sekunden nicht an den Ball
+   prall: nach einem Block in der Wand kommt Lukas so viele Sekunden nicht an den Ball, fehl: nach einem Fehlwurf in der Wand ab dem Abwurf
    box: Ist der Wurf in der Luft, stellt sich jeder vor seinen Mann, höchstens so weit vom Korb
    griff: erst nach so langem Stehen greifen sie nach dem Ball, abfang: Pässe fangen sie so viel seltener ab
    unruhe: Jeder schnelle Pass (Ball höchstens schnell Sekunden gehalten) macht sie je Sekunden später und tempo langsamer, höchstens max. Wer den Ball ruht Sekunden hält, lässt sie zur Ruhe kommen. Deshalb lohnt sich Geduld
    mit: Mitspieler halten den Ball halt Sekunden, ab c Bedrängung spielen sie ihn weiter. frei: So frei müssen sie sein, um vor Pass ab selbst zu werfen, danach spaet (am Korb ring). kommt: So schnell rechnen sie mit dem Verteidiger (m/s). sucht: Bis zu dieser Bedrängung spielen sie Lukas an. ich: So viele Punkte mehr zählt der Pass zu Lukas [vorher, danach] */
 const ZO={rea:[.24,.12],gap:[1.25,.95],innen:4.2,weit:8.2,wartet:6.7,rand:.35,tempo:1,raus:.8,hoch:.5,neu:1.1,
- zu:{ab:5.4,v:1,nah:3.3,zweiter:1.7,ring:.9,haelt:.35},wand:{ab:3.1,weite:1.5,feld:.58,block:.45},prall:.8,box:3,griff:1.6,abfang:.45,
+ zu:{ab:5.4,v:1,nah:3.3,zweiter:1.7,ring:.9,haelt:.35},wand:{ab:3.1,weite:1.5,feld:.54,block:.5},prall:1.5,fehl:1.7,box:3,griff:1.6,abfang:.45,
  unruhe:{je:.12,tempo:.09,raus:.16,max:3,schnell:1.1,ruht:1.3},mit:{halt:[.2,.3],c:.2,kommt:3.4,ab:6,sucht:.7,mitte:.35,frei:.15,spaet:.35,ring:.45,ich:[.9,.7]}};
 /* Eigenarten der Teams. rein: keine, nur wirklich schnelle Pässe helfen. spaet: verschiebt spät. breit: vorn höher und eng am Mann. turm: Der Center bleibt am Ring. falle: doppelt in der Ecke */
 const ZART={rein:{schnell:.75},spaet:{rea:.32},breit:{vorn:.6,gap:1},turm:{block:1.3,ab:3.6,z:1.1},falle:{}};

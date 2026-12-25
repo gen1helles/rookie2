@@ -15,10 +15,10 @@ const {Sim,rimD,dist,hyp,clamp,rand,lerp,pick}=S;
    block: Chance je Lage, wenn der Sprung stimmt [ganz nah, bis GEG.blockWeite], mal Defense-Wert. druck: so viel von der Bedrängung stört ihn im vollen Lauf. plus: Zuschlag auf seine Quote. pass: wie SP.risk in spannung.js, zu zweit geht es schneller. foul: Nur wer so nah in ihn hineinspringt, riskiert ein Foul */
 const KO={start:[15,18],pause:.55,spaet:6.6,stopp:.8,uhr:9,rest:[3.6,7],lauf:5.1,
  jagd:.55,vorn:2,seit:.95,tempo:[.91,.94],mitte:.5,wurf:2.45,legt:2.1,brems:{p:.2,ab:[3.2,3.9],nah:2.4,t:.5},
- zwei:{weg:[4.6,5.4],seit:[2.1,2.9],tempo:[4.5,5.1],pass:.45,ab:[4.3,5.4]},druck:{jagd:.9,zwei:.4},block:{jagd:[.62,.5],zwei:[.32,.22]},foul:.6,pass:{holt:.28,flug:.38,griff:.65,koerper:.4},plus:{jagd:0,zwei:.08}};
+ zwei:{weg:[4.6,5.4],seit:[2.1,2.9],tempo:[4.5,5.1],pass:.45,ab:[4.3,5.4]},druck:{jagd:.9,zwei:.4},block:{jagd:[.62,.5],zwei:[.26,.18]},foul:.6,pass:{holt:.28,flug:.38,griff:.58,koerper:.35},plus:{jagd:0,zwei:.18}};
 /* pause wie oben. ball, mann: Plätze von Ballführer und Lukas' Mann [von, bis] seitlich und in die Tiefe. art: Gewichte. tempo des Ballführers (schwach, stark), hinter: so lange ist der Mitspieler überlaufen, jagt: So viel schneller läuft er danach hinterher. spaet: Hilft Lukas nicht, kommt so oft ein anderer spät an den Ring, Tempo. druck, pass: wie bei KO. weicht: So oft läuft er um Lukas herum, wenn der zu früh dasteht (schwach, stark)
    weg: so nah an der Bahn zum Korb (breit) und am Ballführer (nah) gilt Lukas als Hilfe. passt: So schnell reagiert er darauf (schwach, stark). wirft: Bereich für den Wurf aus der Halbdistanz. foul: Lukas läuft noch, wenn sie zusammenstoßen. haelt: So lange aufgehalten, wirft er trotzdem */
-const HI={pause:.6,ball:[[2.6,4],[6.9,7.7]],mann:[[5.6,6.3],[2.6,3.9]],art:[['stur',.45],['pass',.4],['stopp',.15]],tempo:[3.9,4.6],hinter:.25,jagt:1.3,spaet:[.7,4.8],druck:.65,weicht:[.25,.45],pass:{holt:.36,flug:.56,griff:.85,koerper:.6},weg:{breit:1.15,nah:3.3},passt:[.16,.06],wirft:[2.9,4.6],foul:.2,haelt:.3};
+const HI={pause:.6,ball:[[2.6,4],[6.9,7.7]],mann:[[5.6,6.3],[2.6,3.9]],art:[['stur',.45],['pass',.4],['stopp',.15]],tempo:[3.9,4.6],hinter:.25,jagt:1.3,spaet:[.7,4.8],druck:.45,weicht:[.4,.6],pass:{holt:.36,flug:.56,griff:.85,koerper:.6},weg:{breit:1.15,nah:3.3},passt:[.16,.06],wirft:[2.9,4.6],foul:.2,haelt:.3};
 /* Offensivfoul: still so lange stehen, tempo: so schnell darf er dabei höchstens rutschen, ring: nicht näher am Korb, nah: Zusammenstoß, wucht: so schnell läuft er in Lukas hinein, bahn und weit: ab wann sich der Ring unter Lukas füllt. meidet: So oft sieht ihn der Ballführer im normalen Angriff kommen und spielt ab oder wirft (schwach, stark) */
 const OF={still:.25,tempo:.45,ring:1.25,nah:.95,wucht:1.3,bahn:.8,weit:4.6,meidet:[.45,.75]};
 const lose=L=>{ let r=Math.random(); for(const [a,g] of L) if((r-=g)<0) return a; return L[0][0]; }, L2=(p,l)=>lerp(p[0],p[1],l);
@@ -52,13 +52,13 @@ Object.assign(Sim.prototype,{ KO, HI,
    if(p===b.holder){ this.konBall(p,dt); continue; } const rd=rimD(p);
    if(p===Q&&k.lage==='zwei'){ const vor=clamp(1+(p.z-(H.z-.5))*.25,.6,1.12); this.geht(p,p.z>5?p.x:-k.s*1.5,Math.max(1.3,p.z-3),k.v*vor,dt); continue; } // läuft auf gleicher Höhe mit
    if(b.st==='shot'){ this.geht(p,clamp(p.x*.4,-1.6,1.6),1.6,3.6,dt,12); continue; } const w=this.C.spots[2+p.i%4]; this.geht(p,p.z>10?p.x:w[0],p.z>10?p.z-3:w[1],KO.lauf*.9,dt,14); }
-  /* Die anderen laufen zurück, unten helfen sie am Ring */
-  const rx=X?rimD(X)||1:1; for(const d of this.D){ if(d===h) continue; if(d.stun>0){ this.steer(d,d.x,d.z,1,8,dt); continue; } const u=clamp(rx-1,.6,2.4),unten=d.z<3.4; this.geht(d,unten&&X?X.x/rx*u:clamp(d.man.x*.5,-4,4),unten&&X?X.z/rx*u:Math.min(d.z-2,Math.max(1.5,d.man.z-1)),KO.lauf*(.85+.15*this.mlvl),dt,14); } this.stoert(); },
+  /* Die anderen laufen zurück. Die zwei nächsten helfen am Ring, die übrigen nehmen ihren Mann auf */
+  const rx=X?rimD(X)||1:1,nah=X?this.D.filter(d=>d!==h).sort((a,c)=>dist(a,X)-dist(c,X)).slice(0,2):[]; for(const d of this.D){ if(d===h) continue; if(d.stun>0){ this.steer(d,d.x,d.z,1,8,dt); continue; } const u=clamp(rx-1,.6,2.4),unten=d.z<3.4; if(d.z<6&&!nah.includes(d)){ const m=d.man,r=rimD(m)||1; this.geht(d,m.x*(1-1.6/r),Math.max(1,m.z*(1-1.6/r)),KO.lauf*.8,dt,14); continue; } this.geht(d,unten&&X?X.x/rx*u:clamp(d.man.x*.5,-4,4),unten&&X?X.z/rx*u:Math.min(d.z-2,Math.max(1.5,d.man.z-1)),KO.lauf*(.85+.15*this.mlvl),dt,14); } this.stoert(); },
  /* So weit steht Lukas neben der Linie von p zu w */
  bahnFrei(p,w){ const h=this.hero,dx=w.x-p.x,dz=w.z-p.z,l=hyp(dx,dz)||1,u=clamp(((h.x-p.x)*dx+(h.z-p.z)*dz)/(l*l),0,1); return hyp(p.x+dx*u-h.x,p.z+dz*u-h.z); },
  /* Der Mann mit dem Ball */
  konBall(p,dt){
-  const k=this.kon,h=this.hero,rd=rimD(p)||1,g=dist(p,h),sp=hyp(p.vx,p.vz),Q=this.O[p.i===k.h?k.q:k.h]; let v=k.v,tx=p.x*(rd>6?.75:.2),tz=rd>6?p.z-3:.5;
+  const k=this.kon,h=this.hero,rd=rimD(p)||1,g=dist(p,h),Q=this.O[p.i===k.h?k.q:k.h]; let v=k.v,tx=p.x*(rd>6?.75:.2),tz=rd>6?p.z-3:.5;
   if(k.gepasst){ if(rd<2.6||g>3&&rd<2.8){ this.konWurf(p); return; } this.geht(p,p.x*.2,.6,k.v*1.05,dt,24); return; }
   if(k.lage==='jagd'){
    if(k.brems&&!k.gebremst&&rd<k.brems&&g<KO.brems.nah){ k.gebremst=1; k.br=KO.brems.t; p.fakeT=KO.brems.t*.8; this.emit('oppFake'); }
@@ -66,7 +66,7 @@ Object.assign(Sim.prototype,{ KO, HI,
   else {
    if(k.pass&&rd<k.pass&&rd>2&&!this.rz){ const u=dist(p,Q); if(u>2&&u<8&&(this.bahnFrei(p,Q)>.75||g<2)){ k.pass=0; k.gepasst=1; this.holtAus(p,Q); this.deckt(Q); return; } }
    /* Steht Lukas im Weg, geht er außen vorbei */
-   const vorn=rimD(h)<rd-.2&&g<2.6; if(vorn){ const off=((h.x-p.x)*-p.z+(h.z-p.z)*p.x)/rd; if(!k.dir||g>2) k.dir=Math.abs(off)<.12?k.dir||k.s:off>0?1:-1; const e=clamp((2.6-g)/1.2,0,1)*(rd>2.6?1.5:.6); tx=p.x*.2+p.z/rd*e*k.dir; tz=Math.max(.5,p.z-1.6); } k.halt=sp<1.3&&k.t>.5&&g<1.4?k.halt+dt:Math.max(0,k.halt-dt); }
+   const vorn=rimD(h)<rd-.2&&g<2.6; if(vorn){ const off=((h.x-p.x)*-p.z+(h.z-p.z)*p.x)/rd; if(!k.dir||g>2) k.dir=Math.abs(off)<.12?k.dir||k.s:off>0?1:-1; const e=clamp((2.6-g)/1.2,0,1)*(rd>2.6?1.5:.6); tx=p.x*.2+p.z/rd*e*k.dir; tz=Math.max(.5,p.z-1.6); } if(k.t<.5||g>2.2||rd<(k.best??99)-.25){ k.best=rd; k.halt=0; } else k.halt+=dt; }
   if(rd<KO.wurf){ this.konWurf(p); return; } this.steer(p,tx,tz,v,20,dt); this.turn(p,Math.atan2(p.vx,p.vz),dt,13); },
  /* Ist Lukas nah dran, legt er den Ball ab, sonst dunkt er: So sieht man, dass sich das Rennen lohnt */
  konWurf(p){ const h=this.hero,nah=dist(p,h)<KO.legt; this.wurf(p); const s=p.shot,d=rimD(p)||1; if(!s.lay) return; const r=nah?.72:.55; if(!nah&&!s.dunk) s.T+=.06; s.dunk=nah?undefined:pick(['eins','tomahawk']); s.euro=0; p.mv=null; s.sx+=p.vx/20; s.sz+=p.vz/20; s.tx=p.x/d*r; s.tz=Math.max(.12,p.z/d)*r; },

@@ -214,7 +214,7 @@ class Sim{
   s.wurf={made,r,pts:this.ft?1:three?3:2}; if(s.dunk&&s.mp<s.pt) s.pend=1; else this.abwurf(h,s); // beim Dunk erst am Ring ankommen
  }
  /* Der Ball verlässt die Hand. Daten statt einer Funktion am Wurf, damit sich die Szene festhalten lässt (schnapp.js) */
- abwurf(h,s){ const {made,r,pts}=s.wurf; s.done=true; s.rel=this.t; s.hang=s.dunk?(made?HANG[s.dunk]:.04):0; this.launch(h,made,pts,r,s.lay,s.dunk); const o=s.poster; if(o&&made&&dist(o,h)<1.9){ o.stun=1.5; o.fall=1.35; const l=dist(o,h)||1; o.vx=(o.x-h.x)/l*2.2; o.vz=(o.z-h.z)/l*2.2; this.emit('poster',{d:o}); } }
+ abwurf(h,s){ const {made,r,pts}=s.wurf; s.done=true; s.rel=this.t; s.hang=s.dunk?(made?HANG[s.dunk]:.04):0; if(!made&&s.lay&&this.znWand(h)) this.zn.prall=this.t+this.ZO.fehl; this.launch(h,made,pts,r,s.lay,s.dunk); const o=s.poster; if(o&&made&&dist(o,h)<1.9){ o.stun=1.5; o.fall=1.35; const l=dist(o,h)||1; o.vx=(o.x-h.x)/l*2.2; o.vz=(o.z-h.z)/l*2.2; this.emit('poster',{d:o}); } }
  /* Foul beim Wurf: Verteidiger springt in den Werfer. Trifft er: And-One, sonst so viele Freiwürfe wie der Wurf wert war. */
  kontakt(p,lay,three){ if(this.sf||this.ft||this.lehre) return; const l=this.def?this.mlvl:this.lvl; for(const d of this.D){ if(d===this.hero||!d.air||dist(d,p)>FOUL.nah) continue; if(Math.random()<lerp(...(lay?FOUL.lay:FOUL.wurf),l)*this.dtm.foul){ this.shootFoul(d,three,p); return; } } }
  /* an: Platz des Gefoulten in O. Er wirft die Freiwürfe (new Sim({wirft})) */
