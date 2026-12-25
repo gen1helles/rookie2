@@ -118,7 +118,7 @@ with sync_playwright() as p:
         if w=='nba:extra':
             pg.click('[data-s=stat]'); bild('extra_stats',grenze=99); pg.click('#kW'); pg.click('[data-s=vertrag]'); pg.click('#kTabs button:nth-child(2)'); bild('extra_sponsoren'); pg.click('#kW'); pg.click('[data-s=haus]'); bild('extra_haus')
             for i in (3,4): pg.click('#kTabs button:nth-child(%d)'%i); bild('extra_haus%d'%i,grenze=40)
-            for h in ('wg','wohnung','loft','villa','anwesen'): pg.evaluate("h=>{ const B=KAR.K.besitz; if(!B.wohnen.includes(h)) B.wohnen.push(h); B.an.wohnen=h; B.extra=['hund','spiel','uhren','meer','yacht','jet']; document.getElementById('kTabs').children[0].click(); }",h); bild('extra_'+h,grenze=99)
+            for h in ('wg','wohnung','loft','villa','meer','anwesen'): pg.evaluate("h=>{ const B=KAR.K.besitz; if(!B.wohnen.includes(h)) B.wohnen.push(h); B.an.wohnen=h; B.extra=['hund','spiel','uhren','yacht','jet']; document.getElementById('kTabs').children[0].click(); }",h); bild('extra_'+h,grenze=99)
             pg.click('#kTabs button:nth-child(4)'); v=pg.evaluate('KAR.K.geld'); pg.click('.vk'); pg.click('.vk'); assert pg.evaluate('KAR.K.geld')>v; bild('extra_verkauft',grenze=99); pg.click('#kW'); continue
         if w=='schuh': pg.click('[data-w=farbe] button:nth-child(4)'); pg.click('[data-w=sohle] button:nth-child(3)'); bild('schuh_wahl'); pg.click('#kW'); assert pg.evaluate('KAR.K.schuh.farbe===0x2f62e0&&KAR.K.spieler.sohle===0xffd23f'); bild('schuh_danach'); continue
         if w=='nba:reich': pg.evaluate("document.getElementById('hausK').click()"); bild('zuhause'); v=pg.evaluate('KAR.K.geld'); pg.click('.vk'); pg.click('.vk'); assert pg.evaluate('KAR.K.geld')>v; pg.click('#kW')

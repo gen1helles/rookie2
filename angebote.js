@@ -13,12 +13,12 @@ const AW={
 const KSTUFE=['Normal','Selten','Episch','Legendär'];
 /* [Kennung, Name, Grundpreis (negativ = du bekommst Geld), Folgen {en,coach,team,image}, wann (sonst immer)] */
 const LISTE=[
- ['kaelte','Kältekammer',300,{en:25},(K,L)=>L.los&&L.en<75],
+ ['kaelte','Tag in der Kältekammer',300,{en:25},(K,L)=>L.los&&L.en<75],
  ['berge','Drei Tage in den Bergen',600,{en:40,image:-2},(K,L)=>L.los&&L.en<60],
  ['camp','Basketball-Camp für Kinder',400,{image:3},K=>K.image<90],
  ['kart','Kartbahn mit dem Team',300,{team:6},K=>K.team<90],
  ['taktik','Essen mit dem Coach',300,{coach:5},K=>K.coach<90],
- ['wurf','Wurftrainer',600,{},(K,L)=>!X.ruhm.erfahren(L)],
+ ['wurf','Stunde beim Wurftrainer',600,{},(K,L)=>!X.ruhm.erfahren(L)],
  ['koch','Privatkoch für einen Block',500,{},(K,L)=>L.los],
  ['burger','Anteil am Burgerladen',800,{},(K,L)=>!K.anteil&&(L.los?L.nr<15:1)],
  ['dreh','Werbedreh bis Mitternacht',-700,{en:-15},(K,L)=>L.los&&L.en>=45],
@@ -41,9 +41,9 @@ const name=o=>o.sache?M.sache(...o.sache)[1]:o.schuh?N.KARTON.find(k=>k[0]===o.s
 const folgen=o=>Object.entries(eintrag(o.id)[3]), text=(K,o)=>o.sache?'−'+Math.round((1-AW.rabatt)*100)+' %':o.schuh?'Einzelpaar':o.wert?X.WERTE.find(q=>q[0]===o.wert)[1]+' +'+String(AW.wert).replace('.',','):o.id==='koch'?'+'+AW.koch+' Energie je Spiel':o.id==='burger'?'Doppelt zurück oder weg':'';
 /* Beim Bezahlen (kasseFertig): plus(k, Betrag, Name) ändert Coach, Team und Image und merkt es für die Anzeige */
 function wirke(K,o,plus,F){ const L=K.liga; for(const [k,d] of folgen(o)) if(k==='en'){ const a=L.en; L.en=clamp(a+d,0,100); if(L.en!==a) F.push('Energie '+(d>0?'+':'−')+Math.abs(Math.round(L.en-a))); } else plus(k,d,{coach:'Coach',team:'Team',image:'Image'}[k]);
- if(o.wert){ const [,a,b]=X.plusWert(K,o.wert,Math.min(AW.wert,A.luft(K,o.wert))); if(b>a) F.push(text(K,{...o}).replace(/\+.*/,'+'+(b-a).toFixed(1).replace('.',','))); } if(o.id==='koch') L.koch=L.block+1; if(o.id==='burger') K.anteil={geld:o.preis,neu:1}; if(o.schuh){ K.besitz.karton.push(o.schuh); M.trage(K,o.schuh); } L.ang=(L.ang||[]).filter(q=>q.id!==o.id); }
+ if(o.wert){ const [,a,b]=X.plusWert(K,o.wert,Math.min(AW.wert,A.luft(K,o.wert))); if(b>a) F.push(text(K,{...o}).replace(/\+.*/,'+'+(b-a).toFixed(1).replace('.',','))); } if(o.id==='koch'){ L.koch=L.block+1; F.push('Energie +'+AW.koch+' je Spiel'); } if(o.id==='burger') K.anteil={geld:o.preis}; if(o.schuh){ K.besitz.karton.push(o.schuh); M.trage(K,o.schuh); } L.ang=(L.ang||[]).filter(q=>q.id!==o.id); }
 /* Der Burgerladen rechnet nach dem nächsten Block ab */
-function zahltag(K,E){ const a=K.anteil; if(!a) return; K.anteil=null; const ok=Math.random()<AW.anteil[0],g=ok?Math.round(a.geld*AW.anteil[1]/AW.rund)*AW.rund:0; K.geld+=g; E.push([ok?'Burgerladen':'Burgerladen ist pleite',g]); }
+function zahltag(K,E){ const a=K.anteil; if(!a) return; K.anteil=null; const ok=Math.random()<AW.anteil[0],g=ok?Math.round(a.geld*AW.anteil[1]/AW.rund)*AW.rund:0; K.geld+=g; E.push([ok?'Burgerladen':'Burgerladen ist pleite',g]); M.melde(K,{a:'ausgang',ok:ok?1:0,geld:g,ein:a.geld}); }
 const kochEn=K=>K.liga.koch===K.liga.block&&K.liga.koch!=null?AW.koch:0;
 
 /* ---------- Schuhkarton ---------- nur Aussehen, nur Spielgeld, nie doppelt, höchstens einer je Block */

@@ -112,8 +112,8 @@ function pause(K){ const p=K.liga.pause,s=p.spiele.filter(q=>q[1]>q[2]).length; 
 
 /* ---------- Nach jedem Block: erst die Tabelle, dann die freien Tage ---------- */
 function block(K){ const L=K.liga,c=L.check,zu=L.nr>=LW.spiele,pl=A.platz(L),teil='b'+L.jahr+'.'+L.nr;
- if(gesehen===teil){ const not=(L.zahl||[]).find(e=>/zu teuer|pleite/.test(e[0]));
-  zeige(`<h2>${L.wahl>0?L.wahl+(L.wahl>1?' freie Tage':' freier Tag'):'Freie Tage vorbei'}</h2>`+energie(K)+wahl(K)+(not?`<p class="mitte"><span class="chip rot">${not[0].replace(', Unterhalt zu teuer','').replace(', zu teuer','')}</span></p>`:'')+(L.wahl>0?'':G('Weiter','kW'))+(zu?beide(K):`<button class="leise schk" id="kE"><span>Einkaufen</span><i>${U.dollar(K.geld)}</i></button>`),0,ZUHAUSE.bild(K));
+ if(gesehen===teil){ const not=(L.zahl||[]).find(e=>/ist weg/.test(e[0]));
+  zeige(`<h2>${L.wahl>0?L.wahl+(L.wahl>1?' freie Tage':' freier Tag'):'Freie Tage vorbei'}</h2>`+energie(K)+wahl(K)+(not?`<p class="mitte"><span class="chip rot">${not[0].replace(', zu teuer','')}</span></p>`:'')+(L.wahl>0?'':G('Weiter','kW'))+(zu?beide(K):`<button class="leise schk" id="kE"><span>Einkaufen</span><i>${U.dollar(K.geld)}</i></button>`),0,ZUHAUSE.bild(K));
   wahlKlick(K,block); if($('kW')) weg('kW',()=>{ echo=null; A.blockFertig(K); }); if(zu) dreiKlick(K); else { weg('kE',()=>{ echo=null; R.gd.laden(K); }); KARTE.ecke(K); } return; }
  zeige(`<h2>${zu?pl<=8?'Playoffs erreicht!':'Saison vorbei':'Tabelle: Platz '+pl}</h2>`+tabelle(K,T(L.team).conf,1)
   +(c.von!==c.nach?tip(`<div class="karte" style="border-color:${R.FORM.einfluss[c.nach]>R.FORM.einfluss[c.von]?'#5dff9b':'#ff5a4a'}"><b><span>${c.nach} ${pfeil(R.FORM.einfluss[c.nach]-R.FORM.einfluss[c.von])}</span></b></div>`,c.text):'')+NBAUI.zielErgebnis(K)+G('Weiter','kW')+drei(K),0,BILDER.bild('ansprache',K));
