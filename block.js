@@ -23,6 +23,8 @@ function topspiele(L,b){ const von=b*LW.block,I=[...Array(LW.block)].map((_,i)=>
  else if(b===1){ L.pokal={}; const R=rest(),w=R.includes(m)?m:R[0]===L.ex?R[0]:[...R].sort((x,y)=>stern(y)-stern(x))[0], h=R.includes(L.ex)&&w!==L.ex?L.ex:stark(w); setze(w,s2,'Weihnachten'); setze(h,s1,'Pokal-Halbfinale'); }
  else if(b===2&&L.pokal&&L.pokal.hf){ const f=stark(); setze(f,s2,'Pokalfinale'); const g=rest(f)[0]; setze(g,s1,art(g)); }
  else { const [g,h]=rest(); setze(g,s2,art(g)); setze(h,s1,art(h)); } }
+/* Trade mitten im Block: Gespielte Runden dürfen nicht mehr getauscht werden. Die großen Tage bleiben, wo sie waren, dazu kommt das alte Team. top = bisherige Namen */
+function mitten(L,top){ for(let i=L.nr;i<(L.block+1)*LW.block;i++){ const g=L.plan[i].g,t=/^Pokal|^Weihn/.test(top[i]||'')?top[i]:g===L.ex?'Ex-Verein':g===L.milo.team?'Rivale':A.team(g).star.neu?'Duell':top[i]?A.team(g).star.s>=9?'Superstar':'Topspiel':''; if(t) L.plan[i].top=t; } }
 /* Aus runde() in nba.js, auch wenn man selbst nicht gespielt hat */
 function pokal(K,top,sieg){ const L=K.liga,hf=top==='Pokal-Halbfinale'; if(!hf&&top!=='Pokalfinale'||!L.pokal) return; L.pokal[hf?'hf':'f']=sieg?1:0; if(!sieg) return; K.geld+=BW.pokal[hf?0:1]; if(hf) A.moment(K,'pokal','Ins Pokalfinale eingezogen'); else X.ruhm.gewinne(K,'pokal'); }
 
@@ -88,6 +90,6 @@ function auswerten(K){ const L=K.liga,s=stand(K); L.bzE=s?{ok:s.ok?1:0,art:s.art
 function lade(K){ const L=K.liga; if(L.vorb==null&&L.r&&!L.po&&K.phase!=='spiel'&&L.nr===L.block*LW.block&&L.nr<LW.spiele) topspiele(L,L.block);
  if(K.phase==='nba'&&pokalOffen(K)){ L.pokAn=L.nr; K.phase='pokal'; } } // Stände vor 0.11.1, die schon vor dem Pokalspiel stehen
 
-X.bl={lade,BW,ART,topspiele,pokal,pokalSpiel,pokalOffen,pokalPlan,frei,stoere,darfSchonen,schonCoach,schone,ziele,schritt,waehle,stand,zielText,auswerten};
+X.bl={mitten,lade,BW,ART,topspiele,pokal,pokalSpiel,pokalOffen,pokalPlan,frei,stoere,darfSchonen,schonCoach,schone,ziele,schritt,waehle,stand,zielText,auswerten};
 if(node) module.exports=X;
 })(typeof window!=='undefined'?window:globalThis);

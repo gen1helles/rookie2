@@ -30,7 +30,7 @@ with sync_playwright() as p:
     # Betreuer: anteilig bezahlt, entlassen ohne Geld zurück, im selben Block umsonst wieder da
     haus(); pg.click('#kB'); pg.wait_for_timeout(60); pg.click('[data-a=stab][value="physio:2"]'); bild('betreuer',99); kw(); r=5-nr0%5; assert g-ev('KAR.K.geld')==round(8000/4*r/5),(g,ev('KAR.K.geld'),r); g=ev('KAR.K.geld')
     haus(); pg.click('#kB'); pg.wait_for_timeout(60); pg.click('[data-a=stab][value="physio:0"]'); bild('entlassen',99); kw(); assert ev('KAR.K.stab.physio')==0 and ev('KAR.K.geld')==g
-    pg.click('[data-s=vertrag]'); bild('vertrag'); pg.click('#kB'); pg.wait_for_timeout(60); pg.click('[data-a=stab][value="physio:2"]'); kw(); assert ev('KAR.K.stab.physio')==2 and ev('KAR.K.geld')==g
+    pg.click('[data-s=vertrag]'); pg.click('#kTabs button:nth-child(2)'); bild('vertrag'); pg.click('#kB'); pg.wait_for_timeout(60); pg.click('[data-a=stab][value="physio:2"]'); kw(); assert ev('KAR.K.stab.physio')==2 and ev('KAR.K.geld')==g
     # Freiplatz: anzahlen bis voll
     pg.click('[data-s=platz]'); bild('platz'); st=ev('KAR.K.platz.stufe'); pg.click('#kE'); bild('platz_teil'); assert ev('KAR.K.platz.topf')>0
     for i in range(20):

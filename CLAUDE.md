@@ -6,7 +6,7 @@ Lies zuerst ENTWICKLUNG.md. Mehr ist zum Einstieg nicht nötig. Wie ein Bereich 
 - Kein Pay-to-Win, kein Grind, keine neuen Features ungefragt. Erst Kern, dann Karriere.
 - Oberfläche deutsch, englisch nur gängige Basketballbegriffe (Sprachregel in ENTWICKLUNG.md).
 - Versionsnummer (`version.js`) immer sichtbar und bei jeder Version erhöhen, sonst bekommen installierte Apps die Änderung nicht. Vor dem Hochladen `node dev/pruefe.js`.
-- `story.js`, `story_nba.js`, `interviews.js`, `story_platz.js`, `story_ereignisse.js`, `manager.js`, `story_wechsel.js`, `crews.js`, `story_sterne.js` und `abschied.js` enthalten Spoiler: Lukas will überrascht werden, Wendungen nirgends verraten.
+- `story.js`, `story_nba.js`, `interviews.js`, `story_platz.js`, `story_ereignisse.js`, `manager.js`, `story_wechsel.js`, `crews.js`, `story_sterne.js`, `abschied.js` und `buero.js` enthalten Spoiler: Lukas will überrascht werden, Wendungen nirgends verraten.
 - Was man sieht, muss zum Ergebnis passen (Meter, Block, Treffer).
 - Nach jeder Änderung ENTWICKLUNG.md aktualisieren (Stand, Entscheidungen, Offen) und kurz halten. Technik gehört in TECHNIK.md.
 
@@ -23,8 +23,8 @@ Lies zuerst ENTWICKLUNG.md. Mehr ist zum Einstieg nicht nötig. Wie ein Bereich 
 - Trefferquoten je Wert: `node dev/wurf_test.js` (dahinter die Streuung des Daumens in ms, sonst 15).
 - Karriere: `node dev/karriere_test.js 10 mittel` (gut, mittel, schwach; mit `abbruch` dahinter wird mitten im Angriff geschlossen).
 - Zählt die eigene Leistung: `node dev/leistung_test.js 100 0` (Spiele je Rolle, Topspiel 0/1; `GEGNER=top` davor).
-- Spannung in der NBA (Siege, Schlussphasen, Gegner je Angriff): `node dev/spannung_test.js 150 gut Star` (`GEGNER=gleich`, `WERT=88`, `ORDNER=Pfad` davor).
-- NBA: `node dev/nba_test.js 4 mittel 2 echt` (Anzahl, Spielstärke, Jahre, Start; `schnell` dahinter = nur Regeln, ohne gespielte Angriffe), Bildschirme `python3 dev/test_nba.py Ordner`, schneller in sieben Teilen gleichzeitig (`ablauf`, `a`, `b`, `r`, `t`, `x`, `k` dahinter, je eigener `PORT` und Ordner).
+- Spannung in der NBA (Siege, Schlussphasen, Gegner je Angriff): `node dev/spannung_test.js 150 gut Star` (`GEGNER=gleich`, `WERT=88`, `TEAM=41`, `CO=10`, `ORDNER=Pfad` davor).
+- NBA: `node dev/nba_test.js 4 mittel 2 echt` (Anzahl, Spielstärke, Jahre, Start; `schnell` dahinter = nur Regeln, ohne gespielte Angriffe), Bildschirme `python3 dev/test_nba.py Ordner`, schneller in acht Teilen gleichzeitig (`ablauf`, `a`, `b`, `r`, `t`, `x`, `k`, `m` dahinter, je eigener `PORT` und Ordner).
 - Übergänge der NBA: `python3 dev/test_klick.py mittel 3` tippt sich durch ganze Saisons (Angriffe gewürfelt). Vor jeder Version mit `gut` und `schwach` laufen lassen.
 - Nichts geht verloren: `python3 dev/test_unterbrechen.py` (Anruf, Zurück, Neustart in jeder Spielart), `node dev/schnapp_test.js 2600`. Affentest: `python3 dev/test_affe.py 200 1` (Sekunden, Zufallszahl), vor jeder Version viermal gleichzeitig. Alte Stände: `bash dev/alte_staende.sh Ordner`, dann `WECHSEL=.05 python3 dev/test_affe.py 240 0 Ordner/alle.json`. Pokal: `python3 dev/test_pokal.py Ordner`.
 - Lagen im Spiel als Bildfolge: `python3 dev/test_lagen.py Ordner [fb|fbpass|vari|mz|moves]` (Fastbreak, Varianten der Defense, Markenzeichen, Aktionen und Einwurf). Fastbreak ohne Bild: `node dev/bots_brk.js`, Mitspieler mit Ball und Ziel des Passes: `node dev/brk_pass_test.js 200 [ziel]`. Ereigniskarten: `python3 dev/test_ereignis.py Ordner`. Testdaten: `python3 dev/test_daten.py Ordner 2`. Geld, Betreuer, Freiplatz einzahlen: `python3 dev/test_geld.py Ordner`, Meldungen zum Geld, Verkaufen, Haus am Meer: `python3 dev/test_meldung.py Ordner`.
@@ -84,6 +84,7 @@ Lies zuerst ENTWICKLUNG.md. Mehr ist zum Einstieg nicht nötig. Wie ein Bereich 
 | `sterne.js`, `story_sterne.js` | Stars über die ganze Karriere, Wechsel, neue Stars, Teams auf und ab ohne Grafik, Stellwerte `SW`; Szenen (Spoiler) |
 | `legenden.js`, `liga_ui.js` | ewige Bestenliste ohne Grafik; Bildschirme dazu und Liga-News |
 | `umfeld.js`, `interviews.js` | Beziehungen, Coach-Auftrag, Sponsoren, Versprechen ohne Grafik, Stellwerte `UM`; Fragen der Interviews (Spoiler) |
+| `buero.js` | Gespräch mit dem Manager, besseren Co-Star fordern ohne Grafik, Stellwerte `BU` (Spoiler); Bildschirme in `trade_ui.js` |
 | `trade.js`, `trade_ui.js` | Trades, Forderung, Veto, Ex-Verein, Stellwerte `TW`; Bildschirme dazu |
 | `wechsel.js`, `story_wechsel.js` | Vereinswechsel ohne Grafik: Fans, alte Halle, Superteam, Heimkehr, Trikot in der Halle, Stellwerte `WE`; Szenen (Spoiler) |
 | `handel.js`, `manager.js` | Verhandeln mit den Teams, Geduld, Boni ohne Grafik, Stellwerte `HW`; Manager und ihre Sätze (Spoiler) |
