@@ -38,9 +38,9 @@ with sync_playwright() as p:
         assert not errs,errs; print(name,'ok',s)
     # Karriere
     lade(ST['nba:mitte']); mitten('!!KAR.S.offen'); pruefe('Karriere','[KAR.S.m,KAR.S.g,KAR.S.k,KAR.S.side,KAR.S.box]',lambda: pg.click('#kLos'))
-    # Seltene Szenen der Defense (regie.js), mitten darin
-    for art in ('konter','hilfe'):
-        lade(ST['nba:mitte']); ev("k=>{ REGIE.wahl=(P,B,o)=>k; }",art); mitten('!!__G.sim.szDef'); pruefe('Szene '+art,'[KAR.S.m,KAR.S.g,KAR.S.k,KAR.S.side,KAR.S.box,KAR.S.rg.id]',lambda: pg.click('#kLos'))
+    # Seltene Szenen (regie.js), mitten darin
+    for art,wo,ist in (('konter','def','s.szDef'),('hilfe','def','s.szDef'),('nachsetzen','off','s.ns&&s.szNeu'),('alleyoop','off',"s.ohne&&s.ob.art==='lob'&&s.ob.t>.1"),('freierball','off','s.rb&&s.szNeu'),('freierball','def','s.rb&&s.szNeu')):
+        lade(ST['nba:mitte']); ev("([k,w])=>{ REGIE.wahl=(P,B,o)=>o.seite===w&&!o.voll?k:''; }",[art,wo]); mitten('(s=>!!('+ist+'))(__G.sim)'); pruefe('Szene '+art+' '+wo,'[KAR.S.m,KAR.S.g,KAR.S.k,KAR.S.side,KAR.S.box,KAR.S.rg.id]',lambda: pg.click('#kLos'))
     if not ev('!!KAR.S.offen&&!__G.sim.over'): mitten('!!KAR.S.offen')
     a,s=szene(),ev('KAR.S.k'); pg.click('#menuB'); assert pg.inner_text('#ende')=='Hauptmenü'; pg.click('#ende'); assert not spielt(); bild('menue'); pg.click('#kLos'); assert szene()==a and ev('KAR.S.k')==s; print('Hauptmenü und zurück ok')
     # Absturz ohne Schnappschuss und Update: Die Szene beginnt neu, ohne Strafe
