@@ -128,6 +128,6 @@ const bruchText=K=>({mit:'Der starke Mitspieler ist wieder weg.',kumpel:hat(K,'k
 const bruchRede=K=>MA.WORT[K.liga.jahr%MA.WORT.length];
 function brich(K){ const V=K.vertrag,L=K.liga,b=V.bruch; if(!b) return; delete V.bruch; V.wort=1; if(b.art==='mit'){ V.mit=0; L.r[L.team]=Math.max(38,L.r[L.team]-GW.mit[1]); } else { if(b.art==='kumpel'){ K.talente=K.talente.filter(t=>!(t.name===V.boni.kumpel&&t.team===L.team)); L.r[L.team]=Math.max(38,L.r[L.team]-HW.kumpel.r); } delete V.boni[b.art]; } A.moment(K,'wort','Der Verein bricht sein Versprechen'); }
 
-X.hd={HW,TYP,WUNSCH,mgr,wer,sommer,praege,bereite,risiko,knapp,gesicht,wuensche,verhandelbar,fordere,gegenText,antworte,beginne,raeume,geliehen,hat,stabFrei,abrechnen,darfGehen,bleibe,schritt,bruchText,bruchRede,brich,nameVon,belegt,lade};
+X.hd={hole,HW,TYP,WUNSCH,mgr,wer,sommer,praege,bereite,risiko,knapp,gesicht,wuensche,verhandelbar,fordere,gegenText,antworte,beginne,raeume,geliehen,hat,stabFrei,abrechnen,darfGehen,bleibe,schritt,bruchText,bruchRede,brich,nameVon,belegt,lade};
 if(node) module.exports=X;
 })(typeof window!=='undefined'?window:globalThis);

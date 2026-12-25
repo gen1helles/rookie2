@@ -42,6 +42,9 @@ function sommer(K,r){ const s=K.sterne,L=K.liga,jahr=L.jahr+1,ich=L.team,W=[],we
  if(Math.random()<SW.leb){ const a=Object.keys(s.z).find(t=>s.z[t]==='leb'), b=pick(A.IDS.filter(t=>!s.z[t]&&!weg.has(t))); if(a&&b){ s.z[b]='leb'; delete s.z[a]; plus(a,-SW.zweit); plus(b,SW.zweit); melde(stern('leb'),b,a); } }
  if(K.ex&&K.ex.mit&&K.ex.mit.art==='star'&&weg.has(K.ex.t)) K.ex.mit=X.we.mitspieler(K,K.ex.t,1); // der frühere Mitspieler ist weg, jemand anderes wartet
  frisch(); const wert=q=>(q.t===ich?20:q.v===ich?19:0)+(q.key==='leb'?10.5:q.s); s.news={j:jahr,w:W.filter(q=>q.s>=SW.gross||q.key==='leb'||q.t===ich||q.v===ich).sort((a,b)=>wert(b)-wert(a)).slice(0,2).map(q=>[q.n,q.t,q.v,q.key])}; }
+/* Tausch mitten in der Saison: Der Star von b kommt zu a und umgekehrt, mit seiner Statistik. Die Kennung eines Stars ist in L.sc, L.mvp und L.as sein Team. */
+function tausch(K,a,b){ aktiv(K); const s=K.sterne,L=K.liga,A1=von(a),B1=von(b),k=t=>s.e[t]||t,um=id=>id===a?b:id===b?a:id,plus=(t,d)=>{ L.r[t]=clamp(L.r[t]+d,...SW.grenze); }; [s.e[a],s.e[b]]=[k(b),k(a)]; for(const t of [a,b]) if(s.e[t]===t) delete s.e[t]; plus(a,(B1.s-A1.s)*SW.kraft); plus(b,(A1.s-B1.s)*SW.kraft); for(const q of s.neu) q.t=um(q.t);
+ const x=L.sc[a],y=L.sc[b]; if(x||y){ L.sc[a]=y||[0,0,0,0,0]; L.sc[b]=x||[0,0,0,0,0]; } if(L.mvp) for(const q of L.mvp) q[0]=um(q[0]); if(L.mvpVor) L.mvpVor=L.mvpVor.map(um); if(L.as) for(const c of ['O','W']) L.as[c]=L.as[c].map(um); frisch(); if(K.ex&&K.ex.mit&&K.ex.mit.art==='star'&&(K.ex.t===a||K.ex.t===b)) K.ex.mit=X.we.mitspieler(K,K.ex.t,1); }
 /* Wer im selben Sommer zum Team eines ganz neuen Stars wechselt, soll trotzdem gegen ihn spielen: Der Star geht zu einem anderen schwachen Team. Aufruf am Anfang der Saison */
 function raus(K,t){ aktiv(K); const s=K.sterne,L=K.liga,n=neuBei(K,t); if(!n||n.j!==L.jahr) return; const b=pick([...A.IDS].sort((x,y)=>L.r[x]-L.r[y]).filter(x=>x!==t&&x!==L.milo.team&&!neuBei(K,x)&&von(x).s<=SW.alt).slice(0,SW.platz)); if(!b) return; s.e[t]=s.e[b]||b; s.e[b]=n.k; if(s.e[t]===t) delete s.e[t]; n.t=b; frisch(); }
 /* Vor der Saison: noch nicht gesehene Meldungen */
@@ -60,6 +63,6 @@ function mvpAlt(K,e){ if(e.ehren&&e.ehren.mvp) return [K.spieler.name,e.team,1];
 function lade(K){ const L=K.liga; if(!K.sterne){ K.sterne=anfang(L.jahr); if(L.jahr>4&&K.sterne.plan[0]>L.jahr+1) K.sterne.plan.unshift(L.jahr+1); K.sterne.plan=K.sterne.plan.slice(0,SW.neu.length); } aktiv(K); for(const e of K.chronik.saisons) if(!('mvp' in e.liga)) e.liga.mvp=mvpAlt(K,e); }
 function antritt(K){ K.sterne={...anfang(0),news:{j:1,w:[]}}; aktiv(K); }
 
-X.st={SW,aktiv,von,zweiter,stern,neu,neuBei,staerken,sommer,raus,offen,gelesen,spruch,duell,duellText,mvp,lade,antritt};
+X.st={tausch,SW,aktiv,von,zweiter,stern,neu,neuBei,staerken,sommer,raus,offen,gelesen,spruch,duell,duellText,mvp,lade,antritt};
 if(node) module.exports=X;
 })(typeof window!=='undefined'?window:globalThis);
