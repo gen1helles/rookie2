@@ -82,7 +82,7 @@ Lies zuerst ENTWICKLUNG.md. Mehr ist zum Einstieg nicht nötig. Wie ein Bereich 
 | `nba.js`, `story_nba.js` | NBA ohne Grafik: Liga, Playoffs, Energie, Zuwachs, Chronik, Stellwerte `LW`; Szenen (Spoiler) |
 | `liga.js`, `bilder.js` | Spieler der Liga, Ranglisten und Vergleich ohne Grafik; gezeichnete Bilder je Ereignis (SVG) |
 | `sterne.js`, `story_sterne.js` | Stars über die ganze Karriere, Wechsel, neue Stars, Teams auf und ab ohne Grafik, Stellwerte `SW`; Szenen (Spoiler) |
-| `legenden.js`, `liga_ui.js` | ewige Bestenliste ohne Grafik; Bildschirme dazu und Liga-News |
+| `legenden.js`, `liga_ui.js` | ewige Bestenliste mit Legenden, aktiven Stars und Milo ohne Grafik, Stellwerte `LA`; Bildschirme dazu und Liga-News |
 | `umfeld.js`, `interviews.js` | Beziehungen, Coach-Auftrag, Sponsoren, Versprechen ohne Grafik, Stellwerte `UM`; Fragen der Interviews (Spoiler) |
 | `buero.js` | Gespräch mit dem Manager, besseren Co-Star fordern ohne Grafik, Stellwerte `BU` (Spoiler); Bildschirme in `trade_ui.js` |
 | `trade.js`, `trade_ui.js` | Trades, Forderung, Veto, Ex-Verein, Stellwerte `TW`; Bildschirme dazu |

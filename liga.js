@@ -26,8 +26,8 @@ const soll=p=>[0,1,2].map(i=>lerp(POS[p.pos][0][i],POS[p.pos][1][i],Math.min(1.0
 const nebenbei=(p,n)=>soll(p).map((v,i)=>Math.max(0,Math.round(n*v+norm()*STREU[i]*Math.sqrt(n))));
 /* Ein Spieltag für ein Team. pkt = echte Punkte des Stars, wenn er gegen dich gespielt hat */
 function spieltag(K,t,pkt,ohne){ X.st.aktiv(K); const L=K.liga; for(const id of teamIds(t)){ if(ohne&&id===t) continue; // ohne: der Star fehlt heute
-  const p=person(K,id),z=L.sc[id]||(L.sc[id]=[0,0,0,0,0]); z[0]++; z[1]+=id===t&&pkt!=null?pkt:Math.max(0,Math.round(p.pkt+norm()*(id.length>3&&id[3]!=='2'?4.5:6))); nebenbei(p,1).forEach((v,i)=>{ z[2+i]+=v; }); } }
-function milo(K,pkt){ const m=K.liga.milo; m.g++; m.pkt+=pkt; const v=nebenbei(person(K,'milo'),1); m.x=(m.x||[0,0,0]).map((q,i)=>q+v[i]); }
+  const p=person(K,id),z=L.sc[id]||(L.sc[id]=[0,0,0,0,0]),vorher=z[1]; z[0]++; z[1]+=id===t&&pkt!=null?pkt:Math.max(0,Math.round(p.pkt+norm()*(id.length>3&&id[3]!=='2'?4.5:6))); const pk=z[1]-vorher,x=nebenbei(p,1); x.forEach((v,i)=>{ z[2+i]+=v; }); X.leg.spiel(K,id,[pk,...x]); } }
+function milo(K,pkt){ const m=K.liga.milo; m.g++; m.pkt+=pkt; const v=nebenbei(person(K,'milo'),1); m.x=(m.x||[0,0,0]).map((q,i)=>q+v[i]); X.leg.spiel(K,'milo',[pkt,...v]); }
 /* Laufende Saison aus einer älteren Version: Was fehlt, passend zu den gemachten Spielen ergänzen */
 function lade(K){ const L=K.liga; if(L.lg) return; L.lg=1; for(const t of A.IDS){ const n=L.st[t][0]+L.st[t][1]; if(!n) continue; for(const id of teamIds(t)){ const p=person(K,id),z=L.sc[id]||[n,Math.round(n*p.pkt+norm()*4*Math.sqrt(n))]; L.sc[id]=[z[0],z[1],...nebenbei(p,z[0])]; } } const m=L.milo; if(m.g) m.x=nebenbei(person(K,'milo'),m.g); }
 /* Alle Spieler mit Schnitt je Spiel, sortiert nach stat. ich = du, milo = Rivale */
