@@ -4,7 +4,7 @@ Online: https://gen1helles.github.io/rookie2/ (jeder Merge in `main` erscheint d
 
 **Wie etwas gebaut ist, steht je Bereich in `TECHNIK.md`.** Nicht am Stück lesen: `grep -n "^##" TECHNIK.md`, dann nur den passenden Abschnitt. Neue Technik dort eintragen, hier nur Stand, Regeln und Offenes.
 
-## Stand: Version 1.2.2 (25.12.2026), „Neue Szenen im Angriff“
+## Stand: Version 1.2.2.1 (25.12.2026), „Neue Szenen im Angriff“
 - **Freies Spiel** auf dem Freiplatz (3 gegen 3) und in der Halle (5 gegen 5), Übungen, sechs Gegnerteams, vier Stufen.
 - **Karriere:** College, Draft, NBA mit Playoffs, Pokal, Trades, Verträgen, Geld, Beziehungen, Auszeichnungen, Karriereende und nächster Generation. Drei Spielstände.
 - **Neu in 1.0.3 (nur NBA):** Gegnerischer Star gefährlicher, mit eigener Form (glüht, kühlt ab, wenn Lukas ihn stoppt). Riskante Pässe zum Abfangen. Auszeit des Gegners nach einem Lauf, eigene Form -1. Eigene Punkte im Zeitraffer -15 %. Blitzszenen zeigen Fehlwürfe, Blocks und Ballverluste nach echter Quote. Bedrängte „gut“-Würfe fallen öfter, Trefferquote gleich. Testdaten bleiben über alle Versionen.
@@ -35,6 +35,7 @@ Online: https://gen1helles.github.io/rookie2/ (jeder Merge in `main` erscheint d
 - **Neu in 1.2.1 (nur Halle, Auftrag von Lukas):** Zwei seltene Szenen in der Defense, jede rund viermal je Saison, statt eines normalen Angriffs. **Fastbreak gegen dich:** hinterherrennen und von hinten blocken („Chasedown!“, der Ball klatscht ans Brett) oder allein zwei Gegner aufhalten. **Helfen:** Ein Mitspieler ist überlaufen, Lukas bleibt bei seinem Mann, täuscht an oder stellt sich in den Weg. Steht er still, füllt sich der weiße Ring unter ihm, läuft der Gegner dann in ihn hinein, ist es ein Offensivfoul. Das gilt jetzt in jedem Angriff in der Halle, wenn ein anderer den Ballführer deckt. Eine Regie entscheidet, wann eine Szene kommt. Testansicht „Szene testen“ mit vier neuen Knöpfen, Testdaten: Zeile „Seltene Szenen“. Alleingänge gegen die Zone bringen weniger, Siege als Star gemessen wieder bei 13 bis 14 von 20.
 - **Neu in 1.2.1.1 (nur Karriere, nur Bild, Wunsch von Lukas):** Die erste Hälfte der gezeichneten Ereignisbilder ist neu: gleicher Strich, aber mit Licht, Schatten, Tiefe und Bewegung, die Figuren haben richtige Gesichter. Die häufigsten kamen zuerst dran. Ruckelt es auf einem Handy, stehen die bewegten Teile still, das Bild bleibt. Regeln und Texte unverändert.
 - **Neu in 1.2.2 (nur Halle, Auftrag von Lukas, damit ist der Auftrag 1.2 fertig):** Drei weitere seltene Szenen, jede rund dreimal je Saison. **Nachsetzen:** Ein Mitspieler wirft, Lukas kommt am Verteidiger vorbei zum Rebound. Hält er den Knopf gedrückt, geht der Ball in der Luft sofort wieder hinein (Tip-in oder Dunk), lässt er los, sichert er ihn. Das gilt in jedem Angriff in der Halle. **Alley-oop für dich:** Wer seinen Mann abschüttelt und hart zum Korb läuft, bekommt den hohen Pass, im richtigen Moment gedrückt ist es ein Dunk. **Freier Ball:** Er rollt ins Aus, der große Knopf heißt dann „Hechten“. Fastbreaks gegen dich folgen jetzt meist auf einen echten Ballverlust, Alleingänge gegen die Zone bringen weniger.
+- **Neu in 1.2.2.1 (nur Karriere, nur Bild, Wunsch von Lukas):** Die zweite Hälfte der gezeichneten Ereignisbilder ist im neuen Stil, damit gibt es keine alten mehr zu sehen. Fünf Ereignisse haben dabei ein eigenes, passenderes Bild bekommen. Auf breiten Bildschirmen reichen die Bilder jetzt bis an den Rand. Regeln und Texte unverändert.
 - `FORMAT` ist 4, Stände seit 0.8 laufen weiter.
 - Reihenfolge der Versionen: 0.7 College, 0.8 NBA, 0.9 Beziehungen und Geld, 0.10 Karriere komplett, 0.11 Spielgefühl, 0.12 Aktionen und Spielzüge, 0.13 Look, 0.14 nichts geht verloren, 0.15 Einstieg, 0.16 Teilen-Karte, große Momente, Blitzszenen. Einzelheiten in den Pull Requests.
 
@@ -88,9 +89,9 @@ Online: https://gen1helles.github.io/rookie2/ (jeder Merge in `main` erscheint d
 
 **Fragen zu 1.2.0.2:** Laufen die neuen Bilder flüssig? Wirkt eins schwächer als der Rest? Passt die Kamerafahrt am Anfang?
 
-**Fragen zu 1.2.1.1:** Laufen die Bilder flüssig? Ist die Bewegung richtig oder zu unruhig? Welches wirkt noch schwach?
+**Fragen zu 1.2.1.1 und 1.2.2.1:** Laufen die Bilder flüssig? Ist die Bewegung richtig oder zu unruhig? Welches wirkt noch schwach?
 
-**Bilder aufwerten, Lukas’ Wahl „Mischen“ (25.12.):** Paket 1 (Zuhause), 2 (große Momente) und 3 (31 Motive) sind fertig. Paket 4: die übrigen rund 32 Motive aus `bilder.js` nach `szenen.js`, bis dahin stehen alte und neue nebeneinander.
+**Bilder aufwerten, Lukas’ Wahl „Mischen“ (25.12.):** alle vier Pakete fertig (Zuhause, große Momente, 63 gezeichnete Motive). Neue Ereignisbilder nur noch in `szenen.js`.
 
 **Fragen zu 1.1.10:** Kommen die Meldungen „überholt“ noch in der richtigen Menge (rund 6 statt 4 je Saison)? Liefert er sich mit Milo ein Rennen?
 

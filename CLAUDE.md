@@ -44,7 +44,7 @@ Lies zuerst ENTWICKLUNG.md. Mehr ist zum Einstieg nicht nötig. Wie ein Bereich 
 - Computer (Tastatur, Maus, Info-Fenster): `python3 dev/test_pc.py Ordner`, wild: `python3 dev/test_pc.py affe 40 1`.
 - Zuhause in 3D: `python3 dev/test_heim.py Ordner [orte|autos|gross|ablauf|langsam] [12:30,23:30]` (Bilder, Ablauf, Rückfall; andere Browser-Tests zeigen die Zeichnung, außer mit `window.__heim=1`).
 - Große Momente in 3D (Spoiler): `python3 dev/test_moment3d.py Ordner [Anfang der Namen|wechsel|langsam]` (alle Motive mit Bauzeit und Zeichenaufrufen, `ZUSTAND=Datei`, `BLATT=520`). `HEIM=1` vor jedem anderen Browser-Test zeigt 3D statt der Zeichnung.
-- Gezeichnete Ereignisbilder (Spoiler): `python3 dev/test_szenen.py Ordner [Anfang der Namen|tempo]` (alle auf `blatt.jpg`, `ZUSTAND=Datei`, `BREITE`, `HOEHE`, `BLATT`, `BEWEGT=1 T=1.5` mit laufender Bewegung).
+- Gezeichnete Ereignisbilder (Spoiler): `python3 dev/test_szenen.py Ordner [Anfang der Namen|tempo]` (alle auf `blatt.jpg`, `ZUSTAND=Datei`, `BREITE`, `HOEHE`, `BLATT`, `SPAET=1` späte Karriere mit anderer Figur, `BEWEGT=1 T=1.5` mit laufender Bewegung).
 - Weihnachten: `python3 dev/test_fest.py Ordner [ort|besuch|platz|karte|aus]`; andere Browser-Tests mit `DATUM=2026-12-24T18:30` davor.
 - Geräte: `node dev/grafik_test.js`, `python3 dev/test_geraete.py 4` (Startzeit gedrosselt, ohne Netz), `python3 dev/test_webkit.py Ordner` (iPhone-Größen im Kern von Safari).
 - Ton: `python3 dev/test_ton.py Ordner` (schneidet mit und misst Pegel, 45 s).

@@ -48,7 +48,14 @@ function himmel(art,h=400,sx=300,sy=h-90){ const C=HIMMEL[art],nacht=art==='nach
   +(nacht?glanz(sx,sy,110,'#cfd8ff',.5)+k(sx,sy,24,kugel('#fffdf0','#e8e0ff'),0)+k(sx-7,sy-5,5,'#d0c8ee',0,op(.7))+k(sx+8,sy+8,3.5,'#d0c8ee',0,op(.7)):glanz(sx,sy,art==='tag'?190:230,art==='tag'?'#fff6cc':'#ffd9a0',.95)+k(sx,sy,art==='tag'?24:30,'#fffbe6',0))
   +an('zi',wolke(80,h*.42,1.15,W,.9)+wolke(330,h*.3,.85,W,.75)+wolke(-90,h*.34,1,W,.7))+an('zi b',wolke(250,h*.55,.9,W,.85)+wolke(20,h*.2,.7,W,.6)+wolke(430,h*.58,1,W,.8)); }
 /* Häuserreihe: y Boden, c Farbe, d Fenster, hoch, s Anfang der Reihe, kante Lichtkante */
-const stadt=(y,c,d,hoch=120,s=3,kante='')=>{ let x=-60,t='',i=s; while(x<460){ const b=22+((i*37)%26),h=hoch*(.45+((i*53)%60)/100); t+=f(x,y-h,b,h+160,c)+(i%4===1?f(x+b*.3,y-h-9,b*.4,9,c)+l(`M${n(x+b/2)} ${n(y-h-9)}v-15`,c,2):i%5===2?p(`M${x+3} ${n(y-h)}l${b/2-3} -14l${b/2-3} 14z`,c,0):'')+(kante?f(x+(L.s>0?b-2.4:0),y-h,2.4,h+160,kante,0,op(.55)):''); let F=''; for(let A=0;A<Math.floor((b-6)/8);A++) for(let B=0;B<Math.floor(h/12);B++) if((A*7+B*5+i*3)%5<2) F+=`M${n(x+5+A*8)} ${n(y-h+7+B*12)}h3.800v5.600h-3.800z`; if(F) t+=p(F,d,0); x+=b+1; i++; } return t; };
+const stadt=(y,c,d,hoch=120,s=3,kante='')=>{
+ const haus=(x,i,b)=>{ const h=hoch*(.45+((i*53)%60)/100); let F='';
+  for(let A=0;A<Math.floor((b-6)/8);A++) for(let B=0;B<Math.floor(h/12);B++) if((A*7+B*5+i*3)%5<2) F+=`M${n(x+5+A*8)} ${n(y-h+7+B*12)}h3.800v5.600h-3.800z`;
+  return f(x,y-h,b,h+160,c)+(i%4===1?f(x+b*.3,y-h-9,b*.4,9,c)+l(`M${n(x+b/2)} ${n(y-h-9)}v-15`,c,2):i%5===2?p(`M${x+3} ${n(y-h)}l${b/2-3} -14l${b/2-3} 14z`,c,0):'')+(kante?f(x+(L.s>0?b-2.4:0),y-h,2.4,h+160,kante,0,op(.55)):'')+(F?p(F,d,0):''); };
+ const breit=i=>22+((i*37)%26); let t='';
+ for(let x=-60,i=s;x<540;i++){ const b=breit(i); t+=haus(x,i,b); x+=b+1; }
+ for(let x=-61,i=s+40;x>-140;i++){ const b=breit(i); t+=haus(x-b,i,b); x-=b+1; } // links davon nur auf breiten Bildschirmen zu sehen
+ return t; };
 const busch=(x,y,z=1,c='#2f8a55')=>bei(x,y,p('M-44 10C-56 -10 -36 -26 -24 -20C-20 -38 4 -40 10 -24C24 -36 44 -22 38 -8C50 -4 48 10 44 10z',v(hell(c,.2),dunkel(c,.35)))+l(L.s>0?'M8 -26C18 -32 30 -26 32 -18M36 -10C42 -8 44 -2 43 3':'M-22 -22C-14 -32 -4 -32 2 -27M-44 -4C-45 -12 -38 -18 -32 -17',hell(c,.65),2.4,op(.85))+reihe(5,j=>l(`M${-28+j*13} ${-4-(j%2)*7}q4 -4 8 0`,dunkel(c,.25),2)),z);
 const baum=(x,y,z=1,c='#2f8a55')=>bei(x,y,schatten(4,1,44,8)+p('M-7 2C-4 -20 -5 -40 -9 -58H9C5 -40 5 -20 9 2z',seite('#8a5236'))+[[-22,-62,23,.2],[22,-64,23,-.1],[0,-86,27,0],[-4,-58,20,.3]].map(([a,b,g])=>k(a,b,g,kugel(hell(c,.35),c,dunkel(c,.4)))).join('')+[[-22,-62,20.500],[22,-64,20.500],[0,-86,24.500],[-2,-66,22]].map(([a,b,g])=>k(a,b,g,kugel(hell(c,.35),c,dunkel(c,.4)),0)).join('')+l(L.s>0?'M8 -106c9 3 15 10 16 18M36 -78c6 5 8 12 6 19':'M-8 -106c-9 3 -15 10 -16 18M-36 -76c-6 5 -8 12 -6 19',hell(c,.75),2.6,op(.85))+reihe(7,i=>l(`M${-30+i*9} ${-60-(i*13)%34}q4 -4 8 0`,dunkel(c,.3),2,op(.8))),z);
 /* Fenster mit Aussicht, Rahmen, Licht. o: art Himmel, vorhang Farbe, kreuz 0, rahmen Farbe */
