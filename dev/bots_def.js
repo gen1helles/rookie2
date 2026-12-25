@@ -1,6 +1,6 @@
 // Testspieler für die eigene Defense (Gegnerteam: TEAM=rain davor, Halle: N=5): node dev/bots_def.js Anzahl [Gegner 0..1] [nur diese, z. B. folgt,wild]
 const {Sim,DT,rimD,dist,hyp,clamp,rand}=require('../gegner.js'), {TEAMS}=require('../gegner.js'), TM=(TEAMS.find(t=>t.id===process.env.TEAM)||TEAMS[0]).tm, FELD=process.env.N>3?{ort:'halle',n:+process.env.N}:{};
-const REAKT=.27; // Reaktionszeit eines Menschen in Sekunden
+const REAKT=+(process.env.REAKT||.27); // Reaktionszeit eines Menschen in Sekunden
 function mk(name){ const m={q:[],p:0};
  const go=(s,x,z)=>{ const h=s.hero,dx=x-h.x,dz=z-h.z,l=hyp(dx,dz); s.inp=l<.12?{x:0,z:0,m:0}:{x:dx/l,z:dz/l,m:Math.min(1,l*2.5)}; };
  const vor=(s,o,k)=>{ const r=hyp(o.x,o.z)||1; go(s,o.x*(1-k/r),o.z*(1-k/r)); };
@@ -9,7 +9,7 @@ function mk(name){ const m={q:[],p:0};
   if(name==='steht'){ s.inp={x:0,z:0,m:0}; return; }
   if(name==='ball'){ go(s,b.x,b.z); return; }
   if(v.loose&&b.st==='loose'){ const l=s.land||b; go(s,l.x,l.z); const t=.32; if(name!=='folgt'&&!h.air&&b.vy-9.8*t<0&&b.y+b.vy*t-4.9*t*t<2.95&&hyp(l.x-h.x,l.z-h.z)<1.2) s.press(); return; }
-  if(b.st==='pass'&&b.riskant&&name!=='steht'){ m.r=(m.r||0)+DT; if(m.r>REAKT+(m.rz??(m.rz=Math.random()*.16))){ const u=Math.min(.92,b.t/b.T+.2); go(s,b.p0.x+(b.p1.x-b.p0.x)*u,b.p0.z+(b.p1.z-b.p0.z)*u); if(name!=='folgt'&&hyp(b.x-h.x,b.z-h.z)<1.5) s.press(); return; } } else m.r=m.rz=null;
+  if(s.rz&&name!=='steht'){ const {p,w}=s.rz; m.r=(m.r||0)+DT; if(m.r>REAKT+(m.rz??(m.rz=Math.random()*.16))){ const dx=w.x-p.x,dz=w.z-p.z,u=clamp(((h.x-p.x)*dx+(h.z-p.z)*dz)/(dx*dx+dz*dz)+.05,.35,.9); go(s,p.x+dx*u,p.z+dz*u); return; } } else if(b.st==='pass'&&b.riskant&&name!=='steht'){ m.r=(m.r||0)+DT; if(m.r>REAKT+(m.rz??(m.rz=Math.random()*.16))){ const u=Math.min(.92,b.t/b.T+.2); go(s,b.p0.x+(b.p1.x-b.p0.x)*u,b.p0.z+(b.p1.z-b.p0.z)*u); if(name!=='folgt'&&hyp(b.x-h.x,b.z-h.z)<1.5) s.press(); return; } } else m.r=m.rz=null;
   vor(s,{x:v.x+v.vx*.12,z:v.z+v.vz*.12},v.wurf?.8:1.15);
   if(m.p>0) return; const jetzt=()=>{ m.p=.6; s.press(); };
   if(name==='springt'&&v.wurf) jetzt(); if(name==='klug'&&v.echt) jetzt(); if((name==='klug'||name==='klaut')&&v.cut&&Math.random()<.6) jetzt(); if(name==='wild'&&Math.random()<DT*2) jetzt(); }; }

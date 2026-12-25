@@ -150,12 +150,12 @@ function ereignis(K,e,s){
   case 'foul': if(e.by===h){ b.f++; zaehl(S,e.art==='reach'?'foul':'foulWurf'); if(b.f>=5) S.raus=1; } S.foul[S.side]++; if(!D&&(s.mine||(e.art==='shooting'&&s.last&&!s.last.mate))) zaehl(S,'foulGezogen'); return true;
   case 'oreb': if(!D&&e.m===h){ b.r++; zaehl(S,'oreb'); nutz(S,'reb',1.4); } return false;
   case 'oshot': S.abs=[s.O.indexOf(e.m),e.m===h.man?1:0]; S.mann=e.m===h.man?1:0; if(S.mann){ if(e.c>.6) zaehl(S,'zu'); nutz(S,'def',.5); } return false;
-  case 'rim': case 'air': if(s.ft){ S.offen.ft=Math.max(0,S.offen.ft-1); if(!D) zaehl(S,'ftDaneben'); return true; } return false;
+  case 'rim': case 'air': if(s.ft){ S.offen.ft=Math.max(0,S.offen.ft-1); if(!D&&!s.ftFremd) zaehl(S,'ftDaneben'); return true; } return false;
   case 'score':
    if(D){ if(S.g+e.pts>=S.m) S.sw=0; S.g+=e.pts; lauf(S,0,e.pts); if(s.ft) S.offen.ft=Math.max(0,S.offen.ft-1); else { S.offen.tor=1; zaehl(S,e.by===h.man?'meiner':'andere'); } { const p=plan(K); if(p.mq?e.by===s.O[p.mi]:e.by===s.O[0]&&p.g==='dook') S.milo+=e.pts; } return true; }
    if(S.m<=S.g&&S.m+e.pts>S.g) S.sw=e.by===h?1:0; // wer die letzte Führung geholt hat (Siegwurf)
    if(!s.ft&&e.by===h&&s.last&&s.last.logo) S.logo=1;
-   S.m+=e.pts; lauf(S,e.pts,0); if(s.ft){ S.offen.ft=Math.max(0,S.offen.ft-1); b.ft++; b.pkt+=e.pts; zaehl(S,'ftTreffer'); return true; } S.offen.tor=1;
+   S.m+=e.pts; lauf(S,e.pts,0); if(s.ft){ S.offen.ft=Math.max(0,S.offen.ft-1); if(e.by===h){ b.ft++; b.pkt+=e.pts; zaehl(S,'ftTreffer'); } return true; } S.offen.tor=1;
    if(e.by===h){ b.t++; if(e.pts===3) b.t3++; if(e.dunk) b.d++; b.pkt+=e.pts; zaehl(S,e.pts===3?'drei':'zwei'); } else if(s.kontaktH!==false){ b.a++; zaehl(S,'assist'); nutz(S,'pass',1.2); } return true;
   case 'end': { if(D&&S.nba&&S.abs&&!s.ft&&e.why!=='foul'){ const p=plan(K); if(!p.kalt&&S.abs[0]===p.mi) stern(S,e.why==='score'?1:-S.abs[1]); } S.abs=null; const w=e.why,hat=s.ball.holder===h, aus=w==='clock'&&S.crunch&&s.zeit!=null&&s.zeit<=.05; if(S.crunch&&!s.ft) S.uhr=s.zeit!=null?s.zeit:Math.max(0,S.uhr-(s.lz||11));
    if(D){ if((w==='steal'||w==='intercept')&&hat){ b.s++; zaehl(S,'steal'); nutz(S,'def',1.6); } else if(w==='rebound'&&e.by===h){ b.r++; zaehl(S,'reb'); nutz(S,'reb',1.6); } else if(w!=='score'&&w!=='foul'&&w!=='ft'&&S.mann) zaehl(S,'stopp'); // Ein Fehlwurf zählt für dich, wenn es dein Mann war. Was die anderen verteidigen, ist wie ihre Gegentreffer nicht deine Szene.
@@ -164,7 +164,7 @@ function ereignis(K,e,s){
    else if(w==='foul'&&e.ft&&s.last&&!s.last.mate){ b.w--; if(s.last.three) b.w3--; if(S.lastEng){ S.eng--; S.engW-=S.lastW; S.lastEng=S.lastW=0; } if(S.last){ zaehl(S,S.lastK,-1); S.last=0; } } // Foul beim Wurf: Der Fehlwurf zählt nicht
    if(D&&s.eigenBall&&s.eigenBall()&&!(S.crunch&&(S.uhr<2||vorbei(S,'off')))){ wertung(K); S.anz.def++; S.segN++; S.fb={art:brkWahl()}; S.offen=null; S.last=0; S.ft=0; S.side='off'; return true; } // eigener Steal oder Block: zusätzlicher Angriff als Fastbreak
    if(!D&&!s.ft) S.nie=s.kontaktH===false?1:0; S.leer=s.blind?1:0; if(w==='foul'&&!e.ft){ if(S.ob) S.ob.an=0; if(S.fb) S.fb.aus=1; }
-   naechster(K,e.ft||(w==='foul'&&!e.ft&&S.foul[S.side]>=4?2:0),w==='foul'&&!e.ft); if(!S.ft&&w!=='foul'&&!(S.crunch&&S.phase==='abEnde')) auszeit(S); return true; }
+   if(w!=='ft') S.ftw=e.an||0; naechster(K,e.ft||(w==='foul'&&!e.ft&&S.foul[S.side]>=4?2:0),w==='foul'&&!e.ft); if(!S.ft&&w!=='foul'&&!(S.crunch&&S.phase==='abEnde')) auszeit(S); return true; }
  } return false; }
 /* Nächster Angriff: Freiwürfe, Check Ball oder die andere Seite. Am Ende des Abschnitts wartet S.phase='abEnde' auf abschnitt(). */
 function naechster(K,ft,gleich){
