@@ -54,7 +54,7 @@ function defVon(K,id){ const L=K.liga; if(id==='ich'){ const m=meine(K); return 
 /* Kandidaten für den Rookie des Jahres im ersten Jahr: du, der Rivale und je ein junger Spieler der schwächsten Teams */
 const rookies=K=>['milo',...A.IDS.slice(0,8).map(t=>t+'c')];
 /* Nach der regulären Saison */
-function ehren(K){ const L=K.liga,R=LG.rangliste(K),da=R.some(q=>q.ich); L.ehren=L.ehren||{}; L.geehrt=1; if(!da) return; if(L.mvp[0][0]==='ich'){ gewinne(K,'mvp'); X.leg.melde(K,['mvp']); } if(R[0].ich) gewinne(K,'top'); const ich=defVon(K,'ich'); L.def=[ich,Math.max(...R.filter(q=>!q.ich).map(q=>defVon(K,q.id)))].map(v=>Math.round(v*10)/10); if(L.def[0]>=L.def[1]) gewinne(K,'dpoy');
+function ehren(K){ const L=K.liga,R=LG.rangliste(K),da=R.some(q=>q.ich); L.ehren=L.ehren||{}; L.geehrt=1; X.leg.mvp(K,L.mvp[0][0]); if(!da) return; if(L.mvp[0][0]==='ich'){ gewinne(K,'mvp'); X.leg.melde(K,['mvp']); } if(R[0].ich) gewinne(K,'top'); const ich=defVon(K,'ich'); L.def=[ich,Math.max(...R.filter(q=>!q.ich).map(q=>defVon(K,q.id)))].map(v=>Math.round(v*10)/10); if(L.def[0]>=L.def[1]) gewinne(K,'dpoy');
  if(L.jahr===1){ const w=wertVon(LG.werte(K,'ich')); if(!rookies(K).some(id=>statWert(K,id)>w)) gewinne(K,'roy'); } }
 /* Finals-MVP nach dem Titel: im Finale besser als beide Stars */
 const finWert=s=>wertVon([je(s,'pkt'),je(s,'a'),je(s,'r'),je(s,'s')]);

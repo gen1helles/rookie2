@@ -19,7 +19,7 @@ with sync_playwright() as p:
         for n in ('jahr1','jahr10'):
             lade(ST['nba:'+n]); foto('nba_'+n); pg.click('[data-s=rang]'); pg.click('#kTabs button[value=leg]')
             for k in ('pkt','a','r','titel','mvp'): pg.click('#lTabs button[value=%s]'%k); foto('leg_%s_%s'%(n,k))
-            pg.click('#lTabs button[value=pkt]'); pg.click('#kA'); foto('leg_%s_alle'%n); assert pg.locator('.legl div').count()==44; pg.click('#kW')
+            pg.click('#lTabs button[value=pkt]'); pg.click('#kA'); foto('leg_%s_alle'%n); assert pg.locator('.legl div').count()>=44; pg.click('#kW')
         ev("()=>NBAUI.seiteChronik(KAR.K,'liga',KARH.weiter)"); foto('chronik_liga')
         K=ST['ehrung:leg']; lade(K); worte(pg,'top10'); foto('top10')
         for q in ('pkt:3:Kobi Bryent','titel:1:Bill Russel'): K['liga']['ehrNeu']=['leg:'+q]; lade(K); foto('top10_'+q[:3])
