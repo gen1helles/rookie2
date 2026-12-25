@@ -18,7 +18,7 @@ const LW={
  lvl:.27, lvlTeam:.22, lvlStar:.01, lvlTop:.04, lvlPo:.045, poStern:.75, lvlRolle:{Bank:0,Starter:.05,Star:.12}, // Stärke der Gegner auf dem Feld (0..1); in den Playoffs zählt ihr Star mehr
  rolle:{Starter:[45,55],Star:[65,70]}, rolleTeam:.4, runter:{Starter:30,Star:42},                   // Rollencheck: Gesamtwert (Team mit Stärke 40, stärkere verlangen mehr) und Vertrauen; darunter geht es abwärts
  energie:{alltag:10,top:15,bank:.5,pause:5,block:10,erholung:15,erholungAlt:10,training:-5,team:0,poErholung:8,poRunde:10,verpasst:10},
- zonen:[{ab:60,name:'gruen',gr:1,risiko:0},{ab:30,name:'gelb',gr:.9,risiko:.02},{ab:0,name:'rot',gr:.75,risiko:.08}],
+ zonen:[{ab:70,name:'gruen',gr:1,risiko:0},{ab:60,name:'matt',gr:.95,risiko:0},{ab:30,name:'gelb',gr:.9,risiko:.02},{ab:0,name:'rot',gr:.75,risiko:.08}],
  verletzung:[{art:'leicht',p:.7,spiele:2},{art:'mittel',p:.25,spiele:5},{art:'schwer',p:.05,spiele:999}], athletik:3,
  angeschlagen:{gr:.85,gefahr:.2}, grMin:.75,
  zuwachs:[{jahr:3,z:[5,7,8]},{jahr:6,z:[2,3,4]},{alter:30,z:[0,0,1]},{z:[0,0,0]}], anteil:.88, trainingN:.5, fokus:.35, // Gesamtwert je Saison (bis zu diesem NBA-Jahr oder Alter): schwach, normal, überragend. Ab 31 gilt RW.alter in ruhm.js. anteil kommt aus den Spielen, der Rest aus dem Training. fokus: so viel zieht der Schwerpunkt im Spiel zu sich, die Summe bleibt gleich
@@ -73,7 +73,7 @@ const ORDNUNG=['Bank','Starter','Star'];
 const braucht=(L,rolle)=>LW.rolle[rolle][0]+(L.r[L.team]-LW.teams[0])*LW.rolleTeam+(L.huerde||0); // huerde: Vertrag mit kleinerer Rolle bei einem starken Team (geld.js)
 const beitrag=(K,rolle=K.liga.rolle)=>(X.gesamt(K.werte)-50)*LW.wert[rolle];
 const minuten=K=>Math.round(lerp(...LW.minuten[K.liga.rolle],K.coach/100));
-const zone=(K,en=K.liga.en)=>LW.zonen.find(z=>en>=z.ab)||LW.zonen[2];
+const zone=(K,en=K.liga.en)=>LW.zonen.find(z=>en>=z.ab)||LW.zonen[LW.zonen.length-1];
 const gruen=K=>{ const v=K.liga.verl; return Math.max(LW.grMin,zone(K).gr*(v&&v.hurt?LW.angeschlagen.gr:1)); };
 /* ---------- Wachstum ----------
    Wie viel, bestimmt die Leistung gegenüber der Erwartung (Rolle und Gesamtwert) im Saisonschnitt. Wo, bestimmt die Spielweise. */

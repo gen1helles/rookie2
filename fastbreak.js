@@ -11,11 +11,12 @@ const {Sim,rimD,dist,hyp,clamp,rand,lerp,pick,ORTE}=S;
    allein: hinten Meter Vorsprung, tempo der Verfolger. vorn: Platz des Verteidigers vor dem Korb. ab: ab hier (Meter zum Korb) entscheidet er sich. um: So lange braucht er nach einem Pass, bis er umdreht (schwach, stark). lag: so spät folgt „liest“.
    lauf: Tempo der Mitspieler, flug: so weit laufen sie vor mir, nach: so weit hinter mir, wenn ich erst allein bin, weit: so viel mehr Abstand haben die übrigen Gegner dann. jagd: hinten Abstand am Anfang, tempo gegenüber Lukas, rest: So weit sind die übrigen weg, seit: So weit seitlich läuft er.
    ball (Mitspieler mit Ball): denk so oft entscheidet er neu, erst nach schau Sekunden, tempo beim Dribbeln, zieh Wert des Wegs zum Korb, drei und mitte Wert eines Wurfs, nah und fern Wert eines Passes unter den Korb und an die Linie, ich Zuschlag für Lukas, mehr: so viel besser muss ein Pass sein, lang: spätestens dann macht er etwas, um: Nach einem Pass nach hinten dreht der Verteidiger so viel schneller um (mal FB.um), er hat ihn vor sich, raus: ab hier (Meter zum Korb) geht der Verteidiger unten auf ihn. griff: Fängt er so nah am Korb, geht er ohne Dribbling hoch.
+   rueck: Rückpass des Mitläufers zu Lukas, wenn ihm einer im Weg steht (eng) und Lukas frei ist (höchstens so bedrängt, so frei die Bahn) und höchstens tief Meter weiter weg vom Korb; danach geht auch der Verteidiger, der beim Mitspieler war, auf Lukas; p Chance dafür, besser Chance, wenn Lukas einfach besser steht, höchstens mal je Angriff. deckt: So steht der Verteidiger, der beim Mitspieler bleibt, zwischen ihm und dem Korb (Anteil seitlich, nach vorn).
    ziel (Pass per Wischen): unten Abzug für Mitspieler, die nicht im Bild sind, hinten Abzug für die hinter Lukas, wenn er nach vorn wischt, vorn Zuschlag für die, die mitlaufen, meter Zuschlag je Meter weiter vorn: Stehen zwei fast in derselben Richtung, bekommt ihn der vordere.
    block: Blockgefahr je Typ mal. vorbei: So lange ist er aus dem Spiel, wenn er auf den Pump Fake hereinfällt, flieg: so fliegt er dabei vorbei (seitlich, auf mich zu, von hinten). zu: Näher am Korb lässt er den Mitspieler doch stehen. biss: So oft springt er beim Antäuschen. lauert: So nah verhindert er den Dunk. wahl: Lagen mit Gewicht, typen: Verhalten mit Gewicht */
 const FB={start:[15.6,20.4],seite:[0,4.6],ende:25.6,uhr:8,spaet:6.6,zurueck:.9,allein:{hinten:[2.8,4.2],tempo:.98},vorn:[4,5.6],ab:[5.8,7.2],um:[1.05,.85],lag:[.34,.2],lauf:5.7,flug:[-.4,1.6], nach:[2.2,3.2], weit:2.6,
- jagd:{hinten:[1.2,2.2],tempo:[1.05,1.12],rest:[5.4,6.6],seit:.9},block:{spring:2.6,block:2.4,drueckt:.35,koeder:.6,pass:.6},vorbei:.95, flieg:[3.2,1.6,4.6], zu:{pass:3.9,koeder:3.6},lauert:2.1, ball:{denk:.1,schau:.22,tempo:5,zieh:[1.75,1.35],drei:1.35,mitte:.95,nah:1.65,fern:1.2,ich:.15,mehr:.12,lang:2.6,um:.35,raus:4.8}, griff:4, ziel:{unten:.6,hinten:.35,vorn:.06,meter:.025}, biss:{spring:.97,block:.92,drueckt:.08,weicht:.15,koeder:.3,pass:.3,ball:.3,liest:.3},
- wahl:[['allein',.12],['jagd',.22],['eins',.2],['zwei',.28],['drei',.18]],typen:{allein:[['',1]],jagd:[['block',.55],['drueckt',.45]],eins:[['stellt',.36],['weicht',.3],['spring',.34]],zwei:[['ball',.24],['pass',.18],['koeder',.16],['spring',.18],['liest',.24]],drei:[['ball',.55],['liest',.25],['pass',.2]]}};
+ jagd:{hinten:[1.2,2.2],tempo:[1.05,1.12],rest:[5.4,6.6],seit:.9},block:{spring:2.6,block:2.4,drueckt:.35,koeder:.6,pass:.6},vorbei:.95, flieg:[3.2,1.6,4.6], zu:{pass:2.9,koeder:2.9},lauert:2.1, ball:{denk:.1,schau:.22,tempo:5,zieh:[1.75,1.35],drei:1.35,mitte:.95,nah:1.65,fern:1.2,ich:.15,mehr:.12,lang:2.6,um:.35,raus:4.8}, rueck:{schau:.1,eng:.3,frei:.35,bahn:.55,tief:2.4,p:.62,besser:.45,mal:2}, deckt:[.78,.74], griff:4, ziel:{unten:.6,hinten:.35,vorn:.06,meter:.025}, biss:{spring:.97,block:.92,drueckt:.08,weicht:.15,koeder:.3,pass:.3,ball:.3,liest:.3},
+ wahl:[['allein',.12],['jagd',.22],['eins',.2],['zwei',.28],['drei',.18]],typen:{allein:[['',1]],jagd:[['block',.55],['drueckt',.45]],eins:[['stellt',.36],['weicht',.3],['spring',.34]],zwei:[['ball',.2],['pass',.23],['koeder',.2],['spring',.18],['liest',.19]],drei:[['ball',.43],['liest',.22],['pass',.35]]}};
 const lose=L=>{ let r=Math.random(); for(const [a,g] of L) if((r-=g)<0) return a; return L[0][0]; }, brkWahl=()=>lose(FB.wahl);
 
 Object.assign(Sim.prototype,{
@@ -48,7 +49,7 @@ Object.assign(Sim.prototype,{
    if(this.over){ this.traubeZu(m,dt)||this.steer(m,m.x,m.z,1,10,dt); this.turn(m,blick,dt); continue; }
    if(b.holder===m&&!m.hold) m.fangR=rd;
    if(b.holder===m&&!B.M.includes(m)){ this.brkBall(m,dt); continue; }
-   if(B.M.includes(m)){ if(b.holder===m){ m.hold=(m.hold||0)+dt; const c=this.contest(m); if(this.call>0&&this.lane(m,h)>.5&&m.hold>.1){ this.call=0; this.throwTo(m,h); continue; } if(rd<(c<.4&&hyp(m.vx,m.vz)>2.5?3.3:2.5)||(c>.55&&rd<3.2)){ this.mateWurf(m,Math.min(rd,2.2),c); continue; } tx=m.x*.12; tz=.7; mx=FB.lauf; }
+   if(B.M.includes(m)){ if(b.holder===m){ m.hold=(m.hold||0)+dt; const c=this.contest(m); if(this.call>0&&this.lane(m,h)>.5&&m.hold>.1){ this.call=0; this.throwTo(m,h); continue; } if(this.brkZurueck(m,rd,c)) continue; if(rd<(c<.4&&hyp(m.vx,m.vz)>2.5?3.3:2.5)||(c>.55&&rd<3.2)){ this.mateWurf(m,Math.min(rd,2.2),c); continue; } tx=m.x*.12; tz=.7; mx=FB.lauf; }
      else if(b.st==='pass'&&b.to===m){ this.steer(m,m.x+m.vx,m.z+m.vz-1,FB.lauf,20,dt); this.turn(m,Math.atan2(m.vx,m.vz),dt); continue; }
      else { const v=clamp(1+(m.z-(h.z-1.1))*.22,.55,1.12); if(m.z>7.4){ tx=m.bahn*4.4; tz=m.z-3; } else { tx=m.bahn*1.7; tz=.9; } mx=FB.lauf*v; } }
    const H=b.holder; if(H&&H!==m&&H.team==='a'&&!B.M.includes(m)){ const g=dist(m,H); if(g<2.8){ tx+=(m.x>=H.x?1:-1)*2.2; if(m.z>H.z) mx*=.8; } } // läuft dem Mann am Ball nicht in die Hacken
@@ -62,6 +63,9 @@ Object.assign(Sim.prototype,{
    const z=vorn?this.brkVorn(d,H,dt):this.brkRest(d,H); if(d.bit&&this.t-d.bit<FB.vorbei){ const s=d.x>h.x?1:-1; if(d.air&&vorn) continue; z.x=d.x+s*2.5; z.z=vorn&&B.art!=='jagd'?h.z+1.5:Math.max(.2,d.z-1); z.mx=4.6; d.hands=0; d.hal=''; }
    if(this.phase!=='live') z.mx=0; this.steer(d,z.x,z.z,z.mx,15,dt); this.turn(d,z.a??Math.atan2(H.x-d.x,H.z-d.z),dt,10); }
  },
+ /* Mitläufer mit Ball: Kommt der Verteidiger zu ihm oder steht Lukas besser, spielt er zurück. true = Pass ist unterwegs */
+ brkZurueck(m,rd,c){ const Z=FB.rueck,B=this.brk,h=this.hero,rh=rimD(h); if(m.hold<Z.schau||(B.zur||0)>=Z.mal||h.shot||h.air||m.y>0) return false; if(m.zrN!==this.passN){ m.zrN=this.passN; m.zr=Math.random(); }
+  const zu=c>Z.eng||this.lane(m,{x:0,z:.4})<.75; if(!(zu&&m.zr<Z.p&&rh<rd+Z.tief||m.zr<Z.besser&&rh<rd-1)||rh>7||this.contest(h)>Z.frei||this.lane(m,h)<Z.bahn) return false; B.zur=(B.zur||0)+1; for(const d of B.V) if(d.wo==='pass'||d.wo==='koeder') d.wo=d.typ='ball'; this.throwTo(m,h); return true; },
  /* Ein Mitspieler aus der zweiten Reihe hat den Ball: Er dribbelt zum Korb und nimmt unterwegs das Beste, Abschluss, Wurf oder Pass zu einem, der besser steht. Bleibt nie einfach stehen. */
  brkBall(m,dt){
   const Q=FB.ball,h=this.hero,rd=rimD(m),c=this.contest(m),r3=this.C.r3; m.hold=(m.hold||0)+dt; if(m.hold<=dt*1.5||m.denk==null) m.denk=Q.schau;
@@ -89,7 +93,7 @@ Object.assign(Sim.prototype,{
   // Pass gespielt: Er braucht einen Moment, bis er umdreht
   // Ball bei einem aus der zweiten Reihe: Unten nicht herauslaufen, sondern den Mitspieler am Korb decken, bis der Ball nah genug ist
   if(H!==h&&!B.M.includes(H)&&hd>FB.ball.raus&&B.M.length){ d.um=0; const m=d.typ==='korb'?B.M.find(q=>q.bahn===B.zu):B.M.reduce((a,q)=>B.V.length>1&&q.bahn===B.zu?a:q,B.M[0]); return {x:m.x*.72+H.x*.05,z:clamp(m.z*.72+.3,1.1,H.z-1),mx}; }
-  if(H!==h){ d.um=(d.um??lerp(...FB.um,L)*(d.wo==='pass'||d.wo==='koeder'?.25:d.typ==='korb'&&H.bahn===B.zu?.2:B.M.includes(H)?1:FB.ball.um))-dt; return d.um>0?{x:lerp(d.x,h.x,.4),z:lerp(d.z,h.z,.4),mx:mx*.6}:{...auf(Math.max(1.1,hd-.8)),mx:mx*.9}; } d.um=null;
+  if(H!==h){ d.um=(d.um??lerp(...FB.um,L)*(d.wo==='pass'||d.wo==='koeder'?.1:d.typ==='korb'&&H.bahn===B.zu?.2:B.M.includes(H)?1:FB.ball.um))-dt; return d.um>0?{x:lerp(d.x,h.x,.4),z:lerp(d.z,h.z,.4),mx:mx*.6}:{...auf(Math.max(1.1,hd-.8)),mx:mx*.9}; } d.um=null;
   if(d.typ==='korb'){ const m=B.M.find(q=>q.bahn===B.zu); if(hd<3.4) return auf(Math.max(.7,hd-1)); return {x:m.x*.5,z:clamp(m.z*.5,1.3,2.8),mx}; } // deckt nur eine Seite
   if(d.typ==='stellt'){ d.hal='eng'; if(!d.fest&&dist(d,h)<2.3){ d.fest=1; d.zx=h.x+h.vx*.12; d.zz=h.z+.6; d.fT=.6; } if(d.fest&&d.fT>0){ d.fT-=dt; return {x:d.zx,z:d.zz,mx:mx*.8}; } return d.fest?{...auf(Math.max(.7,hd-1)),mx:mx*.8}:{x:h.x*.9,z:h.z-1,mx:hd<13?mx*.85:0}; } // kommt entgegen, legt sich fest, dann ist er überlaufen
   if(d.typ==='weicht'){ d.hal='sinkt'; return {...auf(clamp(hd*.3,.8,1.7)),mx:mx*.9}; }
@@ -98,7 +102,7 @@ Object.assign(Sim.prototype,{
   const m=B.M.reduce((a,q)=>dist(q,d)<dist(a,d)?q:a,B.M[0]), an=hd<B.ab;
   d.hal={ball:'eng',pass:'sinkt',koeder:'taeuscht'}[d.wo]; if(!an){ const g=d.wo==='pass'?.35:0; return {x:lerp(h.x*.45,m.x*.6,g),z:clamp(hd-4.2,2.2,B.art==='drei'?6:FB.vorn[1]),mx:mx*.8}; }
   if(d.wo==='ball') return auf(Math.max(.75,hd-.95)); if(hd<FB.zu[d.wo]) return {...auf(Math.max(.7,hd-1)),mx:mx*.85};
-  const u=clamp(hd*.45,1,2.4),k=d.wo==='koeder'&&hd>B.ab-1.1?.12:.52; return {x:lerp(h.x/hd*u,m.x,k),z:lerp(h.z/hd*u,m.z,.3),mx};
+  const u=clamp(hd*.45,1,2.4),taeuscht=d.wo==='koeder'&&hd>B.ab-1.1,k=taeuscht?.12:.52; if(!taeuscht) return {x:m.x*FB.deckt[0]+h.x*.04,z:Math.max(1,m.z*FB.deckt[1]),mx}; return {x:lerp(h.x/hd*u,m.x,k),z:lerp(h.z/hd*u,m.z,.3),mx};
  }
 });
 if(typeof module!=='undefined') module.exports={FB,brkWahl}; else Object.assign(window,{FB,brkWahl});

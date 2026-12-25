@@ -72,7 +72,7 @@ function params(G,zeig){ const c=crew(G),w=z100(G.w),a=G.wer; return {ort:'frei'
 function korb(G,wir,pts){ G[wir?'m':'g']+=pts; G.lauf[wir?'a':'b']+=pts; G.lauf[wir?'b':'a']=0; if(wir) G.hoch=Math.max(G.hoch,G.lauf.a); return pts; }
 const vorbei=G=>G.m>=ziel(G)||G.g>=ziel(G), matchball=G=>Math.max(G.m,G.g)>=ziel(G)-GW.matchball;
 /* Nach einem Angriff: o = sim.over, side = wer zuletzt angegriffen hat (off = wir). Foul beim Wurf und jedes Reach-In ab dem 4. gibt einen Freiwurf */
-function weiter(G,o,side,foul,bonus,gn){ const reach=o.why==='foul'&&!o.ft; if(gn){ G.mem=gn.mem; G.pz=gn.pz||G.pz; if(G.wer) G.wer.gg=1; } G.foul={...foul}; G.ft=o.ft||reach&&foul[side]>=bonus?1:0; G.side=G.ft||reach?side:side==='off'?'def':'off'; if(vorbei(G)) schluss(G); return G.st!=='spiel'; }
+function weiter(G,o,side,foul,bonus,gn){ const reach=o.why==='foul'&&!o.ft; if(gn){ G.mem=gn.mem; G.pz=gn.pz||G.pz; if(G.wer) G.wer.gg=1; } G.foul={...foul}; G.ftw=o.an||0; G.ft=o.ft||reach&&foul[side]>=bonus?1:0; G.side=G.ft||reach?side:side==='off'?'def':'off'; if(vorbei(G)) schluss(G); return G.st!=='spiel'; }
 function schluss(G){ const sieg=G.m>G.g; G.erg.push([G.wer.id,G.m,G.g,crew(G).st,G.wer.hart||0]); G.ft=0; G.prof=sammle(G.prof,G.mem.b.profil); if(!sieg){ G.st='aus'; return; } if(++G.nr===GW.spiele){ G.st='ende'; return; } beute(G); }
 function beute(G){ G.nimm=1+(G.wer.hart?1:0)+(G.vor.includes('spot')?1:0); G.zug=0; G.st='sieg'; mische(G); }
 /* Nach dem siebten Sieg weiterspielen: erst die Belohnung für das letzte Spiel, dann immer stärkere Crews, bis man verliert */

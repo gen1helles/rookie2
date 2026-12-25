@@ -9,7 +9,7 @@ const clamp=(v,a,b)=>v<a?a:v>b?b:v, pick=a=>a[Math.floor(Math.random()*a.length)
 const PW={
  stufen:[['Neue Körbe',2000],['Neuer Boden',5000],['Flutlicht',10000],['Tribüne',20000],['Rohbau',20000],['Jugendzentrum',20000]],
  ziel:7, energie:10, legende:{siege:5,stufe:4}, image:3,                      // Punkte zum Sieg; Teilnahme kostet Energie zum Saisonstart; Freiplatz-Legende; Image für den Turniersieg
- lvl:{spiel:[.04,.12,.22],boden:.06,wert:.003,ab:55,max:.95}, plus:.08,         // Stärke der Gegner je Runde, Zuschlag ab dem neuen Boden und je Punkt eigener Gesamtwert über ab; Zuschlag für den Kopf des Teams
+ lvl:{spiel:[.12,.21,.32],boden:.06,wert:.003,ab:55,max:.95}, plus:.08,         // Stärke der Gegner je Runde, Zuschlag ab dem neuen Boden und je Punkt eigener Gesamtwert über ab; Zuschlag für den Kopf des Teams
  regen:.85,                                                       // Regen: Breite des grünen Feldes
  kind:{weg:12,mit:16,nba:20,stark:[.1,.05,.4],eigen:.45}};                     // so viele Jahre jünger; ab diesem Alter Mitspieler im Turnier, in der NBA; Zuschlag als Gegner (Start, je Jahr, höchstens); Chance auf dein Team
 /* Sonderregeln. Neue hier eintragen: Kennung, Name, Kurzform fürs Spielfeld, Satz beim Antippen. Wirkung in params() und wert(), Ballbesitz in seite() */
@@ -85,7 +85,7 @@ const live=K=>{ const T=K.liga.tu; if(T.offen) return false; T.offen=1; return t
 function korb(K,wir,pts,dunk){ const T=K.liga.tu,n=wert(T,pts,dunk); T[wir?'m':'g']+=n; T.offen=0; return n; }
 const vorbei=T=>T.m>=PW.ziel||T.g>=PW.ziel;
 /* Nach einem Angriff: o = sim.over, side = wer zuletzt angegriffen hat (off = wir), foul = Teamfouls (das 4. gibt einen Freiwurf). Ein Freiwurf, nach einem Foul beim Wurf von draußen zwei. */
-function weiter(K,o,side,foul,bonus){ const T=K.liga.tu,reach=o.why==='foul'&&!o.ft; T.offen=0; T.foul={...foul}; T.ft=o.ft?(o.ft>2?2:1):reach&&foul[side]>=bonus?1:0; T.side=T.ft||reach||o.why==='score'&&T.regel==='bleibt'?side:side==='off'?'def':'off'; if(vorbei(T)) ende(K); }
+function weiter(K,o,side,foul,bonus){ const T=K.liga.tu,reach=o.why==='foul'&&!o.ft; T.offen=0; T.foul={...foul}; T.ftw=o.an||0; T.ft=o.ft?(o.ft>2?2:1):reach&&foul[side]>=bonus?1:0; T.side=T.ft||reach||o.why==='score'&&T.regel==='bleibt'?side:side==='off'?'def':'off'; if(vorbei(T)) ende(K); }
 function ende(K){ const T=K.liga.tu,P=von(K),sieg=T.m>=PW.ziel; T.erg.push([T.m,T.g]); T.st='ergebnis'; T.ft=T.offen=0; T.gew=sieg?1:0; const id=T.geg[T.nr].id; P.zuletzt=T.geg.slice(0,T.nr+1).map(q=>q.id); if(sieg&&!P.typen.includes(id)){ P.typen.push(id); T.neu.push(id); T.frisch=id; } else T.frisch='';
  if(sieg&&T.nr===2){ T.sieg=1; P.siege++; K.image=clamp(K.image+PW.image,0,100); A.moment(K,'platz','Turniersieg auf dem Freiplatz',P.siege); legendeNeu(K); } if(id==='milo'){ T.milo=1; K.milo=clamp(K.milo+4,-50,50); } }
 function naechstes(K){ const T=K.liga.tu; if(T.st!=='ergebnis') return; if(T.gew&&T.nr<2){ T.nr++; T.st='karte'; } else T.st='fertig'; }

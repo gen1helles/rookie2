@@ -8,7 +8,7 @@ const bil=(L,id=L.team)=>L.st[id][0]+'–'+L.st[id][1], ROLLE={Bank:'Bankspieler
 
 /* ---------- Bausteine ---------- */
 const BLITZ='<svg class="blitz" viewBox="0 0 12 17" role="img" aria-label="Energie"><path d="M7.5 0 0 9.6h4.6L3.4 17 12 6.6H7z" fill="currentColor"/></svg>', POKAL='<svg viewBox="0 0 24 24" width="24" height="24" fill="currentColor" aria-hidden="true"><path d="M7 3h10v2h4v3c0 2.6-1.8 4.6-4.3 5-.8 1.4-2 2.4-3.4 2.8V18H17v3H7v-3h3.700v-2.200C9.300 15.400 8.100 14.400 7.300 13 4.800 12.600 3 10.600 3 8V5h4zm0 4H5v1c0 1.200.7 2.200 1.700 2.700C6.600 10 7 8.500 7 7zm10 0c0 1.500.1 3 .3 3.700C18.300 10.200 19 9.200 19 8V7z"/></svg>';
-const ZTEXT={gruen:'Ausgeruht',gelb:'Müde: grünes Feld 10 % kleiner',rot:'Erschöpft: grünes Feld 25 % kleiner'}, nochSp=n=>n+(n>1?' Spiele':' Spiel');
+const ZTEXT={gruen:'Ausgeruht',matt:'Etwas müde: grünes Feld 5 % kleiner',gelb:'Müde: grünes Feld 10 % kleiner',rot:'Erschöpft: grünes Feld 25 % kleiner'}, nochSp=n=>n+(n>1?' Spiele':' Spiel');
 function energie(K){ const L=K.liga,z=A.zone(K),v=L.verl&&L.verl.hurt?L.verl:null; return tip(`<div class="en">${BLITZ}<div class="bahn"><i class="${z.name}" style="width:${L.en}%"></i></div><b>${Math.round(L.en)}</b></div>`+(v?`<span class="chip rot">${v.was}: noch ${nochSp(v.rest)}</span>`:'')+NBAUI.wirkungen(K),ZTEXT[z.name]+(v?'. Angeschlagen: grünes Feld kleiner, und es kann schlimmer werden':'')+'.'); }
 const folge=(t,d)=>`<em class="${d<0?'minus':''}">${t}</em>`, blitz=d=>folge(BLITZ+sign(d),d), hoch=t=>folge(t+' '+pfeil(1),1);
 const folgen=F=>F.length?'<div class="folgen">'+F.map(f=>`<span class="${f[1]<0?'minus':''}">${f[0]==='Energie'?BLITZ:f[0]} ${sign(f[1])}</span>`).join('')+'</div>':'';
