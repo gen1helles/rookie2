@@ -4,7 +4,7 @@
    K ist der ganze Spielstand (reines JSON), S = K.spiel das laufende Spiel. Regel „kein Zurück“: Nach jedem Ereignis, das zählt, wird gespeichert (die Oberfläche ruft dafür sichern auf).
    S.offen steht im Spielstand, solange ein Angriff läuft. Wer die App dann schließt, spielt später genau dort weiter (schnapp.js), wiederholen lässt sich nichts. */
 (function(G){
-const node=typeof module!=='undefined', TEAMS=node?require('./gegner.js').TEAMS:G.TEAMS, {variWahl}=node?require('./varianten.js'):G, {brkWahl}=node?require('./fastbreak.js'):G, N=node?require('./namen.js'):G.NAMEN, STORY=node?require('./story.js'):G.STORY;
+const node=typeof module!=='undefined', TEAMS=node?require('./gegner.js').TEAMS:G.TEAMS, {variWahl}=node?require('./varianten.js'):G, {brkWahl}=node?require('./fastbreak.js'):G, {ZONE}=node?require('./zone.js'):G, N=node?require('./namen.js'):G.NAMEN, STORY=node?require('./story.js'):G.STORY;
 const FORMAT=4, SPIELE=8, clamp=(v,a,b)=>v<a?a:v>b?b:v, lerp=(a,b,t)=>a+(b-a)*t, rand=(a,b)=>a+Math.random()*(b-a), pick=a=>a[Math.floor(Math.random()*a.length)];
 const norm=()=>{ let u=0; for(let i=0;i<6;i++) u+=Math.random(); return (u-3)/.707; };
 const WERTE=[['nah','Korbleger & Dunk'],['mid','Midrange'],['drei','Dreier'],['ball','Ballhandling'],['pass','Passing'],['def','Defense'],['reb','Rebound'],['ath','Athletik']];
@@ -116,10 +116,13 @@ function zeitText(S,t){ const v=S.nba?12:20,E=mass(S).ende; if(t>E) return 'Over
 /* Schwung in der Aufholjagd: Jede gute Szene hilft der Mannschaft, die hinten liegt, eine schlechte nimmt die Hälfte. eile: Der Gegner liegt kurz vor Schluss hinten */
 const schwung=(S,p)=>{ if(!S||!S.crunch||p.ft) return p; const s=S.sg||0,d=S.jagd||0,q=d<0?SCHLUSS.ver:SCHLUSS.auf; return {...p,eile:S.g<S.m&&(S.uhr<45||d<0)?1:0,...(s?{lvl:clamp(p.lvl-d*s*q[0],.05,.95),wir:{...p.wir,def:(p.wir.def||0)+d*s*q[1]}}:{})}; };
 function params(K){ return schwung(K.spiel,roh(K)); }
-function roh(K){ const ohne=ohneBall(K),S=K.spiel,ein=an0(S)&&S.ein,an=S&&S.side==='off'&&!S.ft&&bereit(S),fb=an&&S.fb,o=an&&!fb&&S.ob||{}; return {...(K.liga?X.nba.params(K):college(K)),...(S&&S.nba&&S.side==='def'?{star:X.nba.stern(K)}:{}),ohne,vorteil:!ohne&&o.vt||'',vari:o.va||'',zuletzt:S&&S.zu||0,logo:S&&S.logo||0,brk:fb&&!fb.aus?{art:fb.art}:null,zeit:S&&S.crunch&&!S.ft?S.uhr:ein?EIN.uhr:null,ein:ein?1:0}; }
+function roh(K){ const ohne=ohneBall(K),S=K.spiel,ein=an0(S)&&S.ein,an=S&&S.side==='off'&&!S.ft&&bereit(S),fb=an&&S.fb,o=an&&!fb&&S.ob||{}; return {...(K.liga?X.nba.params(K):college(K)),...(S&&S.nba&&S.side==='def'?{star:X.nba.stern(K)}:{}),ohne,vorteil:!ohne&&o.vt||'',vari:o.zo?'':o.va||'',zone:!ohne&&o.zo||'',ruf:o.ruf||'',zuletzt:S&&S.zu||0,logo:S&&S.logo||0,brk:fb&&!fb.aus?{art:fb.art}:null,zeit:S&&S.crunch&&!S.ft?S.uhr:ein?EIN.uhr:null,ein:ein?1:0}; }
 const an0=S=>!!S&&S.side==='off'&&!S.ft&&!S.fb&&bereit(S);
 /* Wie verteidigt der Gegner in diesem Angriff (varianten.js)? S.dh: Angriffe seit dem letzten echten Doppeln. Ohne Ball gibt es nur eng decken und absinken, dafür wird dort niemand gedoppelt. */
 function variante(K,an,ro){ const S=K.spiel,g=plan(K).g,stil=K.liga?X.nba.team(g).stil:N.COLLEGES[g].stil,her=S.dh??9; let v=variWahl(TEAMS.find(t=>t.id===stil).lieb,an?0:her,{Bank:0,Starter:.4}[ro]??1); if(an&&v==='finte') v=Math.random()<.5?'eng':'sink'; S.dh=v==='doppel'?0:her+1; return v; }
+/* Zone (zone.js): Art des Gegners, Stand S.zo, Viertel (am College der Abschnitt). K.zn zählt die Spiele gegen eine Zone, danach richtet sich der Ruf */
+const zoneArt=K=>N.ZONEN[plan(K).g]||'', zoneV=S=>S.nba?Math.floor((S.crunch?47:S.min)/12):S.crunch?9:S.ab;
+function zone(K){ const S=K.spiel,z=S.zo||(S.zo=ZONE.neu()),art=ZONE.wahl(z,zoneArt(K),zoneV(S),S.crunch),ruf=ZONE.ruf(z,art,K.zn||0); if(art&&!z.a&&!z.da){ z.da=1; K.zn=(K.zn||0)+1; } return {zo:art,ruf}; }
 /* Zählt die eigenen Angriffe in Dreiergruppen über Spiele hinweg. In jeder Gruppe ist einer an zufälliger Stelle der mit dem Vorteil. */
 function vorteil(K){ const v=K.liga.vort||(K.liga.vort={n:0,p:Math.floor(Math.random()*3)}), an=v.n===v.p; if(++v.n>2) K.liga.vort=null; return an?pick(VOR.arten):''; }
 /* Schon hinter der Karte vor einem Abschnitt steht genau die Szene, mit der es losgeht (SPIEL.pauseFeld) */
@@ -127,7 +130,7 @@ const bereit=S=>S.phase==='feld'||S.phase==='karte'&&!S.aus;
 /* Beginnt dieser Angriff ohne Ball? Wird einmal je Angriff ausgelost und steht im Spielstand. Nie zwei Angriffe hintereinander ohne Ballkontakt (S.nie), in der Crunch Time übersieht dich keiner. */
 function ohneAnteil(K){ const d=(...k)=>k.reduce((s,q)=>s+K.werte[q]-START[q],0)/k.length, W=[['macher',d('ball','pass')],['shooter',d('mid','drei')],['slasher',d('nah','ath')]].map(([n,v])=>[n,Math.exp(v/OHNE.stufe)]), g=W.reduce((s,w)=>s+w[1],0); return W.reduce((s,[n,w])=>s+OHNE.anteil[n]*w/g,0); }
 function ohneBall(K){ const S=K.spiel; if(!S||S.side!=='off'||S.ft||S.fb||!bereit(S)) return null; if(S.ein) return {art:'einwurf',blind:0}; const id=[S.ab,S.k,S.crunch,S.ot].join();
- if(!S.ob||S.ob.id!==id){ const vt=K.liga?vorteil(K):'', an=!vt&&!S.nie&&!(S.crunch&&K.liga&&X.hd.hat(K,'wurf'))&&Math.random()<(K.liga?Math.min(VOR.max,ohneAnteil(K)*VOR.ohne):ohneAnteil(K)), ro=rolleS(K),knapp=K.liga&&!vt&&!an&&!S.crunch&&ro!=='Bank'&&(S.k>0||S.min%12>.35)&&Math.random()<EIN.knapp; S.ob={id,vt:knapp?'knapp':vt,va:vt||knapp?'':variante(K,an,ro),an:an?1:0,blind:an&&!S.crunch&&Math.random()<X.um.uebersehen(K,OHNE.uebersehen[ro])?1:0}; }
+ if(!S.ob||S.ob.id!==id){ let vt=K.liga?vorteil(K):''; const zo0=S.zo&&S.zo.az>0||zoneArt(K), ro=rolleS(K), einw=()=>K.liga&&!vt&&!S.crunch&&ro!=='Bank'&&(S.k>0||S.min%12>.35)&&Math.random()<EIN.knapp, kz=zo0&&einw(), Z=zo0&&!kz||S.zo&&S.zo.sag?zone(K):{zo:'',ruf:''}; if(Z.zo&&vt!=='fang') vt=''; const an=!kz&&!Z.zo&&!vt&&!S.nie&&!(S.crunch&&K.liga&&X.hd.hat(K,'wurf'))&&Math.random()<(K.liga?Math.min(VOR.max,ohneAnteil(K)*VOR.ohne):ohneAnteil(K)), knapp=zo0?kz:!an&&einw(); S.ob={id,...Z,vt:knapp?'knapp':vt,va:vt||knapp||Z.zo?'':variante(K,an,ro),an:an?1:0,blind:an&&!S.crunch&&Math.random()<X.um.uebersehen(K,OHNE.uebersehen[ro])?1:0}; }
  return S.ob.an?{blind:S.ob.blind}:null; }
 function college(K){ const S=K.spiel,p=plan(K),w=K.werte,z=k=>w[k]/100,c=N.COLLEGES[p.g],heiss=p.g==='dook'?clamp(-K.milo*.002,-.03,.05):0;
  return {ort:'halle',n:5,tm:TEAMS.find(t=>t.id===c.stil).tm,lvl:clamp(p.lvl+heiss,0,1),plus:p.g==='dook'?{0:KW.milo}:null,stil:p.g==='dook'?{0:'ball'}:null,tq:clamp(.4+(p.r-52)*.04,.1,.8),anks:S.box.k,wir:{...X.um.wir(K),q:clamp(.35+(K.team-50)*.005,.1,.7)},
@@ -141,6 +144,7 @@ function ereignis(K,e,s){
  const S=K.spiel,b=S.box,h=s.hero,D=s.def; if(!S.offen) live(K,s);
  switch(e.type){
   case 'cross': if(e.res==='ankle'){ b.k++; zaehl(S,'ankle'); nutz(S,'ball',1.5); } else nutz(S,'ball',e.res==='beat'?.8:.15); return false;
+  case 'zuruf': if(e.k==='zone'&&S.ob) S.ob.ruf=''; return false;
   case 'doppel': if(e.echt) S.zu=e.m.i; return false;
   case 'hesi': if(e.ok) nutz(S,'ball',.6); return false;
   case 'shot': if(!s.ft&&S.akt) S.akt[e.lay?'nah':e.three?'drei':'mid']++; if(s.ft){ b.fw++; nutz(S,'mid',.2); return false; } b.w++; if(e.three) b.w3++; nutz(S,e.lay?'nah':e.three?'drei':'mid',e.made?1.3:.6); if(e.lay) nutz(S,'ath',e.dunk?1.2:.5); S.lastEng=e.c>.6?1:0; S.eng=(S.eng||0)+S.lastEng; S.lastW=S.lastEng&&!e.lay?1:0; S.engW=(S.engW||0)+S.lastW; S.last=e.made?0:zaehl(S,S.lastK=e.c>.6?'fehlEng':e.c<.3?'fehlFrei':'fehl'); return false;
@@ -154,7 +158,7 @@ function ereignis(K,e,s){
   case 'score':
    if(D){ if(S.g+e.pts>=S.m) S.sw=0; S.g+=e.pts; lauf(S,0,e.pts); if(s.ft) S.offen.ft=Math.max(0,S.offen.ft-1); else { S.offen.tor=1; zaehl(S,e.by===h.man?'meiner':'andere'); } { const p=plan(K); if(p.mq?e.by===s.O[p.mi]:e.by===s.O[0]&&p.g==='dook') S.milo+=e.pts; } return true; }
    if(S.m<=S.g&&S.m+e.pts>S.g) S.sw=e.by===h?1:0; // wer die letzte Führung geholt hat (Siegwurf)
-   if(!s.ft&&e.by===h&&s.last&&s.last.logo) S.logo=1;
+   if(!s.ft&&e.by===h&&s.last){ if(s.last.logo) S.logo=1; const q=S.korb||(S.korb=[0,0]); q[0]+=s.last.lay?1:0; q[1]++; } // eigene Körbe: am Ring, alle
    S.m+=e.pts; if(S.nba&&e.by!==h){ const c=plan(K).co; if(c&&e.by===s.O[c.i]) S.co=(S.co||0)+e.pts; } lauf(S,e.pts,0); if(s.ft){ S.offen.ft=Math.max(0,S.offen.ft-1); if(e.by===h){ b.ft++; b.pkt+=e.pts; zaehl(S,'ftTreffer'); } return true; } S.offen.tor=1;
    if(e.by===h){ b.t++; if(e.pts===3) b.t3++; if(e.dunk) b.d++; b.pkt+=e.pts; zaehl(S,e.pts===3?'drei':'zwei'); } else if(s.kontaktH!==false){ b.a++; zaehl(S,'assist'); nutz(S,'pass',1.2); } return true;
   case 'end': { if(D&&S.nba&&S.abs&&!s.ft&&e.why!=='foul'){ const p=plan(K); if(!p.kalt&&S.abs[0]===p.mi) stern(S,e.why==='score'?1:-S.abs[1]); } S.abs=null; const w=e.why,hat=s.ball.holder===h, aus=w==='clock'&&S.crunch&&s.zeit!=null&&s.zeit<=.05; if(S.crunch&&!s.ft) S.uhr=s.zeit!=null?s.zeit:Math.max(0,S.uhr-(s.lz||11));
@@ -163,8 +167,9 @@ function ereignis(K,e,s){
    else if(s.blind){} else if(s.kontaktH===false&&w==='intercept') zaehl(S,s.ob.rief?'gefordert':'wegMit'); else if(w==='steal'||w==='intercept'){ const ich=w==='steal'||s.passer===h; if(ich) b.to++; zaehl(S,ich?'weg':'wegMit'); } else if(aus){ if(S.m>S.g) zaehl(S,'stopp'); } else if(w==='clock'&&S.ein){} else if(w==='clock'){ b.to++; zaehl(S,'uhr'); } // Mit der Schlusssirene in Führung: Zeit sauber heruntergespielt
    else if(w==='foul'&&e.ft&&s.last&&!s.last.mate){ b.w--; if(s.last.three) b.w3--; if(S.lastEng){ S.eng--; S.engW-=S.lastW; S.lastEng=S.lastW=0; } if(S.last){ zaehl(S,S.lastK,-1); S.last=0; } } // Foul beim Wurf: Der Fehlwurf zählt nicht
    if(D&&s.eigenBall&&s.eigenBall()&&!(S.crunch&&(S.uhr<2||vorbei(S,'off')))){ wertung(K); S.anz.def++; S.segN++; S.fb={art:brkWahl()}; S.offen=null; S.last=0; S.ft=0; S.side='off'; return true; } // eigener Steal oder Block: zusätzlicher Angriff als Fastbreak
+   if(!D&&!s.ft&&s.zn&&S.zo){ if(w==='foul') S.zo.a++; else if(ZONE.nach(S.zo,w==='score',zoneV(S))) e.knack=1; } // zwei Treffer in Folge: Die Zone ist geknackt
    if(!D&&!s.ft) S.nie=s.kontaktH===false?1:0; S.leer=s.blind?1:0; if(w==='foul'&&!e.ft){ if(S.ob) S.ob.an=0; if(S.fb) S.fb.aus=1; }
-   if(w!=='ft') S.ftw=e.an||0; naechster(K,e.ft||(w==='foul'&&!e.ft&&S.foul[S.side]>=4?2:0),w==='foul'&&!e.ft); if(!S.ft&&w!=='foul'&&!(S.crunch&&S.phase==='abEnde')) auszeit(S); return true; }
+   if(w!=='ft') S.ftw=e.an||0; naechster(K,e.ft||(w==='foul'&&!e.ft&&S.foul[S.side]>=4?2:0),w==='foul'&&!e.ft); if(!S.ft&&w!=='foul'&&!(S.crunch&&S.phase==='abEnde')){ const n=S.azN; auszeit(S); if(S.azN!==n&&K.liga.jahr>1&&rolleS(K)!=='Bank'&&!zoneArt(K)&&S.korb) ZONE.auszeit(S.zo||(S.zo=ZONE.neu()),...S.korb); } return true; }
  } return false; }
 /* Nächster Angriff: Freiwürfe, Check Ball oder die andere Seite. Am Ende des Abschnitts wartet S.phase='abEnde' auf abschnitt(). */
 function naechster(K,ft,gleich){

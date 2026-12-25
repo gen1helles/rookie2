@@ -124,7 +124,7 @@ function ergebnis(b,W,mehr){ Kulisse.ende(b.m>b.gg,[K.nr,K.liga&&K.liga.jahr,K.l
 function saison(){
  if(!K.nr&&K.merk.sofort){ delete K.merk.sofort; R.start(K); sichern(); weiter(); return; } // Das allererste Spiel beginnt gleich nach der Szene
  const p=R.plan(K),c=col(p.g);
- zeige(`<p class="unter lauf">Spiel ${K.nr+1}/${R.SPIELE}</p>`+tip(`<div class="karte" style="border-color:${hex(c.jersey)}"><b>${c.name}</b>${p.g==='dook'?`<span>Dein Mann: ${N.RIVALE.kurz}</span>`:''}</div>`,c.text)
+ zeige(`<p class="unter lauf">${R.er.zone(p.g)?'<span class="chip lage">Zone</span>':`Spiel ${K.nr+1}/${R.SPIELE}`}</p>`+tip(`<div class="karte" style="border-color:${hex(c.jersey)}"><b>${c.name}</b>${p.g==='dook'?`<span>Dein Mann: ${N.RIVALE.kurz}</span>`:''}</div>`,c.text)
   +tip(`<div class="karte" style="border-color:var(--tuerkis)"><b>${wertN(K.training)}<i>${Math.floor(K.werte[K.training])}</i></b><span>Dein Fokus</span></div>`,fokusWahl(K.training),'wahlT')+G('Tip-Off','kW')+G('Spieler','kSp','leise'),0,BILDER.bild('campus',K)); KARTE.ecke(K);
  fokusKlick(k=>{ K.training=k; sichern(); saison(); }); klick('kW',()=>{ R.start(K); sichern(); weiter(); }); klick('kSp',spieler);
 }

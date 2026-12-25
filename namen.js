@@ -9,7 +9,7 @@ const COLLEGES={
  kanzas:{ort:'Kanzas',name:'Kanzas Jayhopps',kurz:'KNZ',jersey:0x2f62e0,shorts:0xd8263a,num:'#ffffff',stil:'bull',text:'Drücken zum Korb und holen Rebounds.'},
  villa:{ort:'Villa Nova',name:'Villa Nova Wildkätzchen',kurz:'VILL',jersey:0x7fb4ff,shorts:0x173a7a,num:'#173a7a',stil:'rain',text:'Werfen Dreier, sobald sie Platz haben.'},
  kentacky:{ort:'Kentacky',name:'Kentacky Wildcards',kurz:'KENT',jersey:0x2450e8,shorts:0xffffff,num:'#ffffff',stil:'fast',text:'Schnell am Ball, viele Crossover.'},
- karolina:{ort:'North Karolina',name:'North Karolina Tar Heelies',kurz:'NKAR',jersey:0x8cc8f2,shorts:0xffffff,num:'#ffffff',stil:'pick',text:'Greifen ständig nach dem Ball.'}
+ karolina:{ort:'North Karolina',name:'North Karolina Tar Heelies',kurz:'NKAR',jersey:0x8cc8f2,shorts:0xffffff,num:'#ffffff',stil:'pick',text:'Verteidigen den Raum. Lass den Ball laufen.'}
 };
 const TEAM={name:'Millbrook Comets',kurz:'MILL'}, COACH='Coach Pike', REPORTER='Lena Storm, Campus Radio';
 const RIVALE={name:'Milo Vance',kurz:'Milo',look:{skin:0x7d4c31,hair:'dutt',hairCol:0xd9a441,shoe:0xffd23f,num:'0'}};
@@ -78,6 +78,8 @@ const STRASSE={sunny:S('Sunny','Kumpel',0xf0c19a,'zopf',0xb5532a,0xffffff,'7'),b
  conny:S('Kiosk-Conny','Dreier',0xe0aa7d,'dutt',0xd9a441,0xff5a36,'24'),manni:S('Metzger Manni','Kraft',0xf0c19a,'glatze',0x241a1a,0xd8263a,'88'),lotte:S('Flotte Lotte','Tempo',0x8a5638,'zopf',0x241a1a,0x3fc96a,'3'),gerda:S('Oma Gerda','Midrange',0xf0c19a,'dutt',0xe8e8ee,0xff7ab8,'70'),
  schatten:S('Der Schatten','Steals',0x7d4c31,'band',0x241a1a,0x26242e,'00'),lars:S('Leuchtturm-Lars','Blocks',0xf0c19a,'iro',0xff5a36,0xffffff,'55'),paul:S('Postbote Paul','Pässe',0xc98658,'band',0x7a3b20,0xffd23f,'12'),emma:S('Eiskalt-Emma','Würfe',0xe0aa7d,'afro',0xb5532a,0x8df0ff,'32')};
 const KINDER=['Juno','Mika','Toni','Robin','Nuri','Sascha','Kim','Charlie'];
-G.NAMEN={STRASSE,KINDER,COLLEGES,TEAM,COACH,REPORTER,RIVALE,MITSPIELER,NBA,DUO,STERN,SPONSOREN,KLEIN,KARTON,GUS,VOR,NACH};
+/* Wer im Raum verteidigt (zone.js, ZART): NBA-Teams, ein College und im freien Spiel Brick Wall. Eigene Liste, weil sich mehrere Teams einen Stil teilen */
+const ZONEN={POR:'spaet',TOR:'breit',SAS:'turm',MIA:'falle',DEN:'rein',karolina:'rein',wall:'rein'};
+G.NAMEN={ZONEN,STRASSE,KINDER,COLLEGES,TEAM,COACH,REPORTER,RIVALE,MITSPIELER,NBA,DUO,STERN,SPONSOREN,KLEIN,KARTON,GUS,VOR,NACH};
 if(typeof module!=='undefined') module.exports=G.NAMEN;
 })(typeof window!=='undefined'?window:globalThis);

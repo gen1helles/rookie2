@@ -4,7 +4,7 @@
    L.mods = [{k, v, n}]: Wirkung k mit Stufe v für die nächsten n Spiele (wurf = eigenes grünes Feld, mit = Mitspieler, geg = Gegner, min = Spielzeit). L.lauf = {Team: Siege in Folge, Niederlagen negativ}. plan[].lage: siehe LAGEN. K.gesehen merkt sich je Ereignis (e_) und Geschichte (g_) die Saison.
    Gedächtnis: K.war = {Ereignis: [Antwort, Risiko 1/0/-1, Saison, Spiel, Team]}, K.gsw = {Geschichte: [[Antworten], Saison, Spiel, Team]}, K.sagt = {Interview: [Antwort, Saison, Spiel, Team]}, K.versL = [gehalten 1/0, Saison, Spiel]. frueher(K) macht daraus Fragen, die Ereignisse und Interviews stellen. Alles gilt nur im selben Verein. */
 (function(G){
-const node=typeof module!=='undefined', X=node?require('./karriere.js'):G.KARRIERE, S=node?require('./story_ereignisse.js'):G.STORYER, A=X.nba, LW=A.LW, BL=X.bl;
+const node=typeof module!=='undefined', X=node?require('./karriere.js'):G.KARRIERE, S=node?require('./story_ereignisse.js'):G.STORYER, N=node?require('./namen.js'):G.NAMEN, A=X.nba, LW=A.LW, BL=X.bl;
 const clamp=(v,a,b)=>v<a?a:v>b?b:v, pick=a=>a[Math.floor(Math.random()*a.length)];
 /* ---------- Stellwerte ---------- */
 const ZW={
@@ -80,7 +80,9 @@ const lage=(K)=>{ const L=K.liga; return L.po||L.nr>=LW.spiele||L.plan[L.nr].top
 function lageWahl(K){ const L=K.liga,p=L.plan[L.nr]; if(L.po||!p||p.lage!=null||p.top) return; const V=L.plan.slice(0,L.nr).filter(q=>!q.top&&q.lage!=null),v=V.length?V[V.length-1].lage:''; p.lage=''; if(Math.random()>ZW.lage[v?1:0]) return;
  const m=p.g===L.milo.team,W={star:2,kalt:m||X.gd.talentVon(K,p.g,1)?0:2,heiss:lauf(L,p.g)>=ZW.heiss.ab?5:0,kader:1.5,start:L.rolle==='Bank'?3:0,b2b:L.nr%LW.block&&L.wahl>0&&L.pauseNr!==L.nr&&L.en>=35?4:0,tv:1.5,hinten:2.5}; if(v) W[v]=0;
  let u=Math.random()*Object.values(W).reduce((a,b)=>a+b,0); for(const k in W) if(W[k]&&(u-=W[k])<0){ p.lage=k; break; } if(p.lage==='b2b'){ L.wahl=0; A.energie(L,ZW.b2b.en); } }
-const lageText=(K)=>{ const k=lage(K); return k?{k,name:LAGEN[k].name(K,K.liga.plan[K.liga.nr].g),text:LAGEN[k].text}:null; };
+/* Verteidigt der Gegner Zone, steht das hier, wenn sonst nichts Besonderes ist */
+const ZONENTEXT='Sie bewachen den Raum. Schnelle Pässe öffnen ihn.', zone=g=>N.ZONEN[g]?{k:'zone',name:'Zone',text:ZONENTEXT}:null;
+const lageText=(K)=>{ const k=lage(K); return !k?zone((K.liga.plan[K.liga.nr]||{}).g):k?{k,name:LAGEN[k].name(K,K.liga.plan[K.liga.nr].g),text:LAGEN[k].text}:null; };
 /* Was Lage und Wirkungen am Spiel ändern: Zuschläge für plan() */
 function zuschlag(K){ const k=lage(K),z=ZW[k]||{},m=summe(K,'mit'),g=summe(K,'geg'); return {lvl:(k==='kalt'||k==='heiss'?z.lvl:0)+g*ZW.geg.lvl,r:(k==='kalt'||k==='heiss'?z.r:0)+g*ZW.geg.r,ich:(k==='star'||k==='kader'?z.r:0)+m*ZW.mit.r,sq:k==='star'?z.sq:0,wurf:(k==='star'?z.wurf:0)+m*ZW.mit.wurf,kalt:k==='kalt'}; }
 const gruen=(K,g)=>clamp(g*(1+summe(K,'wurf')*ZW.wurf),...ZW.gr), kosten=K=>lage(K)==='kader'?ZW.kader.kosten:1, bild=K=>lage(K)==='tv'?ZW.tv:1;
@@ -94,6 +96,6 @@ function merkeLauf(L,sieger,verlierer){ const l=L.lauf||(L.lauf={}); l[sieger]=M
 /* Texte, die es nicht mehr gibt: Wer genau dort aufgehört hat, sieht stattdessen einen, der immer passt */
 function lade(K){ if(K.er===undefined) K.er=null; if(K.er&&K.er.teil==null&&!S.LISTE[K.er.id]) K.er.id='wecker'; const q=X.fragen; if(q&&K.szenen) K.szenen=K.szenen.map(i=>/^i_/.test(i)&&!q.some(z=>z.id===i)?'i_ge21':i); }
 
-X.er={ZW,LAGEN,fakten,frueher,umwelt,plane,zeige,karte,waehle,fertig,tippe,betrag,summe,gespielt,lage,lageWahl,lageText,zuschlag,gruen,kosten,bild,fehlt,anpfiff,vorlauf,merkeLauf,lauf,lade,SOFORT,TEXTE:S};
+X.er={ZW,LAGEN,fakten,frueher,umwelt,plane,zeige,karte,waehle,fertig,tippe,betrag,summe,gespielt,lage,lageWahl,lageText,zone,zuschlag,gruen,kosten,bild,fehlt,anpfiff,vorlauf,merkeLauf,lauf,lade,SOFORT,TEXTE:S};
 if(node) module.exports=X;
 })(typeof window!=='undefined'?window:globalThis);
