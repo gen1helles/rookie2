@@ -201,7 +201,7 @@ function draft(){
 function ende(){
  const n=K.nba,s=K.spiele,d=k=>(s.reduce((a,q)=>a+q.box[k],0)/s.length).toFixed(1).replace('.',',');
  zeige(KARTE.knopf()+`<h2>${esc(K.spieler.name)}</h2>`+tip(`<div class="karte" style="border-color:${hex(n.farbe)}"><b>${n.team}<i>${n.pick?'Pick '+n.pick:'ungedraftet'}</i></b></div>`,`Rolle: ${n.rolle}. ${N.RIVALE.name}: ${n.milo}.`)+zahlen([[d('pkt'),'Punkte'],[d('a'),'Assists'],[d('r'),'Rebounds']])
-  +G('In die NBA','kW')+`<details class="mehr"><summary>Details</summary>${zahlen([[bilanz(),'Bilanz'],[R.NOTE(R.schnitt(K)),'Bewertung'],[Math.floor(R.gesamt(K.werte)),'Gesamt']])}<h3>Werte</h3>${werteTafel()}</details>`,0,BILDER.bild('draft',K));
+  +G('In die NBA','kW')+`<details class="mehr"><summary>Details</summary>${zahlen([[bilanz(),'Bilanz'],[R.NOTE(R.schnitt(K)),'Bewertung'],[Math.floor(R.gesamt(K.werte)),'Gesamt']])}<h3>Werte</h3>${werteTafel()}</details>`,0,BILDER.bild('draft',K,'neu'));
  KARTE.hoer(K); klick('kW',()=>{ R.nba.antritt(K); sichern(); weiter(); });
 }
 window.KARH={get platz(){ return platz; },rede,erstellen,tip,pfeil,punkt,zahlen,tabs,tabKlick,fokusWahl,fokusKlick,wertN,werteTafel,seite,hintergrund,ergebnis,zeige,hausZu,erben,wo:k=>wo(k),heim:()=>heim(),PL,KEYS,archiv,setze,G,klick,esc,hex,kar,weiter,sichern};

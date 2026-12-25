@@ -27,14 +27,14 @@ with sync_playwright() as p:
             for g in('yacht','jet'): zeig(f'{g}_{h}',stand('villa','limo',12,['hund','yacht','jet']),g)
             zeig(f'meer_yacht_{h}',stand('meer','limo',12,['yacht','jet'],3))
     if TEIL=='ablauf': # echte Bildschirme: Übersicht mit Kachel, Zuhause, Auto und Wohnung wechseln, Meldung nach dem Kauf, ab ins Spiel
-        ev("d=>{window.__datum=d}",'2026-07-10T15:30'); K=stand('wohnung','flitzer',2,['hund']); K['geld']=90000; K['meld']=[]; K['blick']=None; K['besitz']['wohnen']=['wg','wohnung','villa']; K['besitz']['auto']=['rost','flitzer','super']
+        ev("d=>{window.__datum=d}",'2026-07-10T15:30'); K=stand('wohnung','flitzer',2,['hund']); K['geld']=90000; K['meld']=[]; K.pop('kach',None); K['blick']=None; K['besitz']['wohnen']=['wg','wohnung','villa']; K['besitz']['auto']=['rost','flitzer','super']
         ev("k=>{ KAR.heim(); localStorage.clear(); localStorage.setItem('rookie2_karriere',k); }",json.dumps(K)); pg.goto(pg.url); pg.wait_for_function('window.__G',timeout=60000); ev("window.__datum='2026-07-10T15:30'"); pg.add_style_tag(content='#hausB{transition:none!important}'); pg.click('#kLos')
         def steht(n): r=ev(FERTIG,3.2); assert r,('nicht fertig',n,errs); Z[n]=r; pg.wait_for_timeout(350); ev("__G.schritt(.02)"); bild(n)
         steht('a_uebersicht'); assert ev('!!HEIM.foto.u'),'kein Foto für die Kachel'; assert not pg.query_selector('.heimB svg'),'Kachel noch gezeichnet'; print('Kacheln',ev('document.querySelectorAll(".heimB img").length')); m=ev("()=>[__G.B.dpr,__G.B.r.info.memory.geometries]"); pg.click('#hausK',position={'x':200,'y':200}); assert pg.query_selector('.habe'),'Tippen auf das Bild öffnet Zuhause'; steht('b_zuhause')
         # Ziehen dreht nur, öffnet nichts
         box=pg.query_selector('#hausK').bounding_box(); pg.mouse.move(150,200); pg.mouse.down(); pg.mouse.move(280,200,steps=4); ev("()=>{for(let i=0;i<20;i++)__G.schritt(.03)}"); bild('c_gedreht'); pg.mouse.up(); assert pg.query_selector('.habe')
         pg.click('#kTabs button:nth-child(2)'); pg.click('.habe button[value=super]'); ev("()=>{const t=performance.now();while(!HEIM.fertig&&performance.now()-t<20000)__G.schritt(.03);for(let i=0;i<4;i++)__G.schritt(.05)}"); bild('d_auto_faehrt_vor'); ev("()=>{for(let i=0;i<30;i++)__G.schritt(.05)}"); bild('e_auto_da')
-        pg.click('#kTabs button:nth-child(1)'); pg.click('.habe button[value=villa]'); assert not ev("document.getElementById('haus').classList.contains('d3')"),'bis die Villa steht, bleibt die Zeichnung'; steht('f_villa'); g0=ev("__G.B.r.info.memory.geometries")
+        pg.click('#kTabs button:nth-child(1)'); pg.click('.habe button[value=villa]'); assert ev("document.getElementById('haus').classList.contains('d3')&&HEIM.da"),'bis die Villa steht, bleibt das alte Bild'; steht('f_villa'); g0=ev("__G.B.r.info.memory.geometries")
         for w in('wg','wohnung','villa'): pg.click(f'.habe button[value={w}]'); steht('g_'+w)
         g1=ev("__G.B.r.info.memory.geometries"); assert abs(g1-g0)<25,('Speicher wächst',g0,g1)
         pg.click('#kW'); steht('h_zurueck')

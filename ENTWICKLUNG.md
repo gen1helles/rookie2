@@ -4,7 +4,7 @@ Online: https://gen1helles.github.io/rookie2/ (jeder Merge in `main` erscheint d
 
 **Wie etwas gebaut ist, steht je Bereich in `TECHNIK.md`.** Nicht am Stück lesen: `grep -n "^##" TECHNIK.md`, dann nur den passenden Abschnitt. Neue Technik dort eintragen, hier nur Stand, Regeln und Offenes.
 
-## Stand: Version 1.2.0.1 (25.12.2026), „Zone“
+## Stand: Version 1.2.0.2 (25.12.2026), „Zone“
 - **Freies Spiel** auf dem Freiplatz (3 gegen 3) und in der Halle (5 gegen 5), Übungen, sechs Gegnerteams, vier Stufen.
 - **Karriere:** College, Draft, NBA mit Playoffs, Pokal, Trades, Verträgen, Geld, Beziehungen, Auszeichnungen, Karriereende und nächster Generation. Drei Spielstände.
 - **Neu in 1.0.3 (nur NBA):** Gegnerischer Star gefährlicher, mit eigener Form (glüht, kühlt ab, wenn Lukas ihn stoppt). Riskante Pässe zum Abfangen. Auszeit des Gegners nach einem Lauf, eigene Form -1. Eigene Punkte im Zeitraffer -15 %. Blitzszenen zeigen Fehlwürfe, Blocks und Ballverluste nach echter Quote. Bedrängte „gut“-Würfe fallen öfter, Trefferquote gleich. Testdaten bleiben über alle Versionen.
@@ -31,6 +31,7 @@ Online: https://gen1helles.github.io/rookie2/ (jeder Merge in `main` erscheint d
 - **Neu in 1.1.11 (Platzhirsch, Wunsch von Lukas):** „Serie beenden“ steht in der Pause und vor jedem Spiel, mit Rückfrage. Die Wochen-Serie steht nur auf dem Startbildschirm von Platzhirsch, ein Wechsel mitten in einer Serie war Lukas zu unübersichtlich (raus seit 1.2.0.1). Behoben: Lief beim Öffnen ein Spiel ohne gemerkte Szene (z. B. nach einem Update), blieb das Hauptmenü darüber stehen.
 - **Neu in 1.1.12 (nur NBA, nur Bild, Wunsch von Lukas):** Das Zuhause ist in 3D: sechs Wohnungen, fünf Autos, Yacht und Jet, mit eigener Figur, Pokalen, Trikot, Schuhen und Extras, passend zu Tages- und Jahreszeit. Mit dem Finger drehbar, Antippen öffnet weiter die Übersicht. Läuft es auf einem Handy nicht flüssig, erscheint von selbst wieder das gezeichnete Bild. Das Spiel auf dem Feld ist unverändert. Behoben: Die Sterne für das Sparziel lagen beim Einkaufen seit 1.1.0 übereinander oben rechts.
 - **Neu in 1.2.0 (nur Halle, Auftrag von Lukas):** Fünf NBA-Teams (Portland spät, Toronto breit, San Antonio Turm, Miami Falle, Denver sauber), North Karolina im College und Brick Wall im freien Spiel verteidigen Zone 2-3. Alleingänge enden in einer Wand, schnelle Pässe öffnen sie. Trifft das eigene Team zweimal hintereinander, ist sie bis zum Ende des Viertels weg. Ab der zweiten Saison kann auch ein anderes Team nach einer Auszeit umstellen. Zurufe „Zone!“ und „Die Zone ist weg!“, vor dem Spiel gelbes Plättchen statt der Spielnummer. Testansicht: „Szene testen“ in den Einstellungen. Testdaten: Zeile „Gegen Zone“. **Stepback (alle Modi, Wunsch von Lukas):** weiter und höher nach hinten, 1,5 statt 0,9 m Platz beim Wurf, 0,75 statt 0,57 Punkte je Wurf (Ballhandling 70).
+- **Neu in 1.2.0.2 (nur Karriere, nur Bild, Wunsch von Lukas):** Rund ein Dutzend große Momente der Story sind in 3D, mit eigener Figur, Trikot, Verein und Tageszeit. Welche, ist eine Überraschung und wird nicht verraten. Beim Wechseln der Wohnung und beim ersten Öffnen erscheint kein gezeichnetes Bild mehr: Das alte 3D-Bild bleibt stehen, bis das neue fertig ist. Gezeichnet wird nur noch, wenn ein Handy 3D nicht flüssig schafft.
 - `FORMAT` ist 4, Stände seit 0.8 laufen weiter.
 - Reihenfolge der Versionen: 0.7 College, 0.8 NBA, 0.9 Beziehungen und Geld, 0.10 Karriere komplett, 0.11 Spielgefühl, 0.12 Aktionen und Spielzüge, 0.13 Look, 0.14 nichts geht verloren, 0.15 Einstieg, 0.16 Teilen-Karte, große Momente, Blitzszenen. Einzelheiten in den Pull Requests.
 
@@ -78,7 +79,9 @@ Online: https://gen1helles.github.io/rookie2/ (jeder Merge in `main` erscheint d
 
 **Fragen zu 1.1.12:** Läuft das Zuhause auf seinem Handy flüssig (Muster: 60 Bilder/s)? Welche Wohnung oder welches Auto wirkt noch schwach? Passt der Bildausschnitt?
 
-**Bilder aufwerten, Lukas’ Wahl „Mischen“ (25.12.):** Paket 1 Zuhause in 3D ist fertig. Paket 2: rund 12 große Momente der Story in 3D (Werkzeug in `modell.js`). Pakete 3 und 4: die übrigen rund 65 Ereignisse in `bilder.js` gezeichnet, aber mit Licht, Tiefe und Bewegung.
+**Fragen zu 1.2.0.2:** Laufen die neuen Bilder flüssig? Wirkt eins schwächer als der Rest? Passt die Kamerafahrt am Anfang?
+
+**Bilder aufwerten, Lukas’ Wahl „Mischen“ (25.12.):** Paket 1 (Zuhause) und Paket 2 (große Momente) sind fertig. Pakete 3 und 4: die übrigen rund 65 Ereignisse in `bilder.js` gezeichnet, aber mit Licht, Tiefe und Bewegung.
 
 **Fragen zu 1.1.10:** Kommen die Meldungen „überholt“ noch in der richtigen Menge (rund 6 statt 4 je Saison)? Liefert er sich mit Milo ein Rennen?
 
@@ -88,7 +91,8 @@ Alles andere hat Lukas am 25.12. beantwortet: so lassen (Fastbreak-Pässe, enge 
 
 **Annahmen, die Lukas ändern kann:**
 - 1.2.0: Die Teams stehen in `ZONEN` (namen.js). Zone in 80 % der Angriffe, solange sie nicht geknackt ist, übrig bleiben 60 bis 66 %. Gemessen als Star gegen lauter Zonen-Teams: 13 bis 15 Siege von 20, Punkte je Angriff 1,2 bis 1,35 (Mann 1,2). Alleingang mit eigenem Rebound rund 1,2 statt der geplanten 0,8 bis 1,0, der erste Wurf allein 0,93. Eigene Assists 12 bis 22 % statt 25 bis 35 %, weil die Bots selten passen. Wer nach einem Block in der Wand steht, kommt 0,8 s nicht an den Ball. Zone nach Auszeit nur, wenn mehr als die Hälfte seiner Körbe am Ring fiel, höchstens einmal je Spiel, 35 %. Der Stepback gilt überall gleich, auch auf dem Freiplatz und im Platzhirsch, auch für die Schwelle (Ballhandling 62). „Szene testen“ enthält nur die Zone, die fünf Szenen kommen mit 1.2.1 und 1.2.2 dazu.
-- 1.1.12: Die kleine Kachel „Zuhause“ zeigt ein Foto der 3D-Szene, sobald sie einmal zu sehen war, vorher die Zeichnung. Drehen geht nur ein Stück, damit das Auto im Bild bleibt.
+- 1.2.0.2: Ob 3D flüssig läuft, wird für Zuhause und große Momente getrennt gemessen.
+- 1.1.12: Die kleine Kachel „Zuhause“ zeigt ein Foto der 3D-Szene, sobald sie einmal zu sehen war, vorher eine ruhige Fläche. Drehen geht nur ein Stück, damit das Auto im Bild bleibt.
 - 1.1.11: Beendet wird immer die ganze Serie, nicht nur das eine Spiel. Bisherige Siege zählen, das laufende Spiel nicht. Wer vor dem ersten beendeten Spiel aufhört, dem wird keine Serie angerechnet. Beendet man den ersten Versuch der Wochen-Serie, ist er verbraucht.
 - 1.1.10: Weil Stars hier nicht altern, zählen für die ewigen Listen mit den Jahren immer weniger ihrer Spiele, je nach echtem Alter (LeBaron und Kurry nach der ersten Saison, junge Stars viel später). Sonst stünden nach zehn Jahren nur noch Aktive oben. Milo zählt immer voll. Eine sehr gute lange Karriere endet bei den Punkten auf Platz 4 bis 7 (vorher 2 bis 4). Aktive, die es im Spiel nicht gibt (z. B. Harden, Westbrook), fehlen. Rollenspieler zählen nicht. Zieht jemand an Lukas vorbei, sieht man das nur in der Liste. In alten Ständen sind die früheren Saisons der Stars geschätzt.
 - 1.1.9: Einen besseren Co-Star kann man einmal je Saison verlangen (Spiel 3 bis 18, Team −3), nicht von der Bank aus. Trade fordern geht jetzt bis Spiel 18 statt 15, weiter erst ab der zweiten Saison. Der Manager ruft ab einer Bewertung von 7 im Schnitt der letzten fünf Spiele bei mindestens drei Niederlagen, höchstens zweimal je Saison. Fordert man nach einem Gespräch den Trade, kostet das kein Image. Hohe Niederlagen trotz guten Spiels gibt es weiter, aber seltener.
