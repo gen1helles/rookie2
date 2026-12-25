@@ -62,6 +62,15 @@ Seit 0.6:
 - **Messen:** `dev/bots_zone.js` je Spielweise, ganze Spiele `ZONE=rein node dev/spannung_test.js 130 gut Star` (alle Gegner Zone). Bilder: `dev/test_lagen.py Ordner zone`.
 - **Haltung:** `d.hal='zone'` in figuren.js, tief und mit breiten Armen.
 
+## Seltene Szenen (seit 1.2.1, nur Halle)
+- **Regie** (`regie.js`, `REGIE`, Stellwerte `RE`, ohne Grafik): `neu(Beutel,{gross,max})` macht den Plan eines Spiels (0 bis 2 Szenen, je ab welchem Teil des Spiels), `wahl(Plan,Beutel,Lage)` entscheidet vor jedem Angriff, `lage(Art,Anzahl)` gibt die Angaben für `new Sim` samt Zuruf, `gegentor` den Eintrag der Wertung. Der Beutel ist eine Warteschlange aus allen fünf Arten, entfernt wird erst beim Spielen. Arten mit `da:0` gibt es noch nicht, sie werden gezogen und fallen weg. **Für 1.2.2:** `da:1` setzen, `lage` ergänzen, `sonder(K)` und `sonderPlus` auch für die eigene Seite aufrufen (nach einem Fastbreak `nach:1`, bei Vorteil, Einwurf `voll:1`, Szenen ohne Ball zuerst ersetzen), Alley-oop über `kann` ab Korbleger & Dunk 60.
+- **Karriere:** `sonder(K)` in karriere.js, Plan `S.rg` (`id` und `p` für den laufenden Angriff), Beutel `K.rgB`, Zähler `K.rgZ`, `S.verl` = gerade den Ball verloren. Nach einem Reach-In Foul geht es normal weiter (`p=null`). Freies Spiel: `sonderPlus` in spiel.js, `LA.rg`, `LA.rp`, `SV.rgB`, `SV.rgZ`.
+- **Fastbreak gegen dich** (`konter.js`, `KO`): `new Sim({def:true,konter:{lage:'jagd'|'zwei',raub,brems}})`, Zustand `sim.kon`. Feld und Kamera wie beim eigenen Fastbreak (`konZ` in spiel.js: Wer hinten ist, bleibt im Bild). Ereignisse `raub`, `brett`, `block` mit `chase`.
+- **Helfen** (`HI`): `hilfe:{art}`, Zustand `sim.hf` (`h` Ballführer, `m` Lukas' Mann, `d` überlaufener Mitspieler, `geholfen`, `gab`). Der Manntausch ruht über `tauschZu`, bis der Pass kommt.
+- **Offensivfoul** (`OF`, `stehStep`): nur gegen einen Ballführer, den ein anderer deckt, nicht näher als 1,25 m am Ring. `sim.steh` zählt die Standzeit, `stehK` füllt den Ring (`B.steht`). Im normalen Angriff weicht der Ballführer oft aus (`meidet`). Ende mit `why:'charge'`.
+- `szDef` liefert die laufende Szene, `szDefAus` macht daraus einen normalen Angriff.
+- Tests: `node dev/bots_szenen.js 400 .5 jagd,zwei,hilfe gut,mittel,nichts`, `node dev/regie_test.js`, Bildfolgen `python3 dev/test_lagen.py Ordner szenen [jagd,brems,zwei,hilfe,hilfepass]`.
+
 ## Aktionen und Stile (seit 0.12.0)
 `moves.js`, Stellwerte `MV`, Texte `AKTION` in schuh.js. Keine Knöpfe, jede Aktion entsteht aus dem, was man sowieso macht, ab einem Wert (`MV.ab`): Eurostep (Korbleger & Dunk 58), Stepback (Ballhandling 62), Floater (Mitteldistanz 66), Alley-oop (Pass 68), Spin Move (Ballhandling 74). Unter dem Wert passiert dasselbe wie vorher. Dunks gehen immer vor und sind unverändert.
 - **Stepback** (`MV.step`, seit 1.2.0 stärker): `v` und `halt` = Tempo und Dauer des Sprungs nach hinten, danach steht Lukas, der Verteidiger ist `stun` Sekunden aus dem Tritt. Messen: `node dev/step_test.js 3000 .5` (`ORT=frei`, `WERT=70`, `ORDNER=Pfad` vergleicht mit einem anderen Stand).
