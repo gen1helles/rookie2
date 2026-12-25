@@ -10,7 +10,7 @@ const {Sim,rimD,dist,hyp,clamp,rand,lerp,pick}=S;
 /* erst: Sekunden bis zur ersten Aktion, takt: Abstand danach [q schwach, q stark]. wahl: Gewichte. nur: so weit draußen muss der Ballführer sein, ruhe: höchstens so schnell für einen Screen. wer: so oft höchstens je Angriff ein eigener Screen.
    haengt: Chance und Dauer, dass ein Verteidiger am Block hängen bleibt. steht, dauer: So lange steht der Block höchstens, so lange darf alles dauern.
    frei: Freilaufen: alle x Sekunden, um so viel Meter versetzt, beim Zug zum Korb weiter. zurueck: Chance auf den schnellen Rückpass, wenn Lukas zum Korb schneidet; zieht: Chance, dass er am herausstürzenden Verteidiger vorbeizieht; weiter: Extrapass zum freieren Mann */
-const ZS={erst:[.9,.2],takt:[2.4,1],wahl:{kommt:.42,block:.32,geist:.12,schnitt:.2},nur:[4.8,10],ruhe:4.3,wer:2,haengt:{p:[.4,.85],t:[.45,.95]},steht:1.5,dauer:3.4,
+const ZS={erst:[.75,.15],takt:[2.2,.95],wahl:{kommt:.72,block:.32,geist:.12,schnitt:.2},nur:[4.8,10],ruhe:4.3,wer:2,haengt:{p:[.4,.85],t:[.45,.95]},steht:1.5,dauer:3.4,
  frei:{alle:[.9,.4],um:1.05,zug:1.7},zurueck:[.2,.8],zieht:[.05,.32],weiter:[.15,.75],plaetze:[[0,7.7],[2.7,7.1],[-2.7,7.1]]};
 const NULL=[0,0,0];
 

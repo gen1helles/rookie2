@@ -139,6 +139,7 @@ class Figur{
   if(!p.hands&&!p.poke){ if(hal==='sinkt'){ g[0].set(-.84,1.2+by,.06); g[1].set(.84,1.2+by,.06); } // steht aufrecht, Arme weit offen: lässt den Wurf zu
    if(hal==='taeuscht'){ g[1].set(.1,1.44+by,.78); g[0].set(-.26,.84+by,-.02); } // ein Arm vor, Oberkörper bleibt hinten
    if(hal==='lauert'){ const z=sp>1.5?Math.sin(this.ph)*.46:.42; g[0].set(-.36,.72+by,z); g[1].set(.36,.8+by,-z); k=[18,18]; } } // tief wie ein Sprinter
+  if(hal==='ruft'){ g[1].set(.34+Math.sin(T*11)*.16,1.98+by,.12); k[1]=22; } // will den Ball, winkt mit hohem Arm
   if(hal==='haengt'){ const z=Math.sin(T*13)*.05; g[0].set(-.52,1.5+z+by,.3); g[1].set(.52,1.42-z+by,.34); } // Arme hoch, kommt am Block nicht vorbei
   if(p.poke){ const q=clamp(p.poke.t/.42,0,1.4),o=c.oside>0?0:1; g[o].set((o?1:-1)*(q<.75?.42:.12),q<.75?1.02:.72,q<.75?-.12:.74); k[o]=q<.75?16:34; }
   if(m==='screen'){ g[0].set(.05,.98,.25); g[1].set(-.05,1.02,.27); }
@@ -150,7 +151,8 @@ class Figur{
   const bp=this.ballP; let has=0;
   if(m==='drib'){ has=1; this.side+=((c.side>0?1:-1)-this.side)*(1-Math.exp(-dt*(c.cross?17:12))); const cross=1-Math.abs(this.side), hz=c.cross?3.4:lerp(1.75,2.5,clamp(sp/4,0,1)), o=this.db; this.db=(this.db+dt*hz)%1; if((o<.5&&this.db>=.5)) c.onBounce&&c.onBounce(sp);
     const u=Math.abs(2*this.db-1),top=lerp(.86,.6,cross)-this.crouch*.4; const y=.12/FS+(top-.1)*(1-(1-u)*(1-u)); bp.set(this.side*.41,y,c.hinten?lerp(.27+sp*.028,-.3,cross):.27+sp*.028+cross*.12); const hy=Math.max(y+.1,top-.12); g[D].set(bp.x*.98,hy,bp.z-.03); k[D]=30; g[O].set((O?1:-1)*.36,1.02,.3-sw*.05); k[O]=14; }
-  else if(m==='hold'||m==='fake'||m==='catch'){ has=1; const f=m==='fake'?Math.sin(clamp(1-p.fakeT/.3,0,1)*Math.PI):0; bp.set(.02,1.02+by+f*.62,.36-f*.08); g[0].set(-.12,bp.y,bp.z-.02); g[1].set(.13,bp.y-.02,bp.z-.04); k=[26,26]; }
+  else if(m==='hold'||m==='fake'||m==='catch'){ has=1; const f=m==='fake'?Math.sin(clamp(1-p.fakeT/.3,0,1)*Math.PI):0; bp.set(.02,1.02+by+f*.62,.36-f*.08); if(hal==='holt') bp.set(.02,2.02+by,-.06); // holt mit beiden Händen über dem Kopf aus
+   g[0].set(-.12,bp.y,bp.z-.02); g[1].set(.13,bp.y-.02,bp.z-.04); k=[26,26]; }
   if(m==='reb'){ const y=lerp(1.05,1.86,clamp(p.y/.42,0,1))+by; for(let i=0;i<2;i++){ g[i].set((i?1:-1)*(c.got?.11:.15),y,.24); k[i]=c.got?34:26; } if(c.got){ has=1; bp.set(0,y+.05,.28); } }
   if(s&&s.dunk){ const sd=D?1:-1; if(!s.done){ has=1; LUFT.ball(bp,lu.k,clamp(s.mp/s.pt,0,1),sd,rx,rz); bp.y+=by;
      if(lu.zwei){ g[0].set(-.12+bp.x,bp.y-.05,bp.z-.03); g[1].set(.12+bp.x,bp.y-.05,bp.z-.03); } else { const sy=1.28+by,l=Math.max(.1,hyp(bp.y-sy,bp.z)); g[D].set(bp.x,bp.y-(bp.y-sy)/l*.08,bp.z-bp.z/l*.08); g[O].set(-sd*.44,1.22+by,.16); } k=[38,38]; }

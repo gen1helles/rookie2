@@ -6,7 +6,7 @@ const ART={neu:{streu:24,irr:.35,abwehr:'folgt',lahm:.32},geuebt:{streu:18,irr:.
 const bot=(art,vorn)=>LB.spieler(ART[art],vorn);
 /* Ein Spiel zu Ende spielen. Rückgabe: Punkte und Angriffe beider Seiten */
 function spiel(G,art,o={}){ const z={a:0,b:0,t:0,k7:[0,0],ev:{}}; let k=0,klemmt=0;
- while(G.st==='spiel'){ let side=G.side,s=new Sim({...N.params(G),def:side==='def',ft:G.ft}),b=bot(art,side==='off'),nach=0,gut=0; const foul={...G.foul}; k++; if(!G.ft) { s.phase='live'; z[side==='off'?'a':'b']++; } s.takt=1;
+ while(G.st==='spiel'){ let side=G.side,s=new Sim({...N.params(G),def:side==='def',ft:G.ft,wirft:G.ftw}),b=bot(art,side==='off'),nach=0,gut=0; const foul={...G.foul}; k++; if(!G.ft) { s.phase='live'; z[side==='off'?'a':'b']++; } s.takt=1;
   while(nach<30){ if(G.ft){ if(s.mine&&s.phase==='live'&&!s.hero.shot&&!s.over) s.press(); if(s.hero.shot&&!s.hero.shot.done&&s.hero.shot.mp>=s.hero.shot.pt) s.release(0); } else b(s); s.step(); if(s.over) nach++;
    if(o.k7&&!s.def&&!gut&&!G.ft&&Math.round(s.t*120)%12===0&&o.k7(s)) gut=1;
    for(const e of s.ev){ z.ev[e.type+(e.k&&e.type==='vorteil'?e.k:'')]=(z.ev[e.type+(e.k&&e.type==='vorteil'?e.k:'')]||0)+1; if(e.type==='score') N.korb(G,side==='off',e.pts); if(e.type==='foul') foul[side]++; if(e.type==='wechsel'){ if(side==='off'){ z.k7[1]++; z.k7[0]+=gut; gut=0; } side=s.def?'def':'off'; z[side==='off'?'a':'b']++; b=bot(art,side==='off'); } if(e.type==='cross'&&e.res==='ankle') G.anks++; } s.ev.length=0; if(s.t>120){ klemmt=1; break; } }

@@ -16,7 +16,7 @@ const RW={
  meilen:{pkt:[3000,6000,9000,12000],a:[1000,2000,3000,4000],s:[300,600,900,1200]}, treue:5,
  alter:{ab:31,ath:3,alt:34,ath2:5,def:2,lern:1,spiel:.04,training:.1}, erfahrung:[32,1.1], // Abzug je Saison; so viel lernt man noch dazu; ab diesem Alter größeres grünes Feld in der Crunch Time
  ende:{frei:33,max:40}, legende:{lang:8,treue:5,liebling:70,titel:1,image:60},
- dreier:{stationen:5,baelle:5,zeit:60,n:7}};
+ dreier:{stationen:5,baelle:5,zeit:60,n:7,leicht:.055}};
 const EHREN=[['mvp','MVP'],['fmvp','Finals-MVP'],['as','All-Star'],['roy','Rookie des Jahres'],['top','Topscorer'],['dpoy','Bester Verteidiger'],['drei','Dreierwettbewerb'],['pokal','Pokalsieger']], name=k=>EHREN.find(q=>q[0]===k)[1];
 const MEIL=[['pkt','Punkte'],['a','Assists'],['s','Steals']];
 const ENDEN={unsterblich:'Unsterblich',hof:'Hall of Fame',verein:'Vereinslegende',liebling:'Publikumsliebling',platz:'Freiplatz-Legende',profi:'Echter Profi'};
@@ -43,7 +43,7 @@ function allstar(K){ const L=K.liga,vorn=(L.mvp||[]).slice(0,3).map(q=>q[0]),R=L
 
 /* ---------- Dreierwettbewerb ---------- 25 Bälle, der letzte jeder Station zählt doppelt, höchstens 30 Punkte */
 function feld(K){ const L=K.liga,z=(id,p)=>({id,name:LG.person(K,id).name,team:LG.person(K,id).team,p}), Q=A.IDS.filter(i=>i!==L.team).map(i=>[i,{rain:.56,fast:.5}[A.team(i).stil]||.43]).map(([i,p])=>[i,p+A.team(i).star.s*.008+(A.team(i).star.pos==='c'?-.12:0)+(A.team(i).star.key==='GSW'?.06:0)]).sort((a,b)=>b[1]+Math.random()*.12-a[1]-Math.random()*.12).slice(0,RW.dreier.n).map(([i,p])=>z(i,p)); if([...L.as?[...L.as.O,...L.as.W]:[]].includes('milo')) Q[Q.length-1]=z('milo',.53);
- for(const q of Q){ q.n=0; for(let i=0;i<25;i++) if(Math.random()<q.p) q.n+=i%5===4?2:1; } return Q; }
+ for(const q of Q){ q.n=0; for(let i=0;i<25;i++) if(Math.random()<q.p-RW.dreier.leicht) q.n+=i%5===4?2:1; } return Q; }
 /* Ergebnis eintragen. Bei Gleichstand steht der eigene Name vorn. */
 function dreierFertig(K,n){ const L=K.liga,D=L.drei,C=A.chronik(K); if(!D||D.ich!=null) return; D.ich=n; D.platz=1+D.geg.filter(q=>q.n>n).length; D.rek=!C.wurf3||n>C.wurf3.v?1:0; if(D.rek) C.wurf3={v:n,j:L.jahr}; if(D.platz===1) gewinne(K,'drei',1); }
 
