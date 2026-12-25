@@ -6,7 +6,7 @@ Lies zuerst ENTWICKLUNG.md. Mehr ist zum Einstieg nicht nötig. Wie ein Bereich 
 - Kein Pay-to-Win, kein Grind, keine neuen Features ungefragt. Erst Kern, dann Karriere.
 - Oberfläche deutsch, englisch nur gängige Basketballbegriffe (Sprachregel in ENTWICKLUNG.md).
 - Versionsnummer (`version.js`) immer sichtbar und bei jeder Version erhöhen, sonst bekommen installierte Apps die Änderung nicht. Vor dem Hochladen `node dev/pruefe.js`.
-- `story.js`, `story_nba.js`, `interviews.js`, `story_platz.js`, `story_ereignisse.js`, `manager.js`, `story_wechsel.js`, `crews.js`, `story_sterne.js`, `abschied.js` und `buero.js` enthalten Spoiler: Lukas will überrascht werden, Wendungen nirgends verraten.
+- `story.js`, `story_nba.js`, `interviews.js`, `story_platz.js`, `story_ereignisse.js`, `manager.js`, `story_wechsel.js`, `crews.js`, `story_sterne.js`, `abschied.js`, `momente.js` und `buero.js` enthalten Spoiler: Lukas will überrascht werden, Wendungen nirgends verraten.
 - Was man sieht, muss zum Ergebnis passen (Meter, Block, Treffer).
 - Nach jeder Änderung ENTWICKLUNG.md aktualisieren (Stand, Entscheidungen, Offen) und kurz halten. Technik gehört in TECHNIK.md.
 
@@ -42,6 +42,7 @@ Lies zuerst ENTWICKLUNG.md. Mehr ist zum Einstieg nicht nötig. Wie ein Bereich 
 - Blitzszenen: `node dev/blitz_test.js 100` (Regeln; `ALT=Ordner` davor vergleicht mit gleichem Zufall), Bilder `python3 dev/test_blitz.py Ordner z_,b_` (Anfang der Namen; `FORM=2` heiß, `EINFACH=1` schwaches Handy), Unterbrechungen `python3 dev/test_blitz_halt.py Ordner`, keine überzähligen Figuren `python3 dev/test_geist.py`. Der Zeitraffer läuft in Browser-Tests nur mit `window.__raffer=1` (Affentest: `RAFFER=1`).
 - Computer (Tastatur, Maus, Info-Fenster): `python3 dev/test_pc.py Ordner`, wild: `python3 dev/test_pc.py affe 40 1`.
 - Zuhause in 3D: `python3 dev/test_heim.py Ordner [orte|autos|gross|ablauf|langsam] [12:30,23:30]` (Bilder, Ablauf, Rückfall; andere Browser-Tests zeigen die Zeichnung, außer mit `window.__heim=1`).
+- Große Momente in 3D (Spoiler): `python3 dev/test_moment3d.py Ordner [Anfang der Namen|wechsel|langsam]` (alle Motive mit Bauzeit und Zeichenaufrufen, `ZUSTAND=Datei`, `BLATT=520`). `HEIM=1` vor jedem anderen Browser-Test zeigt 3D statt der Zeichnung.
 - Weihnachten: `python3 dev/test_fest.py Ordner [ort|besuch|platz|karte|aus]`; andere Browser-Tests mit `DATUM=2026-12-24T18:30` davor.
 - Geräte: `node dev/grafik_test.js`, `python3 dev/test_geraete.py 4` (Startzeit gedrosselt, ohne Netz), `python3 dev/test_webkit.py Ordner` (iPhone-Größen im Kern von Safari).
 - Ton: `python3 dev/test_ton.py Ordner` (schneidet mit und misst Pegel, 45 s).
@@ -106,6 +107,7 @@ Lies zuerst ENTWICKLUNG.md. Mehr ist zum Einstieg nicht nötig. Wie ein Bereich 
 | `nba_ui.js`, `geld_ui.js` | Bildschirme der NBA; Vertrag, Geld und Zuhause |
 | `zuhause.js` | gezeichnete Wohnungen, Autos, Regal (SVG): kleine Kachel, bis 3D fertig ist, und schwache Handys; `daten` sagt, was zu sehen ist |
 | `modell.js`, `fahrzeuge.js`, `heim.js` | Zuhause in 3D: Werkzeug (runde Kanten, Himmel, Meer, Verschmelzen); fünf Autos, Yacht, Jet (Formen in `AUTO3`); sechs Wohnungen, eigene Sachen, Kamera, Ablauf, Stellwerte `HW3`, `LICHT3`, `ORT` |
+| `momente.js` | große Momente der Story in 3D (Spoiler, nicht verraten): Figuren, Orte, ein Eintrag je Motiv in `SATZ`, läuft in `heim.js` mit |
 | `karriere_ui.js` | Bildschirme der Karriere, drei Spielstände (`rookie2_karriere`, `_2`, `_3`) |
 | `einstieg.js`, `moves_ui.js` | Titelbildschirm, erstes Spiel mit Tutorial, Wahl danach, zeigende Hand; Übungsszenen und Seite „Moves“ |
 | `hinweise.js` | einmalige Hinweise für neue Spieler, kleines i zum Nachlesen |
