@@ -1,6 +1,7 @@
 # Affentest: tippt sich mit echten Berührungen wahllos durch ganze Karrieren, auch schnell und doppelt, mit Zurück-Geste, App-Wechsel, Neuladen und Absturz an beliebiger Stelle. Angriffe sind teils gespielt, teils gewürfelt.
 # Prüft nach jedem Schritt: keine Fehler, kein undefined oder NaN, jeder Knopf erreichbar, nichts verloren, Punkte = Treffer, es geht voran.
 # WECHSEL=.05 davor: geht die Datei der Reihe nach durch und wechselt nach etwa 20 Schritten (für alte Spielstände, siehe dev/alte_staende.sh).
+# HEIM=1 davor: baut auch das Zuhause in 3D auf.
 # RAFFER=1 davor: mit echtem Zeitraffer und Blitzszenen, sonst wird er übersprungen.
 # Aufruf: test_affe.py [Sekunden] [Zufallszahl] [Datei mit Spielständen aus nba_test.js STAND=...]. Ohne Datei beginnt er mit leerem Speicher. Mehrere gleichzeitig: je eigener PORT.
 import os,sys,json,time,random; sys.path.insert(0,os.path.dirname(os.path.abspath(__file__)))
@@ -21,7 +22,7 @@ STAND="()=>{ const K=KAR.K; if(!K) return null; const S=K.spiel,Q=K.liga; return
 PUNKT="i=>{ const e=document.querySelector('[data-affe=\"'+i+'\"]'); if(!e||!e.isConnected) return null; for(const block of['nearest','center']){ e.scrollIntoView({block}); const r=e.getBoundingClientRect(),x=r.x+r.width/2,y=r.y+r.height/2,o=document.elementFromPoint(x,y),da=!!o&&(e===o||e.contains(o)||o.contains(e)); if(da||block==='center') return [x,y,da,o&&o.outerHTML.slice(0,90)+' '+[x,y]]; } }"
 if __name__=='__main__':
   with sync_playwright() as p:
-    b,pg,errs=open_page(p,412,860,1,init='window.__finger=60;window.__neu=1;window.__auftritt=1;window.__info=1;'+('window.__raffer=1;' if os.environ.get('RAFFER') else '')); pg.set_default_timeout(15000); ev=pg.evaluate; ende=time.time()+DAUER; Z=dict(tipp=0,doppelt=0,zurueck=0,weg=0,neu=0,absturz=0,spiele=0,karrieren=0); spur=[]; bildschirme=set(); knoepfe=set()
+    b,pg,errs=open_page(p,412,860,1,init='window.__finger=60;window.__neu=1;window.__auftritt=1;window.__info=1;'+('window.__raffer=1;' if os.environ.get('RAFFER') else '')+('window.__heim=1;setInterval(()=>{ if(window.__G&&__G.state!=="play") __G.schritt(.03); },60);' if os.environ.get('HEIM') else '')); pg.set_default_timeout(15000); ev=pg.evaluate; ende=time.time()+DAUER; Z=dict(tipp=0,doppelt=0,zurueck=0,weg=0,neu=0,absturz=0,spiele=0,karrieren=0); spur=[]; bildschirme=set(); knoepfe=set()
     def laden(): pg.goto(pg.url); pg.wait_for_function('window.__G',timeout=60000); ev("()=>{ __G.B.r.render=()=>{}; }")
     def aus(warum): pg.screenshot(path='/tmp/affe_%d.png'%SEED); open('/tmp/affe_%d.json'%SEED,'w').write(ev("()=>JSON.stringify(KAR.K)") or ''); raise SystemExit('FEHLER (Zufallszahl %d): %s\n  Fehler %s\n  Weg %s'%(SEED,warum,errs,' > '.join(spur[-14:])))
     def beginn():

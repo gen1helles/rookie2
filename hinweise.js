@@ -29,7 +29,7 @@ const HINWEIS=(()=>{
   {id:'bez',in:['nba'],wann:K=>K.liga.nr>=2,kennt:K=>jahre(K)>0,titel:'Drei, die zählen',text:'Dein Spiel und deine Entscheidungen verändern sie.',
    bild:()=>reihe([['Coach','Minuten'],['Team','Pässe'],['Image','Sponsoren']]),kachel:'bez',zeig:K=>NBAUI.oeffne(K,'bez')},
   {id:'haus',in:['nba'],wann:K=>K.liga.nr>=5||K.liga.jahr>1,kennt:K=>Object.values(K.stab||{}).some(n=>n)||K.besitz.war.length>2,titel:'Dein Geld',text:'Betreuer bringen Energie und Training, Wohnung und Auto bringen Image. Einkaufen geht vor jedem Spiel.',
-   bild:K=>ZUHAUSE.bild(K).replace('0 0 400 560','20 290 360 190').replace('style="overflow:visible"','preserveAspectRatio="xMidYMid slice"'),kachel:'haus',zeig:K=>NBAUI.oeffne(K,'haus')},
+   bild:K=>HEIM.kachel(ZUHAUSE.bild(K).replace('0 0 400 560','20 290 360 190').replace('style="overflow:visible"','preserveAspectRatio="xMidYMid slice"')),kachel:'haus',zeig:K=>NBAUI.oeffne(K,'haus')},
   {id:'moves',in:['nba'],wann:K=>(K.info.will||[]).includes('moves'),titel:'Später üben',text:'Unter „Meine Stats“ findest du alle Moves.',
    bild:()=>svg('<path d="M30 110Q90 20 150 74T262 34" stroke="#ffd23f" stroke-width="6" stroke-dasharray="2 14" stroke-linecap="round" fill="none"/><g transform="translate(236 8) scale(2.200)" fill="#ff8a3c" stroke="'+O+'" stroke-width="2" stroke-linecap="round">'+BALL+'</g>'),kachel:'stat',zeig:K=>NBAUI.moves(K,weiter)},
   /* Hauptmenü: kommt nie von selbst (in leer), nur über das kleine i am Knopf, auch ohne Karriere */
