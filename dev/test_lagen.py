@@ -1,4 +1,4 @@
-# Bilder zu Fastbreak, Defense-Varianten, Markenzeichen, Aktionen und Einwurf: python3 dev/test_lagen.py Ordner [fb|vari|mz|moves|licht]
+# Bilder zu Fastbreak, Defense-Varianten, Markenzeichen, Aktionen und Einwurf: python3 dev/test_lagen.py Ordner [fb|fbpass|vari|mz|moves|licht]
 import sys; sys.path.insert(0,__import__('os').path.dirname(__import__('os').path.abspath(__file__)))
 from seite import *
 from PIL import Image
@@ -12,7 +12,7 @@ def folge(pg,name,bilder,cols=6,crop=None):
 def bild(pg,um=None):
     im=Image.open(io.BytesIO(pg.screenshot(type='jpeg',quality=90)))
     if um: # Ausschnitt um einen Spieler
-        q=pg.evaluate("a=>{const s=__G.sim,p=a==='d'?(s.dp?s.dp.d:s.onBall):s.hero;return __G.B.proj(p.x,1,p.z)}",um); r=im.width/390; w=95*r; x=min(max(q['x']*r,w),im.width-w); y=min(max(q['y']*r,w),im.height-w); im=im.crop((int(x-w),int(y-w),int(x+w),int(y+w)))
+        q=pg.evaluate("a=>{const s=__G.sim,p=a==='d'?(s.dp?s.dp.d:s.onBall):a==='b'?s.ball.holder||s.ball.to||s.hero:s.hero;return __G.B.proj(p.x,1,p.z)}",um); r=im.width/390; w=95*r; x=min(max(q['x']*r,w),im.width-w); y=min(max(q['y']*r,w),im.height-w); im=im.crop((int(x-w),int(y-w),int(x+w),int(y+w)))
     return im
 LAUF="n=>{for(let i=0;i<n;i++){ window.__ctl&&__ctl(__G.sim); __G.schritt(1/60); }}"
 def warte(pg,was): # laufen lassen, bis der nächste Angriff da ist
@@ -32,6 +32,16 @@ with sync_playwright() as p:
             for i in range(12): B.append(bild(pg)); pg.evaluate(LAUF,28)
             folge(pg,'fb_'+art,B); print(art,pg.evaluate("[__G.pts,__G.sim.over&&__G.sim.over.why]"))
             warte(pg,'!__G.sim.brk'); print(' danach',pg.evaluate("[!!__G.sim.brk,__G.side,__G.B.cz.toFixed(1)]")); pg.evaluate("window.__ctl=null")
+    if TEIL=='fbpass': # Pass im Fastbreak: zum Mitläufer (vorn) und zu einem aus der zweiten Reihe (hinten), ab 9 m vor dem Korb. Wer läuft, muss dribbeln (nah dahinter: Ausschnitt um den Ball)
+        for wer in [a for a in sys.argv[3:] if a!='nah'] or ['vorn','hinten']:
+            pg.evaluate("window.brkWahl=()=>'zwei'"); los(pg); pg.evaluate("()=>{const s=__G.sim; s.phase='live'; s.end('miss');}"); warte(pg,'__G.sim.def'); pg.evaluate("()=>{const s=__G.sim; s.phase='live'; s.steal(s.hero);}"); warte(pg,'__G.sim.brk')
+            pg.evaluate("v=>{ window.__p=0; window.__ctl=s=>{ const h=s.hero; if(!__p&&s.mine&&h.z<9){ const L=s.O.filter(q=>q!==h&&s.brk.M.includes(q)===(v==='vorn')).sort((a,b)=>a.z-b.z); s.pass(L[0].i); window.__p=1; } window.__k=s.phase==='live'&&h.z>5?{x:0,z:-1,m:__p?.5:1}:null; } }",wer)
+            for i in range(400):
+                pg.evaluate(LAUF,2)
+                if pg.evaluate('__p'): break
+            B=[]
+            for i in range(24): B.append(bild(pg,'b' if 'nah' in sys.argv else None)); pg.evaluate(LAUF,4)
+            folge(pg,'fbpass_'+wer,B); print(wer,pg.evaluate("[__G.sim.over&&__G.sim.over.why,__G.sim.ball.holder&&__G.sim.ball.holder.i]")); pg.evaluate("window.__ctl=null")
     if TEIL=='vari':
         for art in ['eng','sink','doppel','finte']:
             pg.evaluate("a=>{window.variWahl=()=>a}",art); los(pg); pg.evaluate("()=>{ window.__ctl=s=>{ window.__k=s.hero.z>7.2?{x:0,z:-1,m:.7}:null; } }"); B=[]; pg.evaluate(LAUF,30)

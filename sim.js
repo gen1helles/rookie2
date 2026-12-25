@@ -170,7 +170,7 @@ class Sim{
  }
  throwTo(p,m){
   const d=dist(p,m), T=clamp(d/(p===this.hero?12.5*(.9+.2*this.st.pas):12.5),.16,.8), b=this.ball; const lead=.95; p.dr=null; b.sicher=false; b.nur=null; b.riskant=0; this.passN=(this.passN||0)+1; b.bogen=.55;
-  b.st='pass'; b.holder=null; b.from=p; b.to=m; b.t=0; b.T=T; b.p0={x:p.x,y:1.45+p.y,z:p.z}; b.p1={x:clamp(m.x+m.vx*T*lead,.3-this.C.hw,this.C.hw-.3),y:1.4,z:clamp(m.z+m.vz*T*lead,-1,Math.min(this.C.z1,10.6)-.4)}; b.tried=new Set(); this.passer=p; p.passT=.3; b.lob=null; const o=this.lobWahl(p,m); if(o) this.lobPass(p,m,o); this.emit('pass');
+  b.st='pass'; b.holder=null; b.from=p; b.to=m; b.t=0; b.T=T; b.p0={x:p.x,y:1.45+p.y,z:p.z}; b.p1={x:clamp(m.x+m.vx*T*lead,.3-this.C.hw,this.C.hw-.3),y:1.4,z:clamp(m.z+m.vz*T*lead,-1,(this.brk?this.C.z1:Math.min(this.C.z1,10.6))-.4)}; b.tried=new Set(); this.passer=p; p.passT=.3; b.lob=null; const o=this.lobWahl(p,m); if(o) this.lobPass(p,m,o); this.emit('pass');
  }
  /* ---------- Bewertung ---------- */
  contest(p){

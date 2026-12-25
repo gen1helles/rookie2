@@ -16,6 +16,7 @@ with sync_playwright() as p:
             if halt(f): return weg
             if f=='spiel': ev('()=>SPIEL.pauseFeld()'); ev(SPIEL,.55); ev('()=>KARH.sichern()'); continue
             if f=='dreier': ev("()=>{ KARRIERE.nba.geehrt(KAR.K); KAR.weiterMenue(); }"); continue
+            if f=='mz' and ev("()=>{ const k=document.getElementById('kS'); if(k&&k.checkVisibility()) k.click(); return !!k; }"): pg.wait_for_timeout(20); continue # „Später“, sonst wartet die Übung auf einen Spieler
             ev(TIPP)
             if f in ('vertrag','schuh','mz','ausbau'): pg.wait_for_timeout(20) # wie im Klicktest: Der Bildschirm wechselt erst nach dem Antippen
         raise SystemExit('nie da: '+' '.join(weg[-20:]))
