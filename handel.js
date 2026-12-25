@@ -42,7 +42,7 @@ function kumpel(K,o){ const t=K.talente.find(q=>q.reif&&q.team!==o.t); if(t) ret
 /* ---------- Wünsche ----------
    g = Größe (0 bis 2), tab: v Vertrag, b Boni. kann = gibt es das hier?, gut / haken = was es bringt und was es kostet, tu = sofort im Angebot, start = wenn der Vertrag beginnt, d(Wert, Änderung) ändert Coach, Team, Image */
 const kuerz=(o,f)=>{ o.gehalt=Math.max(GW.mindest,Math.min(o.gehalt-500,rund(o.gehalt*f))); }, nach=(o,f)=>{ const q={gehalt:o.gehalt}; kuerz(q,f); return D(q.gehalt); }, hoeher=(o,f)=>Math.min(GW.max,Math.max(o.gehalt+500,rund(o.gehalt*f)));
-const besser=(K,art,o,f)=>{ const B=K.besitz[art],G2=M.GROSS[art],hab=Math.max(...B.map(i=>M.sache(art,i)[2])); return G2.filter(s=>s[2]>hab&&s[2]<=o.gehalt*f&&s[0]!=='anwesen').pop()||null; };
+const besser=(K,art,o,f)=>{ const B=K.besitz[art],G2=M.GROSS[art],hab=Math.max(...B.map(i=>M.sache(art,i)[2])); return G2.filter(s=>s[2]>hab&&s[2]<=o.gehalt*f&&!M.unterhalt(art,s[0])).pop()||null; };
 const maxJ=(K,o)=>Math.min(K.liga.alter+1>=GW.alt[0]?GW.alt[1]:4,X.ruhm.RW.ende.max-K.liga.alter-(o.typ==='verl'?1:0)), vh=n=>(n>0?'+':'−')+Math.abs(n), verd=f=>Math.round((1-f)*100)+' % weniger Gehalt';
 const WUNSCH={
  gehalt:{n:'Mehr Gehalt',g:1,tab:'v',mehrmals:1,kann:(K,o)=>o.gehalt<GW.max,gut:(K,o)=>D(hoeher(o,HW.mehr))+' statt '+D(o.gehalt),tu:(K,o)=>{ o.gehalt=hoeher(o,HW.mehr); }},
@@ -113,7 +113,7 @@ function beginne(K,o,neu){ const V=K.vertrag,S=K.sommer,F={}; if(neu) raeume(K);
  for(const art in V.boni) if(WUNSCH[art]&&WUNSCH[art].start) WUNSCH[art].start(K,V.boni[art],d,o.nr?o:{...o,nr:[]}); const T=Object.entries(F).filter(q=>q[1]).map(([k,n])=>({coach:'Coach',team:'Team',image:'Image'}[k]+' '+vh(n))); if(T.length&&S) S.wirkt='Dein Vertrag wirkt: '+T.join(', ')+'.';
  if(mgr(K,o.t).typ==='fan'){ const B=['mit','kumpel','wurf','schon','veto','stab'].filter(a=>(o.ja||[]).includes(a)); if(B.length&&Math.random()<HW.bruch) V.bruch={art:pick(B),nr:3+Math.floor(Math.random()*5)}; } }
 /* Vereinswechsel, auch durch einen Trade: Was dem Verein gehört, bleibt dort */
-function raeume(K){ const B=K.besitz; for(const [art,id] of B.leih||[]){ B[art]=B[art].filter(i=>i!==id); if(B.an[art]===id) B.an[art]=M.GROSS[art].filter(q=>B[art].includes(q[0])).pop()[0]; } B.leih=[]; if(K.vertrag) delete K.vertrag.bruch; }
+function raeume(K){ const B=K.besitz; for(const [art,id] of B.leih||[]){ B[art]=B[art].filter(i=>i!==id); M.obdach(K,art); } B.leih=[]; if(K.vertrag) delete K.vertrag.bruch; }
 const geliehen=(K,art,id)=>(K.besitz.leih||[]).some(q=>q[0]===art&&q[1]===id), hat=(K,art)=>{ const B=K.vertrag&&K.vertrag.boni; return B&&B[art]||0; };
 const stabFrei=K=>{ const s=hat(K,'stab'); return s?{[s]:1}:{}; };
 /* Nach der Saison: Wette und Prämie. Kommt mit der ersten Rate aufs Konto (K.bonus). */

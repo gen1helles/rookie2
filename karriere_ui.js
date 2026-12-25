@@ -62,7 +62,7 @@ const COLLEGE={szene,saison,bericht,draft,ende,spiel};
 /* Einmal nach dem Update auf 0.9.4: Wer mitten in einer NBA-Saison steckt, darf sie neu beginnen. Der alte Stand kommt ins Archiv. */
 function neustart(){ const L=K.liga,n=Math.floor(R.gesamt(K.werte)); zeige(`<h2>Saison neu starten?</h2><div class="stand plus"><b>${n-K.schub}</b><u class="pf"></u><b>${n}</b></div><p class="mitte">Dein Gesamtwert steigt so oder so</p>`+G('Weiterspielen','kW')+G('Saison neu starten','kN','leise'),0,ZUHAUSE.bild(K));
  klick('kW',()=>{ delete K.neustart; sichern(); weiter(); }); klick('kN',()=>{ archiv(); R.nba.neustart(K); NBAUI.leer(); sichern(); weiter(); }); }
-function weiter(){ hinweis=''; R.st.aktiv(K); if(!K){ erstellen(); return; } DATEN.schirm(K); if(K.neustart){ SPIEL.raus(); neustart(); return; } if(K.phase!=='spiel'&&K.phase!=='bericht') SPIEL.raus(); if(K.liga&&NBAUI[K.phase]) NBAUI[K.phase](K); else COLLEGE[K.phase](); HINWEIS.schau(K); }
+function weiter(){ hinweis=''; R.st.aktiv(K); if(!K){ erstellen(); return; } DATEN.schirm(K); if(K.neustart){ SPIEL.raus(); neustart(); return; } if(K.liga&&K.meld&&K.meld.length&&K.phase!=='spiel'&&K.phase!=='bericht'){ SPIEL.raus(); NBAUI.meldung(K); return; } if(K.phase!=='spiel'&&K.phase!=='bericht') SPIEL.raus(); if(K.liga&&NBAUI[K.phase]) NBAUI[K.phase](K); else COLLEGE[K.phase](); HINWEIS.schau(K); }
 
 /* ---------- Spieler erstellen ---------- */
 function erstellen(){
