@@ -1,0 +1,28 @@
+// Testspieler gegen die Zone: node dev/bots_zone.js [Angriffe, sonst 500] [Gegner 0..1, sonst .5] [Bots, z. B. allein,eins,viele,linie,klug] ZONE=rein|spaet|breit|turm|falle davor, ST='{"drei":.7}': Werte, J=.02 Streuung des Daumens. MANN=1: dieselben Bots gegen Mannverteidigung, VT=fang. REB=0: geht nicht zum eigenen Fehlwurf. „erster Wurf“ = Punkte ohne Angriffe nach einem eigenen Rebound
+// allein: zieht selbst. eins: ein Pass, wird angespielt und wirft. viele: lässt den Ball laufen, bis er frei ist. linie: läuft an die Freiwurflinie und bekommt dort den Ball. werfer: wirft sofort von draußen. klug: gemischt
+const {Sim,DT,rimD,dist,hyp,clamp,rand}=require('../gegner.js'),{variWahl}=require('../varianten.js');
+const g=()=>{let u=0;for(let i=0;i<6;i++)u+=Math.random();return (u-3)/.707};
+const go=(s,x,z)=>{const h=s.hero,dx=x-h.x,dz=z-h.z,l=hyp(dx,dz);s.inp=l<.15?{x:0,z:0,m:0}:{x:dx/l,z:dz/l,m:1}};
+function zone(art,jit=.02){ const m={T:0,w:0,n:0,re:rand(.18,.32)};
+ const wirf=s=>{ if(!m.hold&&s.mine&&!s.hero.shot){ s.inp={x:0,z:0,m:0}; s.press(); if(s.hero.shot){ m.hold=1; m.at=s.hero.shot.pt+g()*jit/s.hero.shot.fill; } } };
+ const frei=(s,min)=>{ let w=0,b=min; for(let i=1;i<s.n;i++){ const o=s.openness(s.A[i])+(rimD(s.A[i])<3?.15:0); if(o>b){ b=o; w=i; } } return w; };
+ // Freier Platz ohne Ball: dort, wo man außen weit weg von allen steht, ein Mensch sieht das
+ const platz=(s,L)=>{ if((m.pt=(m.pt||0)-DT)>0) return m.p; m.pt=.45; let bv=-9; const b=s.ball.st==='pass'?s.ball.p1:s.ball; for(const q of L){ const p={x:q[0],z:q[1]}; let v=-dist(p,s.hero)*.3-Math.abs(dist(p,b)-6)*.2; for(const d of s.D) v+=Math.min(0,dist(d,p)-2.6)*.6; for(const o of s.O) if(o!==s.hero&&dist(o,p)<2) v-=.7; if(v>bv){ bv=v; m.p=p; } } return m.p; };
+ const AUSSEN=[[0,7.3],[3.6,6.2],[-3.6,6.2],[6.1,4.1],[-6.1,4.1],[6.95,.7],[-6.95,.7]], MITTE=[[0,4.4],[1.2,4.5],[-1.2,4.5]];
+ const zieh=s=>{ const h=s.hero; if(rimD(h)<2.5) return wirf(s); m.d??=h.x>0?-1:1; if((m.c=(m.c??.5)-DT)<=0){ m.c=rand(.4,.7); m.d*=-1; } rimD(h)>4?s.inp=(l=>({x:(m.d*.7-h.x*.1)/l,z:-1/l,m:1}))(hyp(m.d*.7-h.x*.1,1)):go(s,0,.5); };
+ return s=>{ const h=s.hero,d=rimD(h),b=s.ball; if(m.hold){ if(!h.shot||h.shot.done) m.hold=0; else if(h.shot.mp>=Math.max(.32,m.at)){ s.release((m.at-h.shot.mp)*h.shot.fill); m.hold=0; } return; } if(s.over) return; m.T+=DT;
+  if(b.st==='loose'){ const l=s.land||b; return process.env.REB==='0'?go(s,h.x,h.z):go(s,l.x,l.z); } if(b.st==='shot') return go(s,h.x*.8,Math.max(3,h.z*.8));
+  if(!s.mine){ m.w=0; m.war=1; const p=art==='linie'||art==='klug'&&m.lin?platz(s,MITTE):platz(s,AUSSEN); return go(s,p.x,p.z); }
+  if(m.war){ m.war=0; m.n++; m.re=rand(.18,.32); m.lin=Math.random()<.4; } m.w+=DT; const c=Math.max(s.contest(h),clamp((2.15+1.1-Math.min(...s.D.map(e=>dist(e,h)+Math.max(0,e.stun)*4)))/1.3,0,1)); if(m.w<m.re){ s.inp={x:0,z:0,m:0}; return; }
+  if(art==='allein') return zieh(s); if(art==='werfer') return d>7?go(s,h.x*.8,6):wirf(s); if(d<2.4&&c<.7) return wirf(s);
+  const locken=()=>{ if(d>7.4) return go(s,h.x*.8,6.7); m.d??=h.x>0?-1:1; go(s,h.x+m.d*2,6.9); };
+  if(art==='eins'){ if(!m.n){ const w=s.lz>.6?frei(s,.6):0; if(w) return s.pass(w); return s.lz>5?zieh(s):locken(); } return d<7.4&&c<.55?wirf(s):zieh(s); }
+  if(m.n&&d<5.8&&d>2.6&&Math.abs(h.x)<2.4&&(art==='linie'||m.lin)){ if(s.contest(h)<.3) return wirf(s); const w=frei(s,.4); if(w) return s.pass(w); if(m.w<.8) return s.inp={x:0,z:0,m:0}; }
+  if(c<(s.clock<3.5?.6:.3)&&d<7.2&&(m.n||s.lz>.8)) return wirf(s); const w=s.clock>1.8?frei(s,m.n?.45:.55):0; if(w&&(m.n||s.lz>.4)) return s.pass(w);
+  if(art==='klug'&&s.lane(h,{x:0,z:.4})>1&&d<6) return go(s,0,.5); if(s.clock<2.5) return c<.6&&d<7.2?wirf(s):zieh(s); if(d<5.5&&m.w<1.2) return go(s,h.x*.4,.6); locken(); }; }
+module.exports={zone};
+if(require.main===module){ const N=+process.argv[2]||500,lvl=+(process.argv[3]||.5),ST={lay:.55,mid:.55,drei:.55,drib:.55,speed:.55,pas:.55,...JSON.parse(process.env.ST||'{}')},f=v=>v.toFixed(2),pz=v=>Math.round(100*v/N)+'%';
+ for(const n of (process.argv[4]||'allein,werfer,eins,viele,linie,klug').split(',')){ const r={p:0,t:0,ich:0,mit:0,mt:0,ns:0,pa:0,w:{},je:{},orte:{},blk:0,c:0,unr:0};
+  for(let i=0;i<N;i++){ const s=new Sim({ort:'halle',n:5,lvl,st:ST,...(process.env.MANN?{vari:variWahl('eng',i%5,0)}:{zone:process.env.ZONE||'rein'}),vorteil:process.env.VT}),b=zone(n,+process.env.J||.02); s.phase='live'; let k=0,wer='',or=0; while(k++<120*30&&!s.over){ b(s); s.step(); for(const e of s.ev){ if(e.type==='shot'){ wer='ich'; r.c+=e.c; r.cn=(r.cn||0)+1; if(e.c<.2) r.fr=(r.fr||0)+1; const o=e.lay?'nah':e.three?'drei':'mid',q=r.orte[o]||(r.orte[o]=[0,0]); q[0]+=e.made?1:0; q[1]++; } if(e.type==='mshot'){ wer='mit'; r.mt+=e.made?1:0; const o='M'+(e.lay?'nah':e.three?'drei':'mid'),q=r.orte[o]||(r.orte[o]=[0,0]); q[0]+=e.made?1:0; q[1]++; } if(e.type==='block') r.blk++; if(e.type==='oreb') or=1; } s.ev.length=0; for(const p of s.all) if(!isFinite(p.x+p.z+p.y)) throw 'NaN'; }
+   const o=s.over||{why:'haengt'},P=(o.pts||0)+(o.ft||0)*.75,pn=Math.min(6,s.passN||0),q=r.je[pn]||(r.je[pn]=[0,0]); q[0]++; q[1]+=P; r.p+=P; r.p1=(r.p1||0)+(or?0:P); r.or=(r.or||0)+or; r.t+=s.t; r.pa+=s.passN||0; if(wer==='ich') r.ich++; else if(wer==='mit') r.mit++; r.w[o.why]=(r.w[o.why]||0)+1; }
+  console.log(n.padEnd(7),'P',f(r.p/N),'erster Wurf',f(r.p1/N),'Reb',pz(r.or),'t',(r.t/N).toFixed(1),'Pässe',(r.pa/N).toFixed(1),'ich',pz(r.ich),'Mitspieler',pz(r.mit),'Assist',pz(r.mt),'frei',Math.round(100*(r.fr||0)/(r.cn||1))+'% (Druck '+f(r.c/(r.cn||1))+')','Block',r.blk,'| je Passzahl',Object.entries(r.je).map(([k,v])=>k+': '+f(v[1]/v[0])+' ('+v[0]+')').join(' '),'|',Object.entries(r.orte).map(([k,v])=>k+' '+v.join('/')).join(' '),JSON.stringify(r.w)); } }

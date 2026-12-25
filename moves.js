@@ -10,10 +10,10 @@
 (S=>{
 const {Sim,rimD,dist,hyp,clamp,rand,lerp,pick,HANG}=S;
 /* ab: Wert (0..1), ab dem die Aktion klappt, von: welcher Wert. p: Chance, dass der Verteidiger darauf hereinfällt [schwach, stark], jede Wiederholung im selben Angriff mal nochmal. stun: so lange ist er weg.
-   step: v Tempo nach hinten, frei Sekunden ohne Abzug, weit bis so weit hinter die Dreierlinie. dreh: nah so dicht muss er stehen. euro: hin, her so weit seitlich, eng Bedrängung mal. float: [von, bis] Meter, bahn so nah am Weg steht jemand, eng, block, hoch Flugzeit mal.
+   step: v Tempo nach hinten, halt so lange hält er es, frei Sekunden ohne Abzug, weit bis so weit hinter die Dreierlinie. dreh: nah so dicht muss er stehen. euro: hin, her so weit seitlich, eng Bedrängung mal. float: [von, bis] Meter, bahn so nah am Weg steht jemand, eng, block, hoch Flugzeit mal.
    lob: rein höchstens so weit vom Korb, v Tempo zum Korb, platz Ort vor dem Ring, sprung Sekunden in der Luft, quote, eng Abzug, hand Chance, ihn abzufangen (schwach, stark), mit so oft spielen ihn die anderen (mal Zusammenspiel) */
 const MV={ab:{euro:.58,step:.62,float:.66,lob:.68,dreh:.74},von:{euro:'lay',step:'drib',float:'mid',lob:'pas',dreh:'drib'},p:[.95,.62],nochmal:.55,
- step:{v:4.7,stun:[.5,.32],T:.4,frei:1.15,weit:1.3},dreh:{nah:1.32,stun:[.5,.34],T:.44},euro:{hin:.3,her:.5,eng:.72,stun:.3},float:{von:2.5,bis:5.2,bahn:.95,eng:.55,block:.3,hoch:1.3},
+ step:{v:4.8,halt:.13,stun:[.9,.7],T:.42,frei:1.15,weit:1.3},dreh:{nah:1.32,stun:[.5,.34],T:.44},euro:{hin:.3,her:.5,eng:.72,stun:.3},float:{von:2.5,bis:5.2,bahn:.95,eng:.55,block:.3,hoch:1.3},
  lob:{rein:4.5,v:1.5,platz:.85,sprung:.34,quote:.97,eng:.45,hand:[.12,.3],mit:.75,fuer:.6}};
 /* Stil einzelner Spieler (new Sim({stil:{Index:Art}}) für den Gegner, stilA für Mitspieler). zug wie in TM0. mut, drei, zwei, lay, cuts, kraft: Zuschlag bzw. Faktor wie beim Team.
    weit: so weit hinter der Linie wirft er noch. dreh, euro, float: wie oft er diese Aktion zeigt. lob: spielt hohe Pässe, auge: sieht freie Mitspieler. zuege: diese Spielzüge laufen öfter für ihn. ring: Blocks unter dem Korb */
@@ -38,7 +38,7 @@ Object.assign(Sim.prototype,{
  mvCross(hv,hs,d,g){
   const h=this.hero,I=this.inp,r=rimD(h)||1,ox=h.x/r,oz=h.z/r,L=this.lvOf(d); if(g>2.3||d.fall>0||d.air||this.phase!=='live'||this.brk&&!this.brk.aus||this.raus) return '';
   const weg=(I.x*ox+I.z*oz)/(I.m||1), vor=((d.x-h.x)*hv.x+(d.z-h.z)*hv.z)/((g||1)*hs);
-  if(weg>.7&&this.mv('step')&&r>2.6&&r<this.C.r3+MV.step.weit&&rimD(d)<r+.15){ if(!this.mvKlappt('step',L)) return ''; h.mv={k:'step',t:0,T:MV.step.T}; h.vx=ox*MV.step.v; h.vz=oz*MV.step.v; this.stepT=this.t; d.stun=Math.max(d.stun,lerp(...MV.step.stun,L)); d.vx=hv.x*.6-ox*.8; d.vz=hv.z*.6-oz*.8; return 'step'; }
+  if(weg>.7&&this.mv('step')&&r>2.6&&r<this.C.r3+MV.step.weit&&rimD(d)<r+.15){ if(!this.mvKlappt('step',L)) return ''; h.mv={k:'step',t:0,T:MV.step.T,x:ox,z:oz}; h.vx=ox*MV.step.v; h.vz=oz*MV.step.v; this.stepT=this.t; d.stun=Math.max(d.stun,lerp(...MV.step.stun,L)); d.vx=hv.x*.6-ox*.8; d.vz=hv.z*.6-oz*.8; return 'step'; }
   if(weg<.4&&vor>.3&&g<MV.dreh.nah&&r>1.9&&this.mv('dreh')){ if(!this.mvKlappt('dreh',L)) return ''; h.mv={k:'dreh',t:0,T:MV.dreh.T,s:Math.sign(I.x*Math.cos(h.a)-I.z*Math.sin(h.a))||1}; d.stun=Math.max(d.stun,lerp(...MV.dreh.stun,L)); d.vx*=.3; d.vz*=.3; this.vorbei=d; return 'dreh'; }
   return ''; },
  /* Korbleger mit jemandem im Weg */

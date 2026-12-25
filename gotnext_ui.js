@@ -113,12 +113,12 @@ function weiter(){ $('vorL').hidden=true; ({typ,wahl:next,spiel,sieg,tausch,aus,
 function test(g,sim,proj){ if(!zeig||!sim.gn) return; g.save(); g.font='600 13px Kanit,sans-serif'; g.textAlign='center'; g.lineWidth=4; g.strokeStyle='#1f1c4d'; const T=(t,x,y,f)=>{ g.strokeText(t,x,y); g.fillStyle=f; g.fillText(t,x,y); };
  for(const p of sim.B){ const q=proj(p.x,2.3,p.z),k=p.k||{}; T(sim.def?(p===sim.H&&k.sagt||k.art||'steht'):sim.kh.d===p?'hilft '+sim.kh.art:p.man===sim.H?'am Ball'+(p.hal?' '+p.hal:''):p.hal||'deckt '+(p.man?p.man.i:''),q.x,q.y-8,'#fff4dc'); }
  g.textAlign='left'; const m=sim.gn.mem.b,L=Object.entries(m.r).map(([k,v])=>k+' '+v); ['Stufe '+sim.gn.st.b+', '+m.n+' Angriffe'+(m.plan?', '+m.plan:''),...L].forEach((t,i)=>T(t,12,130+i*17,i?'#ffd23f':'#8df0ff')); g.restore(); }
-let zahl=0; $('einT').addEventListener('click',()=>{ if(++zahl<5) return; zahl=0; zeig=!zeig; setze(TEST,zeig?'1':'0'); Ton.init(); Ton.klick(); $('einT').textContent=zeig?'Testansicht an':'Testansicht aus'; });
+let zahl=0; $('einT').addEventListener('click',()=>{ if(++zahl<5) return; zahl=0; zeig=!zeig; setze(TEST,zeig?'1':'0'); Ton.init(); Ton.klick(); $('einT').textContent=zeig?'Testansicht an':'Testansicht aus'; if(window.SPIEL) SPIEL.probenL(); });
 /* Pause im Spiel: „Serie beenden“ fragt auf demselben Blatt nach. Ist das Spiel schon entschieden, zählt es erst, dann kommt der Knopf nicht */
 const nachfrage=an=>{ $('ein').classList.toggle('frage',an); $('serT').textContent=an?folge():''; $('serB').textContent=an?'Beenden':'Serie beenden'; if(an){ $('einT').textContent='Serie beenden?'; $('einZu').textContent='Weiterspielen'; } };
 $('serB').onclick=()=>{ Ton.init(); Ton.klick(); if(!$('ein').classList.contains('frage')){ nachfrage(true); return; } nachfrage(false); $('ein').hidden=true; beenden(); };
 /* Öffnen: die laufende Serie dieses Spielstands oder eine neue */
-window.GNUI={auf(){ platz=KARH.platz||0; R=N.ladeR(lies(REK)); G=N.lade(lies(KEY()))||N.neu(); wahl=0; offen=geht=wv=-1; melde(); sichern(); weiter(); },test,
+window.GNUI={get testAn(){ return zeig; },auf(){ platz=KARH.platz||0; R=N.ladeR(lies(REK)); G=N.lade(lies(KEY()))||N.neu(); wahl=0; offen=geht=wv=-1; melde(); sichern(); weiter(); },test,
  pause(da){ nachfrage(false); $('serB').hidden=!(da&&G&&G.st==='spiel'&&!N.vorbei(G)); },get G(){ return G; },get R(){ return R; },
  /* Für den Knopf im Hauptmenü: wie weit ist die laufende Serie? */ stand(i){ const g=N.lade(lies('rookie2_gotnext'+ENDG[i])); return g&&g.st!=='typ'&&g.st!=='ende'?g.nr+1:0; }};
 }

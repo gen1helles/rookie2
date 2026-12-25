@@ -1,4 +1,4 @@
-# Bilder zu Fastbreak, Defense-Varianten, Markenzeichen, Aktionen und Einwurf: python3 dev/test_lagen.py Ordner [fb|fbpass|vari|mz|moves|licht]
+# Bilder zu Fastbreak, Defense-Varianten, Markenzeichen, Aktionen und Einwurf: python3 dev/test_lagen.py Ordner [fb|fbpass|vari|mz|moves|licht|zone]
 import sys; sys.path.insert(0,__import__('os').path.dirname(__import__('os').path.abspath(__file__)))
 from seite import *
 from PIL import Image
@@ -21,8 +21,20 @@ def warte(pg,was): # laufen lassen, bis der nächste Angriff da ist
         pg.evaluate(LAUF,12); pg.wait_for_timeout(60)
     raise Exception('nie: '+was)
 def los(pg,ort='h5'): pg.evaluate("o=>{ __G.SV.ort=o; __G.SV.tipps=9; __G.SV.tippsD=9; window.__stick=()=>__k||{x:0,z:0,m:0}; window.__k=null; document.getElementById('heim').hidden=true; __G.serie('partie'); }",ort)
+# Zone, jede Art als Bildfolge über „Szene testen“: Der Ball läuft mit Pässen herum, alle 0,3 s ein Bild
+def zone(pg):
+    pg.evaluate("()=>{ if(!GNUI.testAn) for(let i=0;i<5;i++) document.getElementById('einT').click(); window.__stick=()=>({x:0,z:0,m:0}); __G.SV.tipps=9; }")
+    for i,art in enumerate(['rein','spaet','breit','turm','falle']):
+        pg.evaluate("()=>{ SPIEL.menue(); SPIEL.probenL(); }"); pg.evaluate("i=>document.querySelectorAll('#proben button')[i].click()",i)
+        assert pg.evaluate('__G.sim.zn&&__G.sim.zn.art')==art,art
+        pg.evaluate("()=>{ window.__ctl=s=>{ if(s.over||s.def) return; s.phase='live'; if(s.mine&&s.lz>.8&&s.catchT>.35){ let w=0,b=-1; for(let i=1;i<s.n;i++){ const o=s.openness(s.A[i]); if(i!==2&&o>b){ b=o; w=i; } } if(w) s.pass(w); } }; }")
+        B=[bild(pg)]
+        for k in range(11): pg.evaluate(LAUF,18); pg.wait_for_timeout(40); B.append(bild(pg))
+        folge(pg,'zone_'+art,B); pg.evaluate('()=>{ window.__ctl=null; }'); print(art,'ok')
 with sync_playwright() as p:
     b,pg,errs=open_page(p,dpr=1)
+    if TEIL=='zone':
+        zone(pg)
     if TEIL=='fb':
         for art in sys.argv[3:] or ['allein','jagd','eins','zwei','drei']:
             pg.evaluate("a=>{window.brkWahl=()=>a}",art); los(pg); pg.evaluate("()=>{const s=__G.sim; s.phase='live'; s.end('miss');}"); warte(pg,'__G.sim.def'); pg.evaluate("()=>{const s=__G.sim; s.phase='live'; s.steal(s.hero);}"); warte(pg,'__G.sim.brk')

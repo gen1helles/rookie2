@@ -53,8 +53,18 @@ Seit 0.6:
 - Mitspieler verschieben sich zur besseren Passbahn (`zsFrei`), spielen Lukas nach seinem Pass wieder an, wenn er schneidet, ziehen an einem herausstürzenden Verteidiger vorbei oder spielen den Extrapass (`zsBall`).
 - Messen: `node dev/bots_team.js 250 .4 .5 teamspieler,moves` (Angriffe, Gegner, eigene Werte). Bessere Teams bringen passenden Bots rund 0,1 bis 0,2 Punkte je Angriff mehr, der Zug zum Korb bleibt gleich gut.
 
+## Zone (seit 1.2.0, nur Halle)
+`zone.js`, Stellwerte `ZO` (oben erklärt), Eigenarten `ZART`, wann Zone `ZW2`. `new Sim({zone:'rein',ruf:'Zone!'})`, Arten rein, spaet, breit, turm, falle. Zuordnung `ZONEN` in namen.js. Zustand `sim.zn`.
+- **Verschieben:** Der Bereich des Balls (ecke, linie, fluegel, mitte, `bereich` mit Spielraum an den Grenzen) bestimmt die Plätze `PLATZ`, bei einem Pass zählt sein Ziel. Wer auf den Ball geht, bekommt den Ballführer als `man`, die übrigen je einen freien Angreifer, damit Crossover, Bedrängung, Ringe und Rebound weiter genau einen Gegenspieler kennen. Aus sind `dpStep`, `helpArt`, der Tausch über `stuck`, Spielzüge, `zs`, Szenen ohne Ball und von den Vorteilen alle außer `fang`.
+- **Balance:** Wand am Ring (`wand`, kleineres grünes Feld, mehr Blocks, danach `prall`) gegen Alleingänge. Schnelle Pässe machen die Zone unruhig (`unruhe`), deshalb lohnt sich Geduld. Mitspieler besetzen `LUECKE` und suchen Lukas (`mit.ich`).
+- **Wann:** `ZONE.neu/wahl/nach/ruf/auszeit`, Zustand `S.zo` (Karriere) und `LA.z` (freies Spiel), je Angriff `S.ob.zo` und `S.ob.ruf`. `S.korb` = [Körbe am Ring, alle] für die Auszeit. Ereignis `end` trägt `knack`, wenn sie geknackt ist. `K.zn` und `SV.zn` zählen Spiele gegen Zone (langer Zuruf nur in den ersten drei).
+- **Szene testen:** Liste `PROBEN` in spiel.js (Name, Zuruf, `p` = Angaben für `Sim`), sichtbar mit `GNUI.testAn`. Neue Szenen hier eintragen.
+- **Messen:** `dev/bots_zone.js` je Spielweise, ganze Spiele `ZONE=rein node dev/spannung_test.js 130 gut Star` (alle Gegner Zone). Bilder: `dev/test_lagen.py Ordner zone`.
+- **Haltung:** `d.hal='zone'` in figuren.js, tief und mit breiten Armen.
+
 ## Aktionen und Stile (seit 0.12.0)
 `moves.js`, Stellwerte `MV`, Texte `AKTION` in schuh.js. Keine Knöpfe, jede Aktion entsteht aus dem, was man sowieso macht, ab einem Wert (`MV.ab`): Eurostep (Korbleger & Dunk 58), Stepback (Ballhandling 62), Floater (Mitteldistanz 66), Alley-oop (Pass 68), Spin Move (Ballhandling 74). Unter dem Wert passiert dasselbe wie vorher. Dunks gehen immer vor und sind unverändert.
+- **Stepback** (`MV.step`, seit 1.2.0 stärker): `v` und `halt` = Tempo und Dauer des Sprungs nach hinten, danach steht Lukas, der Verteidiger ist `stun` Sekunden aus dem Tritt. Messen: `node dev/step_test.js 3000 .5` (`ORT=frei`, `WERT=70`, `ORDNER=Pfad` vergleicht mit einem anderen Stand).
 - Jede Wiederholung im selben Angriff klappt seltener (`nochmal`). Neue Aktionen zeigt einmal die Phase `mz`, mehrere zusammen auf einem Bildschirm (`K.mz`).
 - Auf dem Freiplatz und im freien Spiel gelten dieselben Schwellen, für den Alley-oop dort das Ballhandling. In der Partie auf dem Freiplatz gibt es keinen Alley-oop, im Platzhirsch schon.
 - **Stile der Stars** (`STIL`, je Verein `STERN` in namen.js): scharf, wucht, ball, regie, mitte, turm, post. Der Stil ändert, was ein Star versucht, kaum wie gut er ist. Auch der eigene Star spielt so (`stilA`).

@@ -4,9 +4,9 @@
    Zählen darf das Spiel nie stören: Jeder Aufruf von außen läuft durch still(). */
 {
 const KEY='rookie2_testdaten', MAX=2000, ALLE=6000, REIHEN=20, SAISONS=8, FEHLER=5, $=i=>document.getElementById(i);
-const REIHE=VERSION.split('.').slice(0,3).join('.'), neu=()=>({reihe:REIHE,seit:Date.now(),v:[],S:{},G:{},w:{},def:[0,0,0,0,0,0],sp:[0,0,0,0,0],alt:[],va:{},fb:{},mv:{},pass:[0,0],bz:{},po:{},raf:[0,0,0],vh:{},er:[0,0],z:{},bild:[0,0,0],lahm:0,F:[],nix:{},gn:{}});
+const REIHE=VERSION.split('.').slice(0,3).join('.'), neu=()=>({reihe:REIHE,seit:Date.now(),v:[],S:{},G:{},w:{},def:[0,0,0,0,0,0],sp:[0,0,0,0,0],alt:[],va:{},fb:{},mv:{},pass:[0,0],bz:{},po:{},raf:[0,0,0],vh:{},er:[0,0],z:{},bild:[0,0,0],lahm:0,F:[],nix:{},gn:{},zo:{}});
 /* Was von einer alten Reihe bleibt: alles, was über das Spielen etwas sagt */
-function ablage(d){ if(!d.reihe||!Object.keys(d.G||{}).length&&!(d.def&&d.def[0])&&!(d.gn&&d.gn.erg)) return null; const {reihe,seit,v,S,G,w,def,sp,va,fb,mv,pass,bz,po,vh,F,gn}=d; return {reihe,seit,v,S,G,w,def,sp,va,fb,mv,pass,bz,po,vh,F,gn}; }
+function ablage(d){ if(!d.reihe||!Object.keys(d.G||{}).length&&!(d.def&&d.def[0])&&!(d.gn&&d.gn.erg)) return null; const {reihe,seit,v,S,G,w,def,sp,va,fb,mv,pass,bz,po,vh,F,gn,zo}=d; return {reihe,seit,v,S,G,w,def,sp,va,fb,mv,pass,bz,po,vh,F,gn,zo}; }
 let D; try{ D=JSON.parse(localStorage.getItem(KEY)); }catch(e){} if(!D||D.reihe!==REIHE) D={...neu(),...(D?{lauf:D.lauf,alt:[...(D.alt||[]),ablage(D)].filter(Boolean).slice(-REIHEN)}:{})}; else D={...neu(),...D}; if(!D.v.includes(VERSION)) D.v.push(VERSION);
 let warte=0; const merke=()=>{ if(!warte) warte=setTimeout(()=>{ warte=0; try{ localStorage.setItem(KEY,JSON.stringify(D)); }catch(e){} },1500); };
 const plus=(o,k,L)=>{ const a=o[k]||(o[k]=L.map(()=>0)); L.forEach((v,i)=>{ a[i]=+((a[i]||0)+v).toFixed(2); }); return a; };
@@ -27,7 +27,7 @@ function ereignis(K,e,s){ const S=K.spiel,h=s.hero; G.cr=S.crunch?1:0; G.az=S.az
  /* Defense: ein Angriff dauert bis zum Ballwechsel, Freiwürfe zählen mit. Bis 1.0.2 zählte jedes Foul als eigener Angriff ohne Punkte, die Werte waren dadurch rund 0,2 zu niedrig */
  if(s.def){ if(e.type==='score') D.def[1]+=e.pts; else if(e.type==='steal'||e.type==='block'){ const ich=(e.d||e.by)===h; D.def[2]++; if(ich){ D.def[3]++; if(e.type==='steal'&&e.pass&&s.ball.riskant) D.def[5]++; } } else if(e.type==='riskant') D.def[4]++; else if(e.type==='oshot'&&s.star&&s.istStar(e.m)){ D.sp[2]++; if(e.made) D.sp[3]+=e.three?3:2; } else if(e.type==='end'&&!A.zu&&(S.side!=='def'||S.phase!=='feld')){ A.zu=1; D.def[0]++; } }
  if(e.type==='end'&&!s.ft&&!A.aus){ A.aus=1;
-  if(!s.def){ const weg=A.mit==='pass'||A.mit==='mit'?1:A.fake?2:0,Z=[1,A.pkt,0,0,0]; Z[2+weg]=1; if(A.mit==='pass') plus(D,'pass',[1,A.pkt?1:0]); if(s.brk) plus(D.fb,s.brk.art,Z); else if(s.vari||s.n>3) plus(D.va,s.vari||'normal',Z); } }
+  if(!s.def){ const weg=A.mit==='pass'||A.mit==='mit'?1:A.fake?2:0,Z=[1,A.pkt,0,0,0]; Z[2+weg]=1; if(A.mit==='pass') plus(D,'pass',[1,A.pkt?1:0]); if(s.brk) plus(D.fb,s.brk.art,Z); else if(s.zn){ const h=A.mit; plus(D.zo||(D.zo={}),s.zn.art,[1,A.pkt,h==='ich'?1:0,h==='pass'&&A.pkt?1:0,e.knack?1:0]); } else if(s.vari||s.n>3) plus(D.va,s.vari||'normal',Z); } }
  merke(); }
 
 /* ---------- Ein Spiel ---------- p = plan() vor dem Abpfiff */
@@ -60,6 +60,7 @@ function teil(d){ const f=d.def||[0,0,0],alt=f.length<4,sp=d.sp||[],n=spiele(d),
   `Defense: ${f[0]} Angriffe, ${k1(f[1]/Math.max(1,f[0]))} Punkte je Angriff${alt?' (alte Zählung, rund 0,2 zu niedrig)':''}, ${f[2]} Ballgewinne${alt?'':` (ich ${f[3]}), riskante Pässe ${f[5]}/${f[4]}`}`);
  if(sp[4]) H.push(`Spannung: Schlussphase ${sp[0]}/${sp[4]}, Auszeiten ${sp[1]}, Star ${sp[3]} Punkte aus ${sp[2]} Würfen`);
  { const v=d.vh||{},w=v.w,b=v.b,u=v.u; if(w||u) H.push(`Verhandeln: ${w?`Wünsche ${w[0]}, ja ${w[1]}, Gegenvorschlag ${w[2]}, Team weg ${w[3]}, letztes Angebot ${w[4]}`:'–'}${b?`, Bluff ${b[1]}/${b[0]}`:''}${u?` | Verträge ${u[0]}, Gehalt ${u[1]<0?'':'+'}${Math.round(u[1]/u[0])}%, Boni ${k1(u[2]/u[0])}`:''}`); }
+ { const z=Object.values(d.zo||{}),m=Object.values(d.va||{}),u=(q,i)=>q.reduce((s,v)=>s+v[i],0),n=u(z,0),nm=u(m,0); if(n) H.push(`Gegen Zone: ${n}×, ${(u(z,1)/n).toFixed(2).replace('.',',')} P (Mann ${nm}×, ${nm?(u(m,1)/nm).toFixed(2).replace('.',','):'–'} P), eigene Würfe ${pz(u(z,2),n)}, Assists ${pz(u(z,3),n)}, geknackt ${u(z,4)}× | `+L(d.zo,(k,v)=>`${k} ${v[0]}×, ${k1(v[1]/v[0])} P`)); }
  H.push('Gegen Variante: '+L(d.va,(k,v)=>`${k} ${v[0]}×, ${k1(v[1]/v[0])} P (${weg(v)})`), 'Fastbreak: '+L(d.fb,(k,v)=>`${k} ${v[0]}×, ${k1(v[1]/v[0])} P (${weg(v)})`), 'Aktionen: '+L(d.mv,(k,v)=>k+' '+v[0]), 'Fehler: '+((d.F||[]).map(f=>f[1]+'× '+f[0]).join(' | ')||'keine'));
  { const h=[serienText(d.gn),hirschText(d.gn)].filter(Boolean); if(h.length) H.splice(1,0,...h); }
  return H.join('\n'); }
