@@ -25,12 +25,16 @@ Object.assign(Sim.prototype,{ SP,
  spTick(dt){
   const r=this.rk,b=this.ball,h=this.hero,p=b.holder; if(!r||this.over||this.phase!=='live'||b.st==='pass'||!p||!this.O.includes(p)||(r.t+=dt)<r.ab||p.shot||p.fakeT>0||p.y>0||h.air||h.stun>0||h.fall>0||h.poke||this.clock<1.5||rimD(p)<3) return; const R=SP.risk; let w=null,bv=9;
   for(const m of this.O){ if(m===p||m.act==='screen'||m.shot) continue; const dx=m.x-p.x,dz=m.z-p.z,l=hyp(dx,dz); if(l<R.weit[0]||l>R.weit[1]) continue; const u=((h.x-p.x)*dx+(h.z-p.z)*dz)/(l*l); if(u<.3||u>.85) continue; const q=Math.abs((h.x-p.x)*dz-(h.z-p.z)*dx)/l; if(q<R.bahn[0]||q>R.bahn[1]||q>=bv) continue; bv=q; w=m; }
-  if(!w) return; this.rk=null; w.act='spot'; this.rz={p,w,t:0}; p.hal='holt'; w.hal='ruft'; p.dr=null; this.emit('holtAus',{p,m:w}); },
+  if(!w) return; this.rk=null; w.act='spot'; this.holtAus(p,w); },
+ /* p kündigt einen Pass zu w an, nur Lukas kann ihn abfangen */
+ holtAus(p,w){ this.rz={p,w,t:0}; p.hal='holt'; w.hal='ruft'; p.dr=null; this.emit('holtAus',{p,m:w}); },
  /* Er holt aus: steht dabei, schaut zum Mitspieler und spielt den Pass dann auf jeden Fall */
- spHolt(dt){ const z=this.rz,{p,w}=z,b=this.ball; if(this.over||this.phase!=='live'||b.holder!==p||p.shot||b.st==='pass'){ this.spAus(); return; } if((z.t+=dt)>=SP.risk.holt){ this.spAus(); this.spWirft(p,w); } },
+ spHolt(dt){ const z=this.rz,{p,w}=z,b=this.ball; if(this.over||this.phase!=='live'||b.holder!==p||p.shot||b.st==='pass'){ this.spAus(); return; } if((z.t+=dt)>=this.spRisk().holt){ this.spAus(); this.spWirft(p,w); } },
  spAus(){ const {p,w}=this.rz; p.hal=w.hal=''; this.rz=null; },
  spSteht(dt){ const {p,w}=this.rz,f=Math.exp(-dt*9); p.vx*=f; p.vz*=f; w.vx*=f; w.vz*=f; this.turn(p,Math.atan2(w.x-p.x,w.z-p.z),dt,14); this.turn(w,Math.atan2(p.x-w.x,p.z-w.z),dt,14); },
- spWirft(p,w){ const R=SP.risk,b=this.ball,h=this.hero; if(this.sz) this.szPass(p,w); else { if(p===this.H) this.ai.t=0; this.throwTo(p,w); } b.lob=null; b.riskant=1; b.nur=h; b.sicher=false; b.T=Math.max(R.mind,b.T*R.flug); b.bogen=R.bogen; this.emit('riskant',{m:w}); }
+ /* In den Szenen aus konter.js geht der Pass schneller */
+ spRisk(){ return this.kon?this.KO.pass:this.hf?this.HI.pass:SP.risk; },
+ spWirft(p,w){ const R=this.spRisk(),b=this.ball,h=this.hero; if(this.sz) this.szPass(p,w); else { if(p===this.H) this.ai.t=0; this.throwTo(p,w); } b.lob=null; b.riskant=1; b.nur=h; b.sicher=false; b.T=R.mind?Math.max(R.mind,b.T*R.flug):R.flug; b.bogen=SP.risk.bogen; this.emit('riskant',{m:w}); }
 });
 if(typeof window!=='undefined') window.SP=SP; if(typeof module!=='undefined') module.exports={SP};
 })(typeof module!=='undefined'?require('./sim.js'):{Sim,rimD,dist,hyp,clamp,rand,lerp});

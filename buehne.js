@@ -71,6 +71,7 @@ class Buehne{
    const G=new THREE.BufferGeometry(); G.setAttribute('position',new THREE.Float32BufferAttribute(v,3)); G.setIndex(x); this.linie=new THREE.Mesh(G,new THREE.MeshBasicMaterial({color:0xffd23f,transparent:true,opacity:0,depthWrite:false,side:THREE.DoubleSide})); this.linie.position.y=.021; this.linie.visible=false; S.add(this.linie); }
   this.wave=new THREE.Mesh(new THREE.RingGeometry(.8,1,48),new THREE.MeshBasicMaterial({color:0xffffff,transparent:true,opacity:0,depthWrite:false})); this.wave.rotation.x=-Math.PI/2; this.wave.position.y=.03; S.add(this.wave); this.wt=1;
   // Schatten am Landepunkt eines Abprallers
+  this.steht=new THREE.Mesh(new THREE.CircleGeometry(.55,36),new THREE.MeshBasicMaterial({color:0xffffff,transparent:true,opacity:.85,depthWrite:false})); this.steht.rotation.x=-Math.PI/2; this.steht.position.y=.024; this.steht.visible=false; S.add(this.steht); // füllt den Ring unter Lukas, wenn er dem Ballführer still im Weg steht (konter.js)
   this.mark=new THREE.Mesh(new THREE.CircleGeometry(.42,28),new THREE.MeshBasicMaterial({color:0x14103c,transparent:true,opacity:0,depthWrite:false})); this.mark.rotation.x=-Math.PI/2; this.mark.position.y=.022; S.add(this.mark);
   // Partikel
   this.pn=70; this.pm=new THREE.InstancedMesh(new THREE.BoxGeometry(.11,.11,.03),new THREE.MeshBasicMaterial(),this.pn); this.pm.frustumCulled=false; this.ps=Array.from({length:this.pn},()=>({l:0,p:V(),v:V(),r:0})); this.pi=0; const c0=new THREE.Color(0xffffff); for(let i=0;i<this.pn;i++) this.pm.setColorAt(i,c0); S.add(this.pm);

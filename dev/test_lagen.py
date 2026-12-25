@@ -1,4 +1,4 @@
-# Bilder zu Fastbreak, Defense-Varianten, Markenzeichen, Aktionen und Einwurf: python3 dev/test_lagen.py Ordner [fb|fbpass|vari|mz|moves|licht|zone]
+# Bilder zu Fastbreak, Defense-Varianten, Markenzeichen, Aktionen und Einwurf: python3 dev/test_lagen.py Ordner [fb|fbpass|vari|mz|moves|licht|zone|szenen]
 import sys; sys.path.insert(0,__import__('os').path.dirname(__import__('os').path.abspath(__file__)))
 from seite import *
 from PIL import Image
@@ -31,10 +31,22 @@ def zone(pg):
         B=[bild(pg)]
         for k in range(11): pg.evaluate(LAUF,18); pg.wait_for_timeout(40); B.append(bild(pg))
         folge(pg,'zone_'+art,B); pg.evaluate('()=>{ window.__ctl=null; }'); print(art,'ok')
+# Seltene Szenen der Defense (konter.js) über „Szene testen“, Lukas spielt sie gut: szenen [jagd,brems,zwei,hilfe]
+def szenen(pg,wer):
+    pg.evaluate("()=>{ if(!GNUI.testAn) for(let i=0;i<5;i++) document.getElementById('einT').click(); window.__stick=()=>__k||{x:0,z:0,m:0}; __G.SV.tippsD=9; __G.SV.tipps=9; }")
+    for name,titel,art in [('jagd','Hinterher',''),('brems','Er bremst',''),('zwei','Allein gegen zwei',''),('hilfe','Helfen','stur'),('hilfepass','Helfen','pass')]:
+        if wer and name not in wer: continue
+        pg.evaluate("()=>{ SPIEL.menue(); SPIEL.probenL(); }"); pg.evaluate("t=>[...document.querySelectorAll('#proben button')].find(b=>b.textContent===t).click()",titel)
+        assert pg.evaluate('__G.sim.def&&!!__G.sim.szDef'),name
+        pg.evaluate("""a=>{ const z=__G.sim.hf; if(z&&a){ z.art=a; z.um=0; } window.__ctl=s=>{ const h=s.hero,p=s.ball.holder&&s.O.includes(s.ball.holder)?s.ball.holder:s.H,rd=Math.hypot(p.x,p.z)||1; window.__k=null; if(s.phase!=='live'||s.over) return; let t=null; if(s.kon&&!s.kon.aus) t=s.kon.lage==='jagd'?[p.x+p.vx*.2,p.z+p.vz*.2]:rd<5.6?[p.x/rd*2,p.z/rd*2]:null; else if(s.hf&&!s.hf.aus){ window.__o=__o&&__o.s===s?__o:{s,p:[p.x/rd*2.2,p.z/rd*2.2]}; t=__o.p; } if(t){ const x=t[0]-h.x,q=t[1]-h.z,l=Math.hypot(x,q); if(l>.3) __k={x:x/l,z:q/l,m:1}; } const w=s.shooter(); if(w&&w.shot&&w.shot.lay&&w.y>.05&&s.knopf==='block') s.press(); }; window.__o=null; }""",art)
+        B=[bild(pg)]
+        for k in range(17): pg.evaluate(LAUF,18); pg.wait_for_timeout(40); B.append(bild(pg))
+        folge(pg,'szene_'+name,B); print(name,pg.evaluate('[__G.sim.over&&__G.sim.over.why,__G.sim.t.toFixed(1)]')); pg.evaluate('()=>{ window.__ctl=null; }')
 with sync_playwright() as p:
     b,pg,errs=open_page(p,dpr=1)
     if TEIL=='zone':
         zone(pg)
+    if TEIL=='szenen': szenen(pg,sys.argv[3].split(',') if len(sys.argv)>3 else None)
     if TEIL=='fb':
         for art in sys.argv[3:] or ['allein','jagd','eins','zwei','drei']:
             pg.evaluate("a=>{window.brkWahl=()=>a}",art); los(pg); pg.evaluate("()=>{const s=__G.sim; s.phase='live'; s.end('miss');}"); warte(pg,'__G.sim.def'); pg.evaluate("()=>{const s=__G.sim; s.phase='live'; s.steal(s.hero);}"); warte(pg,'__G.sim.brk')
