@@ -22,7 +22,7 @@ with sync_playwright() as p:
         if TEIL=='orte':
             for i,(w,a) in enumerate([('wg','rost'),('wohnung','flitzer'),('loft','gelaende'),('villa','limo'),('meer','super'),('anwesen','super')]): zeig(f'{w}_{h}',stand(w,a,[2,7,12,17,12,12][i],['hund'] if i>1 else [],0 if i<3 else i))
         if TEIL=='autos':
-            for a in('rost','flitzer','gelaende','limo','super'): zeig(f'auto_{a}_{h}',stand('wohnung',a,2,['hund','spiel','uhren'],2))
+            for a in('rost','flitzer','gelaende','limo','super'): zeig(f'auto_{a}_{h}',stand('wohnung',a,2,['hund','spiel','games'],2))
         if TEIL=='gross':
             for g in('yacht','jet'): zeig(f'{g}_{h}',stand('villa','limo',12,['hund','yacht','jet']),g)
             zeig(f'meer_yacht_{h}',stand('meer','limo',12,['yacht','jet'],3))

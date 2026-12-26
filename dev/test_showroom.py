@@ -1,4 +1,4 @@
-# Showroom (showroom.js, schauraum.js, heim.js). Aufruf: test_showroom.py Ordner [autos|autos0..3|dinge|groesse|kauf|kauf2|bewegt1|bewegt2|schwach|probe|wild1..9]. Teile gleichzeitig starten, je eigener PORT.
+# Showroom (showroom.js, schauraum.js, heim.js). Aufruf: test_showroom.py Ordner [autos|autos0..3|dinge|dinge0..3|klamotten|groesse|kauf|kauf2|bewegt1|bewegt2|schwach|probe|wild1..9]. Teile gleichzeitig starten, je eigener PORT.
 # BREITE, HOEHE davor. ZUSTAND=Datei merkt sich die Spielstände. Die Zahlen am Ende: ms bis fertig, längstes Stück am Aufbau, Zeichenaufrufe, Tsd. Dreiecke, Texturen, Geometrien.
 import os,sys,json,subprocess; sys.path.insert(0,os.path.dirname(os.path.abspath(__file__)))
 from seite import *
@@ -12,7 +12,7 @@ with sync_playwright() as p:
     WEICH=TEIL.startswith('bewegt'); b,pg,errs=open_page(p,BR,HO,1.5,init='window.__heim=1;'+('window.__weich=1;' if WEICH else '')); pg.set_default_timeout(8000); ev=pg.evaluate; Z={}
     def bild(n): pg.screenshot(path=f'{D}/{n}.jpg',type='jpeg',quality=85)
     def lade(ph='nba:mitte',geld=30000,besitz={},**o):
-        K=json.loads(json.dumps(ST[ph])); K['geld']=geld; K['meld']=[]; K['sparziel']=None; K['blick']=None; B=K['besitz']; B.update(wohnen=['wg'],auto=['rost'],extra=[],klein=[],karton=[],war=['wg','rost'],lack={}); B['an'].update(wohnen='wg',auto='rost'); B.update({k:v for k,v in besitz.items() if k!='an'}); B['an'].update(besitz.get('an',{})); K['liga']['ang']=o.pop('ang',[]); K.update(o)
+        K=json.loads(json.dumps(ST[ph])); K['geld']=geld; K['meld']=[]; K['sparziel']=None; K['blick']=None; B=K['besitz']; B.update(wohnen=['wg'],auto=['rost'],extra=[],klein=[],karton=[],war=['wg','rost'],lack={}); B['an'].update(wohnen='wg',auto='rost'); [B['an'].pop(k,0) for k in('outfit','kopf','kette')]; B.update({k:v for k,v in besitz.items() if k!='an'}); B['an'].update(besitz.get('an',{})); K['liga']['ang']=o.pop('ang',[]); K.update(o)
         ev("k=>{ KAR.heim(); localStorage.clear(); localStorage.setItem('rookie2_karriere',k); }",json.dumps(K)); pg.goto(pg.url); pg.wait_for_function('window.__G',timeout=60000); ev("window.__datum='2026-07-10T15:30'"); pg.click('#kLos')
     def steht(n,w=-.55,foto=1):
         r=ev(FERTIG,[w,None]); assert r,('nicht fertig',n,errs); Z[n]=r
@@ -22,33 +22,45 @@ with sync_playwright() as p:
         worte(pg,n)
         return r
     reiter=lambda t: pg.click(f'#kTabs button[value={t}]'); auf=lambda: (pg.click('[data-s=haus]'),pg.click('#kSr')); G=lambda: ev('KAR.K.geld')
+    def hin(n): # blättern bis zu diesem Namen
+        for _ in range(16):
+            if pg.inner_text('.srZ h2')==n: return
+            pg.click('#srR')
+        raise AssertionError('nicht gefunden: '+n)
     if TEIL.startswith('autos'): # jedes Auto auf der Drehscheibe und zu Hause, Wunschfarben
-        for i,a in enumerate(('flitzer','gelaende','limo','super')):
-            if TEIL not in('autos','autos'+str(i)): continue
-            lade(geld=90000,besitz={'auto':['rost',a],'an':{'auto':a}}); auf(); ev("a=>{ for(let i=0;i<9&&!document.querySelector('.srP i.an.da');i++) document.getElementById('srR').click(); }",a)
-            while pg.inner_text('.srZ h2')!=ev(f"KARRIERE.gd.sache('auto','{a}')[1]"): pg.click('#srR')
+        for i,a in enumerate(ev('KARRIERE.gd.AUTO.slice(1).map(s=>s[0])')):
+            if TEIL not in('autos','autos'+str(i%4)): continue
+            i=i%4
+            lade(geld=90000,besitz={'auto':['rost',a],'an':{'auto':a}}); auf(); hin(ev(f"KARRIERE.gd.sache('auto','{a}')[1]"))
             steht(f'{a}_scheibe'); steht(f'{a}_scheibe_hinten',2.4); pg.click(f'.srC button:nth-child({i*2+2})'); steht(f'{a}_farbe'); pg.click('#kW'); assert ev(f"KAR.K.besitz.lack.{a}")==ev(f"KARRIERE.gd.LACK.{a}[{i*2+1}]"); pg.click('#srZ'); steht(f'{a}_zuhause',None)
         if TEIL in('autos','autos0'): lade(); auf(); pg.click('#srL'); steht('rost_scheibe')
-    if TEIL=='dinge': # jeder Reiter, jedes Ding
+    if TEIL.startswith('dinge'): # jeder Reiter, jedes Ding (dinge0 Autos, 1 Wohnungen, 2 Style, 3 Extras)
         lade(geld=26500,besitz={'extra':['hund'],'klein':['s1'],'karton':['k12'],'auto':['rost','flitzer'],'an':{'auto':'flitzer'}}); auf()
-        for r,nr in(('auto',5),('wohnen',6),('style',6),('extra',5)):
+        for j,(r,nr) in enumerate((('auto',12),('wohnen',6),('style',6),('extra',9))):
+            if TEIL not in('dinge','dinge%d'%j): continue
             reiter(r)
             for i in range(nr): steht(f'{r}_{i}'); pg.click('#srR')
-        reiter('style'); pg.click('.srS button[value=arm]')
-        for i in range(5): steht(f'arm_{i}',.2); pg.click('#srR')
+            if r=='style':
+                pg.click('.srS button[value=arm]')
+                for i in range(5): steht(f'arm_{i}',.2); pg.click('#srR')
+    if TEIL=='klamotten': # Outfit, Kopf, Kette: ansehen, kaufen, wieder ausziehen, zu Hause zu sehen, nie auf dem Feld
+        lade(geld=9000); auf(); reiter('style'); sp=ev('JSON.stringify(KAR.K.spieler)')
+        for a,nr in(('outfit',7),('kopf',6),('kette',4)):
+            pg.click(f'.srS button[value={a}]')
+            for i in range(nr): steht(f'{a}_{i}',.2); pg.click('#srR')
+        for a,n in(('outfit','Hawaiihemd'),('kopf','Krone'),('kette','Goldkette')):
+            pg.click(f'.srS button[value={a}]'); hin(n); g=G(); pg.click('#kW'); pg.query_selector('#kN') and pg.click('#kW'); assert G()<g; steht('kl_'+a,.2)
+        assert ev('JSON.stringify(KAR.K.spieler)')==sp,'Aussehen auf dem Feld verändert'; assert ev('KLEIDUNG.von(KAR.K)')=={'outfit':'out3','kopf':'kopf5','kette':'ket2'}; pg.click('#srZ'); steht('kl_zuhause',None); pg.click('#kSr'); reiter('style'); pg.click('.srS button[value=kopf]'); hin('Kopf frei'); pg.click('#kW'); assert not ev('KLEIDUNG.von(KAR.K).kopf'); steht('kl_ohne',.2)
     if TEIL=='groesse': # hohes Auto, flaches Auto, Schuh, Ärmel, Haus: nichts verschwindet hinter Blatt oder Knöpfen
         lade(geld=98765); auf()
-        for n in('Geländewagen','Luxuslimousine'):
-            for _ in range(6):
-                if pg.inner_text('.srZ h2')!=n: pg.click('#srR')
-            steht('g_'+n[:3])
-        reiter('style'); steht('g_schuh'); pg.click('.srS button[value=arm]'); steht('g_arm',.2); reiter('wohnen'); steht('g_haus')
+        for n in('Geländewagen','Luxuslimousine','Teambus','Kleiner Parkschaden'): hin(n); steht('g_'+n[:3])
+        reiter('style'); steht('g_schuh'); pg.click('.srS button[value=arm]'); steht('g_arm',.2); pg.click('.srS button[value=kopf]'); hin('Krone'); steht('g_krone',.2); pg.click('.srS button[value=outfit]'); steht('g_outfit',.2); reiter('extra'); hin('Dinoskelett'); steht('g_dino'); reiter('wohnen'); steht('g_haus')
     if TEIL=='kauf': # Regeln am Bildschirm: Preise, Rückfrage, Sparziel, Benutzen, Verkaufen, Rabatt, Entwurf im Sommer, Zurück-Geste
         lade(geld=30000,ang=[{'id':'rabatt','preis':8400,'sache':['auto','super']}]); steht('k0_uebersicht',None); pg.click('[data-s=haus]'); steht('k1_zuhause',None); pg.click('#kSr'); steht('k2_erstes'); g=G(); pg.click('#kW'); steht('k3_frage'); assert G()==g; pg.click('#kN'); assert G()==g; pg.click('#kW'); pg.click('#kW'); assert G()==g-1000 and ev('KAR.K.besitz.an.auto')=='flitzer'; steht('k4_gehoert_dir',None); pg.click('#kW'); assert pg.query_selector('.leben'); steht('k5_wieder_da',None)
-        auf(); steht('k6_naechstes'); pg.click('#srR'); pg.click('#srR'); assert '8,4' in pg.inner_text('.srZ'),'Rabatt'; steht('k7_rabatt'); pg.click('#srI'); steht('k7b_folgen'); pg.click('.srC button:nth-child(6)'); pg.click('#kW'); pg.click('#kW'); assert ev('KAR.K.besitz.lack.super')==0x1f6ff0 and G()==g-9400; pg.click('#kW'); auf(); reiter('wohnen'); pg.click('#srR'); pg.click('#srR'); assert pg.is_disabled('#kW') or pg.inner_text('.srZ b'); steht('k8_villa')
+        auf(); steht('k6_naechstes'); hin('Supersportwagen'); assert '8,4' in pg.inner_text('.srZ'),'Rabatt'; steht('k7_rabatt'); pg.click('#srI'); steht('k7b_folgen'); pg.click('.srC button:nth-child(6)'); pg.click('#kW'); pg.click('#kW'); assert ev('KAR.K.besitz.lack.super')==0x1f6ff0 and G()==g-9400; pg.click('#kW'); auf(); reiter('wohnen'); pg.click('#srR'); pg.click('#srR'); assert pg.is_disabled('#kW') or pg.inner_text('.srZ b'); steht('k8_villa')
         while not pg.query_selector('.stern'): pg.click('#srR')
         pg.click('.stern'); steht('k9_sparziel'); z=ev('KAR.K.sparziel'); assert z; pg.click('#srZ'); steht('k10_zuhause_ziel',None); pg.click('#kSr'); reiter('wohnen'); assert ev("KARRIERE.gd.sache('wohnen',KAR.K.sparziel[1])[1]")==pg.inner_text('.srZ h2')
-        reiter('auto'); [pg.click('#srR') for _ in range(9) if 'Sportflitzer' not in pg.inner_text('.srZ h2')]; steht('k11_benutzen'); pg.click('#kW'); assert ev('KAR.K.besitz.an.auto')=='flitzer'; steht('k12_in_gebrauch'); g=G(); pg.click('#kV'); assert G()==g; steht('k13_wirklich'); pg.click('#kV'); assert G()==g+500 and ev('KAR.K.besitz.an.auto')=='super'; pg.go_back(); pg.wait_for_timeout(50); assert pg.query_selector('#kSr'),'Zurück-Geste'; pg.click('#kW')
+        reiter('auto'); hin('Gebrauchter Sportflitzer'); steht('k11_benutzen'); pg.click('#kW'); assert ev('KAR.K.besitz.an.auto')=='flitzer'; steht('k12_in_gebrauch'); g=G(); pg.click('#kV'); assert G()==g; steht('k13_wirklich'); pg.click('#kV'); assert G()==g+500 and ev('KAR.K.besitz.an.auto')=='super'; pg.go_back(); pg.wait_for_timeout(50); assert pg.query_selector('#kSr'),'Zurück-Geste'; pg.click('#kW')
     if TEIL=='kauf2': # Hund: Szene danach. Schuhe: gleich angezogen
         lade(geld=20000); auf(); reiter('extra'); pg.click('#kW'); pg.click('#kW'); assert 'hund' in ev('KAR.K.besitz.extra'); steht('k14_hund'); reiter('style'); pg.click('#kW'); assert ev('KAR.K.besitz.klein.length')==1; steht('k15_schuhe'); pg.click('#srZ'); assert ev('KAR.K.phase')=='szene' and ev('KAR.K.szenen[0]')=='x_hund'
         # Sommer: Entwurf bleibt, wie er ist
@@ -67,7 +79,7 @@ with sync_playwright() as p:
         m0=None
         for i in range(8):
             s=ev('HEIM.teile.ding.s'); pg.click('#srR'); assert ev(FERTIG,[None,s]); ev('for(let i=0;i<14;i++)__G.schritt(.05)'); i==4 and (m0:=ev('__G.B.r.info.memory.geometries'))
-        m1=ev('__G.B.r.info.memory.geometries'); assert abs(m1-m0)<60,('Speicher wächst',m0,m1); [pg.click('#srR') for _ in range(5) if pg.inner_text('.srZ h2')!='Supersportwagen']; steht('b3',None); vorrat(); g=G(); pg.click('#kW'); pg.click('#kW'); assert G()<g
+        m1=ev('__G.B.r.info.memory.geometries'); assert abs(m1-m0)<60,('Speicher wächst',m0,m1); hin('Supersportwagen'); steht('b3',None); vorrat(); g=G(); pg.click('#kW'); pg.click('#kW'); assert G()<g
         for i in range(5): ev('__G.schritt(.17)'); bild(f'b3_hinaus_{i}')
         pg.wait_for_selector('#kar h2:has-text("Gehört dir")'); steht('b4_zuhause',None)
     if TEIL=='schwach': # Standbild statt Bewegung, Feld bleibt scharf

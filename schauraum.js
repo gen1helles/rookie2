@@ -1,11 +1,11 @@
 'use strict';
 /* Der Showroom in 3D (nur Bild): runder Raum mit einer Drehscheibe, darauf genau ein Ding. Läuft in heim.js mit wie momente.js: gleiche Leinwand, gleicher Aufbau in Scheiben, gleich viele Lampen (sonst müssten alle Schattierer neu entstehen).
-   Häuser, Hund, Spielzimmer, Uhren, Yacht und Jet zeigt weiter das Zuhause (ZUHAUSE.bild mit dem Ding darin). Bildschirm dazu: showroom.js, Regeln: geld.js.
-   SCHAU.raum(c) und SCHAU.ding(c) bauen, SCHAU.takt dreht, SCHAU.kamera setzt die Kamera. c.D.sr = {art 'auto'|'schuh'|'arm', id, farbe, sohle}. Maße: 1 = 1 m, Scheibe um (0,0), Kamera bei +z. */
+   Häuser, Hund, Spielzimmer, Yacht und Jet zeigt weiter das Zuhause (ZUHAUSE.bild mit dem Ding darin). Bildschirm dazu: showroom.js, Regeln: geld.js.
+   SCHAU.raum(c) und SCHAU.ding(c) bauen, SCHAU.takt dreht, SCHAU.kamera setzt die Kamera. c.D.sr = {art 'auto'|'schuh'|'arm'|'samm'|'outfit'|'kopf'|'kette', id, farbe, sohle}. Maße: 1 = 1 m, Scheibe um (0,0), Kamera bei +z. */
 const SCHAU=(()=>{
 const {PI,C,S1,mix,rn,wuerfel,farbe,leucht,teil,rund,rohr,flaeche,schmilz,bildTex,toonT,schimmer,saum}=M3, {box}=HEIM.B;
 /* runde = s je Umdrehung, wisch = Drehung je Bildpunkt, gleit = s, bis das nächste Ding steht, fahr = s, bis ein gekauftes Auto weg ist, lack = s für den Farbwechsel */
-const SR={runde:12,wisch:.011,gleit:.42,fahr:.8,lack:.25,scheibe:3.05,hoch:.3,start:-.62}, KAM={auto:{d:13.8,y:3.5,z:2.0},schuh:{d:11.2,y:3.6,z:1.85},arm:{d:8.4,y:2.3,z:1.8}}, OBEN={rost:2.7,gelaende:3,auto:2,schuh:2.4,arm:2.5}; // Oberkante je Ding
+const SR={runde:12,wisch:.011,gleit:.42,fahr:.8,lack:.25,scheibe:3.05,hoch:.3,start:-.62}, KAM={auto:{d:13.8,y:3.5,z:2.0},schuh:{d:11.2,y:3.6,z:1.85},arm:{d:8.4,y:2.3,z:1.8},samm:{d:10.6,y:3.0,z:1.9},outfit:{d:8.4,y:2.3,z:1.8},kopf:{d:5.6,y:2.7,z:2.2},kette:{d:5.6,y:2.3,z:1.9}}, OBEN={rost:2.7,gelaende:3,packesel:2.8,bus:3.05,monster:3.2,hyper:2.3,racer:2.2,auto:2,schuh:2.4,arm:2.5,samm:3.55,outfit:2.75,kopf:2.95,kette:2.6}; // Oberkante je Ding
 let winkel=SR.start, tempo=TAU/SR.runde, kam=null;
 
 /* ---------- Raum ---------- */
@@ -47,7 +47,8 @@ function schuh(G,F,S){ const lauf=(L,x)=>{ for(let i=1;i<L.length;i++) if(x<=L[i
 function* ding(c){ const {art,id,farbe:f,sohle}=c.D.sr,I=c.I=new THREE.Group(); I.position.y=SR.hoch; c.G.add(I); c.kam=KAM[art];
  if(art==='auto'){ const it=FZ.auto(id,{env:c.env,L:.4,num:c.D.num,lack:f}); let q; while(!(q=it.next()).done) yield; const A=q.value; c.auto=A; c.lack=A.lack; A.scale.setScalar(Math.min(1.08,4.9/A.laenge)); I.add(A); c.takt.push((dt,t)=>A.takt(dt,t)); return; }
  if(art==='schuh'){ const st=new THREE.Group(); for(const [x,z,a] of[[.1,.62,.1],[-.25,-.62,-.06]]){ const q=new THREE.Group(); q.position.set(x,0,z); q.rotation.y=a; q.scale.setScalar(1.22); st.add(q); schuh(q,f,sohle??0xffffff); yield; } I.add(st); yield* schmilz(st); return; }
- const D=c.D,F=saum(new Figur(I,{...D.sp,num:D.num,jersey:D.team.jersey,shorts:D.team.shorts,numCol:D.team.num,band:D.team.shorts})),p={x:0,z:0,y:0,vx:0,vz:0,a:-.35,seed:1,act:'spot',stun:0,fall:0,land:0,shot:null,reb:null,poke:null,fakeT:0,touch:0,hands:0};
+ if(art==='samm'){ c.st=c.S=c.G; c.T={L:.4}; const g=yield* SAMMLUNG.bau(c,id); g.scale.setScalar(id==='robo'?2.15:2.05); I.add(g); return; }
+ const D=c.D,F=KLEIDUNG.an(saum(new Figur(I,{...D.sp,num:D.num,jersey:D.team.jersey,shorts:D.team.shorts,numCol:D.team.num,band:D.team.shorts})),D.kl,c.env),p={x:0,z:0,y:0,vx:0,vz:0,a:-.35,seed:1,act:'spot',stun:0,fall:0,land:0,shot:null,reb:null,poke:null,fakeT:0,touch:0,hands:0};
  const lauf=(dt,t)=>{ if(F.geste!=='mo_huefte') F.gz=0; F.geste='mo_huefte'; F.cheer=.3; if(F.miT<=.1) F.miene('froh',3); F.update(dt,p,{mode:'',side:1,look:{x:4,y:1.6,z:9},t,flach:true}); }; for(let i=0;i<24;i++) lauf(1/40,i/40-1); c.takt.push(lauf); }
 
 /* ---------- Bewegung ---------- neu = Ding, das hereinkommt, alt = das geht. dir: 1 von rechts, -1 von links */
