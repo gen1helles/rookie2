@@ -425,7 +425,8 @@ Lukas' Auftrag vom 22.12.2026. Alles in `ohneball.js`, Stellwerte `OB`, Aufstell
 - Ohne eigenen Screen ist die Logik unverändert: je 400 Szenen Offense und Defense, Freiplatz und Halle, liefen mit gleichem Zufall in 0.5.1 und 0.6 gleich ab.
 
 ### Schwache Geräte (seit 1.0)
-- `grafik.js` misst im Spiel je 90 Bilder und wechselt nur zwischen zwei Angriffen die Stufe (0 bis 4, Stellwerte `GR`): erst Schärfe, dann Anzeige und Schatten, zuletzt weniger Publikum. Ein Handy, das gleichmäßig 30 Bilder zeigt (Stromsparmodus), bleibt scharf. Die Stufe steht in `SV.grafik` und gilt beim nächsten Start wieder.
+- `grafik.js` misst je 90 Bilder und wechselt nur zwischen zwei Angriffen die Stufe (0 bis 4, Stellwerte `GR`): erst Schärfe, dann Anzeige und Schatten, zuletzt weniger Publikum. Ein Handy, das gleichmäßig 30 Bilder zeigt (Stromsparmodus), bleibt scharf. Die Stufe steht in `SV.grafik` und gilt beim nächsten Start wieder.
+- Seit 1.2.2.2: `messe` in spiel.js misst nur, wenn das Feld selbst zu sehen ist (nicht mit `#haus` davor, nicht in Blitzszene, Wiederholung, Pause). Leichter wird es erst nach zwei schlechten Messungen hintereinander, schärfer nach vier guten. Ruckelt es dort wieder, dauert der nächste Versuch zehnmal so lange. Neue Regeln, die alte Stände nicht erben sollen: `GR.v` erhöhen. Zuhause und große Momente (heim.js) werden im Lauf nur leichter (`hoch=false`). Test mit echter Bildschleife: `python3 dev/test_schaerfe.py`.
 - Tests: `node dev/grafik_test.js` (Regeln), `python3 dev/test_geraete.py 4` (Startzeit und ohne Netz bei gedrosselter Rechenleistung), `python3 dev/test_webkit.py Ordner [Stände.json]` (iPhone-Größen im Kern von Safari; braucht `apt install webkit2gtk-driver xvfb`).
 
 ### Bild und Takt (seit 0.6)

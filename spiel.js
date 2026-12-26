@@ -6,7 +6,7 @@ let SV={lay:55,mid:55,drei:55,drib:55,speed:55,lvl:30,ton:true,musik:true,vib:tr
 try{ const a=JSON.parse(localStorage.getItem(KEY)||'{}'); if(a.shot!=null){ a.lay??=a.shot; a.mid??=a.shot; a.drei??=a.shot; delete a.shot; } if(a.ort==='h4') a.ort='h5'; Object.assign(SV,a); }catch(e){} // bis 0.5 gab es nur einen Wurfwert und 4 gegen 4
 const save=()=>{ try{ localStorage.setItem(KEY,JSON.stringify(SV)); }catch(e){} };
 /* Grafik passt sich an, wenn es ruckelt (grafik.js). Gewechselt wird nur zwischen zwei Angriffen */
-const grafik=new Grafik(SV.grafik), leichter=()=>{ if(!grafik.wechsel()) return; SV.grafik=grafik.stand; save(); B.leicht(grafik.werte); size(); };
+const grafik=new Grafik(SV.grafik), leichter=()=>{ const w=grafik.wechsel(); if(!w&&!grafik.sichern) return; SV.grafik=grafik.stand; save(); if(!w) return; B.leicht(grafik.werte); size(); };
 /* Spielort und Spielerzahl */
 const FELDER=[{id:'frei',ort:'frei',n:3,name:'Freiplatz'},{id:'h5',ort:'halle',n:5,name:'Halle'}], UB=()=>(art==='ohne'||art==='test')&&state!=='menu', feld=()=>TI()?FELDER[+(titel.ort==='halle')]:TU()?FELDER[0]:WT()?FELDER[+(wett.art==='dreier')]:KA()||UB()?FELDER[1]:FELDER.find(f=>f.id===SV.ort)||FELDER[0], gg=f=>f.n+' gegen '+f.n;
 const team=()=>KA()?KAR.team():TU()?tur.team():TI()&&titel.geg||TEAMS.find(t=>art==='test'&&state!=='menu'&&t.id==='wall')||TEAMS.find(t=>t.id===SV.team)||TEAMS[0], stufe=l=>(STUFEN.find(s=>s[1]===l)||['Stärke '+l])[0], hex=c=>'#'+c.toString(16).padStart(6,'0');
@@ -364,7 +364,10 @@ const lehrer=dt=>LEHRER.takt(dt,{sim,heim:heim(),proj:(x,y,z)=>B.proj(x,y,z),mar
 let old=null, uhrRuhe=null, meterS=null, meterL=false; /* meterS, meterL: Die Seite des Meters steht mit Beginn des Wurfs fest. Sonst spränge es, wenn die Kamera nach „Perfekt“ heranfährt */ function rr(x,y,w,h,r){ g.beginPath(); g.roundRect(x,y,w,h,r); }
 
 /* ---------- Takt ---------- */
-function tick(now){ requestAnimationFrame(tick); DATEN.bild(now-last,state==='play'&&!paused); if((state==='play'&&!paused||grafik.s===0&&state==='menu'&&!HEIM.da)&&!document.hidden&&grafik.bild((now-last)/1000)&&state==='menu') leichter(); let dt=Math.min(.05,(now-last)/1000||0); last=now; HEIM.bild(dt); schritt(dt); }
+/* Gemessen wird nur, was die Grafik des Felds wirklich kostet: im Spiel oder im Menü mit dem Feld dahinter. Ein Bild oder das Zuhause davor (#haus), Blitzszenen, Wiederholung und Pause zählen nicht, sonst wird das Spiel unscharf, weil etwas anderes ruckelt */
+let misst=''; const messOrt=()=>document.hidden||paused||!$('haus').hidden?'':state==='play'?(film||wh||halt>0?'':'spiel'):state==='menu'&&!grafik.s?'menue':'';
+function messe(dt){ const o=messOrt(); if(o!==misst){ misst=o; grafik.neu(); } if(o&&grafik.bild(dt)&&o==='menue') leichter(); }
+function tick(now){ requestAnimationFrame(tick); DATEN.bild(now-last,state==='play'&&!paused); messe((now-last)/1000); let dt=Math.min(.05,(now-last)/1000||0); last=now; HEIM.bild(dt); schritt(dt); }
 /* Die Logik läuft in festen Schritten (120 je Sekunde), der Bildschirm in seinem eigenen Takt (60, 90, 120). Ohne Ausgleich fallen auf ein Bild mal ein, mal zwei Schritte: Das sieht man als Ruckeln.
    Deshalb wird gezeichnet, wo Spieler und Ball genau zwischen den letzten beiden Schritten sind. An der Logik ändert das nichts. */
 const alt=new Map(), echt=new Map(); let altSim=null;
@@ -378,7 +381,7 @@ function schritt(dt){ if(Kulisse.takt(dt,hoerbar(),sim,figs)){ B.hype=Math.max(B
 }
 function start(){ try{ B=new Buehne($('buehne')); B.leicht(grafik.werte); }catch(e){ $('lade').remove(); $('kLos').textContent='3D geht auf diesem Gerät nicht'; return; }
  if(grafik.s<3) HEIM.start(B.r,SV.heim); HEIM.eigen=w=>{ B.leicht(w); B.size(W,H); }; HEIM.zurueck=()=>{ B.leicht(grafik.werte); B.size(W,H); }; HEIM.merke=z=>{ SV.heim=z; save(); }; // Zuhause in 3D, dieselbe Leinwand (heim.js)
- size(); angriff(); $('los').disabled=false; freiKnopf(); $('best').textContent=VER; KAR.heim(); EINSTIEG.start(); $('lade').classList.add('weg'); setTimeout(()=>$('lade').remove(),500); window.__G={get sim(){return sim},get B(){return B},get state(){return state},schritt,serie,grafik,leichter,get figs(){return figs},get pts(){return mein},get geg(){return geg},get gt(){return gt},set gt(v){gt=v},get side(){return side},get art(){return art},SV,get wh(){return wh},get auf(){return auf},get film(){return film},gewonnen,scherben,jubel}; if(!window.__test) requestAnimationFrame(t=>{ last=t; tick(t); }); }
+ size(); angriff(); $('los').disabled=false; freiKnopf(); $('best').textContent=VER; KAR.heim(); EINSTIEG.start(); $('lade').classList.add('weg'); setTimeout(()=>$('lade').remove(),500); window.__G={get sim(){return sim},get B(){return B},get state(){return state},schritt,serie,grafik,leichter,messe,get figs(){return figs},get pts(){return mein},get geg(){return geg},get gt(){return gt},set gt(v){gt=v},get side(){return side},get art(){return art},SV,get wh(){return wh},get auf(){return auf},get film(){return film},gewonnen,scherben,jubel}; if(!window.__test) requestAnimationFrame(t=>{ last=t; tick(t); }); }
 /* Erst wenn alle Dateien da sind: Liegt die Schrift schon im Speicher, wäre sie sonst schneller als die letzten Skripte, und das Spiel bliebe beim Start stehen */
 if(window.THREE){ const da=new Promise(r=>document.readyState==='loading'?addEventListener('DOMContentLoaded',r,{once:true}):r()), go=()=>da.then(start); (document.fonts&&document.fonts.load?Promise.race([document.fonts.load('800 50px Kanit'),new Promise(r=>setTimeout(r,1200))]):Promise.resolve()).then(go,go); } else { $('lade').remove(); $('kLos').textContent='Laden fehlgeschlagen, bitte neu öffnen'; }
 }
