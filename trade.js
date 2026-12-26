@@ -61,7 +61,7 @@ function sommer(K){ const T=K.liga.tr; return T&&T.stand==='sommer'&&stand(K)<zi
 /* ---------- Ex-Verein ---------- */
 const exTeam=(K,jahr)=>K.ex&&jahr-K.ex.j<=TW.ex.jahre?K.ex.t:null, istEx=(K,g)=>!!g&&g===exTeam(K,K.liga.jahr);
 /* Stimmung in der alten Halle: 1 = Pfiffe, 2 = Applaus. Zu Hause nie, in den Playoffs hört die Freundschaft auf. */
-const stimmung=K=>{ if(!K||!K.liga||!K.spiel||K.sommer) return 0; return istEx(K,A.plan(K).g)&&!X.atmo.heim(K)?K.ex.lieb?K.liga.po?0:2:1:0; };
+const stimmung=K=>{ if(!K||!K.liga||!K.spiel||K.sommer||X.oly.an(K)) return 0; return istEx(K,A.plan(K).g)&&!X.atmo.heim(K)?K.ex.lieb?K.liga.po?0:2:1:0; };
 
 X.trade={schwer,frei,TW,treue,veto,offen,darf,teams,risiko,ziel,stand,chance,fordere,schritt,gelesen,fertig,tausche,sommer,exTeam,istEx,stimmung};
 if(node) module.exports=X;

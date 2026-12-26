@@ -57,7 +57,7 @@ Object.assign(Sim.prototype,{
  /* Mitspieler hat gerade gefangen: Rückpass zum schneidenden Lukas, Zug am Verteidiger vorbei oder Extrapass. true = erledigt */
  zsBall(m,c,d){
   const h=this.H,q=this.guete; if(m.hold<.1||m.hold>1.2||this.call>0||this.clock<.9) return false; if(m.zsN!==this.passer||m.hold<.12){ m.zsN=this.passer; m.zr=Math.random(); m.zz=Math.random(); m.zw=Math.random(); }
-  const rh=rimD(h),v=-(h.x*h.vx+h.z*h.vz)/(rh||1); if(m.zr<lerp(...ZS.zurueck,q)&&rh<5&&rh>1&&v>1.8&&this.contest(h)<.5&&this.lane(m,h)>.55){ this.throwTo(m,h); return true; }
+  const rh=rimD(h),v=-(h.x*h.vx+h.z*h.vz)/(rh||1); if(m.zr<lerp(...ZS.zurueck,q)&&rh<5&&rh>1&&v>1.8&&!this.nein(m)&&this.contest(h)<.5&&this.lane(m,h)>.55){ this.throwTo(m,h); return true; }
   if(m.i!==2&&m.zz<lerp(...ZS.zieht,q)+(this.stl(m).dreh?.25:0)&&d>4.6&&d<this.C.r3+1&&c>.2&&this.clock>3){ const g=this.D.find(e=>e.man===m); if(g){ const l=dist(g,m)||1,zu=-((g.x-m.x)*g.vx+(g.z-m.z)*g.vz)/l; if(l<2.4&&zu>2){ const sg=Math.sign((m.x-g.x)*m.z-(m.z-g.z)*m.x)||(Math.random()<.5?1:-1); m.dr={t:0,denk:.2,art:'bleibt',sg,x:m.x,z:m.z,um:1,px:m.z/d*sg,pz:-m.x/d*sg}; m.side=sg; return true; } } }
   if(c>.33&&m.zw<lerp(...ZS.weiter,q)&&m.hold>.2){ const w=this.freier(.72,m); if(w&&w!==h){ this.throwTo(m,w); return true; } }
   return false; }

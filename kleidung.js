@@ -43,4 +43,6 @@ const KETTE={
 const WAS={outfit:{out1:'jogger',out2:'hoodie',out3:'hawaii',out4:'anzug',out5:'pelz',out6:'gold'},kopf:{kopf1:'cap',kopf2:'beanie',kopf3:'brille',kopf4:'hoerer',kopf5:'krone'},kette:{ket1:'silber',ket2:'gold',ket3:'riesig'}}, TEIL={outfit:OUTFIT,kopf:KOPF,kette:KETTE}, DICK={out2:.03,out5:.03,out1:.012};
 const von=K=>{ const A=K.besitz&&K.besitz.an||{}, f=k=>WAS[k][A[k]]?A[k]:0,o={outfit:f('outfit'),kopf:f('kopf'),kette:f('kette')}; return o.outfit||o.kopf||o.kette?o:null; };
 function an(F,kl,env){ if(!kl) return F; if(kl.outfit) ohneNr(F); for(const k of['outfit','kopf','kette']){ const n=WAS[k][kl[k]]; if(n) TEIL[k][n](F,NAMEN.KLEIN.find(s=>s[0]===kl[k])[4],env,DICK[kl.outfit]||.008); } return F; }
-return {an,von,WAS,lang,ohneNr,anzug,kapuze,kittel,kappe}; })();
+/* Olümpia-Medaille um den Hals, p = Platz (1 Gold, 2 Silber, 3 Bronze) */
+function medaille(F,p,env,d=.012){ const b=farbe(0xff5a4a),m=metall(env,[0,0xffc840,0xdfe6f2,0xd8843f][p]); if(p===1){ m.emissive&&m.emissive.set(0xb06a10); m.emissiveIntensity=.4; } const w=teil(F.torso,rohr(lage(d,-.06),()=>.021,40,6),b,0,0,0,.007); const q=new THREE.Group(); q.position.set(0,-.13,.2+d); q.scale.set(.84,1,1.2); F.torso.add(q); teil(q,new THREE.CylinderGeometry(.092,.092,.026,28).rotateX(PI/2),m,0,0,0,.011); teil(q,new THREE.TorusGeometry(.07,.008,8,28),m,0,0,.014,0); return w; }
+return {medaille,an,von,WAS,lang,ohneNr,anzug,kapuze,kittel,kappe}; })();

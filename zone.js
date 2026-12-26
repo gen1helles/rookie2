@@ -99,7 +99,7 @@ Object.assign(Sim.prototype,{
   if(this.call>0&&this.lane(m,h)>.45){ this.call=0; this.throwTo(m,h); return; } if(m.hold<m.zh) return;
   const cw=Math.max(c,this.znDruck(m,.38)),ich=this.znWert(m,cw); const lang=m.hold>.6; let w=null,bv=0; for(const q of this.O){ if(q===m||q.shot||dist(q,m)<1.8) continue; const mi=q===h&&bereich(q.x,q.z)==='linie'; if(this.lane(m,q)<(mi?.85:lang?.3:q===h?.65:.45)) continue; const o=this.openness(q),cq=this.znDruck(q,dist(m,q)/12.5+.25); if(q===h?mi?this.contest(q)>.3:cq>(lang?.85:Q.sucht):o<(lang?.15:.35)) continue; const v=this.znWert(q,Math.max(q===h?0:(1-o)/1.5,cq))+(q===h?Q.ich[frueh?0:1]+(mi?Q.mitte:0):0)-(q===this.zn.von?.12:0); if(v>bv){ bv=v; w=q; } }
   if(d<2.5&&c<Q.ring||cw<(frueh?m.zv?Q.frei:-1:Q.spaet)&&ich>=bv-(frueh?0:.1)&&rimD(m)<this.C.r3+.9){ this.mateWurf(m,d,c); return; }
-  if(w&&(c>Q.c||bv>ich)){ this.zn.von=m; this.throwTo(m,w); return; } if(m.hold>.9&&this.lane(m,h)>.5&&this.contest(h)<.6){ this.throwTo(m,h); return; } if(m.hold>2.2&&c<.45||m.hold>3) this.mateWurf(m,d,c); },
+  if(w&&(c>Q.c||bv>ich)){ this.zn.von=m; this.throwTo(m,w); return; } if(m.hold>.9&&!this.nein(m)&&this.lane(m,h)>.5&&this.contest(h)<.6){ this.throwTo(m,h); return; } if(m.hold>2.2&&c<.45||m.hold>3) this.mateWurf(m,d,c); },
  /* ---------- Ruf eines Mitspielers ---------- */
  rufStep(dt){ const r=this.ruf; if(this.over){ this.ruf=null; return; } if((r.ab-=dt)>0) return; const Z=this.hf||this.kon||this.ns||this.rb,L=this.A.filter(p=>p!==this.hero&&p!==this.ball.holder&&p.i!==2),p=this.hf?this.D[this.hf.d]:this.rb&&this.A[2]!==this.hero?this.A[2]:L.sort((a,b)=>dist(a,this.hero)-dist(b,this.hero))[0]; this.ruf=null; if(p) this.emit('zuruf',{p,k:Z?'szene':'zone',text:r.text}); }
 });

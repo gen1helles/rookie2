@@ -47,7 +47,7 @@ const W={zwei:.9,drei:1.3,fehlFrei:-.35,fehl:-.55,fehlEng:-.95,assist:.8,guterPa
 /* Werte des laufenden Spiels, die sich zwischen College und NBA unterscheiden. S.nba gibt es nur dort. */
 const X={nba:null}, MASS={ende:40,tempo:KW.tempo,basis:1,staerke:KW.staerke,streu:KW.streu}, mass=S=>S.nba?X.nba.MASS:MASS;
 const gesamt=w=>WERTE.reduce((s,[k])=>s+w[k],0)/WERTE.length;
-const plan=K=>K.liga?X.nba.plan(K):PLAN[K.nr], gegner=p=>p.nba?X.nba.team(p.g):{id:p.g,...N.COLLEGES[p.g]}, ich=K=>K.liga?X.nba.team(K.liga.team):{name:N.TEAM.name,kurz:N.TEAM.kurz};
+const plan=K=>K.liga?X.nba.plan(K):PLAN[K.nr], gegner=p=>p.nba?X.nba.team(p.g):{id:p.g,...N.COLLEGES[p.g]}, ich=K=>K.liga?X.nba.team(X.oly.an(K)?K.liga.ol.land:K.liga.team):{name:N.TEAM.name,kurz:N.TEAM.kurz};
 function neu(sp){ return {v:FORMAT,id:Date.now().toString(36)+Math.floor(Math.random()*1e6).toString(36),spieler:sp,werte:{...START},start:{...START},coach:45,team:50,milo:0,hype:0,nr:0,spiele:[],training:'drei',merk:{kurz:1,sofort:1},phase:'szene',szenen:[...STORY.PROLOG],echo:null,spiel:null,bericht:null,miloP:8,draft:null,nba:null,kach:[],gross:{neu:1}}; }
 
 /* ---------- Szenen ---------- */
@@ -73,7 +73,7 @@ function start(K){
  vor(K,S.zeiten[0]); S.karte={titel:bank?'Du wirst eingewechselt':'Tip-Off'};
 }
 /* form, note: siehe FORM und NOTEN. sz: Wertung der laufenden Szene, vl: Spielverlauf für die Kurve [Minute, Abstand, eigene Szene 1 gut / 0 / -1 schlecht], ns, nz: Summe und Zahl der gewerteten Szenen */
-const leistung0=()=>({form:0,note:NOTEN.start,sz:0,vl:[],nz:0,ns:0,uhr:SCHLUSS.zeit}), rolleS=K=>K.liga?K.liga.rolle:K.coach<40?'Bank':K.coach<KW.viel?'Starter':'Star';
+const leistung0=()=>({form:0,note:NOTEN.start,sz:0,vl:[],nz:0,ns:0,uhr:SCHLUSS.zeit}), rolleS=K=>K.liga?X.oly.an(K)?'Star':K.liga.rolle:K.coach<40?'Bank':K.coach<KW.viel?'Starter':'Star';
 /* Wo steht das Spiel gerade (Minuten) */
 const minute=S=>S.crunch?mass(S).ende-(S.ot?-S.ot:S.uhr/60):S.min+S.k*.3;
 /* Eine Szene ist vorbei: Form und Bewertung. leer = du hattest nichts damit zu tun */
@@ -84,7 +84,7 @@ function wertung(K,leer){ const S=K.spiel,v=S.sz,a=leer?0:v>FORM.gut?1:v<-FORM.g
    mehr [Minute, was, Punkte, Stelle in ev]: 4 eigener Fehlwurf, 8 eigener Wurf geblockt, 5 Steal, 6 Block, 7 Ballverlust. Nur für die Bilder im Zeitraffer (blitz.js) */
 function vor(K,t){
  const S=K.spiel,p=plan(K),M=mass(S),n=Math.max(0,Math.round((t-S.min)*M.tempo)),b=S.box,rest=Math.max(1,M.ende-S.min),spielt=!S.raus&&S.min>=S.zeiten[0],gesp=S.plan?S.plan.slice(0,S.ab).reduce((a,b)=>a+b,0)*.3:S.ab*1.2, anteil=spielt?clamp((S.soll-gesp)/rest*(rest/(M.ende-2)),.2,.95):0,f=S.form/2,je=z=>f<0?-f*z[0]:f*z[1],w=K.werte, q=FORM.einfluss[rolleS(K)], von=S.min, R=S.raffer={von:[S.m,S.g,S.min,b.pkt,b.a,b.r],bis:t,ev:[],mehr:[]}, auch=(m,was,p=0)=>R.mehr.push([m,was,p,R.ev.length]);
- const gut=p.nba?lerp(f,clamp((S.note-NOTEN.start)/3,-1,1),FORM.spiel):f, Q=SPANN.kampf, basis=(1-q)*((p.ich||50)-p.r)-(p.nba?SPANN.liga[Math.min(K.liga.jahr,SPANN.liga.length)-1]:0)+q*FORM.wert[p.nba?1:0]*gut, kampf=()=>{ const d=S.g-S.m-Q.ab; return p.nba&&d>0&&S.note>=Q.note?Math.min(1,S.note-Q.note)*Math.min(Q.max,d*Q.je):0; }, heiss=p.nba?(S.sf||0)*SPANN.stern*M.staerke:0, milo0=S.milo, sicher=(p.nba?0:(gesamt(w)-45)*.004);
+ const gut=p.nba?lerp(f,clamp((S.note-NOTEN.start)/3,-1,1),FORM.spiel):f, Q=SPANN.kampf, basis=(1-q)*((p.ich||50)-p.r)-(p.nba&&!p.oly?SPANN.liga[Math.min(K.liga.jahr,SPANN.liga.length)-1]:0)+q*FORM.wert[p.nba?1:0]*gut, kampf=()=>{ const d=S.g-S.m-Q.ab; return p.nba&&d>0&&S.note>=Q.note?Math.min(1,S.note-Q.note)*Math.min(Q.max,d*Q.je):0; }, heiss=p.nba?(S.sf||0)*SPANN.stern*M.staerke:0, milo0=S.milo, sicher=(p.nba?0:(gesamt(w)-45)*.004);
  const wurf=clamp((p.sq||.165)*(1+(K.team-50)*.003)*(1+je(FORM.wurf))+((w.nah+w.mid+w.drei)/3-45)*(p.nba?.0013:.003),.05,.42)*(p.nba?SPANN.weniger:1), pas=(p.nba?clamp(.14+(w.pass-45)*.0022,.07,.27):clamp(.17+(w.pass-45)*.004,.08,.32))*(1+je(FORM.assist)), dreier=clamp(.3+(w.drei-w.nah)*.012,.12,.6), reb=(.058+w.reb*.0015)*(1+je(FORM.reb));
  const quote=(z,v)=>z[0]+(v-45)*z[1]+je(FORM.quote), q2=quote(FORM.zwei,(w.nah+w.mid)/2),q3=quote(FORM.drei,w.drei); let min=S.min,vl=S.vl.length?S.vl[S.vl.length-1][0]:-9;
  const angriff=()=>{ const da=Math.random()<anteil,kraft=(basis+kampf())*M.staerke;
@@ -118,7 +118,7 @@ const schwung=(S,p)=>{ if(!S||!S.crunch||p.ft) return p; const s=S.sg||0,d=S.jag
 function params(K){ return schwung(K.spiel,roh(K)); }
 function roh(K){ const ohne0=ohneBall(K),S=K.spiel,rg=sonder(K),neu=rg&&S.side==='off',ohne=neu?null:ohne0,ein=an0(S)&&S.ein,an=S&&S.side==='off'&&!S.ft&&bereit(S),fb=an&&S.fb,o=an&&!fb&&!neu&&S.ob||{}; return {...(K.liga?X.nba.params(K):college(K)),...(S&&S.nba&&S.side==='def'?{star:X.nba.stern(K)}:{}),ohne,vorteil:!ohne&&o.vt||'',vari:o.zo?'':o.va||'',zone:!ohne&&o.zo||'',ruf:o.ruf||'',...rg,zuletzt:S&&S.zu||0,logo:S&&S.logo||0,brk:fb&&!fb.aus?{art:fb.art}:null,zeit:S&&S.crunch&&!S.ft?S.uhr:ein?EIN.uhr:null,ein:ein?1:0}; }
 /* Seltene Szenen (regie.js): Plan des Spiels S.rg, dazu id und p, die Angaben für diesen Angriff. Beutel K.rgB und Zähler je Art K.rgZ gelten für die ganze Karriere */
-function sonder(K){ const S=K.spiel; if(!S||S.ft||S.fb||!bereit(S)) return null; const off=S.side==='off',ob=off&&S.ob||{},ro=rolleS(K),R=S.rg||(S.rg=REGIE.neu(K.rgB||(K.rgB=[]),{gross:S.top||K.liga&&K.liga.po,max:!K.liga&&K.nr<2?0:!K.liga||ro==='Bank'||zoneArt(K)?1:2,kann:k=>k!=='alleyoop'||lobReif(K)})), id=[S.ab,S.k,S.crunch,S.ot,S.side].join(); if(R.id===id) return R.p; R.id=id; R.p=null;
+function sonder(K){ const S=K.spiel; if(!S||S.ft||S.fb||!bereit(S)) return null; const off=S.side==='off',ob=off&&S.ob||{},ro=rolleS(K),R=S.rg||(S.rg=REGIE.neu(K.rgB||(K.rgB=[]),{gross:S.top||K.liga&&K.liga.po,max:!K.liga&&K.nr<2?0:!K.liga||S.oly||ro==='Bank'||zoneArt(K)?1:2,kann:k=>k!=='alleyoop'||lobReif(K)})), id=[S.ab,S.k,S.crunch,S.ot,S.side].join(); if(R.id===id) return R.p; R.id=id; R.p=null;
  const P=S.plan,ges=P?P.reduce((a,b)=>a+b,0):S.zeiten.length*S.n,bis=(P?P.slice(0,S.ab).reduce((a,b)=>a+b,0):S.ab*S.n)+S.k, k=REGIE.wahl(R,K.rgB,{seite:S.side,u:bis/ges,erst:!S.k,nach:S.nf,voll:off&&(S.ein||ob.vt||ob.ruf||ob.blind),ohne:ob.an,schluss:S.crunch,verloren:S.verl}); if(!k) return null;
  const z=K.rgZ||(K.rgZ={}); R.p=REGIE.lage(k,z[k]||0,{verloren:S.verl,brems:K.liga&&K.liga.jahr>1,wer:K.liga&&plan(K).co?plan(K).co.i:0}); z[k]=(z[k]||0)+1; return R.p; }
 /* Hohe Pässe für Lukas gibt es erst ab diesem Wert (moves.js) */
@@ -127,7 +127,7 @@ const an0=S=>!!S&&S.side==='off'&&!S.ft&&!S.fb&&bereit(S);
 /* Wie verteidigt der Gegner in diesem Angriff (varianten.js)? S.dh: Angriffe seit dem letzten echten Doppeln. Ohne Ball gibt es nur eng decken und absinken, dafür wird dort niemand gedoppelt. */
 function variante(K,an,ro){ const S=K.spiel,g=plan(K).g,stil=K.liga?X.nba.team(g).stil:N.COLLEGES[g].stil,her=S.dh??9; let v=variWahl(TEAMS.find(t=>t.id===stil).lieb,an?0:her,{Bank:0,Starter:.4}[ro]??1); if(an&&v==='finte') v=Math.random()<.5?'eng':'sink'; S.dh=v==='doppel'?0:her+1; return v; }
 /* Zone (zone.js): Art des Gegners, Stand S.zo, Viertel (am College der Abschnitt). K.zn zählt die Spiele gegen eine Zone, danach richtet sich der Ruf */
-const zoneArt=K=>N.ZONEN[plan(K).g]||'', zoneV=S=>S.nba?Math.floor((S.crunch?47:S.min)/12):S.crunch?9:S.ab;
+const zoneArt=K=>X.oly&&X.oly.an(K)?K.liga.ol.zo:N.ZONEN[plan(K).g]||'', zoneV=S=>S.nba?Math.floor((S.crunch?47:S.min)/12):S.crunch?9:S.ab;
 function zone(K){ const S=K.spiel,z=S.zo||(S.zo=ZONE.neu()),art=ZONE.wahl(z,zoneArt(K),zoneV(S),S.crunch),ruf=ZONE.ruf(z,art,K.zn||0); if(art&&!z.a&&!z.da){ z.da=1; K.zn=(K.zn||0)+1; } return {zo:art,ruf}; }
 /* Zählt die eigenen Angriffe in Dreiergruppen über Spiele hinweg. In jeder Gruppe ist einer an zufälliger Stelle der mit dem Vorteil. */
 function vorteil(K){ const v=K.liga.vort||(K.liga.vort={n:0,p:Math.floor(Math.random()*3)}), an=v.n===v.p; if(++v.n>2) K.liga.vort=null; return an?pick(VOR.arten):''; }
@@ -168,7 +168,7 @@ function ereignis(K,e,s){
    if(S.m<=S.g&&S.m+e.pts>S.g) S.sw=e.by===h?1:0; // wer die letzte Führung geholt hat (Siegwurf)
    if(!s.ft&&e.by===h&&s.last){ if(s.last.logo) S.logo=1; const q=S.korb||(S.korb=[0,0]); q[0]+=s.last.lay?1:0; q[1]++; } // eigene Körbe: am Ring, alle
    S.m+=e.pts; if(S.nba&&e.by!==h){ const c=plan(K).co; if(c&&e.by===s.O[c.i]) S.co=(S.co||0)+e.pts; } lauf(S,e.pts,0); if(s.ft){ S.offen.ft=Math.max(0,S.offen.ft-1); if(e.by===h){ b.ft++; b.pkt+=e.pts; zaehl(S,'ftTreffer'); } return true; } S.offen.tor=1;
-   if(e.by===h){ b.t++; if(e.pts===3) b.t3++; if(e.dunk) b.d++; b.pkt+=e.pts; zaehl(S,e.pts===3?'drei':'zwei'); } else if(s.kontaktH!==false){ b.a++; zaehl(S,'assist'); nutz(S,'pass',1.2); } return true;
+   if(e.by===h){ b.t++; if(e.pts===3) b.t3++; if(e.dunk) b.d++; b.pkt+=e.pts; zaehl(S,e.pts===3?'drei':'zwei'); } else if(s.kontaktH!==false){ b.a++; if(S.oly&&e.by===s.O[4]) S.fuenf=(S.fuenf||0)+1; zaehl(S,'assist'); nutz(S,'pass',1.2); } return true;
   case 'end': { if(D&&S.nba&&S.abs&&!s.ft&&e.why!=='foul'){ const p=plan(K); if(!p.kalt&&S.abs[0]===p.mi) stern(S,e.why==='score'?1:-S.abs[1]); } S.abs=null; const w=e.why,hat=s.ball.holder===h, aus=w==='clock'&&S.crunch&&s.zeit!=null&&s.zeit<=.05; if(S.crunch&&!s.ft) S.uhr=s.zeit!=null?s.zeit:Math.max(0,S.uhr-(s.lz||11));
    if(D){ if((w==='steal'||w==='intercept')&&hat){ b.s++; zaehl(S,'steal'); nutz(S,'def',1.6); } else if(w==='rebound'&&e.by===h){ b.r++; zaehl(S,'reb'); nutz(S,'reb',1.6); } else if(w==='charge') zaehl(S,'steal'); else if(w!=='score'&&w!=='foul'&&w!=='ft'&&S.mann) zaehl(S,'stopp'); // Ein Fehlwurf zählt für dich, wenn es dein Mann war. Was die anderen verteidigen, ist wie ihre Gegentreffer nicht deine Szene.
     S.mann=0; if(w!=='score'&&w!=='foul'&&w!=='ft') nutz(S,'def',.6); }
@@ -230,7 +230,7 @@ function wachse(K,S,note){ if(K.liga) return X.nba.wachse(K,S,note); const plus=
 /* Eine außergewöhnliche Statistik hebt die Bewertung am Ende an, senkt sie nie. v: Gesamtwert aus Punkten, Quote, Rebounds, Assists, Steals, Blocks. Zuwachs, Coach und Draft rechnen weiter ohne diesen Zuschlag. */
 const statWert=b=>b.pkt+.4*b.t-.7*b.w-.4*(b.fw-b.ft)+.7*(b.r+b.a+b.b)+b.s-b.to, hebe=(note,b)=>{ const v=statWert(b),q=NOTEN.stat; return v<q.ab?note:Math.max(note,Math.round(Math.min(q.max,q.start+(v-q.ab)*q.je)*10)/10); };
 function abpfiff(K){
- const S=K.spiel,p=plan(K); if(S.m===S.g){ if(Math.random()<.5) S.m+=2; else S.g+=2; S.ot=1; } const sieg=S.m>S.g, note=Math.round(S.note*10)/10; // unentschieden kommt hier nur nach einem Abbruch an
+ const S=K.spiel,p=plan(K); if(S.m===S.g){ if(Math.random()<.5) S.m+=2; else S.g+=2; S.ot=1; } const sieg=S.m>S.g, note=Math.round(S.note*10)/10; if(S.oly) return X.oly.abpfiff(K,S,{sieg,note:hebe(note,S.box),vl:[[0,0],...S.vl,[mass(S).ende+(S.ot?1:0),S.m-S.g]]}); // unentschieden kommt hier nur nach einem Abbruch an
  // x: 0 = ordentliches Spiel. Für den Coach zählt auch das Ergebnis, für die Bewertung nicht.
  const x=clamp(leistung(note,K.liga)+(sieg?.25:-.1)-(S.raus?.5:0),-2.5,2.5), alt=clamp(6+(K.liga?(x-X.nba.erwartet(K))*X.nba.LW.stufe:x*KW.stufe),1,10), dc=Math.round(clamp((x-.1)*4.5+(sieg?1.5:-1),-13,12)), plus=wachse(K,S,alt), vl=[[0,0],...S.vl,[mass(S).ende+(S.ot?1:0),S.m-S.g]];
  const zeig=hebe(note,S.box); if(K.liga) return X.nba.abpfiff(K,S,{sieg,note:zeig,alt,dc,plus,vl});
@@ -270,5 +270,5 @@ function lade(txt){ if(!txt) return {K:null}; let d; try{ d=JSON.parse(txt); }ca
 /* Stände von vor 0.10.6: Ein laufendes Spiel bekommt Form, Bewertung und Verlauf, die Crunch Time die Uhr der Schlussphase */
 function spielNeu(K){ const S=K.spiel; delete K.wuerfe; if(!S||S.form!=null) return; Object.assign(S,leistung0()); if(S.crunch) S.uhr=S.ot?SCHLUSS.overtime:Math.max(20,58-S.k*18); }
 Object.assign(X,{FORMAT,SPIELE,WERTE,START,PLAN,KW,gesamt,plan,gegner,miloPick,uhrKurz,neu,szene,antwort,weiter,start,vor,uhr,params,OHNE,EIN,ohneAnteil,live,ereignis,ansetzen,abschnitt,los,minuten,rolle,rolleS,zeitText,FORM,SCHLUSS,leistung0,siege,schnitt,prognose,lade,NOTE,ich,folgen,plusWert,box0});
-G.KARRIERE=X; if(node){ module.exports=X; require('./nba.js'); require('./sterne.js'); require('./liga.js'); require('./legenden.js'); require('./umfeld.js'); require('./geld.js'); require('./handel.js'); require('./ruhm.js'); require('./trade.js'); require('./buero.js'); require('./wechsel.js'); require('./platz.js'); require('./schuh.js'); require('./angebote.js'); require('./block.js'); require('./ereignisse.js'); require('./atmo.js'); }
+G.KARRIERE=X; if(node){ module.exports=X; require('./nba.js'); require('./sterne.js'); require('./liga.js'); require('./legenden.js'); require('./umfeld.js'); require('./geld.js'); require('./handel.js'); require('./ruhm.js'); require('./trade.js'); require('./buero.js'); require('./wechsel.js'); require('./platz.js'); require('./olympia.js'); require('./schuh.js'); require('./angebote.js'); require('./block.js'); require('./ereignisse.js'); require('./atmo.js'); }
 })(typeof window!=='undefined'?window:globalThis);
