@@ -4,9 +4,9 @@
    Zählen darf das Spiel nie stören: Jeder Aufruf von außen läuft durch still(). */
 {
 const KEY='rookie2_testdaten', MAX=2000, ALLE=6000, REIHEN=20, SAISONS=8, FEHLER=5, $=i=>document.getElementById(i);
-const REIHE=VERSION.split('.').slice(0,3).join('.'), neu=()=>({reihe:REIHE,seit:Date.now(),v:[],S:{},G:{},w:{},def:[0,0,0,0,0,0],sp:[0,0,0,0,0],alt:[],va:{},fb:{},mv:{},pass:[0,0],bz:{},po:{},raf:[0,0,0],vh:{},er:[0,0],z:{},bild:[0,0,0],lahm:0,F:[],nix:{},gn:{},zo:{},sn:{},sr:{}});
+const REIHE=VERSION.split('.').slice(0,3).join('.'), neu=()=>({reihe:REIHE,seit:Date.now(),v:[],S:{},G:{},w:{},def:[0,0,0,0,0,0],sp:[0,0,0,0,0],alt:[],va:{},fb:{},mv:{},pass:[0,0],bz:{},po:{},raf:[0,0,0],vh:{},er:[0,0],z:{},bild:[0,0,0],lahm:0,F:[],nix:{},gn:{},zo:{},sn:{},sr:{},ol:{}});
 /* Was von einer alten Reihe bleibt: alles, was über das Spielen etwas sagt */
-function ablage(d){ if(!d.reihe||!Object.keys(d.G||{}).length&&!(d.def&&d.def[0])&&!(d.gn&&d.gn.erg)) return null; const {reihe,seit,v,S,G,w,def,sp,va,fb,mv,pass,bz,po,vh,F,gn,zo,sn,sr}=d; return {reihe,seit,v,S,G,w,def,sp,va,fb,mv,pass,bz,po,vh,F,gn,zo,sn,sr}; }
+function ablage(d){ if(!d.reihe||!Object.keys(d.G||{}).length&&!(d.def&&d.def[0])&&!(d.gn&&d.gn.erg)) return null; const {reihe,seit,v,S,G,w,def,sp,va,fb,mv,pass,bz,po,vh,F,gn,zo,sn,sr,ol}=d; return {reihe,seit,v,S,G,w,def,sp,va,fb,mv,pass,bz,po,vh,F,gn,zo,sn,sr,ol}; }
 let D; try{ D=JSON.parse(localStorage.getItem(KEY)); }catch(e){} if(!D||D.reihe!==REIHE) D={...neu(),...(D?{lauf:D.lauf,alt:[...(D.alt||[]),ablage(D)].filter(Boolean).slice(-REIHEN)}:{})}; else D={...neu(),...D}; if(!D.v.includes(VERSION)) D.v.push(VERSION);
 let warte=0; const merke=()=>{ if(!warte) warte=setTimeout(()=>{ warte=0; try{ localStorage.setItem(KEY,JSON.stringify(D)); }catch(e){} },1500); };
 const plus=(o,k,L)=>{ const a=o[k]||(o[k]=L.map(()=>0)); L.forEach((v,i)=>{ a[i]=+((a[i]||0)+v).toFixed(2); }); return a; };
@@ -34,7 +34,7 @@ function ereignis(K,e,s){ const S=K.spiel,h=s.hero; G.cr=S.crunch?1:0; G.az=S.az
  merke(); }
 
 /* ---------- Ein Spiel ---------- p = plan() vor dem Abpfiff */
-function partie(K,p,rolle){ const b=K.bericht; if(!b||b.box.pkt==null) return; const L=K.liga,sieg=b.m>b.gg?1:0,k=(K.id||'').slice(-3)+(L?' Jahr '+L.jahr:' College');
+function partie(K,p,rolle){ const b=K.bericht; if(!b||b.box.pkt==null||K.probe) return; if(b.oly){ const e=K.liga.ol; plus(D.ol,KARRIERE.oly.land(e.land).name+' '+b.runde,[1,b.m>b.gg?1:0,b.note,b.box.pkt]); if(e.platz) plus(D.ol,'Platz '+e.platz,[1,0,0,0]); G=D.lauf=leer(); merke(); return; } const L=K.liga,sieg=b.m>b.gg?1:0,k=(K.id||'').slice(-3)+(L?' Jahr '+L.jahr:' College');
  const s=D.S[k]||(D.S[k]={r:{},x:[0,0,0,0,0,0,0]}); s.r[rolle]=(s.r[rolle]||0)+1; plus(s,'x',[1,sieg,b.note,b.box.pkt,G.pg,G.gut,G.schl]); const Q=Object.keys(D.S); if(Q.length>SAISONS) delete D.S[Q[0]];
  const d=L?p.r-p.ich:0; plus(D.G,!L?'College':d>4?'stärker':d<-4?'schwächer':'gleich',[1,sieg,b.m-b.gg]); if(p.top&&/^Pokal/.test(p.top)) plus(D.po,p.top.replace('Pokal-',''),[1,sieg]); if(L&&L.po) plus(D.po,'Playoffs',[1,sieg]); if(L) plus(D,'sp',[G.cr,G.az,0,0,1]); G=D.lauf=leer(); merke(); }
 
@@ -66,6 +66,7 @@ function teil(d){ const f=d.def||[0,0,0],alt=f.length<4,sp=d.sp||[],n=spiele(d),
  { const z=Object.values(d.zo||{}),m=Object.values(d.va||{}),u=(q,i)=>q.reduce((s,v)=>s+v[i],0),n=u(z,0),nm=u(m,0); if(n) H.push(`Gegen Zone: ${n}×, ${(u(z,1)/n).toFixed(2).replace('.',',')} P (Mann ${nm}×, ${nm?(u(m,1)/nm).toFixed(2).replace('.',','):'–'} P), eigene Würfe ${pz(u(z,2),n)}, Assists ${pz(u(z,3),n)}, geknackt ${u(z,4)}× | `+L(d.zo,(k,v)=>`${k} ${v[0]}×, ${k1(v[1]/v[0])} P`)); }
  if(Object.keys(d.sn||{}).length) H.push('Seltene Szenen: '+L(d.sn,(k,v)=>`${k} ${v[0]}×, ${(v[1]/v[0]).toFixed(2).replace('.',',')} P${/Hinterher|zwei|Helfen|erobern/.test(k)?' zugelassen':''}, geklappt ${v[2]}×`));
  H.push('Gegen Variante: '+L(d.va,(k,v)=>`${k} ${v[0]}×, ${k1(v[1]/v[0])} P (${weg(v)})`), 'Fastbreak: '+L(d.fb,(k,v)=>`${k} ${v[0]}×, ${k1(v[1]/v[0])} P (${weg(v)})`), 'Aktionen: '+L(d.mv,(k,v)=>k+' '+v[0]), 'Fehler: '+((d.F||[]).map(f=>f[1]+'× '+f[0]).join(' | ')||'keine'));
+ if(Object.keys(d.ol||{}).length) H.push('Olümpia: '+L(d.ol,(k,v)=>/^Platz/.test(k)?`${k} ${v[0]}×`:`${k} ${v[1]}–${v[0]-v[1]}, Bewertung ${k1(v[2]/v[0])}, ${k1(v[3]/v[0])} P`));
  if(ladenText(d.sr)) H.push(ladenText(d.sr));
  { const h=[serienText(d.gn),hirschText(d.gn)].filter(Boolean); if(h.length) H.splice(1,0,...h); }
  return H.join('\n'); }

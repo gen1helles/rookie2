@@ -338,13 +338,15 @@ class Sim{
   }
  }
  endScr(m){ m.act='spot'; m.actT=0; if(this.scr===m){ this.scr=null; this.scrCd=1; } }
+ /* tr.stur (0 bis 1): So oft spielt dieser Mitspieler nicht zu Lukas, solange der nicht ruft und Zeit ist */
+ nein(m){ return !!(m.tr&&m.tr.stur)&&this.call<=0&&this.clock>4&&m.tr.stur>(m.zr??1); }
  mateBall(m,dt){
   m.hold=(m.hold||0)+dt; if(this.over) return; const c=this.contest(m),d=rimD(m),h=this.H; if(m.hold<.06) return; if(this.def){ this.mateDecide(m,c,d); return; }
   if(this.pk&&this.pk.m===m){ // wartet auf den Screen, sobald er steht, geht es los
    const k=this.pk; if(this.call>0||this.clock<1.8||(d<2.3&&c<.4)) this.pickEnde(); else { if(k.set&&k.st>.1){ m.dr={t:0,denk:0,art:Math.random()<PICK.stoppt+(this.tm.voll-HELP.voll)*.6-this.lvl*.2?'stoppt':'bleibt',drunter:Math.random()<PICK.drunter,sg:k.sg,x:k.x,z:k.z,um:0}; m.side=k.sg; } return; } }
-  if(this.zn){ this.znBall(m,c,d); return; } const bl=this.blind,w0=this.wir.spiel; if(this.n>3&&!bl&&this.zsBall(m,c,d)) return; if(!bl&&(this.call>0||m.hold>.55-w0*.2)&&this.lane(m,h)>.5&&(this.call>0||this.contest(h)<.35+w0*.15)&&!(d<2.4&&c<.6)){ this.call=0; this.throwTo(m,h); return; }
+  if(this.zn){ this.znBall(m,c,d); return; } const bl=this.blind,w0=this.wir.spiel; if(this.n>3&&!bl&&this.zsBall(m,c,d)) return; if(!bl&&(this.call>0||m.hold>.55-w0*.2&&!this.nein(m))&&this.lane(m,h)>.5&&(this.call>0||this.contest(h)<.35+w0*.15)&&!(d<2.4&&c<.6)){ this.call=0; this.throwTo(m,h); return; }
   if(this.n>3&&m.hold>.5&&c>.33&&d>2.3&&this.clock>1.6){ // zugestellt: zurück oder weiter zum nächsten freien Mann, kein erzwungener Wurf
-   const w=!bl&&this.lane(m,h)>.6&&this.contest(h)<.7+w0*.2?h:this.freier(.6,m); if(w){ this.throwTo(m,w); return; } if(m.hold<4) return; }
+   const w=!bl&&!this.nein(m)&&this.lane(m,h)>.6&&this.contest(h)<.7+w0*.2?h:this.freier(.6,m); if(w){ this.throwTo(m,w); return; } if(m.hold<4) return; }
   const Y=this.stl(m); if((d<2.3&&c<.75)||c<.33+(Y.mut>0&&this.isThree(m)?.16:0)||this.clock<.7||m.hold>2.6) this.mateWurf(m,d,c);
  }
  mateWurf(m,d,c,pick){ m.dr=null; m.shot={pick,t:0,T:d<2.3?.34:.4,lay:d<2.3,mate:1,mp:0,pt:.8,sx:m.x,sz:m.z}; if(m.shot.lay){ const s=m.shot,r=c<.45?.55:.7; if(c<.45){ s.dunk=m.i===2?'zwei':'eins'; s.T=.44; } s.tx=m.x/d*r; s.tz=Math.max(.12,m.z/d)*r; } }

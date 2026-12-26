@@ -16,7 +16,7 @@ const HALLEN={WAS:'121',UTA:'054',CHA:'142',BKN:'342',POR:'003',NOP:'430',TOR:'1
 const COL={BUTT:'000',GONZ:'011',DOOK:'122',KNZ:'053',VILL:'111',KENT:'104',NKAR:'023',MILL:'000'};
 /* ---------- Spielort ---------- */
 /* Heimspiel? Im Wechsel, die großen Tage daheim. Das Pokalfinale ist auf neutralem Boden, beim alten Verein wird immer auswärts gespielt. In den Playoffs hat das bessere Team ein Heimspiel mehr. */
-function heim(K){ if(!K.liga) return K.nr%2===0; const L=K.liga; if(L.po&&L.po.ich){ const I=L.po.ich,n=I.s+I.n,s=t=>L.st[t]?L.st[t][0]:0,erst=s(L.team)>=s(I.g); return (L.po.runde===4?[1,1,0,0,1]:[1,0,1])[n]?erst:!erst; }
+function heim(K){ if(X.oly.an(K)) return true; if(!K.liga) return K.nr%2===0; const L=K.liga; if(L.po&&L.po.ich){ const I=L.po.ich,n=I.s+I.n,s=t=>L.st[t]?L.st[t][0]:0,erst=s(L.team)>=s(I.g); return (L.po.runde===4?[1,1,0,0,1]:[1,0,1])[n]?erst:!erst; }
  const p=L.plan[L.nr]; if(!p) return true; if(p.top==='Pokalfinale') return true; if(X.trade.istEx(K,p.g)) return false; if(/^(Auftakt|Weihnachten|Pokal)/.test(p.top||'')) return true; return (L.nr+L.jahr)%2===0; }
 function ruhm(K){ if(!K.liga) return clamp((K.coach-40)/55,0,1)*.45; const R=AT.ruhm,C=K.chronik,Z=C.saisons.filter(s=>s.titel).length+C.saisons.filter(s=>s.ehren&&s.ehren.mvp).length; return clamp(Math.max(0,K.image-R.ab)/(100-R.ab)*R.image+(R.rolle[K.liga.rolle]||0)+Math.min(R.mehr,Z*R.titel),0,1); }
 const teile=n=>{ const w=n.split(' '); return w.length>1?[w.slice(0,-1).join(' '),w[w.length-1]]:[n,n]; };
@@ -31,7 +31,7 @@ function schilder(K,h,n,po){ const s=K.spieler,L=K.liga,w=K.werte,nr='#'+s.num,n
  else if(!K.nr) vorn.push(['1. SPIEL!',3]);
  const P=[...vorn,...ich,...gast]; for(let i=0;i<n;i++) R.push(P[i%P.length]); return h?R:R.map((q,i)=>i%3===2?gast[i%2]:q); }
 /* Alles für halle.js. o: {heim:1} zeigt immer die eigene Halle (Hauptmenü), {feier:1} die Meisterfeier */
-function halle(K,o={}){ if(o.feier){ const H=halle(K,{heim:1}),j=K.liga.jahr; return {...H,stufe:3,voll:1,gold:1,worte:['MEISTER'],titel:H.titel.includes(j)?H.titel:[...H.titel,j]}; } const r=ruhm(K),L=K.liga,ich=L?T(L.team):{...N.TEAM,id:'MILL',jersey:0xffc93c,shorts:0x2a1650,num:'#2a1650'};
+function halle(K,o={}){ if(X.oly.an(K)) return X.oly.halle(K); if(o.feier){ const H=halle(K,{heim:1}),j=K.liga.jahr; return {...H,stufe:3,voll:1,gold:1,worte:['MEISTER'],titel:H.titel.includes(j)?H.titel:[...H.titel,j]}; } const r=ruhm(K),L=K.liga,ich=L?T(L.team):{...N.TEAM,id:'MILL',jersey:0xffc93c,shorts:0x2a1650,num:'#2a1650'};
  if(!L){ const p=X.plan(K),h=o.heim||!p||heim(K),g=p&&{...N.COLLEGES[p.g],id:N.COLLEGES[p.g].kurz},t=h?ich:g,n=Math.round((h?3:1)+r*5); return {t,form:COL[t.id]||'000',college:1,heim:h?1:0,stufe:0,voll:clamp(AT.voll.college[0]+AT.voll.college[1]*r*1.6+(p&&p.g==='dook'?.3:0),0,1),mein:h?.05+r*.3:r*.1,mt:{jersey:ich.jersey,num:ich.num},nr:K.spieler.num,schild:schilder(K,h,n),worte:teile(t.name)}; }
  const da=!o.heim&&(L.po?L.po.ich&&!L.po.vorbei:L.nr<L.plan.length),p=da?X.plan(K):null,h=!da||heim(K),t=h?ich:T(p.g),top=p&&p.top||'',po=da&&L.po?L.po.runde:0,pok=/^Pokal/.test(top), stufe=po===4||top==='Pokalfinale'?3:po||pok?2:top?1:0;
  const V=AT.voll,st=clamp((L.r[t.id]-35)/40,0,1),voll=o.voll||clamp(Math.max(V.grund+V.ruhm*r+V.team*st+(top?V.top:0),stufe===3?1:stufe===2?V.po:0),0,1),M=AT.mein[h?'heim':'fern'],b=o.heim?0:X.trade.stimmung(K),v=K.klub.v,x=K.ex,G=X.we.WE.gast,dach=K.trikots[t.id];
@@ -40,7 +40,7 @@ function halle(K,o={}){ if(o.feier){ const H=halle(K,{heim:1}),j=K.liga.jahr; re
 /* Gleiche Halle ohne Karrierezustand, für t aus namen.js */
 const leer=t=>({t,form:HALLEN[t.id]||'000',heim:1,stufe:0,voll:.8,mein:0,schild:[],worte:teile(t.name)});
 /* Auswärts: Die Halle hält zum Gegner, 0..1 so viele jubeln trotzdem für Lukas. null = daheim */
-const fern=K=>{ if(!K) return null; const s=X.trade.stimmung(K); return s===1||heim(K)?null:s?X.we.WE.gast.jubel+.15*ruhm(K):clamp(.35+.5*ruhm(K),0,1); };
+const fern=K=>{ if(!K) return null; if(X.oly.an(K)) return .5; const s=X.trade.stimmung(K); return s===1||heim(K)?null:s?X.we.WE.gast.jubel+.15*ruhm(K):clamp(.35+.5*ruhm(K),0,1); };
 /* ---------- Tages- und Jahreszeit ---------- Uhrzeit vom Handy. Jahreszeit in der Karriere nach dem Spielplan, sonst nach dem Kalender. */
 const SONNE={winter:[8,17],fruehling:[7,20],sommer:[6,21],herbst:[7,19]}; // Aufgang, Untergang
 function jahr(K,d){ if(!K||K.ende) return ['winter','winter','fruehling','fruehling','fruehling','sommer','sommer','sommer','herbst','herbst','herbst','winter'][d.getMonth()]; const L=K.liga;

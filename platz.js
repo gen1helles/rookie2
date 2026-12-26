@@ -46,7 +46,7 @@ const stark=K=>{ const Q=PW.kind.stark; return Math.min(Q[2],Q[0]+(alter(K)-PW.k
 function schritt(K){ const L=K.liga,P=von(K); if(L.jahr<2||L.so===3) return false; if(P.neu){ K.phase='ausbau'; return true; }
  if(!L.so){ kind(K); L.so=1; L.szRest=K.szenen; K.szenen=X.kindszene(K); }
  if(L.so===1){ if(K.szenen.length){ K.phase='szene'; return true; } L.so=2; L.tu={regel:pick(REGELN.filter(r=>r[0]!==P.regel))[0],st:'frage'}; if(P.stufe>=4) L.tu.gast=misch(A.IDS.filter(i=>A.team(i).star.s>=8)).slice(0,3); }
- if(L.so===2){ if(L.tu.st!=='fertig'){ K.phase='turnier'; return true; } L.so=3; K.szenen=L.szRest||[]; delete L.szRest; }
+ if(L.so===2){ X.oly.beginne(K); if(X.oly.schritt(K)) return true; if(L.tu.st!=='fertig'){ K.phase='turnier'; return true; } L.so=3; K.szenen=L.szRest||[]; delete L.szRest; }
  return false; }
 
 /* ---------- Typen vom Freiplatz ----------
