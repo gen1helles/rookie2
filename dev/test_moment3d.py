@@ -10,13 +10,19 @@ else:
     for w,j,s in(('nba:mitte','6','spaet'),('legende','25','frueh')): ST.update(json.loads(subprocess.run(['node',os.path.join(ROOT,'dev/nba_test.js'),'1','mittel',j,s,'schnell'],env={**os.environ,'STAND':w,'ALTER':'36'},capture_output=True,text=True).stdout))
     if M: json.dump(ST,open(M,'w'))
 def kopie(k): return json.loads(json.dumps(ST[k]))
-def college(): K=kopie('nba:mitte'); K['liga']=None; return K
+def college(): K=kopie('nba:mitte'); K['liga']=None; del K['besitz']; return K
 def ende(art,redner='milo'): K=kopie('legende'); K['ende'].update(art=art,redner=redner); return K
 # Name: (Motiv, Zusatz, Spielstand)
 F={'abend':('abend',None,college),'platz_leiter':('freiplatz','leiter',college),'platz_allein':('freiplatz','allein',college),'platz_ohne':('freiplatz',None,lambda:kopie('nba:mitte')),'draft':('draft',None,college),'draft_neu':('draft','neu',college),'hand':('handschlag',None,college),'hand_nba':('handschlag',None,lambda:kopie('nba:mitte')),'duell':('duell',None,lambda:kopie('nba:mitte')),
  'feier_sieg':('feier','sieg',lambda:kopie('nba:mitte')),'feier_pokal':('feier',None,college),'aus':('aus',None,lambda:kopie('nba:mitte')),'halle':('halle','',lambda:kopie('nba:mitte')),'halle_finale':('halle','finale',lambda:kopie('nba:mitte')),'koffer':('koffer','team',lambda:kopie('nba:mitte')),'heimkehr':('heimkehr',None,lambda:kopie('nba:mitte')),'heimkehr_dach':('heimkehr',None,'dach')}
 for o in('titel','mvp','fmvp','as','roy','top','dpoy','drei','pokal'): F['tr_'+o]=('trophaee',o,lambda:kopie('nba:mitte'))
 for o in('gips','spaet',''): F['kind_'+(o or 'tag')]=('platzkind',o,lambda:kopie('legende'))
+def an(j=0,po=0,top=None,**w):
+    K=kopie('nba:mitte'); L=K['liga']; L['jahr']=j; K['besitz']['an'].update(w)
+    if po: L['po']={**(L.get('po') or {}),'runde':po}
+    else: L['po']=None; L['nr']=3; L['plan'][3]['top']=top
+    return K
+for n,q in {'pokal':dict(j=0,top='Pokalfinale'),'tag':dict(j=2,top='Pokalfinale',auto='monster',outfit='out4',kopf='kopf3'),'fest':dict(top='Weihnachten',auto='opa',outfit='out5'),'po':dict(j=2,po=1,auto='hyper',outfit='out2',kette='ket3'),'finale':dict(po=4,auto='bus',outfit='out6',kopf='kopf5')}.items(): F['ankunft_'+n]=('ankunft','team',functools.partial(an,**q))
 for i,a in enumerate(('unsterblich','hof','verein','liebling','platz','profi')):
     F['rede_'+a]=('rede',None,functools.partial(ende,a,('milo','coach','gus','schuetzling')[i%4])); F['legende_'+a]=('legende',None,functools.partial(ende,a))
 FERTIG="""async()=>{ const t0=performance.now(); HEIM.lang=0; while(!(HEIM.fertig&&document.getElementById('haus').classList.contains('d3'))){ __G.schritt(.001); if(performance.now()-t0>(HEIM.da||document.getElementById('haus').classList.contains('wart')?25000:1500)) return null; await new Promise(f=>setTimeout(f,0)); } const ms=Math.round(performance.now()-t0),i=__G.B.r.info; return [ms,Math.round(HEIM.lang),i.render.calls,Math.round(i.render.triangles/1000),i.memory.textures,i.memory.geometries]; }"""

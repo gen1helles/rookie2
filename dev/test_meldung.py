@@ -41,9 +41,9 @@ with sync_playwright() as p:
         for q in (erst,dann): verkaufe(pg,art,q); assert not ev("q=>KAR.K.besitz[q[0]].includes(q[1])",[art,q])
         assert ev("a=>[KAR.K.besitz[a],KAR.K.besitz.an[a]]",art)==[[erst],erst] ; halle(pg,art,erst); assert not pg.query_selector('#kV'); bild('wieder_'+erst)
     assert geld()==K0+2+1000+1+500,geld()
-    lade('nba:mitte',wohnen=['wohnung'],auto=['flitzer']); haus(); pg.click('#kSr'); assert ev("document.querySelectorAll('.srP i').length")==4; pg.click('#kTabs button[value=wohnen]'); assert ev("document.querySelectorAll('.srP i').length")==5
+    lade('nba:mitte',wohnen=['wohnung'],auto=['flitzer']); haus(); pg.click('#kSr'); assert ev("document.querySelectorAll('.srP i').length")==11; pg.click('#kTabs button[value=wohnen]'); assert ev("document.querySelectorAll('.srP i').length")==5
     # Das Haus am Meer zu jeder Zeit, mit allem drin
     for i,d in enumerate(('2026-07-01T12:00','2026-12-27T23:00','2026-04-01T08:00','2026-10-01T19:00')):
-        lade('nba:mitte',0,['hund','spiel','uhren','yacht','jet'],['wg','meer'],['rost','super']); ev("d=>{ window.__datum=d; NBAUI.seiteZuhause(KAR.K); }",d); bild('meer_%d'%i)
+        lade('nba:mitte',0,['hund','spiel','games','yacht','jet'],['wg','meer'],['rost','super']); ev("d=>{ window.__datum=d; NBAUI.seiteZuhause(KAR.K); }",d); bild('meer_%d'%i)
     halle(pg,'extra','hund'); bild('extras')
     assert not errs,errs; print('ok',nr,'Bilder'); b.close()

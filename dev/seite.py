@@ -36,7 +36,7 @@ def worte(pg,name,grenze=20):
 def halle(pg,art,id): # im Showroom bis zu einem Ding blättern, vorher bei Bedarf hineingehen
     if not pg.query_selector('.sr'): pg.click('#kSr')
     art!='auto' and pg.click(f'#kTabs button[value={art}]'); n=pg.evaluate("a=>KARRIERE.gd.sache(...a)[1]",[art,id])
-    for _ in range(8):
+    for _ in range(16):
         if pg.inner_text('.srZ h2')==n: return
         pg.click('#srR')
     raise AssertionError('nicht im Showroom: '+n)
