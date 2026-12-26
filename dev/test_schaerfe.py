@@ -10,6 +10,8 @@ with sync_playwright() as p:
         global ok; s=pg.evaluate(STAND); gut=s==soll; ok=ok and gut; print('%-46s Stufe %d, Schärfe %.2f %s'%(name,*s,'' if gut else 'FALSCH, erwartet %s'%soll),flush=True)
     pruef('Start',[0,2.0])
     pg.evaluate("()=>{ window.__v=document.getElementById('haus').hidden; document.getElementById('haus').hidden=false; __lauf(600,40); }"); pruef('Bild vor dem Feld ruckelt (40 ms)',[0,2.0])
+    # Der Showroom ruckelt: Er wird zum Standbild, das Feld merkt nichts davon
+    pg.evaluate("()=>{ for(let i=0;i<900;i++) HEIM.bild&&HEIM.stufe<4&&HEIM.bild(.05); __lauf(300,50); }"); pruef('Showroom ruckelt (50 ms)',[0,2.0])
     pg.evaluate("()=>{ document.getElementById('haus').hidden=true; for(const e of document.querySelectorAll('.blatt')) e.hidden=true; __G.serie('partie'); __lauf(60,16.7); }"); pruef('danach im Spiel',[0,2.0])
     # Nur messen und schneiden, die Partie läuft dabei nicht weiter
     if pg.evaluate("!!__G.messe"):

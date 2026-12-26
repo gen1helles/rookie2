@@ -4,9 +4,9 @@
    Zählen darf das Spiel nie stören: Jeder Aufruf von außen läuft durch still(). */
 {
 const KEY='rookie2_testdaten', MAX=2000, ALLE=6000, REIHEN=20, SAISONS=8, FEHLER=5, $=i=>document.getElementById(i);
-const REIHE=VERSION.split('.').slice(0,3).join('.'), neu=()=>({reihe:REIHE,seit:Date.now(),v:[],S:{},G:{},w:{},def:[0,0,0,0,0,0],sp:[0,0,0,0,0],alt:[],va:{},fb:{},mv:{},pass:[0,0],bz:{},po:{},raf:[0,0,0],vh:{},er:[0,0],z:{},bild:[0,0,0],lahm:0,F:[],nix:{},gn:{},zo:{},sn:{}});
+const REIHE=VERSION.split('.').slice(0,3).join('.'), neu=()=>({reihe:REIHE,seit:Date.now(),v:[],S:{},G:{},w:{},def:[0,0,0,0,0,0],sp:[0,0,0,0,0],alt:[],va:{},fb:{},mv:{},pass:[0,0],bz:{},po:{},raf:[0,0,0],vh:{},er:[0,0],z:{},bild:[0,0,0],lahm:0,F:[],nix:{},gn:{},zo:{},sn:{},sr:{}});
 /* Was von einer alten Reihe bleibt: alles, was über das Spielen etwas sagt */
-function ablage(d){ if(!d.reihe||!Object.keys(d.G||{}).length&&!(d.def&&d.def[0])&&!(d.gn&&d.gn.erg)) return null; const {reihe,seit,v,S,G,w,def,sp,va,fb,mv,pass,bz,po,vh,F,gn,zo,sn}=d; return {reihe,seit,v,S,G,w,def,sp,va,fb,mv,pass,bz,po,vh,F,gn,zo,sn}; }
+function ablage(d){ if(!d.reihe||!Object.keys(d.G||{}).length&&!(d.def&&d.def[0])&&!(d.gn&&d.gn.erg)) return null; const {reihe,seit,v,S,G,w,def,sp,va,fb,mv,pass,bz,po,vh,F,gn,zo,sn,sr}=d; return {reihe,seit,v,S,G,w,def,sp,va,fb,mv,pass,bz,po,vh,F,gn,zo,sn,sr}; }
 let D; try{ D=JSON.parse(localStorage.getItem(KEY)); }catch(e){} if(!D||D.reihe!==REIHE) D={...neu(),...(D?{lauf:D.lauf,alt:[...(D.alt||[]),ablage(D)].filter(Boolean).slice(-REIHEN)}:{})}; else D={...neu(),...D}; if(!D.v.includes(VERSION)) D.v.push(VERSION);
 let warte=0; const merke=()=>{ if(!warte) warte=setTimeout(()=>{ warte=0; try{ localStorage.setItem(KEY,JSON.stringify(D)); }catch(e){} },1500); };
 const plus=(o,k,L)=>{ const a=o[k]||(o[k]=L.map(()=>0)); L.forEach((v,i)=>{ a[i]=+((a[i]||0)+v).toFixed(2); }); return a; };
@@ -66,6 +66,7 @@ function teil(d){ const f=d.def||[0,0,0],alt=f.length<4,sp=d.sp||[],n=spiele(d),
  { const z=Object.values(d.zo||{}),m=Object.values(d.va||{}),u=(q,i)=>q.reduce((s,v)=>s+v[i],0),n=u(z,0),nm=u(m,0); if(n) H.push(`Gegen Zone: ${n}×, ${(u(z,1)/n).toFixed(2).replace('.',',')} P (Mann ${nm}×, ${nm?(u(m,1)/nm).toFixed(2).replace('.',','):'–'} P), eigene Würfe ${pz(u(z,2),n)}, Assists ${pz(u(z,3),n)}, geknackt ${u(z,4)}× | `+L(d.zo,(k,v)=>`${k} ${v[0]}×, ${k1(v[1]/v[0])} P`)); }
  if(Object.keys(d.sn||{}).length) H.push('Seltene Szenen: '+L(d.sn,(k,v)=>`${k} ${v[0]}×, ${(v[1]/v[0]).toFixed(2).replace('.',',')} P${/Hinterher|zwei|Helfen|erobern/.test(k)?' zugelassen':''}, geklappt ${v[2]}×`));
  H.push('Gegen Variante: '+L(d.va,(k,v)=>`${k} ${v[0]}×, ${k1(v[1]/v[0])} P (${weg(v)})`), 'Fastbreak: '+L(d.fb,(k,v)=>`${k} ${v[0]}×, ${k1(v[1]/v[0])} P (${weg(v)})`), 'Aktionen: '+L(d.mv,(k,v)=>k+' '+v[0]), 'Fehler: '+((d.F||[]).map(f=>f[1]+'× '+f[0]).join(' | ')||'keine'));
+ if(ladenText(d.sr)) H.push(ladenText(d.sr));
  { const h=[serienText(d.gn),hirschText(d.gn)].filter(Boolean); if(h.length) H.splice(1,0,...h); }
  return H.join('\n'); }
 /* Frühere Saisons stehen im Spielstand, auch aus Versionen, deren Zählung noch gelöscht wurde (bis 1.0.2) */
@@ -85,5 +86,8 @@ const b=$('datB'); b.onclick=()=>{ Ton.klick(); kopiere().then(ok=>{ b.textConte
 /* Verhandeln: ein Wunsch, ein unterschriebener Vertrag (Gehalt gegenüber dem ersten Angebot in Prozent) */
 function handel(art,e){ if(!e) return; plus(D.vh,'w',[1,e.ok?1:0,e.gegen?1:0,e.weg?1:0,e.letzt?1:0]); if(art==='druck') plus(D.vh,'b',[1,e.ok?1:0]); merke(); }
 function vertrag(o){ plus(D.vh,'u',[1,o.erst?100*(o.gehalt/o.erst.gehalt-1):0,Object.keys(o.boni||{}).length]); merke(); }
-window.DATEN={hirsch:still(hirsch),handel:still(handel),vertrag:still(vertrag),vorher:still(vorher),ereignis:still(ereignis),partie:still(partie),schirm:still(schirm),bild:still(bild),raffer:still((weg,s)=>{ plus(D,'raf',[1,weg?1:0,weg?s:0]); merke(); }),wahl:still(i=>{ D.er[i]++; merke(); }),text,get D(){ return D; }};
+/* Showroom: 'zeit' (Sekunden je Besuch), 'bild' (Sekunden je Bild in 3D), sonst eine Sache mehr: auto, wohnen, extra, schuh, arm, lackiert, verkauft */
+let sb=0; function laden(art,n){ if(KAR.test||art==='bild'&&n>1) return; plus(D.sr||(D.sr={}),art,n==null?[1]:art==='bild'?[1,0]:[1,n]); if(art==='bild'){ sb+=n; if(D.sr.bild[0]%120) return; D.sr.bild[1]=+(D.sr.bild[1]+sb).toFixed(2); sb=0; } merke(); }
+const ladenText=q=>{ if(!q||!Object.keys(q).length) return ''; const {zeit:z,bild:b,...K}=q; return `Showroom: ${z?`${z[0]} Besuche, ${k1(z[1]/z[0])} s`:'–'}${b&&b[1]?`, ${Math.round(b[0]/b[1])} Bilder/s`:', kein 3D'} | ${L(K,(k,v)=>k+' '+v[0])}`; };
+window.DATEN={laden:still(laden),hirsch:still(hirsch),handel:still(handel),vertrag:still(vertrag),vorher:still(vorher),ereignis:still(ereignis),partie:still(partie),schirm:still(schirm),bild:still(bild),raffer:still((weg,s)=>{ plus(D,'raf',[1,weg?1:0,weg?s:0]); merke(); }),wahl:still(i=>{ D.er[i]++; merke(); }),text,get D(){ return D; }};
 }
