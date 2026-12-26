@@ -38,9 +38,9 @@ def szenen(pg,wer):
         if wer and name not in wer: continue
         pg.evaluate("()=>{ SPIEL.menue(); SPIEL.probenL(); }"); pg.evaluate("t=>[...document.querySelectorAll('#proben button')].find(b=>b.textContent===t).click()",titel)
         assert pg.evaluate('__G.sim.def&&!!__G.sim.szDef'),name
-        pg.evaluate("""a=>{ const z=__G.sim.hf; if(z&&a){ z.art=a; z.um=0; } window.__ctl=s=>{ const h=s.hero,p=s.ball.holder&&s.O.includes(s.ball.holder)?s.ball.holder:s.H,rd=Math.hypot(p.x,p.z)||1; window.__k=null; if(s.phase!=='live'||s.over) return; let t=null; if(s.kon&&!s.kon.aus) t=s.kon.lage==='jagd'?[p.x+p.vx*.2,p.z+p.vz*.2]:rd<5.6?[p.x/rd*2,p.z/rd*2]:null; else if(s.hf&&!s.hf.aus){ window.__o=__o&&__o.s===s?__o:{s,p:[p.x/rd*2.2,p.z/rd*2.2]}; t=__o.p; } if(t){ const x=t[0]-h.x,q=t[1]-h.z,l=Math.hypot(x,q); if(l>.3) __k={x:x/l,z:q/l,m:1}; } const w=s.shooter(); if(w&&w.shot&&w.shot.lay&&w.y>.05&&s.knopf==='block') s.press(); }; window.__o=null; }""",art)
+        pg.evaluate("""a=>{ const z=__G.sim.hf; if(z&&a){ z.art=a; z.um=0; } window.__ctl=s=>{ const h=s.hero,p=s.ball.holder&&s.O.includes(s.ball.holder)?s.ball.holder:s.H,rd=Math.hypot(p.x,p.z)||1; window.__k=null; if(s.phase!=='live'||s.over) return; let t=null; if(s.kon&&!s.kon.aus) t=s.kon.lage==='jagd'?[p.x+p.vx*.2,p.z+p.vz*.2]:rd<5.6?[p.x/rd*2,p.z/rd*2]:null; else if(s.hf&&!s.hf.aus&&s.hf.weg&&(window.__w=(window.__w||0)+1/120)>.6){ window.__o=__o&&__o.s===s?__o:{s,p:[p.x/rd*2.2,p.z/rd*2.2]}; t=__o.p; } if(t){ const x=t[0]-h.x,q=t[1]-h.z,l=Math.hypot(x,q); if(l>.3) __k={x:x/l,z:q/l,m:1}; } const w=s.shooter(); if(w&&w.shot&&w.shot.lay&&w.y>.05&&s.knopf==='block') s.press(); }; window.__o=null; window.__w=0; }""",art)
         B=[bild(pg)]
-        for k in range(17): pg.evaluate(LAUF,18); pg.wait_for_timeout(40); B.append(bild(pg))
+        for k in range(17): pg.evaluate(LAUF,30 if titel=='Helfen' else 18); pg.wait_for_timeout(40); B.append(bild(pg))
         folge(pg,'szene_'+name,B); print(name,pg.evaluate('[__G.sim.over&&__G.sim.over.why,__G.sim.t.toFixed(1)]')); pg.evaluate('()=>{ window.__ctl=null; }')
 # Nachsetzen, Alley-oop, freier Ball (chancen.js), gespielt vom Testspieler: chancen [nach,oop,frei,ihrer]. HECHT=1: Lukas hechtet immer, NAH=1: Ausschnitt
 def chancen(pg,wer):
