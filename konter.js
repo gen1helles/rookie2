@@ -3,7 +3,7 @@
 /* Zwei Szenen in der eigenen Defense, nur Halle. Erweitert Sim aus sim.js, läuft auch in Node. Wann sie kommen, entscheidet regie.js.
    Teil 1, Fastbreak gegen dich: new Sim({def:true,konter:{lage,raub,brems}}), Zustand sim.kon. Spiegelbild des eigenen Fastbreaks: gleiches Feld, gleiche Kamera, gleicher Korb.
      lage jagd (er hat Vorsprung, Lukas jagt ihn von hinten) oder zwei (Lukas allein gegen zwei). raub: Die Szene beginnt damit, dass einem Mitspieler der Ball geklaut wird. brems: Er darf kurz vor dem Korb abbremsen (2: er tut es).
-   Teil 2, Helfen: new Sim({def:true,hilfe:{}}), Zustand sim.hf. Ein Mitspieler ist überlaufen, Lukas steht auf der anderen Seite.
+   Teil 2, Helfen: new Sim({def:true,hilfe:{}}), Zustand sim.hf. Ein Mitspieler wird vor Lukas' Augen ausgespielt, Lukas steht auf der anderen Seite.
      art, was der Ballführer vorhat: stur (rennt weiter), pass (spielt zu Lukas' Mann, sobald Hilfe kommt), stopp (wirft aus der Halbdistanz).
    Teil 3, Offensivfoul: gilt in der Halle immer, aber nur gegen einen Ballführer, den ein anderer verteidigt.
    aus=1: ab da spielen alle weiter wie in einem normalen Angriff. */
@@ -16,9 +16,10 @@ const {Sim,rimD,dist,hyp,clamp,rand,lerp,pick}=S;
 const KO={start:[15,18],pause:.55,spaet:6.6,stopp:.8,uhr:9,rest:[3.6,7],lauf:5.1,
  jagd:.55,vorn:2,seit:.95,tempo:[.91,.94],mitte:.5,wurf:2.45,legt:2.1,brems:{p:.2,ab:[3.2,3.9],nah:2.4,t:.5},
  zwei:{weg:[4.6,5.4],seit:[2.1,2.9],tempo:[4.5,5.1],pass:.45,ab:[4.3,5.4]},druck:{jagd:.9,zwei:.4},block:{jagd:[.62,.5],zwei:[.26,.18]},foul:.6,pass:{holt:.28,flug:.38,griff:.58,koerper:.35},plus:{jagd:0,zwei:.18}};
-/* pause wie oben. ball, mann: Plätze von Ballführer und Lukas' Mann [von, bis] seitlich und in die Tiefe. art: Gewichte. tempo des Ballführers (schwach, stark), hinter: so lange ist der Mitspieler überlaufen, jagt: So viel schneller läuft er danach hinterher. spaet: Hilft Lukas nicht, kommt so oft ein anderer spät an den Ring, Tempo. druck, pass: wie bei KO. weicht: So oft läuft er um Lukas herum, wenn der zu früh dasteht (schwach, stark)
+/* Seit 1.3.0.1 in zwei Teilen, damit man es kommen sieht: Erst dribbelt der Ballführer oben vor seinem Verteidiger (vorlauf Sekunden, von bis), wie in jedem Angriff. Dann lässt er ihn aussteigen: Der Mitspieler fällt hin und ruft, der Ballführer zögert zoegert Sekunden und zieht erst danach los. Vom Sturz bis zum Wurf bleiben rund 2,6 s.
+   pause wie oben. ball, mann: Plätze von Ballführer und Lukas' Mann [von, bis] seitlich und in die Tiefe. frueh: Steht Lukas schon vorher so lange in der Bahn, geht der Pass zu seinem Mann. art: Gewichte. tempo des Ballführers (schwach, stark), jagt: So viel schneller läuft der Mitspieler danach hinterher. spaet: Hilft Lukas nicht, kommt so oft ein anderer spät an den Ring, Tempo. druck, pass: wie bei KO. weicht: So oft läuft er um Lukas herum, wenn der zu
    weg: so nah an der Bahn zum Korb (breit) und am Ballführer (nah) gilt Lukas als Hilfe. passt: So schnell reagiert er darauf (schwach, stark). wirft: Bereich für den Wurf aus der Halbdistanz. foul: Lukas läuft noch, wenn sie zusammenstoßen. haelt: So lange aufgehalten, wirft er trotzdem */
-const HI={pause:.6,ball:[[2.6,4],[6.9,7.7]],mann:[[5.6,6.3],[2.6,3.9]],art:[['stur',.36],['pass',.44],['stopp',.2]],tempo:[3.9,4.6],hinter:.25,jagt:1.3,spaet:[.7,4.8],druck:.45,weicht:[.6,.8],pass:{holt:.36,flug:.56,griff:.85,koerper:.6},weg:{breit:1.15,nah:3.3},passt:[.1,.04],wirft:[2.9,4.6],foul:.2,haelt:.3};
+const HI={pause:.6,vorlauf:[1.1,1.7],zoegert:.5,frueh:.6,ball:[[2.6,3.8],[8.7,9.2]],mann:[[5.4,6.1],[2.6,3.8]],art:[['stur',.45],['pass',.4],['stopp',.15]],tempo:[3.3,3.8],jagt:1.3,spaet:[.7,4.8],druck:.6,weicht:[.3,.5],pass:{holt:.55,flug:.68,griff:.9,koerper:.65},weg:{breit:1.15,nah:3.3},passt:[.16,.08],wirft:[2.9,4.6],foul:.2,haelt:.3};
 /* Offensivfoul: still so lange stehen, tempo: so schnell darf er dabei höchstens rutschen, ring: nicht näher am Korb, nah: Zusammenstoß, wucht: so schnell läuft er in Lukas hinein, bahn und weit: ab wann sich der Ring unter Lukas füllt. meidet: So oft sieht ihn der Ballführer im normalen Angriff kommen und spielt ab oder wirft (schwach, stark) */
 const OF={still:.25,tempo:.45,ring:1.25,nah:.95,wucht:1.3,bahn:.8,weit:4.6,meidet:[.45,.75]};
 const lose=L=>{ let r=Math.random(); for(const [a,g] of L) if((r-=g)<0) return a; return L[0][0]; }, L2=(p,l)=>lerp(p[0],p[1],l);
@@ -80,22 +81,26 @@ Object.assign(Sim.prototype,{ KO, HI,
   const z=this.hf,h=this.hero,s=Math.random()<.5?1:-1,setz=(p,x,q)=>{ p.x=x; p.z=q; p.spot=[x,q]; p.vx=p.vz=0; }; this.rk=null; this.sz=null; if(this.H.i===2) this.H=this.O[0];
   /* Der Star darf Lukas' Mann bleiben, dann geht ein anderer zum Korb */
   const M=h.man.i===2?this.O[1]:h.man,H=this.H!==M?this.H:this.O.find(p=>p!==M&&p.i!==2); this.H=H; this.deckt(M); const D0=this.D.find(d=>d.man===H),R=this.O.filter(p=>p!==H&&p!==M&&p.i!==2);
-  Object.assign(z,{t:0,s,aus:0,h:H.i,m:M.i,d:D0.i,art:z.art||lose(HI.art),hilf:0,geholfen:0,reakt:0,halt:0,stoss:0,um:Math.random()<L2(HI.weicht,this.lvOf(H))?1:0,x:R[0]&&Math.random()<HI.spaet[0]?this.D.indexOf(this.D.find(d=>d.man===R[0])):-1,v:L2(HI.tempo,this.lvOf(H))}); this.wait=HI.pause; this.clock=11; this.catchT=.3;
+  Object.assign(z,{t:0,los:rand(...HI.vorlauf),weg:0,frueh:0,s,aus:0,h:H.i,m:M.i,d:D0.i,art:z.art||lose(HI.art),hilf:0,geholfen:0,reakt:0,halt:0,stoss:0,um:Math.random()<L2(HI.weicht,this.lvOf(H))?1:0,x:R[0]&&Math.random()<HI.spaet[0]?this.D.indexOf(this.D.find(d=>d.man===R[0])):-1,v:L2(HI.tempo,this.lvOf(H))}); this.wait=HI.pause; this.clock=11; this.catchT=.3;
   setz(H,s*rand(...HI.ball[0]),rand(...HI.ball[1])); setz(M,-s*rand(...HI.mann[0]),rand(...HI.mann[1])); setz(this.O[2],-s*rand(.8,1.6),rand(7.3,7.9)); setz(R[0],s*6.95,.6); if(R[1]) setz(R[1],-s*rand(4.6,5.2),rand(6.4,6.9));
-  for(const d of this.D){ const m=d.man,k=d===h?.55:.8; d.x=m.x*k+(d===h?s*.6:0); d.z=m.z*k+.25; d.vx=d.vz=0; } D0.x=H.x+s*.75; D0.z=H.z-.1; D0.stun=HI.hinter+HI.pause; for(const p of this.O) p.a=Math.atan2(H.x-p.x,H.z-p.z); H.a=Math.PI; for(const d of this.D) d.a=Math.atan2(H.x-d.x,H.z-d.z);
+  for(const d of this.D){ const m=d.man,k=d===h?.55:.8; d.x=m.x*k+(d===h?s*.6:0); d.z=m.z*k+.25; d.vx=d.vz=0; } D0.x=H.x*.86; D0.z=H.z*.86; for(const p of this.O) p.a=Math.atan2(H.x-p.x,H.z-p.z); H.a=Math.PI; for(const d of this.D) d.a=Math.atan2(H.x-d.x,H.z-d.z);
   const b=this.ball; b.holder=H; b.st='drib'; b.x=H.x; b.z=H.z; },
  /* Steht oder läuft Lukas in der Bahn des Ballführers p zum Korb? */
  imLauf(p,breit,nah){ const h=this.hero,rd=rimD(p)||1,g=dist(p,h); if(g>nah||rimD(h)>rd-.2) return false; const u=((h.x-p.x)*-p.x+(h.z-p.z)*-p.z)/(rd*rd); return u>0&&Math.abs((h.x-p.x)*-p.z+(h.z-p.z)*p.x)/rd<breit; },
+ /* Der Ballführer dribbelt vor seinem Verteidiger, dann lässt er ihn aussteigen (weg=1) und zögert kurz. Hilft Lukas schon vorher, spielt er zu dessen Mann */
+ hfVor(H,M,D0,dt){ const z=this.hf,s=z.s,w=Math.sin(z.t*4.2); if(this.ball.holder!==H||this.rz) return; H.poke=null;
+  if(z.t<z.los){ this.geht(H,H.spot[0]+w*.45,H.spot[1],2.2,dt,12); this.turn(H,Math.atan2(-H.x,-H.z),dt,14); if(this.imLauf(H,HI.weg.breit,9)) z.frueh+=dt; if(z.frueh>HI.frueh){ z.weg=1; z.gab=1; z.geholfen=1; this.holtAus(H,M); } return; }
+  z.weg=1; z.los=z.t+HI.zoegert; this.side*=-1; this.cutT=0; D0.stun=1.25; D0.fall=1.1; D0.vx=s*1.6; D0.vz=0; this.emit('oppCross',{res:'ankle',d:D0}); if(this.ruf) this.ruf.ab=.01; },
  hfStep(dt){
   const z=this.hf,b=this.ball,h=this.hero,H=this.O[z.h],M=this.O[z.m],D0=this.D[z.d]; z.t+=dt; const weiter=()=>{ this.szDefAus(z); this.lead(dt); this.mates(dt); this.defense(dt); };
   if(this.over||b.st==='loose'||b.st==='shot'||b.holder===M){ weiter(); return; }
-  const rd=rimD(H)||1,im=b.holder===H&&this.imLauf(H,HI.weg.breit,HI.weg.nah); if(im){ z.hilf+=dt; z.geholfen=1; } else z.hilf=Math.max(0,z.hilf-dt);
+  const rd=rimD(H)||1,im=b.holder===H&&this.imLauf(H,HI.weg.breit,HI.weg.nah); if(im){ z.hilf+=dt; z.geholfen=1; } else z.hilf=Math.max(0,z.hilf-dt); if(!z.weg) this.hfVor(H,M,D0,dt);
   for(const p of this.O){ if(p===H) continue; if(b.st==='pass'&&b.to===p){ this.steer(p,b.p1.x,b.p1.z,4.6,22,dt,7); this.turn(p,Math.atan2(b.x-p.x,b.z-p.z),dt,12); continue; } this.geht(p,p.spot[0]+Math.sin(this.t*1.1+p.seed)*.3,p.spot[1]+Math.cos(this.t*.9+p.seed)*.25,2.4,dt,10); }
   if(H.shot) this.mateShot(H,dt);
-  else if(b.holder===H&&!this.rz){ const sp=hyp(H.vx,H.vz),g=dist(H,h);
+  else if(b.holder===H&&!this.rz&&z.weg&&z.t>z.los){ const sp=hyp(H.vx,H.vz),g=dist(H,h);
    if(im&&z.hilf>L2(HI.passt,this.lvOf(H))){ if(z.art==='pass'&&rd>1.9&&!z.gab){ z.gab=1; this.holtAus(H,M); } else if(z.art==='stopp'&&rd>HI.wirft[0]&&rd<HI.wirft[1]){ this.wurf(H); z.art='stur'; } }
    if(!this.rz&&!H.shot){ z.halt=sp<1.3&&g<1.3&&z.t>.4?z.halt+dt:0; if(rd<KO.wurf||z.halt>HI.haelt&&rd<5){ this.wurf(H); } else { let tx=H.x*.25,tz=.6; if(z.um&&im&&this.steh>.12&&g>1.1){ if(z.um===1){ const off=(h.x-H.x)*-H.z+(h.z-H.z)*H.x; z.um=off>0?2:3; } z.bogen=.45; } if((z.bogen=(z.bogen||0)-dt)>0){ const q=z.um===2?1:-1; tx=H.x+(-H.x/rd+H.z/rd*q*.95)*2; tz=H.z+(-H.z/rd-H.x/rd*q*.95)*2; } this.steer(H,tx,tz,z.v,17,dt); this.turn(H,Math.atan2(H.vx,H.vz),dt,13); } } }
-  for(const d of this.D){ if(d===h) continue; const m=d.man; if(d===D0){ if(d.stun<=0) this.geht(d,H.x*.86,H.z*.86,z.v*HI.jagt,dt,24); else this.steer(d,d.x,d.z,1,8,dt); continue; } if(this.D[z.x]===d&&!z.geholfen&&z.t>.3){ this.geht(d,H.x/rd*1.1,Math.max(.6,H.z/rd*1.1),HI.spaet[1],dt); continue; } const r=rimD(m)||1; this.steer(d,m.x*(1-1.7/r)+(b.x-m.x)*.06,m.z*(1-1.7/r)+(b.z-m.z)*.06,3.6,12,dt); this.turn(d,Math.atan2(b.x-d.x,b.z-d.z),dt,9); } this.stoert(); },
+  for(const d of this.D){ if(d===h) continue; const m=d.man; if(d===D0){ if(d.stun<=0) this.geht(d,H.x*.86,H.z*.86,z.weg?z.v*HI.jagt:3.4,dt,24); else this.steer(d,d.x,d.z,1,8,dt); continue; } if(this.D[z.x]===d&&!z.geholfen&&z.weg&&z.t>z.los+.5){ this.geht(d,H.x/rd*1.1,Math.max(.6,H.z/rd*1.1),HI.spaet[1],dt); continue; } const r=rimD(m)||1; this.steer(d,m.x*(1-1.7/r)+(b.x-m.x)*.06,m.z*(1-1.7/r)+(b.z-m.z)*.06,3.6,12,dt); this.turn(d,Math.atan2(b.x-d.x,b.z-d.z),dt,9); } this.stoert(); },
 
  /* ---------- Teil 3: Offensivfoul ---------- */
  /* Vor jedem Zusammenstoß gerechnet. sim.steh: So lange steht Lukas schon still in der Bahn, voll nach OF.still (stehK 0..1 für den Ring) */
