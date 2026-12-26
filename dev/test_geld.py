@@ -21,12 +21,12 @@ with sync_playwright() as p:
     auf=lambda f: (ev("f=>document.querySelector('.fach[data-f='+f+']').open",f) or pg.click('.fach[data-f=%s] summary'%f),pg.wait_for_timeout(60))
     haus=lambda: pg.click('[data-s=haus]')
     # Vor dem Spiel: Sparziel, einkaufen, Rückweg
-    lade('nba:mitte'); nr0=ev('KAR.K.liga.nr'); haus(); bild('zuhause'); pg.click('#kE'); assert ph()=='geld'; auf('wohnen'); bild('laden_wohnen',99)
-    pg.click('[data-z=wohnen][value=anwesen]'); assert ev('KAR.K.sparziel')==['wohnen','anwesen']; bild('sparziel',99)
-    auf('auto'); pg.click('.fach[data-f=auto] [data-a=kauf]:not([disabled]) >> nth=-1'); assert ev('KAR.K.kasse.kauf.length')==1; ev("document.getElementById('kar').scrollTop=0"); bild('rueckfall',99)
-    neu(); assert ph()=='geld' and ev('KAR.K.kasse.kauf.length')==1; g=ev('KARRIERE.gd.frei(KAR.K)'); kw(); assert ph()=='nba' and ev('KAR.K.geld')==g and ev('KAR.K.liga.nr')==nr0; bild('danach'); haus(); bild('zuhause_ziel'); kw()
-    # Verwerfen und Fertig ohne Auswahl ändern nichts
-    g=ev('KAR.K.geld'); haus(); pg.click('#kE'); auf('klein'); pg.click('.fach[data-f=klein] button:not([disabled]) >> nth=0'); pg.click('#kN'); assert ph()=='nba' and ev('KAR.K.geld')==g; haus(); pg.click('#kE'); kw(); assert ph()=='nba' and ev('KAR.K.geld')==g
+    lade('nba:mitte'); nr0=ev('KAR.K.liga.nr'); haus(); bild('zuhause'); halle(pg,'wohnen','anwesen'); bild('laden_wohnen')
+    pg.click('.stern'); assert ev('KAR.K.sparziel')==['wohnen','anwesen']; bild('sparziel'); g=ev('KAR.K.geld')
+    pg.click('#kTabs button[value=auto]'); kaufe(pg,'auto','limo',lambda: bild('rueckfrage')); assert ev('KAR.K.geld')==g-6000 and ev('KAR.K.besitz.an.auto')=='limo'; bild('gekauft')
+    neu(); assert 'Gehört dir' in pg.inner_text('#kar h2'); kw(); assert ph()=='nba' and ev('KAR.K.geld')==g-6000 and ev('KAR.K.liga.nr')==nr0; bild('danach'); haus(); bild('zuhause_ziel'); pg.click('#kW')
+    # Verwerfen und Fertig ohne Auswahl ändern nichts, auch nicht nach einem Blick in den Showroom
+    g=ev('KAR.K.geld'); haus(); pg.click('#kB'); pg.click('[data-a=stab][value="physio:2"]'); pg.click('#kSr'); pg.click('#srZ'); assert ph()=='geld' and ev('KAR.K.kasse.stab.physio')==2; pg.click('#kN'); assert ph()=='nba' and ev('KAR.K.geld')==g; haus(); pg.click('#kB'); kw(); assert ph()=='nba' and ev('KAR.K.geld')==g
     # Betreuer: anteilig bezahlt, entlassen ohne Geld zurück, im selben Block umsonst wieder da
     haus(); pg.click('#kB'); pg.wait_for_timeout(60); pg.click('[data-a=stab][value="physio:2"]'); bild('betreuer',99); kw(); r=5-nr0%5; assert g-ev('KAR.K.geld')==round(8000/4*r/5),(g,ev('KAR.K.geld'),r); g=ev('KAR.K.geld')
     haus(); pg.click('#kB'); pg.wait_for_timeout(60); pg.click('[data-a=stab][value="physio:0"]'); bild('entlassen',99); kw(); assert ev('KAR.K.stab.physio')==0 and ev('KAR.K.geld')==g
@@ -44,9 +44,9 @@ with sync_playwright() as p:
     # Andere Bildschirme: Vorsaison, nach dem Block, Playoffs. Zurück geht es immer dorthin
     for w in ('vorsaison','block','po'):
         lade(w); assert ph()==w; w!='block' and bild('vor_'+w,40)
-        if pg.query_selector('[data-s=haus]'): haus(); bild('haus_'+w); pg.click('#kE')
-        else: pg.query_selector('#kE') or kw(); bild('vor_'+w); pg.click('#kE')
-        auf('wohnen'); pg.click('.fach[data-f=wohnen] [data-a=kauf]:not([disabled]) >> nth=0'); bild('laden_'+w,99); kw(); assert ph()==w,(w,ph())
-    # Stand aus 0.13.0: Einkauf war offen, ein großer Kauf als Paar, Grenze erreicht
-    lade('geld:spaeter',50000); K=ST['geld:spaeter']; q={**K['kasse'],'kauf':['wohnen','anwesen']}; K['kasse']=q; K['liga']['gross']=2; lade('geld:spaeter',70000); assert ev('KAR.K.kasse.kauf')==[['wohnen','anwesen']]; bild('sommer',99); auf('platz'); bild('sommer_platz',99); kw(); assert ev("KAR.K.besitz.wohnen.includes('anwesen')")
+        if pg.query_selector('[data-s=haus]'): haus(); bild('haus_'+w)
+        else: pg.query_selector('#kE') or kw(); bild('vor_'+w); pg.click('#kE'); bild('laden_'+w,30)
+        g=ev('KAR.K.geld'); kaufe(pg,'wohnen','wohnung' if not ev("KAR.K.besitz.wohnen.includes('wohnung')") else 'loft'); bild('da_'+w); kw(); ph()=='geld' and kw(); assert ph()==w and ev('KAR.K.geld')<g,(w,ph())
+    # Stand von vor 1.3.0: Einkauf war offen, noch nicht bezahlt. Er verfällt, das Geld ist noch da
+    lade('geld:spaeter',50000); K=ST['geld:spaeter']; q={**K['kasse'],'kauf':[['wohnen','anwesen']],'klein':['s1'],'extra':['hund']}; K['kasse']=q; lade('geld:spaeter',70000); assert ev('KARRIERE.gd.frei(KAR.K)')==70000-ev('KARRIERE.gd.kosten(KAR.K.kasse)'),ev('[KARRIERE.gd.frei(KAR.K),JSON.stringify(KAR.K.kasse)]'); bild('sommer',99); auf('platz'); bild('sommer_platz',99); h=ev("KAR.K.besitz.extra.includes('hund')"); kaufe(pg,'wohnen','anwesen'); kw(); assert ph()=='geld'; kw(); assert ev("KAR.K.besitz.wohnen.includes('anwesen')") and ev("KAR.K.besitz.extra.includes('hund')")==h
     assert not errs,errs; print('ok',nr,'Bilder'); b.close()

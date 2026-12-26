@@ -60,8 +60,8 @@ with sync_playwright() as p:
             if pg.query_selector('#kar [data-i]'): pg.click('#kar [data-i="0"]')
             elif pg.query_selector('#wK'): pg.click('#wK button:first-child')
             elif f=='geld':
-                for d in ['stab','team','wohnen','auto','klein']: pg.click('.fach[data-f=%s] summary'%d); pg.wait_for_timeout(60); d=='stab' and pg.click('[data-a=stab][value="physio:1"]'); d=='auto' and pg.click('.fach[data-f=auto] [data-a=kauf]:not([disabled])'); bild('geld_'+d,grenze=99)
-                assert pg.evaluate('KAR.K.kasse.kauf.length&&KAR.K.kasse.stab.physio===1'); pg.click('#kW')
+                for d in ['stab','team']: pg.click('.fach[data-f=%s] summary'%d); pg.wait_for_timeout(60); d=='stab' and pg.click('[data-a=stab][value="physio:1"]'); bild('geld_'+d,grenze=99)
+                g=pg.evaluate('KARRIERE.gd.frei(KAR.K)'); kaufe(pg,'auto','flitzer',lambda: bild('showroom')); bild('gekauft'); pg.click('#kW'); assert pg.evaluate('KARRIERE.gd.frei(KAR.K)')==g-1000 and pg.evaluate('KAR.K.kasse.stab.physio===1'); pg.click('#kW')
             elif f=='ziel': pg.click('#z0')
             elif s=='karte' and pg.evaluate("!KAR.S.aus&&!!KAR.S.karte"): a=pg.evaluate(SZENE); pg.click('#kW'); assert a==pg.evaluate(SZENE) and a[0]==pg.evaluate("KAR.S.side==='def'"),'Szene hinter der Karte passt nicht'
             else: pg.click('#kW')
@@ -111,7 +111,7 @@ with sync_playwright() as p:
         if w=='block': pg.set_viewport_size({'width':BR,'height':860}); pg.click('#kW'); bild('block_tage'); pg.click('#wK button:first-child'); bild('block_tage2')
         if w=='block:geschafft':
             pg.set_viewport_size({'width':BR,'height':860}); pg.click('#kW'); bild('tage'); pg.click('#kE'); bild('laden'); assert ph()[0]=='geld'; pg.click('#kW'); assert ph()[0]=='block'; v=pg.evaluate("()=>{ const K=KAR.K; K.geld+=20000; return K.stab.physio; }"); pg.click('#kE'); pg.click('[data-o]:not([disabled])'); bild('laden_gewaehlt')
-            pg.click('.fach[data-f=stab] summary'); pg.click('[data-a=stab][value="physio:%d"]'%(0 if v else 1)); bild('laden_stab',grenze=99); pg.click('.fach[data-f=wohnen] summary'); pg.wait_for_timeout(50); bild('laden_wohnen',grenze=99)
+            pg.click('.fach[data-f=stab] summary'); pg.click('[data-a=stab][value="physio:%d"]'%(0 if v else 1)); bild('laden_stab',grenze=99); halle(pg,'wohnen','villa'); bild('laden_wohnen'); pg.click('#srZ')
             pg.evaluate("KAR.K.liga.karton=null"); n=pg.evaluate('KAR.K.besitz.karton.length'); pg.click('#kK'); bild('karton_zu'); pg.click('#kW'); bild('karton_auf'); pg.click('#kW'); assert pg.evaluate('KAR.K.besitz.karton.length')==n+1 and not pg.query_selector('#kK'); pg.click('#kW'); assert ph()[0]=='block'; bild('tage_danach'); assert pg.evaluate('!!KAR.K.stab.physio')!=bool(v)
             for i in range(3): pg.click('#wK button:first-child')
             bild('bereit'); pg.click('#kW'); assert ph()[0]!='block'; continue
@@ -132,15 +132,16 @@ with sync_playwright() as p:
         if w=='vertrag':
             pg.click('.angeb button'); bild('angebot_vertrag'); pg.click('#kV'); bild('verhandeln'); pg.click('.wuensch button'); bild('wunsch'); pg.click('#kW'); bild('antwort'); pg.query_selector('.vorschlag') and pg.click('#kN'); pg.query_selector('.wuensch') and pg.click('#kZ') or pg.query_selector('#kH') and pg.click('#kW'); pg.query_selector('.angeb') and pg.click('.angeb button'); pg.click('#kW'); assert ph()[0]=='geld',ph(); continue
         if w=='geld:spaeter':
-            for d in ['stab','team','wohnen','auto','klein','extra']: pg.evaluate("d=>{ const e=document.querySelector('.fach[data-f='+d+']'); e.open=true; }",d); pg.wait_for_timeout(40); bild('geld_'+d,True,99)
+            for d in ['stab','team']: pg.evaluate("d=>{ const e=document.querySelector('.fach[data-f='+d+']'); e.open=true; }",d); pg.wait_for_timeout(40); bild('geld_'+d,True,99)
             pg.set_viewport_size({'width':BR,'height':860})
         if w=='nba:extra':
             pg.click('[data-s=stat]'); bild('extra_stats',grenze=99); pg.click('#kW'); pg.click('[data-s=vertrag]'); pg.click('#kTabs button:nth-child(3)'); bild('extra_sponsoren'); pg.click('#kW'); pg.click('[data-s=haus]'); bild('extra_haus')
-            for i in (3,4): pg.click('#kTabs button:nth-child(%d)'%i); bild('extra_haus%d'%i,grenze=40)
-            for h in ('wg','wohnung','loft','villa','meer','anwesen'): pg.evaluate("h=>{ const B=KAR.K.besitz; if(!B.wohnen.includes(h)) B.wohnen.push(h); B.an.wohnen=h; B.extra=['hund','spiel','uhren','yacht','jet']; document.getElementById('kTabs').children[0].click(); }",h); bild('extra_'+h,grenze=99)
-            pg.click('#kTabs button:nth-child(4)'); v=pg.evaluate('KAR.K.geld'); pg.click('.vk'); pg.click('.vk'); assert pg.evaluate('KAR.K.geld')>v; bild('extra_verkauft',grenze=99); pg.click('#kW'); continue
+            pg.click('#kSr')
+            for i in range(1,5): pg.click('#kTabs button:nth-child(%d)'%i); bild('extra_haus%d'%i)
+            for h in ('wg','wohnung','loft','villa','meer','anwesen'): pg.evaluate("h=>{ const B=KAR.K.besitz; if(!B.wohnen.includes(h)) B.wohnen.push(h); B.an.wohnen=h; B.extra=['hund','spiel','uhren','yacht','jet']; NBAUI.seiteZuhause(KAR.K); }",h); bild('extra_'+h,grenze=99)
+            v=pg.evaluate('KAR.K.geld'); verkaufe(pg,'extra','yacht'); assert pg.evaluate('KAR.K.geld')>v; bild('extra_verkauft'); pg.click('#srZ'); pg.click('#kW'); continue
         if w=='schuh': pg.click('[data-w=farbe] button:nth-child(4)'); pg.click('[data-w=sohle] button:nth-child(3)'); bild('schuh_wahl'); pg.click('#kW'); assert pg.evaluate('KAR.K.schuh.farbe===0x2f62e0&&KAR.K.spieler.sohle===0xffd23f'); bild('schuh_danach'); continue
-        if w=='nba:reich': pg.evaluate("document.getElementById('hausK').click()"); bild('zuhause'); v=pg.evaluate('KAR.K.geld'); pg.click('.vk'); pg.click('.vk'); assert pg.evaluate('KAR.K.geld')>v; pg.click('#kW')
+        if w=='nba:reich': pg.evaluate("document.getElementById('hausK').click()"); bild('zuhause'); v=pg.evaluate('KAR.K.geld'); art,id=pg.evaluate("['auto','wohnen','extra'].flatMap(a=>KAR.K.besitz[a].map(i=>[a,i])).find(q=>KARRIERE.gd.verkaeuflich(KAR.K,...q))"); verkaufe(pg,art,id); assert pg.evaluate('KAR.K.geld')>v; pg.click('#srZ'); pg.click('#kW')
         if w=='verletzt:leicht': pg.click('#vS'); bild('angeschlagen'); continue
         k=pg.query_selector('#kW,#vP'); 
         if k: k.click(); assert not errs,errs

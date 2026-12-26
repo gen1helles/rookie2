@@ -33,3 +33,15 @@ def worte(pg,name,grenze=20):
     w=pg.evaluate(WORTE)
     if len(w)>grenze: print('ZU VIEL TEXT',name,len(w),' '.join(w))
     return len(w)
+def halle(pg,art,id): # im Showroom bis zu einem Ding blättern, vorher bei Bedarf hineingehen
+    if not pg.query_selector('.sr'): pg.click('#kSr')
+    art!='auto' and pg.click(f'#kTabs button[value={art}]'); n=pg.evaluate("a=>KARRIERE.gd.sache(...a)[1]",[art,id])
+    for _ in range(8):
+        if pg.inner_text('.srZ h2')==n: return
+        pg.click('#srR')
+    raise AssertionError('nicht im Showroom: '+n)
+def kaufe(pg,art,id,frage=None): # frage(): Bild der Rückfrage
+    halle(pg,art,id); pg.click('#kW')
+    if pg.query_selector('#kN'): frage and frage(); pg.click('#kW')
+    pg.wait_for_selector('.sr',state='detached')
+def verkaufe(pg,art,id): halle(pg,art,id); pg.click('#kV'); pg.click('#kV')

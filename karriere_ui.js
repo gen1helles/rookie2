@@ -29,14 +29,16 @@ addEventListener('storage',e=>{ const i=KEYS.indexOf(e.key); if(e.key!==null&&i<
 const HAUT=[0xf0c19a,0xe0aa7d,0xc98658,0x8a5638,0x7d4c31], HAAR=[0x241a1a,0x7a3b20,0xb5532a,0xd9a441], SCHUH=[0xff5a36,0xffffff,0x1cbcab,0xffd23f], FRISUR=[['band','Stirnband'],['zopf','Zopf'],['afro','Afro'],['iro','Iro'],['dutt','Dutt'],['glatze','Glatze']];
 const G=(t,id,k='gross')=>`<button class="${k}" id="${id}">${t}</button>`, klick=(id,f)=>{ $(id).onclick=()=>{ Ton.init(); Ton.klick(); f(); }; };
 /* haus: Zeichnung über dem Blatt (zuhause.js), sonst sieht man den Platz */
-const hausZu=()=>{ $('haus').hidden=$('ecke').hidden=true; };
+const hausZu=()=>{ $('haus').hidden=$('ecke').hidden=$('srK').hidden=true; };
 /* Weiche Übergänge: Ein neuer Bildschirm blendet seinen Inhalt ein, die Oberkante gleitet auf die neue Höhe, das Bild darüber blendet über. Derselbe Bildschirm mit neuem Stand (Auswahl, Reiter) wechselt sofort. In den Tests ist alles hart geschaltet. */
 const HART=!!window.__test&&!window.__weich||matchMedia('(prefers-reduced-motion:reduce)').matches; document.documentElement.classList.toggle('hart',HART); const kopfT=()=>{ const e=kar.querySelector('h2,.wer,.kopf,.stand,.chip,p'); return e?e.textContent:kar.textContent.slice(0,40); };
 const gleite=(vor,titel)=>{ if(!kar.animate||titel===kopfT()) return; const d=kar.offsetHeight-vor,ease='cubic-bezier(.2,.75,.3,1)'; if(vor&&Math.abs(d)>2) kar.animate([{transform:`translateY(${d}px)`},{transform:'none'}],{duration:260,easing:ease}); [...kar.children].slice(0,14).forEach((c,i)=>c.animate([{opacity:0,transform:'translateY(14px)'},{opacity:1,transform:'none'}],{duration:220,delay:Math.min(i,5)*22,easing:'ease-out',fill:'backwards'})); };
 const bildNeu=haus=>{ const b=$('hausB'),alt=b.firstElementChild; const heim=HEIM.da; b.innerHTML=haus; HEIM.zeig(); ZEICHNUNG.messe(window.__G&&__G.grafik.s); if(heim||HART||!alt||!alt.animate||$('haus').hidden) return; for(const x of b.parentNode.querySelectorAll('.alt')) x.remove(); const h=document.createElement('div'); h.className='alt'; h.append(alt); b.after(h); h.animate([{opacity:1},{opacity:0}],{duration:300,easing:'ease-out',fill:'forwards'}).onfinish=()=>h.remove(); };
 /* Ein neuer Bildschirm nimmt im ersten Augenblick keine Berührung an, sonst drückt ein Doppeltipp gleich den nächsten Knopf mit */
 let frisch=0; const RUHE=window.__test?window.__finger||0:260; document.addEventListener('click',e=>{ if(Date.now()-frisch<RUHE&&e.isTrusted&&e.target.closest&&e.target.closest('.blatt,#ecke,#haus')){ e.stopPropagation(); e.preventDefault(); } },true);
-const zeige=(html,klein,haus)=>{ clearTimeout(uhrId); const war=kar.hidden?'':kopfT(); const hz=$('haus'); if(haus&&hz.stand!==haus){ hz.stand=haus; bildNeu(haus); } hz.hidden=!haus; $('hausK').hidden=BILDER.ist(haus); const da=!HART&&!kar.hidden,vor=da?kar.offsetHeight:0,titel=da?kopfT():''; for(const i of['heim','start','ein','stats','fazit']) $(i).hidden=true; kar.innerHTML=html; if(war!==kopfT()) frisch=Date.now(); kar.classList.toggle('klein',!!klein); kar.hidden=false; kar.scrollTop=0; $('ecke').hidden=!K; $('eEin').hidden=false; $('eTeil').hidden=true; if(da) gleite(vor,titel); };
+const zeige=(html,klein,haus)=>{ clearTimeout(uhrId); const war=kar.hidden?'':kopfT(); const hz=$('haus'); if(haus&&hz.stand!==haus){ hz.stand=haus; bildNeu(haus); } hz.hidden=!haus; $('hausK').hidden=BILDER.ist(haus); const da=!HART&&!kar.hidden,vor=da?kar.offsetHeight:0,titel=da?kopfT():''; for(const i of['heim','start','ein','stats','fazit']) $(i).hidden=true; kar.innerHTML=html; if(war!==kopfT()) frisch=Date.now(); kar.classList.toggle('klein',!!klein); kar.hidden=false; kar.scrollTop=0; $('ecke').hidden=!K; $('eEin').hidden=false; $('eTeil').hidden=$('srK').hidden=true; if(da) gleite(vor,titel); };
+/* Derselbe Bildschirm mit anderem Inhalt: ohne Bewegung und ohne Sperre, damit schnelles Blättern geht (showroom.js) */
+const umbau=(html,klein,haus)=>{ const hz=$('haus'); if(haus&&hz.stand!==haus){ hz.stand=haus; bildNeu(haus); } kar.innerHTML=html; };
 const stand=q=>(q.m>q.gg?'S ':'N ')+q.m+':'+q.gg+(q.ot?' OT':''), pickT=p=>p?'Pick '+p:'nicht gelistet', bilanz=(k=K)=>{ const s=R.siege(k); return s+'–'+(k.spiele.length-s); };
 const col=c=>N.COLLEGES[c]||R.nba.team(c), geg=()=>R.gegner(R.plan(K));
 /* Trikot des Gegners: Sind sich die Farben zu ähnlich, spielt er in Weiß oder Dunkel */
@@ -44,7 +46,7 @@ const fern=(a,b)=>Math.hypot((a>>16)-(b>>16),(a>>8&255)-(b>>8&255),(a&255)-(b&25
 function gegTrikot(t=geg(),m=K.liga&&R.ich(K)){ if(!m) return t; if(fern(t.jersey,m.jersey)>120) return t; const hell=fern(0xf2f4ff,m.jersey)>150; return {...t,jersey:hell?0xf2f4ff:0x26242e,shorts:hell?t.jersey:t.shorts,num:hell?'#26242e':'#ffffff'}; }
 
 /* ---------- Hauptmenü ---------- */
-function heim(){ AUFTRITT.weg(); HINWEIS.weg(); clearTimeout(uhrId); clearInterval(raffT); SPIEL.menue(); frisch=Date.now(); hausZu(); kar.hidden=true; $('start').hidden=$('auf').hidden=true; if(EINSTIEG.offen){ EINSTIEG.heim(); HINWEIS.pc(); return; } $('heim').hidden=false; weg=false; karten(); INST.spaeter(); HINWEIS.pc(); }
+function heim(){ if(echt) probeAus(); AUFTRITT.weg(); HINWEIS.weg(); clearTimeout(uhrId); clearInterval(raffT); SPIEL.menue(); frisch=Date.now(); hausZu(); kar.hidden=true; $('start').hidden=$('auf').hidden=true; if(EINSTIEG.offen){ EINSTIEG.heim(); HINWEIS.pc(); return; } $('heim').hidden=false; weg=false; karten(); INST.spaeter(); HINWEIS.pc(); }
 const wo=k=>k.liga?NBAUI.kurz(k):k.phase==='ende'?k.nba.team:'College · '+Math.min(k.nr+1,R.SPIELE)+'/'+R.SPIELE;
 /* Die drei Spielstände: Antippen wählt, der große Knopf spielt. Vor der allerersten Karriere bleiben sie weg. */
 function karten(){ const b=$('kLos'),k=$('kKarte'),leer=!PL.some(p=>p.K||p.sperre); b.hidden=!!sperre||weg; b.disabled=false; { const h=$('zuHirsch'),n=window.GNUI?GNUI.stand(platz):0; h.parentNode.hidden=weg; h.disabled=false; h.innerHTML='Platzhirsch'+(n?`<small>Spiel ${n}${n>7?'':' von 7'}</small>`:''); h.onclick=()=>{ Ton.init(); Ton.klick(); GNUI.auf(); }; } b.textContent=!K?'Karriere starten':fremd?'Hier weiterspielen':K.ende?'Karriere ansehen':K.phase==='ende'?'Weiter in die NBA':'Karriere fortsetzen';
@@ -62,7 +64,10 @@ const COLLEGE={szene,saison,bericht,draft,ende,spiel};
 /* Einmal nach dem Update auf 0.9.4: Wer mitten in einer NBA-Saison steckt, darf sie neu beginnen. Der alte Stand kommt ins Archiv. */
 function neustart(){ const L=K.liga,n=Math.floor(R.gesamt(K.werte)); zeige(`<h2>Saison neu starten?</h2><div class="stand plus"><b>${n-K.schub}</b><u class="pf"></u><b>${n}</b></div><p class="mitte">Dein Gesamtwert steigt so oder so</p>`+G('Weiterspielen','kW')+G('Saison neu starten','kN','leise'),0,ZUHAUSE.bild(K));
  klick('kW',()=>{ delete K.neustart; sichern(); weiter(); }); klick('kN',()=>{ archiv(); R.nba.neustart(K); NBAUI.leer(); sichern(); weiter(); }); }
-function weiter(){ hinweis=''; R.st.aktiv(K); if(!K){ erstellen(); return; } DATEN.schirm(K); if(K.neustart){ SPIEL.raus(); neustart(); return; } if(K.liga&&K.meld&&K.meld.length&&K.phase!=='spiel'&&K.phase!=='bericht'){ SPIEL.raus(); NBAUI.meldung(K); return; } if(K.phase!=='spiel'&&K.phase!=='bericht') SPIEL.raus(); if(K.liga&&NBAUI[K.phase]) NBAUI[K.phase](K); else COLLEGE[K.phase](); HINWEIS.schau(K); }
+/* Testansicht: Showroom mit 500 Mio. $ auf einer Kopie der Karriere. sperre verhindert jedes Speichern, echt = was danach wieder gilt */
+let echt=null; function probe(){ const v=K&&K.liga&&!K.ende?K:(PL.find(p=>p.K&&p.K.liga&&!p.K.ende&&!p.sperre)||{}).K; if(!v) return false; if(!echt) echt={K,sperre}; SPIEL.menue(); K=JSON.parse(JSON.stringify(v)); Object.assign(K,{geld:500000,kasse:null,sommer:null,spiel:null,meld:[],echo:null,szenen:[],phase:'nba'}); sperre='Testansicht'; R.st.aktiv(K); NBAUI.showroom(K,heim); return true; }
+function probeAus(){ ({K,sperre}=echt); echt=null; R.st.aktiv(K); }
+function weiter(){ if(echt&&!K.meld.length) return NBAUI.showroom(K,heim); hinweis=''; R.st.aktiv(K); if(!K){ erstellen(); return; } DATEN.schirm(K); if(K.neustart){ SPIEL.raus(); neustart(); return; } if(K.liga&&K.meld&&K.meld.length&&K.phase!=='spiel'&&K.phase!=='bericht'){ SPIEL.raus(); NBAUI.meldung(K); return; } if(K.phase!=='spiel'&&K.phase!=='bericht') SPIEL.raus(); if(K.liga&&NBAUI[K.phase]) NBAUI[K.phase](K); else COLLEGE[K.phase](); HINWEIS.schau(K); }
 
 /* ---------- Spieler erstellen ---------- */
 function erstellen(){
@@ -169,7 +174,7 @@ const KARUI={ params(){ const o=K.spiel&&K.spiel.ob,p=R.params(K); if(K.spiel&&K
  brett(){ const L=K&&K.liga; if(!L||L.brett) return 0; L.brett=1; sichern(); return 1; },
  schuhWeg(){ const L=K&&K.liga; if(!L||L.barfuss) return 0; L.barfuss=1; sichern(); return 1; },
  licht(){ const L=K&&K.liga; if(!L||L.licht||K.spiel.crunch||Math.random()>.015) return 0; L.licht=1; sichern(); return 1; },
- szene:holeSzene, halte, heim, zurueck:weiter, weiterMenue:weiter, get offen(){ return !!(K&&K.spiel&&K.spiel.offen); } };
+ probe,get test(){ return !!echt; },szene:holeSzene, halte, heim, zurueck:weiter, weiterMenue:weiter, get offen(){ return !!(K&&K.spiel&&K.spiel.offen); } };
 const jetzt=()=>window.__datum?new Date(window.__datum):new Date();
 /* ---------- Startbild ---------- Was hinter dem Hauptmenü zu sehen ist, folgt der gewählten Karriere: Freiplatz, College, eigenes Team gegen den nächsten Gegner, Sommer, Meisterfeier, danach allein bei Nacht.
    {ort, ich, geg: Trikots, halle: Team für Bande und Fans, k: Figuren mit eigenem Aussehen, solo, feier} */
@@ -204,7 +209,7 @@ function ende(){
   +G('In die NBA','kW')+`<details class="mehr"><summary>Details</summary>${zahlen([[bilanz(),'Bilanz'],[R.NOTE(R.schnitt(K)),'Bewertung'],[Math.floor(R.gesamt(K.werte)),'Gesamt']])}<h3>Werte</h3>${werteTafel()}</details>`,0,BILDER.bild('draft',K,'neu'));
  KARTE.hoer(K); klick('kW',()=>{ R.nba.antritt(K); sichern(); weiter(); });
 }
-window.KARH={get platz(){ return platz; },rede,erstellen,tip,pfeil,punkt,zahlen,tabs,tabKlick,fokusWahl,fokusKlick,wertN,werteTafel,seite,hintergrund,ergebnis,zeige,hausZu,erben,wo:k=>wo(k),heim:()=>heim(),PL,KEYS,archiv,setze,G,klick,esc,hex,kar,weiter,sichern};
+window.KARH={get platz(){ return platz; },rede,erstellen,tip,pfeil,punkt,zahlen,tabs,tabKlick,fokusWahl,fokusKlick,wertN,werteTafel,seite,hintergrund,ergebnis,zeige,umbau,hausZu,erben,wo:k=>wo(k),heim:()=>heim(),PL,KEYS,archiv,setze,G,klick,esc,hex,kar,weiter,sichern};
 // Die Zeichnung endet dort, wo das Blatt beginnt. Gemessen wird die Höhe des Blatts, nicht seine Lage: Während es sich verschiebt, stimmt die Lage noch nicht, und mit der Leiste des Browsers ändert sie sich.
 const hausMass=()=>{ if(kar.offsetHeight) $('haus').style.setProperty('--hb',Math.max(0,kar.offsetHeight-28)+'px'); }; new ResizeObserver(hausMass).observe(kar); addEventListener('resize',hausMass);
 $('hausK').onclick=()=>{ if(!K||!K.liga||K.kasse||K.sommer) return; Ton.init(); Ton.klick(); NBAUI.gesehn(K,'haus'); sichern(); NBAUI.seiteZuhause(K); };

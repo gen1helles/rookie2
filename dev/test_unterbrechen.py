@@ -80,6 +80,6 @@ with sync_playwright() as p:
     # Zurück auf den Bildschirmen: eine Seite zurück, dann Hauptmenü, dann raus
     lade(ST['nba:mitte'])
     while ev('KAR.K.phase')!='nba': pg.click('#kW')
-    pg.click('[data-s=haus]'); pg.click('#kE'); g=ev('KAR.K.geld'); pg.go_back(); pg.wait_for_timeout(50); assert ev('KAR.K.phase')=='nba' and pg.query_selector('.leben'),'Laden'; pg.click('[data-s=vertrag]'); pg.go_back(); pg.wait_for_timeout(50); assert pg.query_selector('.leben') and ev('KAR.K.geld')==g; pg.go_back(); pg.wait_for_timeout(50); assert pg.is_visible('#heim')
+    pg.click('[data-s=haus]'); pg.click('#kSr'); g=ev('KAR.K.geld'); pg.go_back(); pg.wait_for_timeout(50); assert pg.query_selector('#kSr') and not pg.query_selector('.sr'),'Showroom'; pg.click('#kB'); pg.go_back(); pg.wait_for_timeout(50); assert ev('KAR.K.phase')=='nba' and pg.query_selector('.leben'),'Laden'; pg.click('[data-s=vertrag]'); pg.go_back(); pg.wait_for_timeout(50); assert pg.query_selector('.leben') and ev('KAR.K.geld')==g; pg.go_back(); pg.wait_for_timeout(50); assert pg.is_visible('#heim')
     pg.click('#zuEinH'); pg.go_back(); pg.wait_for_timeout(50); assert pg.is_visible('#heim') and not pg.is_visible('#ein'); pg.click('#zuFrei'); pg.click('#zuUb'); pg.go_back(); pg.wait_for_timeout(50); assert not pg.is_visible('#ueben'); pg.go_back(); pg.wait_for_timeout(50); assert pg.is_visible('#heim')
     assert not errs,errs; print('Zurück auf den Bildschirmen ok'); b.close()

@@ -28,6 +28,7 @@ function pfeil(g,p){ g.lineJoin='round'; g.lineWidth=7; g.strokeStyle='#1f1c4d';
 let zuletzt=0;
 function menue(e){ const t=e.target,feld=/^(input|textarea)$/i.test(t.tagName||'')&&t.type!=='range';
  if(e.key==='Escape'){ if(feld) t.blur(); else ZURUECK(); e.preventDefault(); return; }
+ if(/^Arrow(Left|Right)$/.test(e.key)&&NBAUI.imShowroom&&!document.querySelector('#ein:not([hidden]),#info:not([hidden])')){ document.getElementById(e.key==='ArrowLeft'?'srL':'srR').click(); return; }
  if(e.key!=='Enter'||e.repeat) return; const da=q=>q.checkVisibility(), L=AUFTRITT.da?null:['#inst','#info','#ein','.blatt','#auf'].flatMap(s=>[...document.querySelectorAll(s)]).find(q=>!q.hidden&&da(q));
  if(L&&L.contains(t)&&/^(BUTTON|SUMMARY)$/.test(t.tagName)&&t.matches(':focus-visible')) return; // mit Tab ausgewählt: Der Browser drückt ihn selbst
  e.preventDefault(); if(Date.now()-zuletzt<300) return; zuletzt=Date.now(); if(AUFTRITT.da){ AUFTRITT.druck(); return; } const k=L&&[...L.querySelectorAll('.gross')].find(q=>!q.disabled&&da(q)); if(k) k.click(); }
