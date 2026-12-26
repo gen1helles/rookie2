@@ -75,7 +75,7 @@ function text(){ const B=D.bild, kurz=(t,m)=>t.length>m?t.slice(0,m-1)+'…':t, 
  let t=kurz([`Rookie Testdaten | ${spiele(D)+D.alt.reduce((s,d)=>s+spiele(d),0)} Spiele in ${1+D.alt.length} ${D.alt.length?'Versionen':'Version'} | ${innerWidth}×${innerHeight}`,karriere(),teil(D),
  `Zeitraffer: ${D.raf[1]} von ${D.raf[0]} übersprungen${D.raf[1]?', nach '+k1(D.raf[2]/D.raf[1])+' s':''}`,
  `Ereignisse: ${D.er[0]}× oben, ${D.er[1]}× unten`,
- `Technik: ${B[0]?Math.round(1000*B[0]/Math.max(1,B[1])):'–'} Bilder/s, ${pz(B[2],B[0])} langsam, ${D.lahm} Hänger | Tippen ohne Wirkung: ${L(D.nix,(k,v)=>k+' '+v)}`,
+ `Technik: ${B[0]?Math.round(1000*B[0]/Math.max(1,B[1])):'–'} Bilder/s, ${pz(B[2],B[0])} langsam, ${D.lahm} Hänger${window.__G?`, Grafikstufe ${__G.grafik.s} von 4`:''} | Tippen ohne Wirkung: ${L(D.nix,(k,v)=>k+' '+v)}`,
  'Sekunden je Bildschirm: '+Object.entries(D.z).sort((a,b)=>b[1][1]-a[1][1]).slice(0,10).map(([k,v])=>`${k} ${k1(v[1]/v[0])} (${v[0]}×)`).join(', ')].filter(Boolean).join('\n'),MAX+600);
  for(const d of [...D.alt].reverse()){ let q=''; try{ q=teil(d); }catch(e){} const rest=ALLE-ende.length-t.length-2,s=Object.values(d.G||{}).reduce((s,v)=>s+v[1],0); if(!q||q.length>rest) q=`## Version ${d.reihe}: ${spiele(d)} Spiele, ${s}–${spiele(d)-s}`; if(q.length<=rest) t+='\n\n'+q; }
  return t+ende; }
