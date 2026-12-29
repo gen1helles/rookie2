@@ -5,7 +5,7 @@
    arten: seite, auf der sie steht (def, off, beide), da: schon gebaut. Eine Art, die es noch nicht gibt, fällt aus, damit jede andere so selten bleibt wie geplant.
    zahl: Chance auf keine, eine, zwei Szenen je Spiel, gross: Topspiele, Pokal, Playoffs. ab: in diesem Teil des Spiels (0..1) kommen sie. konter: Der Fastbreak wartet länger, damit er meistens aus einem echten Ballverlust entsteht. ruf: So oft ruft ein Mitspieler nach den ersten zwei Malen noch
    unser: So oft ist der freie Ball unserer. warte: So lange wartet eine Szene im Angriff auf einen Angriff ohne Ball, den sie ersetzen kann, spaet: ab da nimmt sie jeden */
-const RE={arten:{konter:{seite:'def',da:1},hilfe:{seite:'def',da:1},nachsetzen:{seite:'off',da:1},alleyoop:{seite:'off',da:1},freierball:{seite:'beide',da:1}},
+const RE={arten:{konter:{seite:'def',da:1},hilfe:{seite:'def',da:0},nachsetzen:{seite:'off',da:1},alleyoop:{seite:'off',da:1},freierball:{seite:'beide',da:1}},
  zahl:{normal:[.3,.42,.28],gross:[.15,.5,.35]},ab:[.06,.78],konter:[.4,.78],unser:.6,warte:.15,spaet:.72,ruf:.2}, ARTEN=Object.keys(RE.arten);
 const misch=L=>{ for(let i=L.length-1;i>0;i--){ const j=Math.floor(Math.random()*(i+1)); [L[i],L[j]]=[L[j],L[i]]; } return L; };
 /* Plan für ein Spiel: L [{k Art, u ab diesem Teil des Spiels}], n gespielte. o: gross, max (höchstens so viele), kann(k) */

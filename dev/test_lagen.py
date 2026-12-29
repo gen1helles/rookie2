@@ -31,10 +31,10 @@ def zone(pg):
         B=[bild(pg)]
         for k in range(11): pg.evaluate(LAUF,18); pg.wait_for_timeout(40); B.append(bild(pg))
         folge(pg,'zone_'+art,B); pg.evaluate('()=>{ window.__ctl=null; }'); print(art,'ok')
-# Seltene Szenen der Defense (konter.js) über „Szene testen“, Lukas spielt sie gut: szenen [jagd,brems,zwei,hilfe]
+# Seltene Szenen der Defense (konter.js) über „Szene testen“, Lukas spielt sie gut: szenen [jagd,brems,zwei]
 def szenen(pg,wer):
     pg.evaluate("()=>{ if(!GNUI.testAn) for(let i=0;i<5;i++) document.getElementById('einT').click(); window.__stick=()=>__k||{x:0,z:0,m:0}; __G.SV.tippsD=9; __G.SV.tipps=9; }")
-    for name,titel,art in [('jagd','Hinterher',''),('brems','Er bremst',''),('zwei','Allein gegen zwei',''),('hilfe','Helfen','stur'),('hilfepass','Helfen','pass')]:
+    for name,titel,art in [('jagd','Hinterher',''),('brems','Er bremst',''),('zwei','Allein gegen zwei','')]:
         if wer and name not in wer: continue
         pg.evaluate("()=>{ SPIEL.menue(); SPIEL.probenL(); }"); pg.evaluate("t=>[...document.querySelectorAll('#proben button')].find(b=>b.textContent===t).click()",titel)
         assert pg.evaluate('__G.sim.def&&!!__G.sim.szDef'),name
@@ -42,6 +42,15 @@ def szenen(pg,wer):
         B=[bild(pg)]
         for k in range(17): pg.evaluate(LAUF,30 if titel=='Helfen' else 18); pg.wait_for_timeout(40); B.append(bild(pg))
         folge(pg,'szene_'+name,B); print(name,pg.evaluate('[__G.sim.over&&__G.sim.over.why,__G.sim.t.toFixed(1)]')); pg.evaluate('()=>{ window.__ctl=null; }')
+# Kluge Gegner (klugnba.js): Lukas zieht gegen das Doppeln und spielt dann ab, der Ballführer täuscht den Handwechsel an
+def klug(pg):
+    pg.evaluate("()=>{ if(!GNUI.testAn) for(let i=0;i<5;i++) document.getElementById('einT').click(); __G.SV.tippsD=__G.SV.tipps=9; window.__stick=()=>__k||{x:0,z:0,m:0}; }")
+    for name,titel in [('doppel','Klug gedoppelt'),('finte','Er täuscht an')]:
+        pg.evaluate("()=>{ SPIEL.menue(); SPIEL.probenL(); }"); pg.evaluate("t=>[...document.querySelectorAll('#proben button')].find(b=>b.textContent===t).click()",titel); assert pg.evaluate('!!__G.sim.klug')
+        pg.evaluate("()=>{ window.__ctl=s=>{ s.phase='live'; const h=s.hero; window.__k=null; if(s.over) return; if(s.def){ const m=h.man,x=m.x*.8-h.x,z=m.z*.8-h.z,l=Math.hypot(x,z)||1; window.__k=l>.2?{x:x/l,z:z/l,m:1}:null; } else if(s.mine){ if(s.frei&&s.dp.z>.9){ s.pass(s.A.indexOf(s.frei)); return; } window.__k={x:Math.sin(s.t*3)*.9,z:-.15,m:.7}; } }; }")
+        B=[bild(pg)]
+        for k in range(17): pg.evaluate(LAUF,20); pg.wait_for_timeout(40); B.append(bild(pg))
+        folge(pg,'klug_'+name,B); print(name,pg.evaluate('[__G.sim.over&&__G.sim.over.why,__G.sim.t.toFixed(1)]')); pg.evaluate('()=>{ window.__ctl=null; }')
 # Nachsetzen, Alley-oop, freier Ball (chancen.js), gespielt vom Testspieler: chancen [nach,oop,frei,ihrer]. HECHT=1: Lukas hechtet immer, NAH=1: Ausschnitt
 def chancen(pg,wer):
     src=open(os.path.join(os.path.dirname(os.path.abspath(__file__)),'bots_szenen.js')).read(); bot=src[src.index('const g=()=>{let u=0'):src.index('module.exports={mk,chance}')]
@@ -57,6 +66,7 @@ def chancen(pg,wer):
 with sync_playwright() as p:
     b,pg,errs=open_page(p,dpr=1)
     if TEIL=='chancen': chancen(pg,sys.argv[3].split(',') if len(sys.argv)>3 else None)
+    if TEIL=='klug': klug(pg)
     if TEIL=='zone':
         zone(pg)
     if TEIL=='szenen': szenen(pg,sys.argv[3].split(',') if len(sys.argv)>3 else None)

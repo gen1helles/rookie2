@@ -22,7 +22,7 @@ function erfolge(K){ if(!K.liga) return []; const Z=H.pokale(K); if(frisch(K)) Z
 /* Vor dem ersten Erfolg: beste Platzierung in den Ranglisten, davor der Draft */
 function platzierung(K){ const L=K.liga,b=L&&L.nr?X.lg.beste(K):null; if(b) return ['Platz '+b.platz,b.name]; const p=K.draft?K.draft.mein:X.prognose(K); return p?['Pick '+p,K.draft?'im Draft':'Draft-Prognose']:null; }
 function daten(K){ const L=K.liga,E=K.ende,C=K.chronik,sp=K.spiele||[],col=C&&C.college||{sp:sp.length,box:sp.reduce((s,q)=>{ for(const k in s) s[k]+=q.box[k]; return s; },{pkt:0,a:0,r:0})}, vor=C&&C.saisons[C.saisons.length-1], D={name:K.spieler.name,num:K.spieler.num};
- D.team=E?E.team:L?L.team:K.nba?N.NBA[K.nba.rang-1][2]:null; D.teamName=D.team?A.team(D.team).name:N.TEAM.name; D.wann=E?E.j+(E.j>1?' Saisons':' Saison'):L?L.jahr+'. Saison':K.nba?'NBA':'College';
+ D.team=E?E.team:L?L.team:K.nba?N.NBA[K.nba.rang-1][2]:null; D.teamName=D.team?A.team(D.team).name:N.TEAM.name; D.leg=!!(K.legende||C&&C.saisons.some(s=>s.leg>=.5)); D.wann=E?E.j+(E.j>1?' Saisons':' Saison'):L?L.jahr+'. Saison':K.nba?'NBA':'College';
  [D.schnitt,D.was]=E?[je(C.summe.liga),'Karriereschnitt']:L&&L.sum.sp?[je(L.sum),'Saisonschnitt']:L&&vor&&vor.sum.sp?[je(vor.sum),'Letzte Saison']:[je(col),'College']; D.schnitt=D.schnitt||['–','–','–'];
  const r=C&&C.rekorde.pkt,b=sp.reduce((m,q)=>!m||q.box.pkt>m.box.pkt?q:m,null); D.best=r?{v:r.v,g:r.g?A.team(r.g).name:''}:b?{v:b.box.pkt,g:(N.COLLEGES[b.g]||{name:''}).name}:null;
  if(D.best&&!D.best.v) D.best=null; D.erfolge=erfolge(K); if(!D.erfolge.length){ const p=platzierung(K); if(p) D.erfolge=[p]; } return D; }

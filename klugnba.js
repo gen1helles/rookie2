@@ -10,8 +10,8 @@
 const {Sim,rimD,dist,clamp,rand,lerp,pick}=S;
 /* merkt: so viele eigene Abschlüsse zählen, ab: so viele braucht es mindestens. allein, nah, drei: Anteil [ab da, voll]. klau: Griffe je Angriff [ab da, voll].
    doppel: so oft bei voller Klugheit und Gewohnheit. ab, haltung, tempo: der zweite Verteidiger kommt früher und schneller. frei: Zuschlag für den freien Mann nach dem Pass aus dem Doppeln, so viele Sekunden lang.
-   zwei: so viel schmaler wird das Feld im Meter, wenn zwei an ihm stehen, weite: so nah [innen, draußen]. wand: So stellt sich der zweite neben den ersten auf den Weg zum Korb [Meter vor Lukas innen, draußen und beim Wurf, zur Seite], voraus: so viele Sekunden denkt er voraus, wenn Lukas zieht, bleibt: so lange, hilfe: mehr volle Hilfe. dran: Meter näher am Dreier, step: so viel kürzer stolpert er. finte: so oft, kurz: Sekunden bis zurück, folgt: dann kommt der echte, vorbei: so lange steht man daneben. leg (Modus „Legende“): Feld im Meter mal [frei, voll bedrängt] */
-const KN={merkt:8,ab:4,allein:[.6,.9],nah:[.4,.8],drei:[.4,.8],klau:[.3,.65],doppel:.6,start:[.1,.45],haltung:.4,tempo:1.3,frei:.3,freiT:1.4,zwei:.65,weite:[1.75,2.05],wand:[1.05,.8,.5],voraus:.42,bleibt:5,hilfe:.3,dran:.45,step:.6,finte:.85,kurz:.17,folgt:.5,vorbei:1.1,leg:[.88,.62]};
+   zwei: so viel schmaler wird das Feld im Meter, wenn zwei an ihm stehen, weite: so nah [innen, draußen]. wand: So stellt sich der zweite neben den ersten auf den Weg zum Korb [Meter vor Lukas innen, draußen und beim Wurf, zur Seite], voraus: so viele Sekunden denkt er voraus, wenn Lukas zieht, bleibt: so lange, hilfe: mehr volle Hilfe. dran: Meter näher am Dreier, step: so viel kürzer stolpert er. finte: so oft, kurz: Sekunden bis zurück, folgt: dann kommt der echte, vorbei: so lange steht man daneben. ruf: ab Sekunde, so oft rufen sie. leg (Modus „Legende“): Feld im Meter mal [frei, voll bedrängt] */
+const KN={merkt:8,ab:4,allein:[.6,.9],nah:[.4,.8],drei:[.4,.8],klau:[.3,.65],doppel:.6,start:[.1,.45],haltung:.4,tempo:1.3,frei:.4,freiT:1.4,zwei:.65,weite:[1.75,2.05],wand:[1.05,.8,.5],voraus:.42,bleibt:5,hilfe:.2,dran:.45,step:.6,finte:.85,kurz:.17,folgt:.5,vorbei:1.1,ruf:[.7,.4],leg:[.8,.5]};
 const RUFE={doppel:['Doppelt ihn!','Zwei auf ihn!','Zu zweit!'],nah:['Mitte zu!','Er zieht wieder!'],drei:['Bleib dran!','Nicht werfen lassen!'],klau:['Er greift gleich!','Täusch ihn!']};
 const st=(v,[a,b])=>clamp((v-a)/(b-a),0,1);
 /* Gewohnheiten aus den letzten Abschlüssen L ('nah','mid','drei','pass') und Griffen [Angriffe, Griffe] */
@@ -19,11 +19,13 @@ function lies(L,G=[0,0]){ const l=L.slice(-KN.merkt),n=l.length,a=k=>l.filter(x=
 /* Doppeln sie in diesem Angriff? */
 const doppelt=k=>Math.random()<KN.doppel*k.q*k.allein;
 
-const alt={dpStep:Sim.prototype.dpStep,dpVer:Sim.prototype.dpVer,win:Sim.prototype.win,lead:Sim.prototype.lead,griff:Sim.prototype.griff,variGap:Sim.prototype.variGap};
+const alt={dpStep:Sim.prototype.dpStep,dpVer:Sim.prototype.dpVer,win:Sim.prototype.win,lead:Sim.prototype.lead,defense:Sim.prototype.defense,griff:Sim.prototype.griff,variGap:Sim.prototype.variGap};
 Object.assign(Sim.prototype,{
  KN,
- knStart(){ const k=this.klug; this.tm.voll+=KN.hilfe*k.nah*k.q; this.frei=this.freiM=this.hwF=null; this.freiT=-9; this.hwN=0; },
+ knStart(){ const k=this.klug; this.tm.voll+=KN.hilfe*k.nah*k.q; this.frei=this.freiM=this.hwF=null; this.freiT=-9; this.hwN=this.knG=0; },
  knRuf(k){ const L=this.B.filter(p=>p!==this.H&&p.fall<=0&&p!==(this.dp&&this.dp.d)); if(L.length) this.emit('zuruf',{p:pick(L),k:'klug',text:pick(RUFE[k])}); },
+ /* Manchmal rufen sie sich zu, worauf sie achten */
+ defense(dt){ const k=this.klug; if(k&&!this.knG&&this.phase==='live'&&!this.over&&this.t>KN.ruf[0]){ this.knG=1; const a=this.def?k.klau>.4?'klau':'':this.vari==='doppel'||this.zn||this.brk?'':k.drei>.5&&k.drei>=k.nah?'drei':k.nah>.5?'nah':''; if(a&&Math.random()<KN.ruf[1]) this.knRuf(a); } alt.defense.call(this,dt); },
  /* Der Mann, der beim Doppeln frei steht. Winkt, bis der Ball kommt oder die Falle offen ist */
  knFrei(){ const p=this.dp,k=this.klug; if(!k||this.vari!=='doppel') return; const m=p&&p.ph==='lauf'&&this.mine?p.d.man:null; if(this.frei&&this.frei!==m&&this.frei.hal==='ruft') this.frei.hal=''; if(m&&this.frei!==m) this.emit('frei',{m}); this.frei=m; if(m){ m.hal='ruft'; this.freiM=m; this.freiT=this.t; } },
  dpStep(D0,dt){ const k=this.klug,war=this.dp; if(k&&this.vari==='doppel'&&this.dpT==null) this.dpT=rand(...KN.start); alt.dpStep.call(this,D0,dt); if(!k) return; if(this.dp&&!war&&this.vari==='doppel') this.knRuf('doppel'); if(this.dp&&this.dp.ph==='da'&&this.vari==='doppel'&&this.dp.t>KN.haltung){ this.dp.ph='lauf'; this.dp.z=0; } if(this.dp&&this.dp.ph==='lauf'&&this.vari==='doppel'&&this.mine&&this.dp.t<KN.bleibt) this.dp.z=0; this.knFrei(); },

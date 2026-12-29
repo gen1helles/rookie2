@@ -20,6 +20,8 @@ const KARTE=(()=>{
   // Name und Team
   const v=g.createLinearGradient(0,800,0,1000); v.addColorStop(0,'#1f1c4d00'); v.addColorStop(1,'#1f1c4d'); g.fillStyle=v; g.fillRect(0,800,W,201); g.lineJoin='round'; passt(g,D.name,`italic 800 #px ${F}`,150,W-100); g.lineWidth=26; g.strokeStyle='#1f1c4d'; g.strokeText(D.name,50,932); g.fillStyle='#fff'; g.fillText(D.name,50,932);
   const tm=D.teamName+' · '+D.wann; passt(g,tm,`700 #px ${F}`,46,W-100); g.lineWidth=14; g.strokeText(tm,52,994); g.fillStyle=YP[0]; g.fillText(tm,52,994);
+  // Abzeichen: Modus „Legende“
+  if(D.leg){ const t='LEGENDE',y=700; g.save(); g.font=`italic 800 40px ${F}`; g.textAlign='left'; const b=g.measureText(t).width+118; rund(W-44-b,y,b,70,35,'#1f1c4d'); rund(W-39-b,y+5,b-10,60,30,YP[0]); g.fillStyle='#2a1650'; g.beginPath(); [[0,30],[-4,6],[10,16],[21,0],[32,16],[46,6],[42,30]].forEach(([a,c],i)=>g[i?'lineTo':'moveTo'](W-18-b+a+4,y+20+c)); g.fill(); g.fillText(t,W-18-b+66,y+50); g.restore(); }
   // Schnitt
   rund(44,1024,W-88,168,30,'#343180'); g.textAlign='center'; D.schnitt.forEach((z,i)=>{ const x=44+(W-88)*(i+.5)/3; g.fillStyle='#fff'; g.font=`italic 800 88px ${F}`; g.fillText(z,x-4,1112); g.fillStyle='#d9d3f5'; g.font=`500 32px ${F}`; g.fillText(['Punkte','Assists','Rebounds'][i],x,1164); });
   // Kleine Marke auf der Kante: worauf sich die Zahlen beziehen

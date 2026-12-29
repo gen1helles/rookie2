@@ -8,7 +8,7 @@ else:
     ST=json.loads(subprocess.run(['node',os.path.join(ROOT,'dev/nba_test.js'),'1','mittel','7','spaet','schnell'],env={**os.environ,'STAND':'nba:mitte,po:anp,geld:spaeter'},stdout=subprocess.PIPE,text=True).stdout)
     if MERK: json.dump(ST,open(MERK,'w'))
 if D: os.makedirs(D,exist_ok=True)
-ALLE=['platz','hof','energie','gegner','bez','haus','moves']
+ALLE=['platz','hof','legende','energie','gegner','bez','haus','moves']
 with sync_playwright() as p:
     b,pg,errs=open_page(p,BR,HO,1.5,init='window.__info=1;'); pg.set_default_timeout(8000); ev=pg.evaluate
     def lade(K,handy=()): ev("([k,h])=>{ KAR.heim(); localStorage.clear(); localStorage.setItem('rookie2_info',JSON.stringify(h)); localStorage.setItem('rookie2_karriere',k); }",[json.dumps(K),list(handy)]); pg.goto(pg.url); pg.wait_for_function('window.__G',timeout=60000); ev("()=>{ __G.B.r.render=()=>{}; }"); pg.click('#kLos')
