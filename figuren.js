@@ -92,7 +92,7 @@ class Figur{
   const hal=p.hal||'', guard=c.guard&&hal!=='ball', air=p.y>.02, s=p.shot, m=c.mode; // hal: Haltung in den Szenen ohne Ball
   // Beine
   const amp=clamp(sp*.088,0,.42); this.amp+=(amp-this.amp)*(1-Math.exp(-dt*14)); if(sp>.15) this.ph+=dt*sp*Math.PI/(2*Math.max(.13,amp)); else { const e=Math.round(this.ph/Math.PI)*Math.PI; this.ph+=(e-this.ph)*(1-Math.exp(-dt*8)); }
-  let cr=guard?.13:.03; if(m==='screen') cr=.1; if(m==='drib') cr=.09+(sp<1?.03:0); if(s&&!s.done&&!s.lay) cr=.03+.17*Math.sin(clamp(s.mp/.36,0,1)*Math.PI); if(p.land>0) cr=.24; if(m==='fake'||m==='reb') cr=.02; if(p.poke) cr=.2; if(hal==='eng') cr=.27; if(hal==='ball') cr=.01; if(hal==='sinkt'||hal==='taeuscht') cr=-.02; if(hal==='lauert') cr=.33; if(hal==='zone'&&!s) cr=.19; if(mv) cr=mv.k==='step'?(mq>.62?.27:.03):.15; if(Z&&Z.tief) cr=Z.tief(this.gz); if(p.sitz) cr=.4; if(ta) cr=.1+.14*ta;
+  let cr=guard?.13:.03; if(m==='screen') cr=.1; if(m==='drib') cr=.09+(sp<1?.03:0); if(s&&!s.done&&!s.lay) cr=.03+.17*Math.sin(clamp(s.mp/.36,0,1)*Math.PI); if(p.land>0) cr=.24; if(m==='fake'||m==='reb') cr=.02; if(p.poke) cr=.2; if(hal==='eng') cr=.27; if(hal==='ball') cr=.01; if(hal==='sinkt'||hal==='taeuscht') cr=-.02; if(hal==='lauert') cr=.33; if(hal==='drueckt') cr=.17; if(hal==='zone'&&!s) cr=.19; if(mv) cr=mv.k==='step'?(mq>.62?.27:.03):.15; if(Z&&Z.tief) cr=Z.tief(this.gz); if(p.sitz) cr=.4; if(ta) cr=.1+.14*ta;
   this.crouch+=(cr-this.crouch)*(1-Math.exp(-dt*(s||p.land>0?22:12)));
   // Selbst ausgespielt (p.sturz): Beine verheddern sich, Arme rudern, dann rücklings auf den Boden, kurz sitzen bleiben, aufstehen
   const st=p.sturz, sq=st?st.t:9, wank=st?clamp(sq/STURZ.kippt,0,1):0, kipp=st?clamp((sq-STURZ.kippt)/(STURZ.boden-STURZ.kippt),0,1):0, hoch=st?clamp((sq-STURZ.auf)/(STURZ.ende-STURZ.auf),0,1):0, prall=st&&sq>STURZ.boden?Math.sin(clamp((sq-STURZ.boden)/.18,0,1)*Math.PI)*.09:0;
@@ -141,6 +141,7 @@ class Figur{
    if(hal==='taeuscht'){ g[1].set(.1,1.44+by,.78); g[0].set(-.26,.84+by,-.02); } // ein Arm vor, Oberkörper bleibt hinten
    if(hal==='lauert'){ const z=sp>1.5?Math.sin(this.ph)*.46:.42; g[0].set(-.36,.72+by,z); g[1].set(.36,.8+by,-z); k=[18,18]; } } // tief wie ein Sprinter
   if(hal==='zone'&&!p.hands&&!p.poke&&!air&&!(p.stun>0)) for(let i=0;i<2;i++){ const q=Math.sin(T*3.1+i*2.4+p.seed)*.04; g[i].set((i?1:-1)*(.86-Math.abs(q)*.4),1.24+q+by,.14); k[i]=14; } // bewacht seinen Raum: tief, Arme weit offen
+  if(hal==='drueckt'&&!p.poke){ const r=p.dr>0?1:0; g[r].set(r?.5:-.5,1.22+by,.66); g[1-r].set(r?-.3:.3,.92+by,.34); k=[16,16]; } // drückt mit einem Arm auf seiner Seite
   if(hal==='ruft'){ g[1].set(.34+Math.sin(T*11)*.16,1.98+by,.12); k[1]=22; } // will den Ball, winkt mit hohem Arm
   if(hal==='haengt'){ const z=Math.sin(T*13)*.05; g[0].set(-.52,1.5+z+by,.3); g[1].set(.52,1.42-z+by,.34); } // Arme hoch, kommt am Block nicht vorbei
   if(p.poke){ const q=clamp(p.poke.t/.42,0,1.4),o=c.oside>0?0:1; g[o].set((o?1:-1)*(q<.75?.42:.12),q<.75?1.02:.72,q<.75?-.12:.74); k[o]=q<.75?16:34; }

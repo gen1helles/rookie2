@@ -97,7 +97,7 @@ Object.assign(Sim.prototype,{ RB, OOP,
   if(q.hat&&!q.ab&&q.t>=Q.gibt&&!this.over){ q.ab=1; let m=this.O[q.zu]; if(!q.zu||!m){ let bv=-9; for(const p of this.O) if(p!==h&&p.stun<=0){ const v=this.openness(p)-dist(p,h)*.06; if(v>bv){ bv=v; m=p; } } } this.throwTo(h,m); b.lob=null; b.sicher=true; b.p0.x+=q.x*1.05; b.p0.z+=q.z*1.05; b.p0.y=.4; b.bogen=1.1; }
   if(q.t>=q.ende) h.hecht=null; return true; }
 });
-/* Getter überstehen Object.assign nicht. szNeu: Läuft gerade Nachsetzen oder ein freier Ball? Dann bewegt die Szene alle außer Lukas */
-Object.defineProperties(Sim.prototype,Object.getOwnPropertyDescriptors({ get szNeu(){ return this.ns&&!this.ns.aus?this.ns:this.rb&&!this.rb.aus?this.rb:null; }, get rollt(){ return !!this.rb&&!this.rb.aus&&(this.ball.st==='loose'||!this.rb.los); } }));
+/* Getter überstehen Object.assign nicht. szNeu steht in angriffe.js */
+Object.defineProperties(Sim.prototype,Object.getOwnPropertyDescriptors({ get rollt(){ return !!this.rb&&!this.rb.aus&&(this.ball.st==='loose'||!this.rb.los); } }));
 if(typeof module!=='undefined') module.exports={TIP,NS,OOP,RB}; else window.CHANCEN={TIP,NS,OOP,RB};
 })(typeof module!=='undefined'?require('./sim.js'):{Sim,rimD,dist,hyp,clamp,rand,lerp,pick});

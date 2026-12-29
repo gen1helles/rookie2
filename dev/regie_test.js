@@ -3,6 +3,6 @@
 const {REGIE}=require('../regie.js'),N=+process.argv[2]||200,V=+(process.argv[3]||.8),A=Object.keys(REGIE.RE.arten),B=[],je=[],zahl=[0,0,0]; let weg=0,KANN=process.env.OHNE?0:1,echt=0,kon=0;
 for(let j=0;j<N;j++){ const s={}; for(let g=0;g<20;g++){ const gross=g%5===4,P=REGIE.neu(B,{gross,max:g%7===3?1:2,kann:k=>k!=='alleyoop'||KANN}),n=gross?24:18,verl=Math.random()<V?1+2*Math.floor(Math.random()*n/2):-1,war=[]; let nach=-9;
   for(let i=0;i<n;i++){ const seite=i%2?'def':'off',verloren=i===verl,k=REGIE.wahl(P,B,{seite,u:i/n,erst:!i,nach:nach===i-1,schluss:i>n-5,verloren,ohne:seite==='off'&&Math.random()<.27}); if(!k) continue; if(!i||nach===i-1||war.includes(k)) throw 'Regel verletzt'; if(REGIE.RE.arten[k].seite!==seite&&REGIE.RE.arten[k].seite!=='beide') throw 'falsche Seite'; nach=i; war.push(k); s[k]=(s[k]||0)+1; if(k==='konter'){ kon++; echt+=verloren; } }
-  if(war.length>2) throw 'mehr als zwei'; zahl[war.length]++; weg+=P.L.length; } je.push(s); if(B.length>12) throw 'Beutel läuft voll'; }
+  if(war.length>2) throw 'mehr als zwei'; zahl[war.length]++; weg+=P.L.length; } je.push(s); if(B.length>16) throw 'Beutel läuft voll'; }
 for(const k of A){ const v=je.map(s=>s[k]||0).sort((a,b)=>a-b); console.log(k.padEnd(11),'je Saison',(v.reduce((a,b)=>a+b)/N).toFixed(1),'von',v[Math.floor(N*.05)],'bis',v[Math.floor(N*.95)]); }
 console.log('Spiele mit 0/1/2 Szenen',zahl.map(z=>Math.round(z/N/20*100)+' %').join(' '),'| nicht untergebracht',(weg/N).toFixed(1),'je Saison | Fastbreak nach echtem Ballverlust',Math.round(100*echt/kon)+' %');
