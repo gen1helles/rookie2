@@ -54,14 +54,14 @@ function neu(sp){ return {v:FORMAT,id:Date.now().toString(36)+Math.floor(Math.ra
 
 /* ---------- Szenen ---------- */
 const auf=(v,K)=>typeof v==='function'?v(K):v;
-/* Wer als Kind vom Freiplatz begonnen hat (K.erbe), bekommt von manchen Szenen eine eigene Fassung: Kennung_e. Wer gerade vom ersten Spiel kommt (merk.ein, einstieg.js): Kennung_n
+/* Wer als Kind vom Freiplatz begonnen hat (K.erbe), bekommt von manchen Szenen eine eigene Fassung: Kennung_e. Mit einem anderen Start (K.her, starts.js) gehen Kennung_s und Kennung_c vor. Wer gerade vom ersten Spiel kommt (merk.ein, einstieg.js): Kennung_n
    merk.kurz (seit 0.16.1): kurzer Beginn, der Rest der Vorgeschichte kommt zwischen den ersten Spielen (NACH_KURZ). merk.sofort: Das erste Spiel beginnt ohne Bildschirm davor. */
-const sz=K=>{ const S=STORY.SZENEN,i=K.szenen[0]; return K.erbe&&S[i+'_e']||K.merk.ein&&S[i+'_n']||S[i]; };
+const sz=K=>{ const S=STORY.SZENEN,i=K.szenen[0]; return K.her&&S[i+X.starts.suf(K)]||K.erbe&&S[i+'_e']||K.merk.ein&&S[i+'_n']||S[i]; };
 function szene(K){ const s=sz(K); return s?{wer:auf(s.wer,K),text:auf(s.text,K),wahl:s.wahl?s.wahl.map(w=>auf(w.t,K)):null}:null; }
 function folgen(K,e){ const L=[]; for(const [k,n] of [['coach','Coach'],['team','Team'],['milo',N.RIVALE.kurz],['image','Image'],['hype','Draft'],['en','Energie']]) if(e&&e[k]){ if(k==='en') K.liga.en=clamp(K.liga.en+e.en,0,100); else if(k==='hype') K.hype+=e.hype; else K[k]=clamp((K[k]??50)+e[k],...X.um.GRENZE[k]); L.push([n,e[k]]); } return L; }
 /* Antwort i geben (oder ohne Wahl weiter). Danach steht in K.echo, was passiert ist. */
 function antwort(K,i){ const s=sz(K); if(!s){ K.szenen.shift(); return weiter(K); } const w=s.wahl?s.wahl[i]:s; if(!w) return; const echo=s.wahl?auf(w.echo,K):null, L=folgen(K,auf(w.e,K)); Object.assign(K.merk,w.merk); if(w.vers) K.vers=w.vers(K); const id=K.szenen.shift(); if(id.startsWith('i_')) (K.sagt=K.sagt||{})[id.slice(2)]=[i,K.liga.jahr,K.liga.nr,K.liga.team]; if(echo) K.echo={id,wer:w.wer||auf(s.wer,K),text:echo,folgen:L}; else weiter(K); }
-function weiter(K){ K.echo=null; if(K.liga) X.nba.weiter(K); else if(K.szenen.length) K.phase='szene'; else if(K.nr<SPIELE) K.phase='saison'; else if(!K.draft){ draft(K); K.phase='draft'; } else K.phase='ende'; }
+function weiter(K){ K.echo=null; if(K.liga) X.nba.weiter(K); else if(K.her) X.starts.weiter(K); else if(K.szenen.length) K.phase='szene'; else if(K.nr<SPIELE) K.phase='saison'; else if(!K.draft){ draft(K); K.phase='draft'; } else K.phase='ende'; }
 
 /* ---------- Spiel ---------- */
 const minuten=K=>Math.round(lerp(KW.minuten[0],KW.minuten[1],K.coach/100));
@@ -155,7 +155,7 @@ const merkt=(S,k)=>{ if(S.gw){ S.gw.a.push(k); if(S.gw.a.length>KLUGNBA.KN.merkt
 function ereignis(K,e,s){
  const S=K.spiel,b=S.box,h=s.hero,D=s.def; if(!S.offen) live(K,s);
  switch(e.type){
-  case 'cross': if(e.res==='ankle'){ b.k++; zaehl(S,'ankle'); nutz(S,'ball',1.5); } else nutz(S,'ball',e.res==='beat'?.8:.15); return false;
+  case 'cross': if(e.res==='ankle'){ b.k++; zaehl(S,'ankle'); if(K.her==='strasse'){ const m=W.ankle*(X.starts.SA.strasse.ankle-1); S.sz+=m; S.seg+=m; } nutz(S,'ball',1.5); } else nutz(S,'ball',e.res==='beat'?.8:.15); return false;
   case 'zuruf': if(e.k==='zone'&&S.ob) S.ob.ruf=''; else if(S.rg&&S.rg.p) S.rg.p.ruf=''; return false;
   case 'gerettet': zaehl(S,'gerettet'); nutz(S,'ath',1.2); return false;
   case 'charge': nutz(S,'def',1); return false;
@@ -278,5 +278,5 @@ function lade(txt){ if(!txt) return {K:null}; let d; try{ d=JSON.parse(txt); }ca
 /* Stände von vor 0.10.6: Ein laufendes Spiel bekommt Form, Bewertung und Verlauf, die Crunch Time die Uhr der Schlussphase */
 function spielNeu(K){ const S=K.spiel; delete K.wuerfe; if(!S||S.form!=null) return; Object.assign(S,leistung0()); if(S.crunch) S.uhr=S.ot?SCHLUSS.overtime:Math.max(20,58-S.k*18); }
 Object.assign(X,{FORMAT,SPIELE,WERTE,START,PLAN,KW,gesamt,plan,gegner,miloPick,uhrKurz,neu,szene,antwort,weiter,start,vor,uhr,params,OHNE,EIN,LETZTER,ohneAnteil,live,ereignis,ansetzen,abschnitt,los,minuten,rolle,rolleS,zeitText,FORM,SCHLUSS,leistung0,siege,schnitt,prognose,lade,NOTE,ich,folgen,plusWert,box0});
-G.KARRIERE=X; if(node){ module.exports=X; require('./nba.js'); require('./sterne.js'); require('./liga.js'); require('./legenden.js'); require('./umfeld.js'); require('./geld.js'); require('./handel.js'); require('./ruhm.js'); require('./trade.js'); require('./buero.js'); require('./wechsel.js'); require('./platz.js'); require('./olympia.js'); require('./schuh.js'); require('./angebote.js'); require('./block.js'); require('./ereignisse.js'); require('./atmo.js'); }
+G.KARRIERE=X; if(node){ module.exports=X; require('./nba.js'); require('./sterne.js'); require('./liga.js'); require('./legenden.js'); require('./umfeld.js'); require('./geld.js'); require('./handel.js'); require('./ruhm.js'); require('./trade.js'); require('./buero.js'); require('./wechsel.js'); require('./platz.js'); require('./olympia.js'); require('./starts.js'); require('./schuh.js'); require('./angebote.js'); require('./block.js'); require('./ereignisse.js'); require('./atmo.js'); }
 })(typeof window!=='undefined'?window:globalThis);

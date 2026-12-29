@@ -63,13 +63,13 @@ with sync_playwright() as p:
         K=kopie('schluss'); K['platz'].update(stufe=4,boden={'f':0,'m':0}); lade(K); bild('schluss',99)
         for a in ('unsterblich','hof','verein','liebling','platz','profi'):
             K=kopie('legende'); K['ende'].update(art=a,gesehen=1); K['platz'].update(stufe=6 if a in('unsterblich','platz') else 3,boden={'f':2,'m':3},name='Test'); lade(K); bild('ende_'+a); neu(); bild('titel_'+a,99)
-        K['platz']['stufe']=5; lade(K); pg.click('#kW'); bild('kind',60); pg.click('#kZu'); assert ev('KAR.K.ende.art')=='profi' and pg.query_selector('.felder'); pg.click('#kW'); pg.click('#kOk')
-        assert ev('KAR.K.platz.boden.nr')=='5'
+        K['platz']['stufe']=5; lade(K); pg.click('#kW'); bild('kind',60); pg.click('#kZu'); assert ev('KAR.K.ende.art')=='profi' and pg.query_selector('.felder'); pg.click('#kW'); pg.click('#kOk'); pg.click('#sW button[value=""]'); pg.click('#kW')
+        assert ev('KAR.K.platz.boden.nr')==str(K['spieler']['num'])
         assert ev("[KAR.K.platz.stufe,KAR.K.platz.siege,KAR.K.erbe.name,KAR.K.phase,localStorage.rookie2_karriere_platz]")==[5,0,K['spieler']['name'],'szene','1'] and ev('JSON.parse(localStorage.rookie2_karriere).ende.art')=='profi'
         while pg.query_selector('#rS #kW') and ev('KAR.K.szenen[0]')=='prolog1' and not pg.query_selector('[data-i]') and ev("document.querySelectorAll('#rL>*').length")<5: pg.click('#kW')
         bild('prolog',200); w=ev('KARRIERE.gesamt(KAR.K.werte)'); neu(); bild('titel_erbe',99); print('Gesamt zu Beginn',w,'neu',ev("KARRIERE.gesamt(KARRIERE.neu({name:'x',num:'5'}).werte)"))
         # Alle Plätze voll: erst fragen, dann ersetzen
-        k=json.dumps(K); ev("k=>{ KAR.heim(); localStorage.clear(); for(const i of['','_2','_3']) localStorage.setItem('rookie2_karriere'+i,k); }",k); neu(); pg.click('#kLos'); pg.click('#kW'); bild('voll'); pg.click('#kZ'); assert ev('!!KAR.K.ende'); pg.click('#kW'); pg.click('#kJ'); pg.click('#kOk'); assert ev("!!KAR.K.erbe&&JSON.parse(localStorage.rookie2_karriere_alt).length===1&&!!JSON.parse(localStorage.rookie2_karriere_2).ende")
+        k=json.dumps(K); ev("k=>{ KAR.heim(); localStorage.clear(); for(const i of['','_2','_3']) localStorage.setItem('rookie2_karriere'+i,k); }",k); neu(); pg.click('#kLos'); pg.click('#kW'); bild('voll'); pg.click('#kZ'); assert ev('!!KAR.K.ende'); pg.click('#kW'); pg.click('#kJ'); pg.click('#kOk'); pg.click('#sW button[value=""]'); pg.click('#kW'); assert ev("!!KAR.K.erbe&&JSON.parse(localStorage.rookie2_karriere_alt).length===1&&!!JSON.parse(localStorage.rookie2_karriere_2).ende")
         # Stand aus 0.10.1: kennt weder Platz noch Kind
         for w in ('legende','nba:mitte','geld:spaeter'):
             K=kopie(w); [K.pop(q,None) for q in ('platz','kind')]; [K['liga'].pop(q,None) for q in ('so','tu','szRest')]; lade(K); assert ph()==w.split(':')[0]; bild('alt_'+w.replace(':','_'),99)

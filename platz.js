@@ -85,7 +85,8 @@ const live=K=>{ const T=K.liga.tu; if(T.offen) return false; T.offen=1; return t
 function korb(K,wir,pts,dunk){ const T=K.liga.tu,n=wert(T,pts,dunk); T[wir?'m':'g']+=n; T.offen=0; return n; }
 const vorbei=T=>T.m>=PW.ziel||T.g>=PW.ziel;
 /* Nach einem Angriff: o = sim.over, side = wer zuletzt angegriffen hat (off = wir), foul = Teamfouls (das 4. gibt einen Freiwurf). Ein Freiwurf, nach einem Foul beim Wurf von draußen zwei. */
-function weiter(K,o,side,foul,bonus){ const T=K.liga.tu,reach=o.why==='foul'&&!o.ft; T.offen=0; T.foul={...foul}; T.ftw=o.an||0; T.ft=o.ft?(o.ft>2?2:1):reach&&foul[side]>=bonus?1:0; T.side=T.ft||reach||o.why==='score'&&T.regel==='bleibt'?side:side==='off'?'def':'off'; if(vorbei(T)) ende(K); }
+function wechsel(T,o,side,foul,bonus){ const reach=o.why==='foul'&&!o.ft; T.offen=0; T.foul={...foul}; T.ftw=o.an||0; T.ft=o.ft?(o.ft>2?2:1):reach&&foul[side]>=bonus?1:0; T.side=T.ft||reach||o.why==='score'&&T.regel==='bleibt'?side:side==='off'?'def':'off'; }
+function weiter(K,o,side,foul,bonus){ const T=K.liga.tu; wechsel(T,o,side,foul,bonus); if(vorbei(T)) ende(K); }
 function ende(K){ const T=K.liga.tu,P=von(K),sieg=T.m>=PW.ziel; T.erg.push([T.m,T.g]); T.st='ergebnis'; T.ft=T.offen=0; T.gew=sieg?1:0; const id=T.geg[T.nr].id; P.zuletzt=T.geg.slice(0,T.nr+1).map(q=>q.id); if(sieg&&!P.typen.includes(id)){ P.typen.push(id); T.neu.push(id); T.frisch=id; } else T.frisch='';
  if(sieg&&T.nr===2){ T.sieg=1; P.siege++; K.image=clamp(K.image+PW.image,0,100); A.moment(K,'platz','Turniersieg auf dem Freiplatz',P.siege); legendeNeu(K); } if(id==='milo'){ T.milo=1; K.milo=clamp(K.milo+4,-50,50); } }
 function naechstes(K){ const T=K.liga.tu; if(T.st!=='ergebnis') return; if(T.gew&&T.nr<2){ T.nr++; T.st='karte'; } else T.st='fertig'; }
@@ -95,7 +96,7 @@ function naechstes(K){ const T=K.liga.tu; if(T.st!=='ergebnis') return; if(T.gew
 const kindSpieler=K=>{ const k=kind(K),n=k.look.num; return {name:k.name,num:vergeben(n)?[...'2345689'].find(q=>q!==K.spieler.num):n,skin:k.look.skin,hair:k.look.hair,hairCol:k.look.hairCol,shoe:k.look.shoe}; };
 const STATUE=['unsterblich','hof','platz'], denkmal=E=>({art:STATUE.includes(E.art)?'statue':'wand',name:E.name,look:E.look,jersey:E.jersey,shorts:E.shorts,numCol:E.numCol});
 const erinnerung=K=>{ const t=A.team(K.ende.team),s=K.spieler; return {id:K.id,name:s.name,look:{skin:s.skin,hair:s.hair,hairCol:s.hairCol,shoe:s.shoe,num:s.num},art:K.ende.art,punkte:K.ende.punkte,jersey:t.jersey,shorts:t.shorts,numCol:t.num}; };
-function erbe(K,sp){ const Q=X.neu(sp),P=von(K); Q.merk={}; Q.szenen=[...STORY.PROLOG_ERBE]; Q.erbe=erinnerung(K); Q.platz=null; Object.assign(von(Q),{stufe:P.stufe,boden:P.boden&&{nr:String(K.spieler.num),...P.boden},name:P.name}); return Q; }
+function erbe(K,sp){ const Q=X.neu(sp),P=von(K); Q.merk={}; Q.szenen=[...STORY.PROLOG_ERBE]; Q.erbe=erinnerung(K); Q.fam=X.starts.reihe(K); Q.platz=null; Object.assign(von(Q),{stufe:P.stufe,boden:P.boden&&{nr:String(K.spieler.num),...P.boden},name:P.name}); return Q; }
 /* Wer steht am Platz? Nach dem Karriereende man selbst, sonst der Vorgänger */
 const steht=K=>K.ende&&K.ende.stufe>1?denkmal(erinnerung(K)):K.erbe?denkmal(K.erbe):null;
 /* Alles, was man vom Platz sieht (hof.js) */
@@ -104,6 +105,6 @@ const bild=K=>{ const P=von(K),T=K.liga&&K.liga.tu,n=naechste(K); return {stufe:
 /* Laufendes Turnier von vor 1.0.4: Wer schon zu dir gehört, wird in den Runden ausgetauscht, die noch nicht begonnen haben */
 function tausche(K){ const T=K.liga&&K.liga.tu,P=von(K); if(!T||!T.geg||!['karte','spiel','ergebnis'].includes(T.st)) return; for(let i=T.st==='karte'?T.nr:T.nr+1;i<3;i++) if(P.typen.includes(T.geg[i].id)||T.wahl.includes(T.geg[i].id)){ const n=neueGegner(K,[...T.wahl,...T.geg.map(q=>q.id)],1)[0]; if(n&&(!P.typen.includes(n)||T.wahl.includes(T.geg[i].id))) T.geg[i]=team3(K,n); } }
 const lade=K=>{ von(K); if(K.liga&&K.liga.so==null) K.liga.so=K.liga.los?3:0; tausche(K); };
-X.platz={trainer:K=>A.team(K.liga.team).coach,PW,REGELN,RUNDE,TYPEN,regel,von,naechste,topf,fehlt,oeffnet,eroeffne,zahle,gebaut,angesehen,kette,legende,alter,kind,inNba,nah,kindNba,stark,schritt,typ,waehlbar,mitmachen,nimm,los,gegner,farben,koepfe,params,wert,live,korb,vorbei,weiter,naechstes,kindSpieler,erbe,steht,bild,lade};
+X.platz={wechsel,team3,FARBEN,trainer:K=>A.team(K.liga.team).coach,PW,REGELN,RUNDE,TYPEN,regel,von,naechste,topf,fehlt,oeffnet,eroeffne,zahle,gebaut,angesehen,kette,legende,alter,kind,inNba,nah,kindNba,stark,schritt,typ,waehlbar,mitmachen,nimm,los,gegner,farben,koepfe,params,wert,live,korb,vorbei,weiter,naechstes,kindSpieler,erbe,steht,bild,lade};
 if(node){ module.exports=X; require('./story_platz.js'); }
 })(typeof window!=='undefined'?window:globalThis);

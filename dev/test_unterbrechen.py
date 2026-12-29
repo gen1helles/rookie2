@@ -40,7 +40,7 @@ with sync_playwright() as p:
     lade(ST['nba:mitte']); mitten('!!KAR.S.offen'); pruefe('Karriere','[KAR.S.m,KAR.S.g,KAR.S.k,KAR.S.side,KAR.S.box]',lambda: pg.click('#kLos'))
     # Seltene Szenen (regie.js), mitten darin
     for art,wo,ist in (('konter','def','s.szDef'),('nachsetzen','off','s.ns&&s.szNeu'),('alleyoop','off',"s.ohne&&s.ob.art==='lob'&&s.ob.t>.1"),('freierball','off','s.rb&&s.szNeu'),('freierball','def','s.rb&&s.szNeu'),('falle','off','s.za&&s.szNeu'),('ruecken','off','s.pu&&s.szNeu'),('doppelpass','off','s.gib&&s.szNeu')):
-        lade(ST['nba:mitte']); ev("([k,w])=>{ REGIE.wahl=(P,B,o)=>o.seite===w&&!o.voll?k:''; }",[art,wo]); mitten('(s=>!!('+ist+'))(__G.sim)',400,15); # kurze Szenen: feiner und länger suchen
+        lade(ST['nba:mitte']); ev("([k,w])=>{ REGIE.wahl=(P,B,o)=>o.seite===w&&!o.voll?k:''; }",[art,wo]); mitten('(s=>!!('+ist+'))(__G.sim)',1500,15); # kurze Szenen: feiner und länger suchen
         pruefe('Szene '+art+' '+wo,'[KAR.S.m,KAR.S.g,KAR.S.k,KAR.S.side,KAR.S.box,KAR.S.rg.id]',lambda: pg.click('#kLos'))
     if not ev('!!KAR.S.offen&&!__G.sim.over'): mitten('!!KAR.S.offen')
     a,s=szene(),ev('KAR.S.k'); pg.click('#menuB'); assert pg.inner_text('#ende')=='Hauptmenü'; pg.click('#ende'); assert not spielt(); bild('menue'); pg.click('#kLos'); assert szene()==a and ev('KAR.S.k')==s; print('Hauptmenü und zurück ok')
