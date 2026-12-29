@@ -53,7 +53,7 @@ const darf=(K,k)=>{ const m=K.gesehen[k]; return m==null||K.liga.jahr-m>=ZW.sper
 function plane(K){ const L=K.liga; if(L.po||L.fertig||!L.nr||L.nr>=LW.spiele) return null; const E=L.er||(L.er={n:Math.round(ZW.anzahl*(L.nr-1)/LW.spiele)}),F=fakten(K),g=L.gs;
  const t=g?g.teil:0; if(t<3&&(!g||L.nr-g.nr>=ZW.abstand)){ const [von,bis]=ZW.teile[t]; if(L.nr>=von&&(L.nr>=bis||Math.random()<ZW.frueh)){ if(g) return {id:g.id,teil:t};
    if(L.nr<=bis+4){ const all=Object.keys(S.GESCHICHTEN).filter(i=>{ const w=S.GESCHICHTEN[i].teile[0].w; return darf(K,'g_'+i)&&(!w||w(F)); }),neu=all.filter(i=>K.gesehen['g_'+i]==null),id=pick(neu.length?neu:all); if(id) return {id,teil:0}; } } }
- let frei=0; for(let q=L.nr;q<LW.spiele;q++) if(q%LW.block) frei++; if(E.n>=ZW.anzahl||Math.random()>(ZW.anzahl-E.n)*2.2/frei) return null;
+ let frei=0; for(let q=L.nr;q<LW.spiele;q++) if(q%LW.block) frei+=K.kurz&&X.bl.darfKurz(K)?X.bl.BW.kurz.selbst/LW.block:1; if(E.n>=ZW.anzahl||Math.random()>(ZW.anzahl-E.n)*2.2/frei) return null;
  const Q=Object.keys(S.LISTE).filter(i=>darf(K,'e_'+i)&&(!S.LISTE[i].w||S.LISTE[i].w(F))&&S.LISTE[i].a.every(z=>!z[1].geld||z[1].geld>0||K.geld>=-z[1].geld*preis(K))); if(!Q.length) return null;
  const W=Q.map(i=>(S.LISTE[i].w?ZW.passt:1)*(K.gesehen['e_'+i]==null?ZW.neu:1)*(S.LISTE[i].nach?ZW.nach:1)); let u=Math.random()*W.reduce((a,b)=>a+b,0); for(let i=0;i<Q.length;i++) if((u-=W[i])<0) return {id:Q[i]}; return {id:Q[0]}; }
 /* Beim ersten Anzeigen: ab jetzt ist es verbraucht, auch wenn die App geschlossen wird */

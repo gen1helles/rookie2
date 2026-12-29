@@ -21,7 +21,7 @@ with sync_playwright() as p:
     def nba(k='nba:mitte',jahr=1,nr=0,schon=(),**o):
         K=json.loads(json.dumps(ST[k])); L=K['liga']; L['jahr']=jahr; L['wahl']=1
         if k=='nba:mitte': L['nr']=nr; L['en']=90
-        K.update(info={'schon':list(schon),'um':-9},kach=[],stab=dict(physio=0,trainer=0,berater=0,analyst=0)); K['chronik']['saisons']=K['chronik']['saisons'][:0] if jahr==1 else K['chronik']['saisons']; K['platz']=dict(stufe=0,boden=None,name='',siege=0,teil=0,typen=[],regel='',neu=0)
+        K.update(info={'schon':list(schon),'um':-9},kach=[],besitz={**K['besitz'],'war':K['besitz']['war'][:2]},stab=dict(physio=0,trainer=0,berater=0,analyst=0)); K['chronik']['saisons']=K['chronik']['saisons'][:0] if jahr==1 else K['chronik']['saisons']; K['platz']=dict(stufe=0,boden=None,name='',siege=0,teil=0,typen=[],regel='',neu=0)
         for a,w in o.items():
             if a=='en': L['en']=w
             else: K[a]=w

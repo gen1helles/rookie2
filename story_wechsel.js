@@ -43,7 +43,7 @@ const Z={
 const letztes=L=>L.spiele[L.spiele.length-1], beliebt=(K,L,n,id)=>!!K.klub&&K.klub.an===n&&!(K.gesehen[id]>=K.klub.j)&&K.klub.v>=X.we.WE.fan.voll&&!L.po, gegenAlt=(K,L)=>!!K.ex&&!!letztes(L)&&letztes(L)[0]===K.ex.t;
 LISTE.splice(2,0,
  {id:['w_buh'],an:'spiel',immer:1,jedes:1,wenn:(K,L)=>gegenAlt(K,L)&&!K.ex.lieb&&K.ex.n===1},
- {id:['w_vor'],an:'spiel',jedes:1,wenn:(K,L)=>!!L.ex&&!!K.ex&&!!K.ex.lieb&&!K.ex.n&&!L.po&&L.nr<20&&L.plan[L.nr].g===L.ex},
+ {id:['w_vor'],an:'spiel',jedes:1,wenn:(K,L)=>!!L.ex&&!!K.ex&&!!K.ex.lieb&&!K.ex.n&&!L.po&&L.nr<20&&L.plan[Math.min(19,X.bl.naechstes(L))].g===L.ex},
  {id:['w_fan1'],an:'spiel',jedes:1,wenn:(K,L)=>beliebt(K,L,'w_an1','w_fan1')},
  {id:['w_fan2'],an:'spiel',jedes:1,wenn:(K,L)=>beliebt(K,L,'w_an2','w_fan2')});
 Object.assign(S0.SZENEN,Z);

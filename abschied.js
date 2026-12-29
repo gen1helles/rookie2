@@ -33,23 +33,32 @@ function momente(K){ const M=K.chronik.momente,max=(f,w)=>M.filter(f).sort((a,b)
 function rede(K){ const r=REDNER.find(q=>q.id===K.ende.redner)||REDNER[2],n=r.name(K); return [...r.anfang(K),...momente(K).map(([art,m])=>r.m[art](m)),r.schluss(K)].map(t=>[n,t]); }
 
 /* ---------- Szenen ---------- */
+const WEG=[{t:'„Ich bin noch nicht fertig.“',e:{},merk:{scheide:'weiter'},echo:[[GU,'Gut. Ich habe die Karten für nächstes Jahr schon gekauft.']]},
+ {t:'„Eine Saison noch. Die letzte.“',e:{},merk:{scheide:'tour'},echo:K=>[[GU,'Eine Abschiedstour? Ich bringe Taschentücher mit. Für den Coach.']]},
+ {t:'„Ich höre auf.“',e:{},merk:{scheide:'ende'},echo:[[GU,'Einfach so? Dann hole ich den Karton.']]}];
 const ORT={unsterblich:['Hall of Fame',K=>'Der Saal ist voll. Draußen, unter einem Tuch, steht etwas Großes.'],hof:['Hall of Fame',K=>'Der Saal ist voll. An der Wand hängt ein Rahmen, noch ist er leer.'],verein:['Volle Halle',K=>'Unter dem Dach der '+tm(K.ende.team)[0]+((K.trikots||{})[K.ende.team]?' hängt dein Trikot schon lange. Heute ist es verdeckt, für die große Feier.':' hängt ein Trikot. Noch ist es verdeckt.')],liebling:['Vor der Halle',K=>'Tausende Fans stehen auf der Straße. Viele haben ihr Schild selbst gemalt.'],profi:['Freiplatz',K=>'Kein Saal, keine Kameras. Aber alle, die dir wichtig sind, sitzen auf der Bank am Zaun.'],platz:['Freiplatz',K=>'An der Mauer hängt ein großes Tuch. Alle vom Platz sind da.']};
 const Z={
  a_tour:{wer:'Pressekonferenz',text:K=>['„Das wird meine letzte Saison.“ Kurz ist es ganz still.',...(freund(K)?[[MI,'Und wer ärgert mich dann?']]:[[MI,'Endlich. Obwohl: schade.']]),[GU,'Dann machen wir es richtig, Kleiner. Jede Halle noch einmal.']],e:{image:2}},
  a_tour40:{wer:'Dein vierzigster Geburtstag',text:K=>['In der Kabine steht ein Kuchen mit vierzig Kerzen. Der Feuermelder geht an.',[GU,'Ein Jahr noch, Kleiner. Dann darfst du auch Eisbeutel sammeln.'],'Diese Saison ist deine letzte.'],e:{image:2}},
+ /* Scheideweg nach Saison 10: a_weg nach einer normalen Saison, a_wegM als Meister */
+ a_weg:{wer:'Sechs Uhr früh',text:K=>['Dein Handy brummt. Es gibt nur einen, der um diese Zeit schreibt.',[GU,(K.liga.jahr===10?'Zehn':K.liga.jahr)+' Jahre, Kleiner. Mein Knie war da schon durch.'],[GU,'Du bist immer noch richtig gut. Willst du so gehen? Oder machst du weiter?']],wahl:WEG},
+ a_wegM:{wer:'Nach der Parade',text:K=>['Der Pokal steht endlich auf seinem Platz. In deinen Schuhen ist immer noch Konfetti.',[GU,'Weißt du, was ich nie hatte? Einen guten Moment zum Aufhören.'],[GU,'Du hast gerade einen. Du musst ihn aber nicht nehmen.']],wahl:WEG},
+ /* Abgang als Meister, statt a_ende */
+ a_gipfel:{wer:'Letzter Tag in der Kabine',text:K=>['Der Pokal steht noch in deinem Spind. Keiner hat sich getraut, ihn zu holen.',freund(K)?[MI,'Du gehst? Jetzt? Dann kann ich dich ja nie mehr schlagen!']:feind(K)?[MI,'Als Meister abhauen. Das ist so gemein, dass es von mir sein könnte.']:[MI,'Du gehst als Meister. Ich hätte das nicht gekonnt.'],'Du klebst einen Zettel an den Spind, für den Nächsten: „Finger weg.“',[GU,'Fahr noch nicht nach Hause. Du weißt, wohin.']]},
  a_ende:{wer:'Letzter Tag in der Kabine',text:K=>[K.merk.keins?'Das Telefon bleibt still, den ganzen Sommer. Irgendwann legst du es weg.':'Du räumst deinen Spind aus. Alles passt in einen Karton.',[GU,'So habe ich damals auch dagestanden. Weißt du noch?'],[GU,'Fahr noch nicht nach Hause. Du weißt, wohin.']]},
- a_rede:{wer:K=>ORT[K.ende.art][0],text:K=>[ORT[K.ende.art][1](K),...rede(K)],wahl:[
+ a_rede:{wer:K=>ORT[K.ende.art][0],text:K=>[ORT[K.ende.art][1](K),...(K.ende.gipfel?['Neben dem Pult steht der Pokal. Den nimmt dir keiner mehr ab.']:[]),...rede(K)],wahl:[
   {t:'„Danke. An alle.“',e:{},merk:{wort:'Danke. An alle.'},echo:K=>['Mehr sagst du nicht. Mehr braucht es nicht.','Alle stehen auf.']},
   {t:'„Der nächste Wurf geht immer rein.“',e:{},merk:{wort:'Der nächste Wurf geht immer rein.'},echo:K=>['Jemand ganz hinten ruft: „Meistens!“','Alle lachen. Dann stehen sie auf.']},
   {t:'„Wer hat einen Ball dabei?“',e:{},merk:{wort:'Wer hat einen Ball dabei?'},echo:K=>['Drei Leute haben einen dabei. Natürlich.','Alle stehen auf.']}]}
 };
-const szenen=(K,an)=>an==='tour'?['a_tour']:an==='tour40'?['a_tour40']:an==='ende'?['a_ende']:['a_rede'];
+const szenen=(K,an)=>an==='tour'?['a_tour']:an==='tour40'?['a_tour40']:an==='ende'?[K.ende.gipfel&&!K.merk.keins?'a_gipfel':'a_ende']:['a_rede'];
 
 /* ---------- Abschiedstour ---------- jedes Team schenkt etwas, einmal */
 const GESCHENKE={WAS:'einen echten Zauberstab. Er tut nichts',UTA:'ein Saxofon ohne Mundstück',CHA:'ein leeres Hornissennest. Hoffentlich leer',BKN:'das WLAN-Passwort der Halle',POR:'eine Tüte Studentenfutter, halb gegessen',NOP:'einen ausgestopften Pelikan',TOR:'einen Dinosaurier zum Aufblasen',SAS:'ein Paar Sporen. Pferd nicht dabei',SAC:'eine sehr kleine Krone',PHI:'eine Glocke mit Sprung',PHX:'Sonnencreme, Faktor 100',CHI:'einen roten Teppich. Er riecht nach Stier',DAL:'einen Kuhglocken-Wecker',MEM:'eine Bärenfalle, unbenutzt',ATL:'eine Urkunde. Dein Name ist falsch geschrieben',IND:'ein Tempolimit-Schild',MIA:'einen Heizlüfter',MIL:'ein Rad Käse. Es ist 40 Kilo schwer',LAC:'warme Hausschuhe',DET:'einen Wagenheber',GSW:'einen Eimer voller Sorgen. So steht es drauf',ORL:'zwei Karten für ein trauriges Theaterstück',MIN:'einen Baumstamm',NYK:'nichts. Sie sind sehr stolz darauf',LAL:'ein Tretboot',BOS:'ein vierblättriges Kleeblatt aus Plastik',CLE:'eine Keule',HOU:'eine Hose mit elf Taschen',DEN:'zwanzig Nuggets. Eins fehlt',OKC:'einen Regenschirm, vom Blitz getroffen'};
 function geschenk(K,g){ const L=K.liga,C=K.chronik; if(!L.tour||L.po) return ''; const Q=C.geschenke=C.geschenke||[]; if(Q.includes(g)) return ''; Q.push(g); return 'Die '+tm(g)[0]+' schenken dir '+GESCHENKE[g]+'.'; }
 
 Object.assign(S0.SZENEN,Z);
-X.abschied={redner,rede,momente,szenen,geschenk,GESCHENKE,REDNER};
+const weg=K=>X.ruhm.gipfel(K)?'a_wegM':'a_weg';
+X.abschied={weg,redner,rede,momente,szenen,geschenk,GESCHENKE,REDNER};
 if(node) module.exports=X;
 })(typeof window!=='undefined'?window:globalThis);

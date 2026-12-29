@@ -11,7 +11,7 @@ else:
     if M: json.dump(ST,open(M,'w'))
 def kopie(k): return json.loads(json.dumps(ST[k]))
 def college(): K=kopie('nba:mitte'); K['liga']=None; del K['besitz']; return K
-def ende(art,redner='milo'): K=kopie('legende'); K['ende'].update(art=art,redner=redner); return K
+def ende(art,redner='milo',**w): K=kopie('legende'); K['ende'].update(art=art,redner=redner,**w); return K
 # Name: (Motiv, Zusatz, Spielstand)
 F={'abend':('abend',None,college),'platz_leiter':('freiplatz','leiter',college),'platz_allein':('freiplatz','allein',college),'platz_ohne':('freiplatz',None,lambda:kopie('nba:mitte')),'draft':('draft',None,college),'draft_neu':('draft','neu',college),'hand':('handschlag',None,college),'hand_nba':('handschlag',None,lambda:kopie('nba:mitte')),'duell':('duell',None,lambda:kopie('nba:mitte')),
  'feier_sieg':('feier','sieg',lambda:kopie('nba:mitte')),'feier_pokal':('feier',None,college),'aus':('aus',None,lambda:kopie('nba:mitte')),'halle':('halle','',lambda:kopie('nba:mitte')),'halle_finale':('halle','finale',lambda:kopie('nba:mitte')),'koffer':('koffer','team',lambda:kopie('nba:mitte')),'heimkehr':('heimkehr',None,lambda:kopie('nba:mitte')),'heimkehr_dach':('heimkehr',None,'dach')}
@@ -24,7 +24,7 @@ def an(j=0,po=0,top=None,**w):
     return K
 for n,q in {'pokal':dict(j=0,top='Pokalfinale'),'tag':dict(j=2,top='Pokalfinale',auto='monster',outfit='out4',kopf='kopf3'),'fest':dict(top='Weihnachten',auto='opa',outfit='out5'),'po':dict(j=2,po=1,auto='hyper',outfit='out2',kette='ket3'),'finale':dict(po=4,auto='bus',outfit='out6',kopf='kopf5')}.items(): F['ankunft_'+n]=('ankunft','team',functools.partial(an,**q))
 for i,a in enumerate(('unsterblich','hof','verein','liebling','platz','profi')):
-    F['rede_'+a]=('rede',None,functools.partial(ende,a,('milo','coach','gus','schuetzling')[i%4])); F['legende_'+a]=('legende',None,functools.partial(ende,a))
+    F['rede_'+a]=('rede',None,functools.partial(ende,a,('milo','coach','gus','schuetzling')[i%4])); F['legende_'+a]=('legende',None,functools.partial(ende,a)); F['g_rede_'+a]=('rede',None,functools.partial(ende,a,gipfel=1)); F['g_legende_'+a]=('legende',None,functools.partial(ende,a,gipfel=1))
 FERTIG="""async()=>{ const t0=performance.now(); HEIM.lang=0; while(!(HEIM.fertig&&document.getElementById('haus').classList.contains('d3'))){ __G.schritt(.001); if(performance.now()-t0>(HEIM.da||document.getElementById('haus').classList.contains('wart')?25000:1500)) return null; await new Promise(f=>setTimeout(f,0)); } const ms=Math.round(performance.now()-t0),i=__G.B.r.info; return [ms,Math.round(HEIM.lang),i.render.calls,Math.round(i.render.triangles/1000),i.memory.textures,i.memory.geometries]; }"""
 LAUF="t=>{ const R=__G.B.r,f=R.render; R.render=()=>{}; for(let i=0;i<t*20;i++) __G.schritt(.05); R.render=f; __G.schritt(.01); }" # nur das letzte Bild wird gezeichnet
 with sync_playwright() as p:
