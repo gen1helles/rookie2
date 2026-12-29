@@ -69,6 +69,8 @@ const treue=K=>{ const Z={}; for(const e of A.chronik(K).saisons) Z[e.team]=(Z[e
 const stufe=(K,k)=>{ const v=A.chronik(K).summe.liga.box[k]||0; return RW.meilen[k].filter(m=>v>=m).length; };
 /* Modus „Legende“: Zuschlag auf Titel und Auszeichnungen jeder Saison, anteilig nach den Spielen in diesem Modus */
 const legBonus=K=>{ const P=RW.punkte,L=K.liga,w=[...A.chronik(K).saisons.map(e=>e.leg||0),...(!L||L.fertig?[]:[L.leg?L.leg[0]/L.leg[1]:0])]; return Math.round(alle(K).reduce((s,e,i)=>s+(w[i]?w[i]*((e.titel?e.bank?P.bank:e.sup?P.sup:e.heim?P.heim:P.titel:0)+EHREN.reduce((q,[k])=>q+(e[k]&&P[k]||0),0)):0),0)*RW.legende0); };
+/* Welche Pokale kommen aus einer Saison, die mindestens zur Hälfte in „Legende“ gespielt wurde? Sie leuchten im Schrank */
+const goldene=K=>{ const L=K.liga,C=A.chronik(K).saisons,Z={}; alle(K).forEach((e,i)=>{ const w=C[i]?C[i].leg||0:L&&L.leg?L.leg[0]/L.leg[1]:0; if(w>=.5) for(const k of ['titel',...EHREN.map(q=>q[0])]) if(e[k]) Z[k]=1; }); return Z; };
 function vermaechtnis(K){ const Z=pokale(K),P=RW.punkte,L=[], q=(n,z,p)=>{ if(z) L.push([n,z,z*p]); }; q('Titel',Z.titel-Z.bank-Z.sup-Z.heim,P.titel); q('Titel nach der Heimkehr',Z.heim,P.heim); q('Titel mit einem Superteam',Z.sup,P.sup); q('Titel als Bankspieler',Z.bank,P.bank); for(const [k,n] of EHREN) if(P[k]) q(n,Z[k],P[k]); for(const [k,n] of MEIL) q((RW.meilen[k][stufe(K,k)-1]||0).toLocaleString('de-DE')+' '+n,stufe(K,k),P.meilen); if(treue(K).n>=RW.treue) q('Vereinstreue',1,P.treue); L.push(...X.oly.posten(K)); { const b=legBonus(K); if(b) L.push(['Legende-Bonus',1,b]); }
  return {punkte:L.reduce((s,z)=>s+z[2],0),posten:L}; }
 /* Neue Stufe durch dieses Spiel? v0 = Karrieresumme davor */
@@ -100,6 +102,6 @@ function nachtrag(e){ const E={},s=e.sum,w=wertVon([je(s,'pkt'),je(s,'a'),je(s,'
  if(e.liga.scorer[0]&&e.liga.scorer[0][3]) E.top=1; if(e.liga.scorer.every(q=>q[3]||mvpWert(q[2]*ALT.faktor,siege(q[1]),20)<ich)&&ich>=70) E.mvp=1; if(wahlWert(w,image)>=ALT.allstar) E.as=1; if(e.j===1&&e.milo.g&&w>e.milo.pkt/e.milo.g*ALT.faktor) E.roy=1; if(defWert(je(s,'s'),je(s,'b'),je(s,'r'),(e.werte||{}).def||60)>=ALT.dpoy) E.dpoy=1; if(e.titel&&f&&f.sp>1&&finWert(f)>=40) E.fmvp=1; return E; }
 function lade(K){ const L=K.liga; for(const e of A.chronik(K).saisons) if(!e.ehren) e.ehren=nachtrag(e); if(!L||K.ende) return; if(L.fertig){ L.ehren=(A.chronik(K).saisons.find(e=>e.j===L.jahr)||{}).ehren||{}; L.geehrt=1; } else if(L.nr>=5&&!L.mvp){ rennen(K); if(L.nr>=20&&!L.geehrt) ehren(K); if(L.nr>10&&!L.as) L.as={O:[],W:[],platz:0,neu:0}; } }
 
-X.ruhm={RW,EHREN,MEIL,ENDEN,LERNT,name,wertVon,statWert,rennen,mvpPlatz,allstar,feld,dreierFertig,gewinne,ehren,finale,alle,pokale,treue,stufe,vermaechtnis,meilen,altern,lerne,erfahren,erfahrung,darf,letzte,ankuendigen,artVon,beende,weiter,schlussFertig,lade};
+X.ruhm={goldene,legPunkte:k=>Math.round(RW.punkte[k]*(1+RW.legende0)),RW,EHREN,MEIL,ENDEN,LERNT,name,wertVon,statWert,rennen,mvpPlatz,allstar,feld,dreierFertig,gewinne,ehren,finale,alle,pokale,treue,stufe,vermaechtnis,meilen,altern,lerne,erfahren,erfahrung,darf,letzte,ankuendigen,artVon,beende,weiter,schlussFertig,lade};
 if(node){ module.exports=X; require('./abschied.js'); }
 })(typeof window!=='undefined'?window:globalThis);
