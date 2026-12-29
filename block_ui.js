@@ -26,6 +26,6 @@ function karton(K,zu){ const k=AN.karton(K); if(!k) return zu(); sichern(); Ton.
  zeige('<h2>Schuhkarton</h2>'+G('Öffnen','kW'),0,BILDER.bild('karton',K,{zu:1})); klick('kW',auf); }
 
 /* Spiele im Zeitraffer seit dem letzten eigenen: Ergebnisse, beim Antippen Gegner und eigene Punkte */
-const raffer=K=>{ const Q=K.liga.raf; return Q&&Q.length?tip(`<div class="raffer"><i aria-hidden="true"></i>${Q.map(q=>`<b class="${q[1]>q[2]?'s':'n'}">${q[1]}:${q[2]}</b>`).join('')}</div>`,`<div class="liste">${Q.map(q=>`<div><i style="background:${hex(R.nba.team(q[0]).jersey)}"></i><span>${R.nba.team(q[0]).name}${q[4]?'<br><small>'+q[4]+'</small>':''}</span><b>${q[3]} Punkte</b></div>`).join('')}</div>`):''; };
+const raffer=K=>{ const Q=K.liga.raf; return Q&&Q.length?tip(`<div class="rafS"><i aria-hidden="true"></i>${Q.map(q=>`<b class="${q[1]>q[2]?'s':'n'}">${q[1]}:${q[2]}</b>`).join('')}</div>`,`<div class="liste">${Q.map(q=>`<div><i style="background:${hex(R.nba.team(q[0]).jersey)}"></i><span>${R.nba.team(q[0]).name}${q[4]?'<br><small>'+q[4]+'</small>':''}</span><b>${q[3]} Punkte</b></div>`).join('')}</div>`):''; };
 Object.assign(NBAUI,{raffer,ziel,zielStand:stand,zielErgebnis:ergebnis,angebote,nimm,kartonKnopf,karton});
 }
