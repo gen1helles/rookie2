@@ -5,7 +5,10 @@ const {tip,zeige,G,klick,hex,kar,weiter,sichern,pfeil}=KARH, R=KARRIERE, M=R.gd,
 const weg=(id,f)=>klick(id,()=>{ f(); sichern(); weiter(); });
 /* ---------- Blockziel ---------- */
 const lohnT=([k,v],K)=>k==='geld'?D(v):k==='en'?BLITZ+'+'+v:k==='wert'?R.WERTE.find(q=>q[0]===R.nba.fokusse(K)[0])[1]+' +'+String(v).replace('.',','):{coach:'Coach',team:'Team',image:'Image'}[k]+' +'+v;
-function ziel(K){ const B=K.liga.bz; zeige(`<h2>Dein Ziel für ${R.nba.LW.block} Spiele</h2><p class="unter">${K.liga.nr+1}. bis ${K.liga.nr+R.nba.LW.block}. Spiel</p><div class="wahlk kurz ziele">${B.wahl.map((z,i)=>`<button id="z${i}"><span>${BL.zielText(z)}</span><em>${lohnT(z.lohn,K)}</em></button>`).join('')}</div>`,0,BILDER.bild('buero',K)); B.wahl.forEach((_,i)=>weg('z'+i,()=>BL.waehle(K,i))); }
+function ziel(K){ const B=K.liga.bz; zeige(`<h2>Dein Ziel für ${R.nba.LW.block} Spiele</h2><p class="unter">${K.liga.nr+1}. bis ${K.liga.nr+R.nba.LW.block}. Spiel</p><div class="wahlk kurz ziele">${B.wahl.map((z,i)=>`<button id="z${i}"><span>${BL.zielText(z)}</span><em>${lohnT(z.lohn,K)}</em></button>`).join('')}</div>${BL.darfKurz(K)?selbst(K):''}`,0,BILDER.bild('buero',K)); B.wahl.forEach((_,i)=>weg('z'+i,()=>BL.waehle(K,i)));
+ const S=kar.querySelector('#kSelbst'); if(S) for(const b of S.children) b.onclick=()=>{ if(+b.value===(K.kurz||0)) return; Ton.klick(); BL.stelleUm(K,+b.value); sichern(); ziel(K); }; }
+/* Kürzere Saison ab Saison 8: alle Spiele des Blocks selbst spielen oder nur die wichtigen */
+const selbst=K=>`<div class="modus selbst"><b>Du spielst${HINWEIS.knopf('kurz')}</b><div class="stufen" id="kSelbst" role="group" aria-label="Du spielst">${['Alle '+R.nba.LW.block,'Die '+BL.BW.kurz.selbst+' wichtigsten'].map((t,i)=>`<button value="${i}" aria-pressed="${i===(K.kurz||0)}">${t}</button>`).join('')}</div></div>`;
 /* Stand vor dem Spiel, eine kurze Zeile. Statt Text nur Zahlen, wo es geht. */
 function stand(K){ const s=BL.stand(K); if(!s) return ''; const t=s.ja||s.art==='platz'||s.art==='top'?s.text:s.ist+'/'+s.text.replace(/^Coach auf /,'').replace(/^Energie (\d+).*/,'$1')+(s.art==='coach'?' Coach':s.art==='en'?' Energie':''); return `<span class="zielz${s.ok?' da':''}">${s.ok?'✓ ':''}${t}</span>`; }
 /* Nach dem Block: geschafft oder nicht */
@@ -22,5 +25,7 @@ function karton(K,zu){ const k=AN.karton(K); if(!k) return zu(); sichern(); Ton.
  const auf=()=>{ zeige(`<h2>${k.name}</h2>`+(k.zettel?'<div class="blase">Die hast du damals vergessen. M.</div>':`<p><span class="chip st${k.stufe}">${AN.KSTUFE[k.stufe]}</span></p>`)+G('Anziehen','kW')+G('Zurück','kZ','leise'),0,BILDER.bild('karton',K,k)); if(k.stufe>1&&!k.zettel) Ton.perfekt(); klick('kW',()=>{ M.trage(K,k.id); sichern(); zu(); }); klick('kZ',zu); };
  zeige('<h2>Schuhkarton</h2>'+G('Öffnen','kW'),0,BILDER.bild('karton',K,{zu:1})); klick('kW',auf); }
 
-Object.assign(NBAUI,{ziel,zielStand:stand,zielErgebnis:ergebnis,angebote,nimm,kartonKnopf,karton});
+/* Spiele im Zeitraffer seit dem letzten eigenen: Ergebnisse, beim Antippen Gegner und eigene Punkte */
+const raffer=K=>{ const Q=K.liga.raf; return Q&&Q.length?tip(`<div class="raffer"><i aria-hidden="true"></i>${Q.map(q=>`<b class="${q[1]>q[2]?'s':'n'}">${q[1]}:${q[2]}</b>`).join('')}</div>`,`<div class="liste">${Q.map(q=>`<div><i style="background:${hex(R.nba.team(q[0]).jersey)}"></i><span>${R.nba.team(q[0]).name}${q[4]?'<br><small>'+q[4]+'</small>':''}</span><b>${q[3]} Punkte</b></div>`).join('')}</div>`):''; };
+Object.assign(NBAUI,{raffer,ziel,zielStand:stand,zielErgebnis:ergebnis,angebote,nimm,kartonKnopf,karton});
 }

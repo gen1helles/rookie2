@@ -7,7 +7,7 @@
 const node=typeof module!=='undefined', S0=node?require('./story.js'):G.STORY, N=node?require('./namen.js'):G.NAMEN;
 const tm=id=>N.NBA.find(t=>t[2]===id), ich=K=>tm(K.liga.team), star=K=>KA().nba.team(K.liga.team).star.name, coach=K=>ich(K)[7], freund=K=>K.milo>=10, feind=K=>K.milo<=-10, M=N.RIVALE, GU='Gus', MI=M.kurz, PI=N.COACH;
 const letztes=L=>L.spiele[L.spiele.length-1], sieg=L=>{ const q=letztes(L); return !!q&&q[1]>q[2]; }, titelVorher=K=>K.chronik.saisons.filter(s=>s.titel).length, gegenMilo=L=>!!letztes(L)&&letztes(L)[0]===L.milo.team, alt=K=>tm(K.ex.t)[0];
-const KA=()=>node?require('./karriere.js'):G.KARRIERE, naechster=L=>L.nr<20?L.plan[L.nr].g:null;
+const KA=()=>node?require('./karriere.js'):G.KARRIERE, naechster=L=>L.nr<20?L.plan[Math.min(19,KA().bl.naechstes(L))].g:null;
 const Z={
  /* ---------- Erstes Jahr ---------- */
  n_ankunft:{wer:'Erster Tag',text:K=>[K.merk.tausch?M.kurz+' und du, vom selben Team gezogen! Vierzig Minuten später tauschen sie ihn weg, zu den '+tm(K.liga.milo.team)[0]+'.':'Die Kabine der '+ich(K)[0]+'. Dein Name klebt schon am Spind.','Neben dir sitzt ein älterer Spieler. Auf jedem Knie liegt ein Eisbeutel.',[GU,'Gus Pfister, 38 Jahre alt. Sag bloß nicht Opa.'],[GU,'Eine Regel, Kleiner: Finger weg von meinem Spind.']],wahl:[
