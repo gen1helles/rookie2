@@ -31,7 +31,7 @@ with sync_playwright() as p:
         lade(K); pg.click('#z0'); assert ev('KAR.K.liga.auto.length')==0
         K['liga']['jahr']=7; K['kurz']=1; lade(K); assert not pg.query_selector('#kSelbst'); pg.click('#z0'); assert ev('KAR.K.liga.auto.length')==0
     for k in ('nba:raf','block:rafT'):
-        if hat(k): lade(ST[k]); bild(k.replace(':','_')); pg.click('.tip:has(.raffer) summary'); bild(k.replace(':','_')+'_mehr',60)
+        if hat(k): lade(ST[k]); bild(k.replace(':','_')); pg.click('.tip:has(.rafS) summary'); bild(k.replace(':','_')+'_mehr',60)
     for k in ('szene:aweg','szene:awegM'):
         if not hat(k): continue
         for i,soll in ((0,None),(1,'tour'),(2,'ende')):
