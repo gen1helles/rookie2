@@ -214,6 +214,8 @@ function pausiere(K){ const L=K.liga,v=L.verl,A=[],W=[]; let halt=0; X.lg.merken
 /* Der Fokus wird einmal vor der Saison gewählt. Training zwischen zwei Spielen verbessert genau diesen Wert. */
 function fokus(K,stat){ const L=K.liga; if(!X.WERTE.some(q=>q[0]===stat)) return; if(!K.stab.trainer){ L.fokus=stat; L.fokus2=null; return; } // mit Trainer zwei: antippen schaltet um, der ältere fällt raus
  if(stat===L.fokus){ if(L.fokus2){ L.fokus=L.fokus2; L.fokus2=null; } } else if(stat===L.fokus2) L.fokus2=null; else { if(L.fokus2) L.fokus=L.fokus2; L.fokus2=stat; } }
+/* Nur den zweiten setzen, der erste bleibt (Trainer Stufe 1 in der Saison, einmal) */
+function fokusZwei(K,stat){ const L=K.liga; if(!K.stab.trainer||!X.WERTE.some(q=>q[0]===stat)||stat===L.fokus) return; L.fokus2=stat===L.fokus2?null:stat; }
 const fokusse=K=>[K.liga.fokus||K.training,K.liga.fokus2].filter(Boolean), erholung=K=>(K.liga.po?LW.energie.poErholung:K.liga.alter>=32?LW.energie.erholungAlt:LW.energie.erholung)+X.gd.physio(K);
 function entscheide(K,art){ const L=K.liga,E=LW.energie,F2=fokusse(K); if(L.wahl<=0) return null; const e0=L.en,c0=K.coach; let text='',tp=0;
  if(art==='training'){ const nm=k=>X.WERTE.find(q=>q[0]===k)[1], q=X.ruhm.erfahren(L)?X.ruhm.lerne(K,X.ruhm.RW.alter.training):steige(K,LW.trainingN*Math.max(.3,stufen(L)[1])/6,Object.fromEntries(F2.map(k=>[k,1]))); if(X.gd.gratis(K)) L.court=L.block; else energie(L,E.training); text=q.length?q.map(([k,a,b])=>nm(k)+' +'+(b-a).toFixed(2).replace('.',',')).join(', '):F2.map(nm).join(' und ')+(F2.length>1?' sind':' ist')+' im Moment ausgereizt.'; }
@@ -287,6 +289,6 @@ function lade(K){ const alt=K.schub==null; K.gesehen=K.gesehen||{}; chronik(K); 
 function rueck(K){ const L=K.liga,C=chronik(K),p=X.ruhm.vermaechtnis(K).punkte; L.rueck=1; L.vmPlus=C.vm==null&&L.jahr>1?0:p-(C.vm||0); C.vm=p; weiter(K); } // vmPlus: neue Vermächtnispunkte dieser Saison
 function geehrt(K){ const L=K.liga; if(K.phase==='allstar') L.as.neu=0; else if(K.phase==='dreier') L.drei.weg=1; else L.ehrNeu.shift(); weiter(K); }
 
-X.nba={neuS,einwurf,co,stand,istMeister,poWeg,poBest,stern,runde,nachRunde,energie,beitrag,planNeu,umzug,szenen:STORY.szenen,rueck,geehrt,luft,neustart,fokus,fokusse,erholung,moment,MASS,LW,RUNDEN,CONF,AKT,IDS,team,plan,params,koepfe,start,abpfiff,weiter,darfCrunch,wachse,gewachsen,leistung,erwartet,antritt,losGehts,sommer,tabelle,platz,klasse,minuten,zone,gruen,kosten,rollencheck,braucht,zielStand,verletzt,pausiere,entscheide,blockFertig,serieFertig,anpassung,chronik,lade,paare,simuliere,zahl};
+X.nba={neuS,einwurf,co,stand,istMeister,poWeg,poBest,stern,runde,nachRunde,energie,beitrag,planNeu,umzug,szenen:STORY.szenen,rueck,geehrt,luft,neustart,fokus,fokusZwei,fokusse,erholung,moment,MASS,LW,RUNDEN,CONF,AKT,IDS,team,plan,params,koepfe,start,abpfiff,weiter,darfCrunch,wachse,gewachsen,leistung,erwartet,antritt,losGehts,sommer,tabelle,platz,klasse,minuten,zone,gruen,kosten,rollencheck,braucht,zielStand,verletzt,pausiere,entscheide,blockFertig,serieFertig,anpassung,chronik,lade,paare,simuliere,zahl};
 if(node) module.exports=X;
 })(typeof window!=='undefined'?window:globalThis);
