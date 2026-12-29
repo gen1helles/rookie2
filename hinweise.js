@@ -1,5 +1,5 @@
 'use strict';
-/* Hinweise für neue Spieler: ein kleines Fenster über dem Bildschirm, wenn etwas Wichtiges zum ersten Mal zählt. Jeder nur einmal je Handy, frühestens zwei Spiele nach dem letzten (Ausnahme: sofort).
+/* Hinweise für neue Spieler: ein kleines Fenster über dem Bildschirm, wenn etwas Wichtiges zum ersten Mal zählt. Jeder nur einmal je Handy, frühestens zwei Spiele nach dem letzten (Ausnahme sofort: schon nach dem nächsten Spiel).
    K.info = {schon: gezeigte Kennungen, um: Zeitpunkt des letzten, will: vorgemerkte}. rookie2_info merkt sie sich fürs ganze Handy, damit eine zweite Karriere nicht von vorn beginnt.
    Eintrag in LISTE (Reihenfolge = Vorrang): in: Phasen; wann(K); kennt(K): hat es schon selbst entdeckt, dann kommt nichts; titel, text (zusammen höchstens 20 Wörter); bild(K); zeig(K): Knopf „Ansehen“; kachel: leuchtet danach auf.
    HINWEIS.knopf(Kennung) ist das kleine i neben einer Überschrift, es öffnet den Hinweis noch einmal. */
@@ -22,6 +22,8 @@ const HINWEIS=(()=>{
    bild:K=>BILDER.bild('freiplatz',K).replace('0 0 400 560','0 222 400 196').replace('style="overflow:visible"','preserveAspectRatio="xMidYMid slice"'),kachel:'platz',zeig:K=>K.phase==='geld'?NBAUI.fachAuf(K,'platz'):NBAUI.oeffne(K,'platz')},
   {id:'hof',in:['nba'],wann:()=>true,titel:'Ziel: Hall of Fame',text:'Erfolge bringen Punkte für dein Vermächtnis. Ab '+R.ruhm.RW.hof+' bist du drin.',
    bild:()=>{ const P=R.ruhm.RW.punkte; return reihe([['Titel','+'+P.titel],['MVP','+'+P.mvp],['All-Star','+'+P.as]]); },kachel:'vitrine',zeig:K=>NBAUI.oeffne(K,'vitrine')},
+  {id:'legende',sofort:1,in:['nba','po'],wann:K=>K.liga.jahr>1||K.liga.nr>=10,kennt:K=>!!K.legende,titel:'Neu: Modus Legende',text:'Engeres Timing, stärkere Gegner. Titel und Ehrungen zählen '+Math.round(R.ruhm.RW.legende0*100)+' % mehr. Einschalten unter „Vermächtnis“.',
+   bild:()=>svg('<path d="M96 92 82 38l36 24 32-44 32 44 36-24-14 54z" fill="#ffd23f" stroke="'+O+'" stroke-width="6" stroke-linejoin="round"/><path d="M98 108h104" stroke="#ff8a3c" stroke-width="11" stroke-linecap="round"/>'),kachel:'vitrine',zeig:K=>NBAUI.oeffne(K,'vitrine')},
   {id:'energie',in:['nba'],wann:K=>R.nba.zone(K).name!=='gruen',kennt:K=>jahre(K)>0,titel:'Du bist müde',text:'Unter '+R.nba.LW.zonen[0].ab+' Energie wird dein grünes Feld kleiner. Erholung hilft, Training kostet.',
    bild:()=>svg([[34,'#1cbcab',84],[176,'#ffd23f',46]].map(([x,c,h])=>`<path transform="translate(${x} 38) scale(3)" d="M7.500 0 0 9.600h4.600L3.400 17 12 6.600H7z" fill="${c}"/><rect x="${x+56}" y="10" width="30" height="110" rx="12" fill="#2b2866" stroke="${O}" stroke-width="5"/><rect x="${x+59}" y="${62-h/2+3}" width="24" height="${h/1.6}" rx="6" fill="#5dff9b"/>`).join('')+'<path d="M142 65h18m-7-8 8 8-8 8" stroke="#fff4dc" stroke-width="5" fill="none" stroke-linecap="round" stroke-linejoin="round"/>')},
   {id:'gegner',in:['po'],wann:K=>!!R.nba.anpassung(K),kennt:K=>jahre(K)>0&&K.chronik.saisons.some(s=>s.po),titel:'Sie lernen dazu',text:'Machst du oft dasselbe, stellt sich der Gegner darauf ein. Wechsle ab.',
@@ -42,7 +44,7 @@ const HINWEIS=(()=>{
  const von=K=>K.info||(K.info={schon:[],um:-9}), wo=K=>K.liga?100*K.liga.jahr+K.liga.nr+(K.liga.posum?K.liga.posum.sp:0):K.nr;
  let da=null,seit=0;
  function merke(K,id){ const I=von(K); if(!I.schon.includes(id)) I.schon.push(id); I.um=wo(K); const L=lies(); if(!L.includes(id)) try{ localStorage.setItem(KEY,JSON.stringify([...L,id])); }catch(x){} sichern(); }
- function naechster(K){ const I=von(K),L=lies(); return LISTE.find(h=>h.in.includes(K.phase)&&!I.schon.includes(h.id)&&!L.includes(h.id)&&(h.sofort||wo(K)-I.um>=ABSTAND)&&h.wann(K)&&!(h.kennt&&h.kennt(K))); }
+ function naechster(K){ const I=von(K),L=lies(); return LISTE.find(h=>h.in.includes(K.phase)&&!I.schon.includes(h.id)&&!L.includes(h.id)&&wo(K)-I.um>=(h.sofort?1:ABSTAND)&&h.wann(K)&&!(h.kennt&&h.kennt(K))); }
  const weg=()=>{ da=null; e.hidden=true; e.innerHTML=''; };
  /* selbst: kam von allein. Sonst hat man das kleine i angetippt, dann bleibt der Bildschirm, wie er ist. */
  function oeffne(K,h,selbst){ da=h.id; seit=Date.now(); const z=selbst&&h.zeig;

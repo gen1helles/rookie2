@@ -19,7 +19,7 @@ function hilft(s,z,m,nach,art){ const h=s.hero,b=s.ball,M=s.O[z.m],H=s.O[z.h],rd
  if(!m.ort) m.ort=[H.x/rd*2.5+m.dx,H.z/rd*2.5+m.dz]; if(m.da||hyp(m.ort[0]-h.x,m.ort[1]-h.z)<.35){ m.da=1; if(m.st){ s.inp={x:0,z:0,m:0}; return; } return go(s,H.x*(1-.9/rd),H.z*(1-.9/rd)); } go(s,...m.ort); }
 /* ---------- Szenen rund um den freien Ball (chancen.js) ---------- nach (Nachsetzen), oop (Alley-oop), frei (freier Ball, unserer), ihrer (mit def). Danach spielt der Angriff mit N (sonst klug) weiter */
 const g=()=>{let u=0;for(let i=0;i<6;i++)u+=Math.random();return (u-3)/.707};
-function chance(art,jit=.02,nach='klug'){ const gut=art==='gut',R=gut?rand(.26,.4):rand(.42,.62),N=mkOff(nach,jit),V=D.mk(gut?'klug':'folgt'),m={l:0}; let halt=0,ziel=0; const steh=s=>{ s.inp={x:0,z:0,m:0}; };
+function chance(art,jit=.02,nach='klug'){ const gut=art==='gut',R=art==='lahm'?rand(.75,1.05):gut?rand(.26,.4):rand(.42,.62),N=mkOff(nach,jit),V=D.mk(gut?'klug':'folgt'),m={l:0}; let halt=0,ziel=0; const steh=s=>{ s.inp={x:0,z:0,m:0}; };
  return s=>{ const h=s.hero,b=s.ball; if(halt&&!(b.st==='pass'&&b.to===h)){ if(h.shot&&!h.shot.done&&!h.shot.pend){ if(h.shot.mp>=ziel){ s.release(); halt=0; } return; } if(h.shot||!h.oop&&s.mine) halt=0; }
   if(art==='nichts'&&(s.szNeu||s.ob&&!s.ob.aus)) return steh(s); if(s.phase!=='live') return steh(s); m.l+=DT;
   if(s.rollt){ if(m.l<R) return steh(s); const l=dist(h,b),q=clamp(l/6,0,.45),z=(7.5-Math.abs(b.x))/Math.max(.2,Math.abs(b.vx)); go(s,b.x+b.vx*q,b.z+b.vz*q); if(m.hz==null) m.hz=gut?1.5:rand(1.15,1.75),m.zt=gut?rand(.25,.4):rand(.25,.6); const E=s.all[s.rb.e]; if(!h.hecht&&l<m.hz&&l>.8&&(z<m.zt||dist(E,b)<l-(gut?.15:.1))) s.press(); return; }

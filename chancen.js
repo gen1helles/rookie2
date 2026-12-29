@@ -19,7 +19,7 @@ const OOP={fenster:.12,leicht:.2,flug:[.7,1],tempo:5,sprung:.3,hoch:.86,nah:2.7,
 /* pause wie oben. roll, brems: Tempo und Bremsen des Balls, linie: So weit ist es bis zur Seitenlinie, quer: schräg nach vorn oder hinten (Bogenmaß), z: Höhe auf dem Feld
    ich, er: Abstand zum Ball von Lukas und dem Gegner, seite: So schräg hinter dem Ball stehen sie. v: Tempo des Gegners, denkt: So spät läuft er los (je schwach, stark)
    wirr: So lange sind die Gegner danach ungeordnet, lahm: ihr Tempo dabei, druck: So viel Druck machen sie dann noch. hecht: reicht Reichweite, vor: So lange im Voraus gerechnet, fliegt Sekunden in der Luft, greift: dann hat er ihn, gibt: dann ist der Ball weg, liegt: danach am Boden, daneben: wenn es zu früh war, v: höchstes Tempo */
-const RB={pause:.6,roll:2.35,brems:1.15,linie:2.3,quer:[-.4,.4],z:[3.4,6.4],ich:3.6,er:3.9,seite:[.75,1.15],v:[4.8,5.2],denkt:[.5,.4],wirr:1.2,lahm:.25,druck:.5,hecht:{reicht:1.6,vor:.2,fliegt:.3,greift:.18,gibt:.34,liegt:.6,daneben:1,v:6.4}};
+const RB={pause:.6,roll:1.95,brems:.75,linie:2.6,quer:[-.4,.4],z:[3.4,6.4],ich:3.6,er:3.9,seite:[.75,1.15],v:[4.8,5.2],denkt:[.82,.72],wirr:1.2,lahm:.25,druck:.5,hecht:{reicht:1.6,vor:.2,fliegt:.3,greift:.18,gibt:.34,liegt:.6,daneben:1,v:6.4}};
 const L2=(p,l)=>lerp(p[0],p[1],l), los=(p,x,z)=>{ p.x=x; p.z=z; p.vx=p.vz=0; p.spot=[x,z]; };
 
 Object.assign(Sim.prototype,{ RB, OOP,

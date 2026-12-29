@@ -4,7 +4,7 @@
    K ist der ganze Spielstand (reines JSON), S = K.spiel das laufende Spiel. Regel „kein Zurück“: Nach jedem Ereignis, das zählt, wird gespeichert (die Oberfläche ruft dafür sichern auf).
    S.offen steht im Spielstand, solange ein Angriff läuft. Wer die App dann schließt, spielt später genau dort weiter (schnapp.js), wiederholen lässt sich nichts. */
 (function(G){
-const node=typeof module!=='undefined', TEAMS=node?require('./gegner.js').TEAMS:G.TEAMS, {variWahl}=node?require('./varianten.js'):G, {brkWahl}=node?require('./fastbreak.js'):G, {ZONE}=node?require('./zone.js'):G, {REGIE}=node?require('./regie.js'):G, {MV}=node?require('./moves.js'):G, N=node?require('./namen.js'):G.NAMEN, STORY=node?require('./story.js'):G.STORY;
+const node=typeof module!=='undefined', TEAMS=node?require('./gegner.js').TEAMS:G.TEAMS, {variWahl}=node?require('./varianten.js'):G, {brkWahl}=node?require('./fastbreak.js'):G, {ZONE}=node?require('./zone.js'):G, {REGIE}=node?require('./regie.js'):G, {MV}=node?require('./moves.js'):G, {KLUGNBA}=node?require('./klugnba.js'):G, N=node?require('./namen.js'):G.NAMEN, STORY=node?require('./story.js'):G.STORY;
 const FORMAT=4, SPIELE=8, clamp=(v,a,b)=>v<a?a:v>b?b:v, lerp=(a,b,t)=>a+(b-a)*t, rand=(a,b)=>a+Math.random()*(b-a), pick=a=>a[Math.floor(Math.random()*a.length)];
 const norm=()=>{ let u=0; for(let i=0;i<6;i++) u+=Math.random(); return (u-3)/.707; };
 const WERTE=[['nah','Korbleger & Dunk'],['mid','Midrange'],['drei','Dreier'],['ball','Ballhandling'],['pass','Passing'],['def','Defense'],['reb','Rebound'],['ath','Athletik']];
@@ -126,6 +126,8 @@ const lobReif=K=>K.werte.nah>=MV.lob.fuer*100;
 const an0=S=>!!S&&S.side==='off'&&!S.ft&&!S.fb&&bereit(S);
 /* Wie verteidigt der Gegner in diesem Angriff (varianten.js)? S.dh: Angriffe seit dem letzten echten Doppeln. Ohne Ball gibt es nur eng decken und absinken, dafür wird dort niemand gedoppelt. */
 function variante(K,an,ro){ const S=K.spiel,g=plan(K).g,stil=K.liga?X.nba.team(g).stil:N.COLLEGES[g].stil,her=S.dh??9; let v=variWahl(TEAMS.find(t=>t.id===stil).lieb,an?0:her,{Bank:0,Starter:.4}[ro]??1); if(an&&v==='finte') v=Math.random()<.5?'eng':'sink'; S.dh=v==='doppel'?0:her+1; return v; }
+/* Ein kluger Gegner doppelt, wenn Lukas immer selbst abschließt (klugnba.js), höchstens zweimal hintereinander. Das geht vor Vorteil und Angriff ohne Ball */
+function gedoppelt(K){ const S=K.spiel,k=K.liga&&X.nba.klug(K),h=S.dk||0; if(k&&h<2&&KLUGNBA.doppelt(k)){ S.dk=h+1; S.dh=0; return true; } S.dk=0; return false; }
 /* Zone (zone.js): Art des Gegners, Stand S.zo, Viertel (am College der Abschnitt). K.zn zählt die Spiele gegen eine Zone, danach richtet sich der Ruf */
 const zoneArt=K=>X.oly&&X.oly.an(K)?K.liga.ol.zo:N.ZONEN[plan(K).g]||'', zoneV=S=>S.nba?Math.floor((S.crunch?47:S.min)/12):S.crunch?9:S.ab;
 function zone(K){ const S=K.spiel,z=S.zo||(S.zo=ZONE.neu()),art=ZONE.wahl(z,zoneArt(K),zoneV(S),S.crunch),ruf=ZONE.ruf(z,art,K.zn||0); if(art&&!z.a&&!z.da){ z.da=1; K.zn=(K.zn||0)+1; } return {zo:art,ruf}; }
@@ -136,7 +138,7 @@ const bereit=S=>S.phase==='feld'||S.phase==='karte'&&!S.aus;
 /* Beginnt dieser Angriff ohne Ball? Wird einmal je Angriff ausgelost und steht im Spielstand. Nie zwei Angriffe hintereinander ohne Ballkontakt (S.nie), in der Crunch Time übersieht dich keiner. */
 function ohneAnteil(K){ const d=(...k)=>k.reduce((s,q)=>s+K.werte[q]-START[q],0)/k.length, W=[['macher',d('ball','pass')],['shooter',d('mid','drei')],['slasher',d('nah','ath')]].map(([n,v])=>[n,Math.exp(v/OHNE.stufe)]), g=W.reduce((s,w)=>s+w[1],0); return W.reduce((s,[n,w])=>s+OHNE.anteil[n]*w/g,0); }
 function ohneBall(K){ const S=K.spiel; if(!S||S.side!=='off'||S.ft||S.fb||!bereit(S)) return null; if(S.ein) return {art:'einwurf',blind:0}; const id=[S.ab,S.k,S.crunch,S.ot].join();
- if(!S.ob||S.ob.id!==id){ let vt=K.liga?vorteil(K):''; const zo0=S.zo&&S.zo.az>0||zoneArt(K), ro=rolleS(K), einw=()=>K.liga&&!vt&&!S.crunch&&ro!=='Bank'&&(S.k>0||S.min%12>.35)&&Math.random()<EIN.knapp, kz=zo0&&einw(), Z=zo0&&!kz||S.zo&&S.zo.sag?zone(K):{zo:'',ruf:''}; if(Z.zo&&vt!=='fang') vt=''; const an=!kz&&!Z.zo&&!vt&&!S.nie&&!(S.crunch&&K.liga&&X.hd.hat(K,'wurf'))&&Math.random()<(K.liga?Math.min(VOR.max,ohneAnteil(K)*VOR.ohne):ohneAnteil(K)), knapp=zo0?kz:!an&&einw(); S.ob={id,...Z,vt:knapp?'knapp':vt,va:vt||knapp||Z.zo?'':variante(K,an,ro),an:an?1:0,blind:an&&!S.crunch&&Math.random()<X.um.uebersehen(K,OHNE.uebersehen[ro])?1:0}; }
+ if(!S.ob||S.ob.id!==id){ const zd=!(S.zo&&S.zo.az>0||zoneArt(K)||S.zo&&S.zo.sag)&&gedoppelt(K); let vt=K.liga?vorteil(K):''; if(zd) vt=''; const zo0=S.zo&&S.zo.az>0||zoneArt(K), ro=rolleS(K), einw=()=>K.liga&&!vt&&!S.crunch&&ro!=='Bank'&&(S.k>0||S.min%12>.35)&&Math.random()<EIN.knapp, kz=zo0&&einw(), Z=zo0&&!kz||S.zo&&S.zo.sag?zone(K):{zo:'',ruf:''}; if(Z.zo&&vt!=='fang') vt=''; const an=!zd&&!kz&&!Z.zo&&!vt&&!S.nie&&!(S.crunch&&K.liga&&X.hd.hat(K,'wurf'))&&Math.random()<(K.liga?Math.min(VOR.max,ohneAnteil(K)*VOR.ohne):ohneAnteil(K)), knapp=zo0?kz:!zd&&!an&&einw(); S.ob={id,...Z,vt:knapp?'knapp':vt,va:zd?'doppel':vt||knapp||Z.zo?'':variante(K,an,ro),an:an?1:0,blind:an&&!S.crunch&&Math.random()<X.um.uebersehen(K,OHNE.uebersehen[ro])?1:0}; }
  return S.ob.an?{blind:S.ob.blind}:null; }
 function college(K){ const S=K.spiel,p=plan(K),w=K.werte,z=k=>w[k]/100,c=N.COLLEGES[p.g],heiss=p.g==='dook'?clamp(-K.milo*.002,-.03,.05):0;
  return {ort:'halle',n:5,tm:TEAMS.find(t=>t.id===c.stil).tm,lvl:clamp(p.lvl+heiss,0,1),plus:p.g==='dook'?{0:KW.milo}:null,stil:p.g==='dook'?{0:'ball'}:null,tq:clamp(.4+(p.r-52)*.04,.1,.8),anks:S.box.k,wir:{...X.um.wir(K),q:clamp(.35+(K.team-50)*.005,.1,.7)},
@@ -145,6 +147,8 @@ function college(K){ const S=K.spiel,p=plan(K),w=K.werte,z=k=>w[k]/100,c=N.COLLE
 const zaehl=(S,k,f=1)=>{ const v=W[k]*f*(S.ein&&W[k]<0?EIN.fehl:1); S.sz+=v; S.seg+=v; S.zahl[k]=(S.zahl[k]||0)+f; return v; }, nutz=(S,k,v)=>{ S.nutz[k]=(S.nutz[k]||0)+v; };
 /* Angriff läuft: Ab jetzt zählt er */
 function live(K,s){ const S=K.spiel; if(S.offen) return false; S.offen={ft:s.ft?s.ft.n:0}; return true; }
+/* Gewohnheiten für kluge Gegner (klugnba.js): S.gw.a eigene Abschlüsse, S.gw.g [Angriffe des Gegners, Griffe nach dem Ball] */
+const merkt=(S,k)=>{ if(S.gw){ S.gw.a.push(k); if(S.gw.a.length>KLUGNBA.KN.merkt) S.gw.a.shift(); } };
 /* Ereignis aus der Simulation. true = jetzt speichern. */
 function ereignis(K,e,s){
  const S=K.spiel,b=S.box,h=s.hero,D=s.def; if(!S.offen) live(K,s);
@@ -155,8 +159,9 @@ function ereignis(K,e,s){
   case 'charge': nutz(S,'def',1); return false;
   case 'doppel': if(e.echt) S.zu=e.m.i; return false;
   case 'hesi': if(e.ok) nutz(S,'ball',.6); return false;
-  case 'shot': if(!s.ft&&S.akt) S.akt[e.lay?'nah':e.three?'drei':'mid']++; if(s.ft){ b.fw++; nutz(S,'mid',.2); return false; } b.w++; if(e.three) b.w3++; nutz(S,e.lay?'nah':e.three?'drei':'mid',e.made?1.3:.6); if(e.lay) nutz(S,'ath',e.dunk?1.2:.5); S.lastEng=e.c>.6?1:0; S.eng=(S.eng||0)+S.lastEng; S.lastW=S.lastEng&&!e.lay?1:0; S.engW=(S.engW||0)+S.lastW; S.last=e.made||e.tip?0:zaehl(S,S.lastK=e.c>.6?'fehlEng':e.c<.3?'fehlFrei':'fehl'); return false;
-  case 'mshot': if(s.passer===h){ if(S.akt) S.akt.pass++; nutz(S,'pass',.8); if(e.c<.33&&!e.made) zaehl(S,'guterPass'); } return false;
+  case 'shot': if(!s.ft&&S.akt){ const k=e.lay?'nah':e.three?'drei':'mid'; S.akt[k]++; merkt(S,k); } if(s.ft){ b.fw++; nutz(S,'mid',.2); return false; } b.w++; if(e.three) b.w3++; nutz(S,e.lay?'nah':e.three?'drei':'mid',e.made?1.3:.6); if(e.lay) nutz(S,'ath',e.dunk?1.2:.5); S.lastEng=e.c>.6?1:0; S.eng=(S.eng||0)+S.lastEng; S.lastW=S.lastEng&&!e.lay?1:0; S.engW=(S.engW||0)+S.lastW; S.last=e.made||e.tip?0:zaehl(S,S.lastK=e.c>.6?'fehlEng':e.c<.3?'fehlFrei':'fehl'); return false;
+  case 'reach': if(S.gw) S.gw.g[1]++; return false;
+  case 'mshot': if(s.passer===h){ if(S.akt){ S.akt.pass++; merkt(S,'pass'); } nutz(S,'pass',.8); if(e.c<.33&&!e.made) zaehl(S,'guterPass'); } return false;
   case 'steal': if(D&&S.nba) S.abs=[s.O.indexOf(e.pass?s.ball.from:s.H),e.d===h?2:0]; return false;
   case 'block': if(D&&S.nba) S.abs=[s.O.indexOf(e.p),e.by===h?2:0]; if(D&&e.by===h){ b.b++; S.mann=0; zaehl(S,'block'); nutz(S,'def',1.5); nutz(S,'ath',.5); } return false;
   case 'foul': if(e.by===h){ b.f++; zaehl(S,e.art==='reach'?'foul':'foulWurf'); if(b.f>=5) S.raus=1; } S.foul[S.side]++; if(!D&&(s.mine||(e.art==='shooting'&&s.last&&!s.last.mate))) zaehl(S,'foulGezogen'); return true;
@@ -169,7 +174,7 @@ function ereignis(K,e,s){
    if(!s.ft&&e.by===h&&s.last){ if(s.last.logo) S.logo=1; const q=S.korb||(S.korb=[0,0]); q[0]+=s.last.lay?1:0; q[1]++; } // eigene Körbe: am Ring, alle
    S.m+=e.pts; if(S.nba&&e.by!==h){ const c=plan(K).co; if(c&&e.by===s.O[c.i]) S.co=(S.co||0)+e.pts; } lauf(S,e.pts,0); if(s.ft){ S.offen.ft=Math.max(0,S.offen.ft-1); if(e.by===h){ b.ft++; b.pkt+=e.pts; zaehl(S,'ftTreffer'); } return true; } S.offen.tor=1;
    if(e.by===h){ b.t++; if(e.pts===3) b.t3++; if(e.dunk) b.d++; b.pkt+=e.pts; zaehl(S,e.pts===3?'drei':'zwei'); } else if(s.kontaktH!==false){ b.a++; if(S.oly&&e.by===s.O[4]) S.fuenf=(S.fuenf||0)+1; zaehl(S,'assist'); nutz(S,'pass',1.2); } return true;
-  case 'end': { if(D&&S.nba&&S.abs&&!s.ft&&e.why!=='foul'){ const p=plan(K); if(!p.kalt&&S.abs[0]===p.mi) stern(S,e.why==='score'?1:-S.abs[1]); } S.abs=null; const w=e.why,hat=s.ball.holder===h, aus=w==='clock'&&S.crunch&&s.zeit!=null&&s.zeit<=.05; if(S.crunch&&!s.ft) S.uhr=s.zeit!=null?s.zeit:Math.max(0,S.uhr-(s.lz||11));
+  case 'end': { if(D&&!s.ft&&S.gw) S.gw.g[0]++; if(D&&S.nba&&S.abs&&!s.ft&&e.why!=='foul'){ const p=plan(K); if(!p.kalt&&S.abs[0]===p.mi) stern(S,e.why==='score'?1:-S.abs[1]); } S.abs=null; const w=e.why,hat=s.ball.holder===h, aus=w==='clock'&&S.crunch&&s.zeit!=null&&s.zeit<=.05; if(S.crunch&&!s.ft) S.uhr=s.zeit!=null?s.zeit:Math.max(0,S.uhr-(s.lz||11));
    if(D){ if((w==='steal'||w==='intercept')&&hat){ b.s++; zaehl(S,'steal'); nutz(S,'def',1.6); } else if(w==='rebound'&&e.by===h){ b.r++; zaehl(S,'reb'); nutz(S,'reb',1.6); } else if(w==='charge') zaehl(S,'steal'); else if(w!=='score'&&w!=='foul'&&w!=='ft'&&S.mann) zaehl(S,'stopp'); // Ein Fehlwurf zählt für dich, wenn es dein Mann war. Was die anderen verteidigen, ist wie ihre Gegentreffer nicht deine Szene.
     S.mann=0; if(w!=='score'&&w!=='foul'&&w!=='ft') nutz(S,'def',.6); }
    else if(s.blind){} else if(s.kontaktH===false&&w==='intercept') zaehl(S,s.ob&&s.ob.rief?'gefordert':'wegMit'); else if(w==='steal'||w==='intercept'){ const ich=w==='steal'||s.passer===h; if(ich) b.to++; zaehl(S,ich?'weg':'wegMit'); } else if(aus){ if(S.m>S.g) zaehl(S,'stopp'); } else if(w==='clock'&&S.ein){} else if(w==='clock'){ b.to++; zaehl(S,'uhr'); } // Mit der Schlusssirene in Führung: Zeit sauber heruntergespielt

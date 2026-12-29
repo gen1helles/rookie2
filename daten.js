@@ -29,14 +29,14 @@ function ereignis(K,e,s){ const S=K.spiel,h=s.hero; G.cr=S.crunch?1:0; G.az=S.az
  if(s.def){ if(e.type==='score') D.def[1]+=e.pts; else if(e.type==='steal'||e.type==='block'){ const ich=(e.d||e.by)===h; D.def[2]++; if(ich){ D.def[3]++; if(e.type==='steal'&&e.pass&&s.ball.riskant) D.def[5]++; } } else if(e.type==='riskant') D.def[4]++; else if(e.type==='oshot'&&s.star&&s.istStar(e.m)){ D.sp[2]++; if(e.made) D.sp[3]+=e.three?3:2; } else if(e.type==='end'&&!A.zu&&(S.side!=='def'||S.phase!=='feld')){ A.zu=1; D.def[0]++; } }
  if(e.type==='score'&&s.def&&!s.ft) A.gg=e.pts;
  if(e.type==='end'&&!s.ft&&!A.aus){ A.aus=1; if(s.kon||s.hf) plus(D.sn||(D.sn={}),s.hf?'Helfen':s.kon.lage==='jagd'?'Hinterher':'Allein gegen zwei',[1,A.gg||0,s.eigenBall()||e.why==='charge'?1:0]); // seltene Szenen: Anzahl, Punkte (Defense: zugelassen), geklappt
-  const nq=s.ns?'Nachsetzen':s.rb?s.def?'Ball erobern':'Freier Ball':s.ob&&s.ob.art==='lob'?'Alley-oop':''; if(nq) plus(D.sn||(D.sn={}),nq,[1,s.def?A.gg||0:A.pkt,s.def?s.eigenBall()?1:0:A.klappt||0]);
+  const nq=s.ns?'Nachsetzen':s.rb?s.def?'Ball erobern':'Freier Ball':s.ob&&s.ob.art==='lob'?'Alley-oop':''; if(nq) plus(D.sn||(D.sn={}),nq,[1,s.def?A.gg||0:A.pkt,s.def?A.gg?0:1:A.klappt||0]);
   if(!s.def&&!s.ns&&!s.rb){ const weg=A.mit==='pass'||A.mit==='mit'?1:A.fake?2:0,Z=[1,A.pkt,0,0,0]; Z[2+weg]=1; if(A.mit==='pass') plus(D,'pass',[1,A.pkt?1:0]); if(s.brk) plus(D.fb,s.brk.art,Z); else if(s.zn){ const h=A.mit; plus(D.zo||(D.zo={}),s.zn.art,[1,A.pkt,h==='ich'?1:0,h==='pass'&&A.pkt?1:0,e.knack?1:0]); } else if(s.vari||s.n>3) plus(D.va,s.vari||'normal',Z); } }
  merke(); }
 
 /* ---------- Ein Spiel ---------- p = plan() vor dem Abpfiff */
 function partie(K,p,rolle){ const b=K.bericht; if(!b||b.box.pkt==null||K.probe) return; if(b.oly){ const e=K.liga.ol; plus(D.ol,KARRIERE.oly.land(e.land).name+' '+b.runde,[1,b.m>b.gg?1:0,b.note,b.box.pkt]); if(e.platz) plus(D.ol,'Platz '+e.platz,[1,0,0,0]); G=D.lauf=leer(); merke(); return; } const L=K.liga,sieg=b.m>b.gg?1:0,k=(K.id||'').slice(-3)+(L?' Jahr '+L.jahr:' College');
  const s=D.S[k]||(D.S[k]={r:{},x:[0,0,0,0,0,0,0]}); s.r[rolle]=(s.r[rolle]||0)+1; plus(s,'x',[1,sieg,b.note,b.box.pkt,G.pg,G.gut,G.schl]); const Q=Object.keys(D.S); if(Q.length>SAISONS) delete D.S[Q[0]];
- const d=L?p.r-p.ich:0; plus(D.G,!L?'College':d>4?'stärker':d<-4?'schwächer':'gleich',[1,sieg,b.m-b.gg]); if(p.top&&/^Pokal/.test(p.top)) plus(D.po,p.top.replace('Pokal-',''),[1,sieg]); if(L&&L.po) plus(D.po,'Playoffs',[1,sieg]); if(L) plus(D,'sp',[G.cr,G.az,0,0,1]); G=D.lauf=leer(); merke(); }
+ const d=L?p.r-p.ich:0; plus(D.G,!L?'College':d>4?'stärker':d<-4?'schwächer':'gleich',[1,sieg,b.m-b.gg]); if(p.top&&/^Pokal/.test(p.top)) plus(D.po,p.top.replace('Pokal-',''),[1,sieg]); if(L&&L.po) plus(D.po,'Playoffs',[1,sieg]); if(K.legende) plus(D.po,'Modus Legende',[1,sieg]); if(L) plus(D,'sp',[G.cr,G.az,0,0,1]); G=D.lauf=leer(); merke(); }
 
 /* ---------- Bildschirme ---------- wie lange er steht, und ob Tippen ohne Wirkung bleibt */
 let S0=['',0],bzT=''; const lang=n=>{ const t=(Date.now()-S0[1])/1000; if(S0[0]&&t<180) plus(D.z,S0[0],[1,t]); S0=[n,Date.now()]; };

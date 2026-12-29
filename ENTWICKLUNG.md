@@ -4,7 +4,7 @@ Online: https://gen1helles.github.io/rookie2/ (jeder Merge in `main` erscheint d
 
 **Wie etwas gebaut ist, steht je Bereich in `TECHNIK.md`.** Nicht am Stück lesen: `grep -n "^##" TECHNIK.md`, dann nur den passenden Abschnitt. Neue Technik dort eintragen, hier nur Stand, Regeln und Offenes.
 
-## Stand: Version 1.4.0.1 (29.12.2026), „Olümpia“
+## Stand: Version 1.5.0 (29.12.2026), „Legende“
 - **Freies Spiel** auf dem Freiplatz (3 gegen 3) und in der Halle (5 gegen 5), Übungen, sechs Gegnerteams, vier Stufen.
 - **Karriere:** College, Draft, NBA mit Playoffs, Pokal, Trades, Verträgen, Geld, Beziehungen, Auszeichnungen, Karriereende und nächster Generation. Drei Spielstände.
 - **Neu in 1.0.3 (nur NBA):** Gegnerischer Star gefährlicher, mit eigener Form (glüht, kühlt ab, wenn Lukas ihn stoppt). Riskante Pässe zum Abfangen. Auszeit des Gegners nach einem Lauf, eigene Form -1. Eigene Punkte im Zeitraffer -15 %. Blitzszenen zeigen Fehlwürfe, Blocks und Ballverluste nach echter Quote. Bedrängte „gut“-Würfe fallen öfter, Trefferquote gleich. Testdaten bleiben über alle Versionen.
@@ -42,6 +42,7 @@ Online: https://gen1helles.github.io/rookie2/ (jeder Merge in `main` erscheint d
 - **Neu in 1.3.1 (nur NBA, Auftrag von Lukas):** Sieben neue Autos (2 bis 40 Mio. $), alle mit Wunschfarben. Klamotten für privat: sechs Outfits, fünf Sachen für den Kopf, drei Ketten (Reiter Style, „Privat“), zu sehen zu Hause, im Showroom und in 3D-Szenen ohne Trikot, nie auf dem Feld. Statt der Uhrensammlung, die vor den Pokalen hing, fünf neue Extras: Videospielsammlung, Dribbelmonster (sechs eigene Plüschfiguren), Haibecken, Dinoskelett und Roboter-Butler. Die Sammlungen stehen in einem Glasraum im ersten Stock, Pokale und Trikot sind immer frei. Vor großen Spielen (Pokal, Weihnachten, erstes Spiel jeder Playoff-Runde) fährt man drei Sekunden lang mit dem eigenen Auto und Outfit vor der Halle vor, Antippen überspringt. Alles nur Aussehen und Image, kein Einfluss auf das Spiel.
 - **Neu in 1.4.0 (nur NBA, Auftrag von Lukas): Olümpia.** Alle vier Jahre im Sommer (vor Saison 4, 8, 12, 16) fürs Land spielen, statt des Turniers auf dem Freiplatz: Viertelfinale, Halbfinale, Finale oder Spiel um Bronze, mit bekannten Stars. Das Land wählt man einmal für die ganze Karriere aus zehn, wie viele rufen, hängt von der letzten Saison ab. Eigene Halle je Gastgeber, Landesfarben, Fahnen im Publikum, Siegerehrung in 3D, Karte zum Teilen. Die Medaille hängt zu Hause an der Wand, bis zum ersten Saisonspiel um den Hals, und zählt für das Vermächtnis (10, 5, 3) und das Image (6, 3, 2). Saison, Rekorde und Bestenlisten bleiben unberührt, keine Verletzung. Zusage: Saisonstart mit 85 Energie. Absage: Image -3. Laufende Karrieren ab Saison 4 holen es einmal im nächsten Sommer nach. Testansicht „Olympia testen“ in den Einstellungen. Testdaten: Zeile „Olümpia“.
 - **Neu in 1.4.0.1 (nur NBA, Meldung eines Freundes):** Kommt der Trainer mitten in der Saison, wählt man den zweiten Schwerpunkt sofort (vorher erst im nächsten Sommer). Reicht das Geld für einen Betreuer nicht mehr, sagt das Spiel es (vorher stufte es den 2-Mio.-Trainer nach dem Block still auf 500.000 $ zurück). Eine zu teure Stufe zeigt beim Antippen, wie viel fehlt, eine zu knappe „Geld reicht nur bis Blockende“. Laufende Stände mit Trainer und nur einem Schwerpunkt werden einmal gefragt. Preise unverändert.
+- **Neu in 1.5.0 (nur NBA, Auftrag von Lukas): Kluge Gegner und Modus „Legende“.** Die besten Teams, der Rivale, Pokal- und Playoff-Gegner lesen Gewohnheiten: Wer immer selbst abschließt, wird öfter gedoppelt, der freie Mitspieler winkt mit gelbem Ring und trifft gut. Wer vom Dreier lebt, wird enger gedeckt, wer ständig nach dem Ball greift, bekommt einen angetäuschten Handwechsel (der zweite ist echt). In den Playoffs merken sie sich die Serie, der Coach sagt vor dem Spiel, was sie zustellen, der Rivale vergisst nie. Es zählt nur, was Lukas tut, nie seine Werte. Der Dunk über einen Mann bleibt, über zwei gibt es keinen. **Legende:** freiwillig unter „Vermächtnis“, jederzeit umschaltbar, engeres Timing, stärkere Gegner, dafür zählen Titel und Ehrungen 25 % mehr (anteilig nach Spielen). Info-Fenster einmal nach dem Update, Abzeichen auf der Teilen-Karte. **Helfen ist raus:** Selbst wer nach einer Sekunde reagiert, ließ 1,1 Punkte zu, Nichtstun 1,3. **Freier Ball und Ball erobern** hatten dieselbe Ursache, der Ball rollt jetzt länger.
 - `FORMAT` ist 4, Stände seit 0.8 laufen weiter.
 - Reihenfolge der Versionen: 0.7 College, 0.8 NBA, 0.9 Beziehungen und Geld, 0.10 Karriere komplett, 0.11 Spielgefühl, 0.12 Aktionen und Spielzüge, 0.13 Look, 0.14 nichts geht verloren, 0.15 Einstieg, 0.16 Teilen-Karte, große Momente, Blitzszenen. Einzelheiten in den Pull Requests.
 
@@ -85,6 +86,12 @@ Online: https://gen1helles.github.io/rookie2/ (jeder Merge in `main` erscheint d
 
 **Auftrag 1.3 bis 1.4 (Übergabe vom 26.12.):** 1.3.0, 1.3.1 und 1.4.0 fertig. Lukas zu 1.3.0: „Showroom ist super“. Als Nächstes 1.4.1 zwei Einzelstücke.
 
+**Fragen zu 1.5.0:** Merkt man, dass gute Gegner reagieren, und lohnt sich der Pass aus dem Doppeln? Ist „Legende“ schwer, aber fair? Sind freie Bälle jetzt zu schaffen?
+
+**Annahmen zu 1.5.0, die Lukas ändern kann:** Bonus 25 % nur auf Titel und Ehrungen, nicht auf Meilensteine. Schalter jederzeit, der Bonus zählt anteilig. Nicht gebaut: volles viertes Viertel im Entscheidungsspiel. Siegquoten in der Messung (je 300 Spiele, Streuung rund 3 Punkte, vorher zu jetzt): Freund Saison 95 zu 91 %, Playoffs 88 zu 84 %. Lukas-Niveau Saison 78 zu 80 %, Playoffs 72 zu 63 %, mit Pass aus dem Doppeln 71 %. Mittlere und schwache Spieler etwa gleich. „Legende“: Freund Saison 75 %, Playoffs 60 %, Lukas-Niveau 52 und 41 %.
+
+**Als Nächstes:** 1.5.1 vier Angriffsszenen (Falle, Rücken zum Korb, Doppelpass, Letzter Angriff), dann 1.4.1 (zwei Einzelstücke, bekommt eine neue Nummer), dann die Store-Fassung.
+
 **Fragen zu 1.4.0:** Fühlt sich Olümpia größer an als der Pokal? Fehlt ihm in diesem Sommer das Turnier auf dem Freiplatz? Ist die Medaille mit seinem Land zu leicht oder zu schwer?
 
 **Annahmen zu 1.4.0, die Lukas ändern kann:** Zehn Länder, gesperrte bleiben sichtbar. Favoriten rufen ab Gesamtwert 75 oder nach einem All-Star-Spiel, starke ab 68, Außenseiter ab 60. Wer nicht gerufen wird, erfährt nichts. Goldchance bei guten Spielen (gemessen): Favorit 50 %, starkes Land 31 %, Außenseiter 15 %; Medaille rund 85, 69 und 50 %. Höchstens zwei der drei Gegner spielen Zone. Stellwerte `OW` in olympia.js.
@@ -92,8 +99,6 @@ Online: https://gen1helles.github.io/rookie2/ (jeder Merge in `main` erscheint d
 **Fragen zu 1.3.1:** Welches Auto wirkt schwach? Freut er sich auf die Ankunft vor großen Spielen oder nervt sie? Welche Sammlung fehlt noch?
 
 **Fragen zu 1.1.8:** Sieht er riskante Pässe jetzt rechtzeitig, ohne dass es geschenkt wirkt? Ist im Fastbreak manchmal Sprinten die bessere Wahl? Ist der Dreierwettbewerb jetzt schaffbar?
-
-**Fragen zu 1.3.0.1:** Reicht die Zeit beim Helfen jetzt? Versteht er den Ring, der sich füllt?
 
 **Fragen zu 1.2.1:** Ist der Block von hinten zu schaffen, ohne geschenkt zu sein? Kommen die Szenen oft genug oder zu oft?
 

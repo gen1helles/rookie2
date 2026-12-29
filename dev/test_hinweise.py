@@ -8,7 +8,7 @@ else:
     ST=json.loads(subprocess.run(['node',os.path.join(ROOT,'dev/nba_test.js'),'1','mittel','7','spaet','schnell'],env={**os.environ,'STAND':'nba:mitte,po:anp,geld:spaeter'},stdout=subprocess.PIPE,text=True).stdout)
     if MERK: json.dump(ST,open(MERK,'w'))
 if D: os.makedirs(D,exist_ok=True)
-ALLE=['platz','hof','energie','gegner','bez','haus','moves']
+ALLE=['platz','hof','legende','energie','gegner','bez','haus','moves']
 with sync_playwright() as p:
     b,pg,errs=open_page(p,BR,HO,1.5,init='window.__info=1;'); pg.set_default_timeout(8000); ev=pg.evaluate
     def lade(K,handy=()): ev("([k,h])=>{ KAR.heim(); localStorage.clear(); localStorage.setItem('rookie2_info',JSON.stringify(h)); localStorage.setItem('rookie2_karriere',k); }",[json.dumps(K),list(handy)]); pg.goto(pg.url); pg.wait_for_function('window.__G',timeout=60000); ev("()=>{ __G.B.r.render=()=>{}; }"); pg.click('#kLos')
@@ -52,7 +52,8 @@ with sync_playwright() as p:
     # Moves nur nach „Später“
     lade(nba(nr=9,schon=ALLE[:-1])); assert not da(); K=nba(nr=9,schon=ALLE[:-1]); K['info']['will']=['moves']; lade(K); assert da()=='moves'; bild('6_moves'); pg.click('#iA'); assert 'Moves' in pg.inner_text('#kar h2')
     # Playoffs
-    lade(nba('po:anp',schon=['hof'])); assert da()=='gegner',da(); bild('7_gegner'); pg.click('#iO')
+    lade(nba('po:anp',schon=['hof'])); assert da()=='legende',da(); bild('7_legende'); pg.click('#iA'); assert 'Vermächtnis' in pg.inner_text('#kar h2') and pg.query_selector('#kModus')
+    lade(nba('po:anp',schon=['hof','legende'])); assert da()=='gegner',da(); bild('7_gegner'); pg.click('#iO')
     # Freiplatz: im Sommer beim Geld, in alten Ständen vor dem nächsten Spiel, nie, wenn schon gebaut wird
     K=nba('geld:spaeter',2); K['geld']=9000; lade(K); assert da()=='platz',da(); bild('8_platz'); pg.click('#iA'); assert ev("document.querySelector('[data-f=platz]').open"); bild('8_platz_geld')
     K=nba(jahr=4,nr=7); del K['info']; del K['kach']; lade(K); assert da()=='platz',da(); ev("history.state&&history.back()"); pg.wait_for_timeout(150); assert not da(),'Zurück-Geste'; pg.wait_for_timeout(50); assert ev('KAR.K.phase')=='nba' and pg.query_selector('#kar:not([hidden])') and pg.query_selector('[data-s=platz].glanz')
