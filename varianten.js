@@ -22,7 +22,7 @@ Object.assign(Sim.prototype,{
  dpStep(D0,dt){
   const h=this.hero,V=VAR[this.vari],p=this.dp; this.falle=0;
   if(!p){ if(this.dpWar||this.over||this.phase!=='live'||!this.mine||h.shot||this.helper||rimD(h)<3.4) return; if((this.dpT=(this.dpT??rand(...V.ab))-dt)>0) return;
-   const w=this.D.filter(d=>d!==D0&&d.stun<=0&&!d.air&&d.man!==h).sort((a,c)=>dist(a,h)-dist(c,h)), k=w.filter(d=>d.man.i!==this.zuletzt).slice(0,2); const d=k.length?pick(k):w[0]; if(!d) return; this.dpWar=1; this.dp={d,t:0,ph:'da',z:0}; this.emit('doppel',{d,m:d.man,echt:this.vari==='doppel'}); return; }
+   const q=this.klug?{x:h.x*.5,z:h.z*.5}:h,w=this.D.filter(d=>d!==D0&&d.stun<=0&&!d.air&&d.man!==h).sort((a,c)=>dist(a,q)-dist(c,q)), k=w.filter(d=>d.man.i!==this.zuletzt).slice(0,2); const d=k.length?pick(k):w[0]; if(!d) return; this.dpWar=1; this.dp={d,t:0,ph:'da',z:0}; this.emit('doppel',{d,m:d.man,echt:this.vari==='doppel'}); return; }
   p.t+=dt; p.z+=dt; const g=dist(p.d,h);
   if(this.over||p.d.fall>0||p.d.man===h||this.ball.st==='shot'){ this.dp=null; return; }
   if(p.ph==='da'){ if(p.t>V.haltung){ p.ph='lauf'; p.z=0; } }

@@ -38,7 +38,7 @@ Object.assign(Sim.prototype,{
  mvCross(hv,hs,d,g){
   const h=this.hero,I=this.inp,r=rimD(h)||1,ox=h.x/r,oz=h.z/r,L=this.lvOf(d); if(g>2.3||d.fall>0||d.air||this.phase!=='live'||this.brk&&!this.brk.aus||this.raus) return '';
   const weg=(I.x*ox+I.z*oz)/(I.m||1), vor=((d.x-h.x)*hv.x+(d.z-h.z)*hv.z)/((g||1)*hs);
-  if(weg>.7&&this.mv('step')&&r>2.6&&r<this.C.r3+MV.step.weit&&rimD(d)<r+.15){ if(!this.mvKlappt('step',L)) return ''; h.mv={k:'step',t:0,T:MV.step.T,x:ox,z:oz}; h.vx=ox*MV.step.v; h.vz=oz*MV.step.v; this.stepT=this.t; d.stun=Math.max(d.stun,lerp(...MV.step.stun,L)); d.vx=hv.x*.6-ox*.8; d.vz=hv.z*.6-oz*.8; return 'step'; }
+  if(weg>.7&&this.mv('step')&&r>2.6&&r<this.C.r3+MV.step.weit&&rimD(d)<r+.15){ if(!this.mvKlappt('step',L)) return ''; h.mv={k:'step',t:0,T:MV.step.T,x:ox,z:oz}; h.vx=ox*MV.step.v; h.vz=oz*MV.step.v; this.stepT=this.t; d.stun=Math.max(d.stun,lerp(...MV.step.stun,L)*(this.klug?1-this.KN.step*this.klug.drei*this.klug.q:1)); d.vx=hv.x*.6-ox*.8; d.vz=hv.z*.6-oz*.8; return 'step'; }
   if(weg<.4&&vor>.3&&g<MV.dreh.nah&&r>1.9&&this.mv('dreh')){ if(!this.mvKlappt('dreh',L)) return ''; h.mv={k:'dreh',t:0,T:MV.dreh.T,s:Math.sign(I.x*Math.cos(h.a)-I.z*Math.sin(h.a))||1}; d.stun=Math.max(d.stun,lerp(...MV.dreh.stun,L)); d.vx*=.3; d.vz*=.3; this.vorbei=d; return 'dreh'; }
   return ''; },
  /* Korbleger mit jemandem im Weg */
