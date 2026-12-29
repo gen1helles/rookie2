@@ -141,6 +141,15 @@ Regeln und Stellwerte (`RW`) in `ruhm.js`, Bildschirme in `ruhm_ui.js`. **`absch
 - **Gegner in den Playoffs** werden je eigenem Titel etwas stärker (`LW.gejagt`), jeder Ligaspieler hat jede Saison eine andere Form. Bester Gegner: 30 bis 33 Punkte.
 - **Bots, 13 gespielte Saisons:** 36 bis 153 Punkte, guter Spieler 1 bis 2 MVP bis 34, schwacher 36 bis 46 Punkte. Mit `schnell` gewürfelte Karrieren kommen zu hoch heraus. Ganze Karriere: `node dev/nba_test.js 4 mittel 25 spaet schnell` (`ALTER=99` davor = ohne Abschiedstour). Stände einer älteren Version weiterspielen: `START=Datei` davor.
 
+## Andere Starts und Familie (seit 1.6.1)
+Regeln und Stellwerte (`SA`, `FAM`) in `starts.js`, Bildschirme in `starts_ui.js` (`STARTS`). **`story_starts.js` ist ein Spoiler.**
+- **`K.her`:** `strasse` oder `comeback`, fehlt = College. `K.probe` hält, was vor der NBA kommt (Phase `probe`), nach jedem Korb gespeichert. Danach `nba.antritt` wie nach dem Draft, mit `pick` 0 und `K.nba.coach`. `K.chronik.college` bleibt null.
+- **Auswahl:** `erstellen` in karriere_ui.js zeigt sie, wenn es einen Vorgänger gibt oder schon eine Karriere in der NBA war. Vorgewählt ist der erste Start, den es noch nicht gab.
+- **Straße:** Spiele über `SPIEL.turnier` (Gegner aus platz.js), `anks` macht Ankle Breaker leichter, `ankle` zählt sie in der Bewertung mehrfach. **Comeback:** Probetraining über `SPIEL.wett`, `energie`, `risiko`, `knie`, eigene Grenzen `ab` (Aufhören) und `kurz` (kürzere Saison), `vor` = Milos Jahre in der NBA.
+- **Eigene Fassungen von Szenen:** Kennung mit `_s` oder `_c` geht vor `_e` (Erbe) und `_n`. Ein Bild ohne eigenen Eintrag in `WO` nimmt das der Grundszene. Bilder vor der NBA dürfen `K.liga` nicht brauchen (die 3D-Motive in momente.js tun das meist).
+- **Familie:** `K.fam` sind die Vorgänger (`reihe`), `erbe` in platz.js gibt sie weiter, `nachtrag` ergänzt ältere Stände aus Spielständen und Archiv. `familie(K)` rechnet Summe und Stufe.
+- Tests: `dev/test_starts.py`, ganze Karrieren `node dev/nba_test.js 24 mittel 25 strasse schnell` (`comeback`, `ERBE=1` davor = mit Vorgänger).
+
 ## Trades und Startbild (seit 0.10.1)
 Regeln und Stellwerte (`TW`) in `trade.js`, Bildschirme in `trade_ui.js`, Szenen in `story_nba.js`. Höchstens ein Trade je Saison, ab Saison 2.
 - **Gerücht** nach Spiel 10: Der Coach zweifelt (Vertrauen unter 55) oder der Verein baut um (eher bei schlechter Tabelle oder im letzten Vertragsjahr). Bis Spiel 15 muss das Vertrauen eine Marke erreichen oder es braucht 3 Siege. Knapp verfehlt: Frist bis zum Sommer. Verpasste Spiele senken die Marke.

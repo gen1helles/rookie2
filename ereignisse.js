@@ -32,7 +32,7 @@ function umwelt(K){ const L=K.liga,T=X.st,C=K.chronik.saisons,v=C[C.length-1],b=
   mvp:X.ruhm.mvpPlatz(K),mvpVor:!!(m&&m[2]),mvpName:m&&!m[2]?m[0]:'',pokal:!!L.pokal&&L.pokal.f===1&&L.nr>pf&&L.nr<=pf+6,miloSieg:!!(L.milo.last&&L.milo.last[1]),gegMilo:!!b&&b.g===L.milo.team,dunks:b?b.box.d:0,t3:b?b.box.t3:0,r:b?b.box.r:0,
   leb:A.IDS.some(i=>i!==L.team&&[T.von(i),T.zweiter(i)].some(s=>s&&s.key==='leb')),neuS:n?{name:T.stern(n.k).name,n:n.d[0]+n.d[1]}:null,leg:X.leg.naechster(K,'pkt'),legN:l&&!X.leg.spieltNoch(l.replace(/ überholt!$/,''))?l.replace(/ überholt!$/,''):'',starNeu:W.some(q=>q[1]===L.team&&q[0]===A.team(L.team).star.name),starWeg:K.klub.j<L.jahr?(W.find(q=>q[2]===L.team&&q[1]!==L.team)||[''])[0]:''}; }
 function fakten(K){ const L=K.liga,q=L.spiele[L.spiele.length-1],b=K.bericht&&K.bericht.nba?K.bericht:null,R=L.spiele.slice(-3),s=L.sum,l=lauf(L);
- return {siege:Math.max(0,l),nied:Math.max(0,-l),sieg:!!q&&q[1]>q[2],d:q?Math.abs(q[1]-q[2]):9,note:R.length>1?R.reduce((a,z)=>a+z[4],0)/R.length:6,pkt:q?q[5]:0,a:b?b.box.a:3,schnitt:s.sp?s.box.pkt/s.sp:0,en:L.en,coach:K.coach,team:K.team,image:K.image,milo:K.milo,geld:K.geld,rolle:L.rolle,jahr:L.jahr,alter:L.alter,nr:L.nr,platz:A.platz(L),...frueher(K),...umwelt(K)}; }
+ return {siege:Math.max(0,l),nied:Math.max(0,-l),sieg:!!q&&q[1]>q[2],d:q?Math.abs(q[1]-q[2]):9,note:R.length>1?R.reduce((a,z)=>a+z[4],0)/R.length:6,pkt:q?q[5]:0,a:b?b.box.a:3,schnitt:s.sp?s.box.pkt/s.sp:0,en:L.en,coach:K.coach,team:K.team,image:K.image,milo:K.milo,geld:K.geld,rolle:L.rolle,her:K.her||'',jahr:L.jahr,alter:L.alter,nr:L.nr,platz:A.platz(L),...frueher(K),...umwelt(K)}; }
 
 /* ---------- Wirkungen ---------- */
 const summe=(K,k)=>((K.liga&&K.liga.mods)||[]).reduce((s,m)=>s+(m.k===k?m.v:0),0);

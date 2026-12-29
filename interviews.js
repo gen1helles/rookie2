@@ -10,10 +10,20 @@ const frage=(id,an,r,q,a,wenn)=>L.push({id:'i_'+id,an,r,q,a,wenn,vers:a.some(z=>
 const co=t=>F=>[[F.coach,t]], st=t=>F=>[[F.star,t]];
 
 /* ---------- Erstes Spiel ---------- */
-frage('debuet','debuet',LE,F=>['Lena Storm, jetzt beim Fernsehen. Mich wirst du nicht los!','Dein erstes NBA-Spiel ist vorbei. Sag mal, wie war es?'],[
- ['Viel schneller als am College.',{coach:2,image:-1},co('Gut beobachtet. Dann lauf schneller.')],
+frage('debuet','debuet',LE,F=>[F.her?'Lena Storm, Fernsehen. Ab heute wirst du mich nicht mehr los!':'Lena Storm, jetzt beim Fernsehen. Mich wirst du nicht los!','Dein erstes NBA-Spiel ist vorbei. Sag mal, wie war es?'],[
+ [F=>F.her==='strasse'?'Viel schneller als auf dem Freiplatz.':'Viel schneller als am College.',{coach:2,image:-1},co('Gut beobachtet. Dann lauf schneller.')],
  ['Ich hatte es mir schwerer vorgestellt.',{image:3,coach:-2},[[LE,'Oh, das hören die anderen Teams bestimmt gern!']]],
  [F=>'Ich habe einfach auf '+F.star+' gehört.',{team:3,image:-1},st('Endlich macht das mal einer.')]]);
+
+/* Nach langer Pause (starts.js) */
+frage('comeback','comeback',LE,F=>['Lena Storm, Fernsehen. Vierzehn Monate Pause, und heute wieder NBA!','Sag mal, was macht das Knie?'],[
+ ['Welches Knie?',{image:3,coach:-1},[[LE,'Ha! Genau so senden wir das.']]],
+ ['Es tut weh. Aber es hält.',{team:3,image:-1},st('Meins auch. Und ich habe gar nichts.')],
+ ['Fragt lieber nach meiner Defense.',{coach:3,image:-2},co('Danke. Ich hätte da ein paar Fragen.')]]);
+frage('comeback2','comeback',WA,F=>['Früher waren Sie hier ein Star. Heute war Ihr erster Abend zurück.','Hatten Sie Angst?'],[
+ ['Ja. Bis zum ersten Pass.',{team:3,image:-1},st('Der Pass war gut. Der zweite weniger.')],
+ ['Angst hatten die anderen.',{image:3,coach:-2},co('Vor allem ich, bei deinen Würfen.')],
+ ['Dafür war keine Zeit. Es war ein Spiel.',{coach:2,image:-1},co('So will ich das hören.')]]);
 
 /* ---------- Siegwurf ---------- */
 frage('sw1','siegwurf',LE,F=>['Ihr gewinnt '+F.m+':'+F.gg+', und dein Treffer entscheidet das Spiel!','Sag mal, hattest du da überhaupt Puls?'],[
@@ -47,9 +57,9 @@ frage('rek3','rekord',DX,F=>['Leute, '+F.rek.v+' Punkte! Ich hab meinen Kaffee v
  ['Punkte sind mir nicht so wichtig.',{team:2,image:-2},st('Mir schon. Gib mir ruhig ein paar ab.')],
  ['Frag lieber, wer mich stoppen soll.',{image:3,coach:-2},co('Mir würden da einige einfallen.')]],F=>F.rek.k==='pkt');
 frage('rek4','rekord',LE,F=>['Neuer Bestwert: '+F.rek.v+' '+F.rek.n+'!','Sag mal, wem widmest du den?'],[
- ['Allen, die mich im Draft nicht wollten.',{image:3,coach:-1},[[LE,'Das wird unsere Überschrift. Danke!']]],
+ [F=>F.her==='comeback'?'Allen, die mich abgeschrieben hatten.':'Allen, die mich im Draft nicht wollten.',{image:3,coach:-1},[[LE,'Das wird unsere Überschrift. Danke!']]],
  ['Unserem Zeugwart. Der arbeitet am meisten.',{team:3,image:-1},['Der Zeugwart hat Tränen in den Augen. Deine Socken sind ab jetzt gebügelt.']],
- ['Meinem Coach am College.',{coach:-1,image:2},co('Gern geschehen. Ach so, nicht ich.')]]);
+ [F=>F.her==='comeback'?'Meinem ersten Coach.':F.her?'Dem Freiplatz.':'Meinem Coach am College.',{coach:-1,image:2},co('Gern geschehen. Ach so, nicht ich.')]]);
 
 /* ---------- Duell gegen Milo, gewonnen ---------- */
 frage('ms1','miloS',LE,F=>['Du gegen Milo, und ihr gewinnt '+F.m+':'+F.gg+'!','Er hatte '+F.duell+' Punkte, du '+F.pkt+'. Sag mal, wer war besser?'],[
@@ -255,7 +265,7 @@ frage('ge7','geruecht',WA,F=>['Am College machten Sie '+F.colT+' Punkte im Schni
 frage('ge8','geruecht',LE,F=>['Pick '+F.college.pick+' im Draft. '+(F.college.pick-1)+' andere waren vor dir dran.','Sag mal, denkst du da noch dran?'],[
  ['Jeden Tag. Ich kenne alle Namen.',{image:3,coach:-1},[[LE,'Alle Namen? Schreibst du mir die Liste?']]],
  ['Nein. Heute zählt nur, wie ich spiele.',{coach:2,image:-1},co('Und da gibt es noch genug zu tun.')],
- ['Sonst wäre ich ja nicht bei diesem Team.',{team:3,image:-1},st('Oh. Jetzt werde ich weich.')]],F=>F.college.pick>=6);
+ ['Sonst wäre ich ja nicht bei diesem Team.',{team:3,image:-1},st('Oh. Jetzt werde ich weich.')]],F=>!!F.college&&F.college.pick>=6);
 frage('ge9','geruecht',DX,()=>['Kinder auf der Straße tragen jetzt deine Frisur. Kein Witz!','Wie findest du das?'],[
  ['Sie sollen lieber Defense üben.',{coach:3,image:-1},co('Sehr richtig. Du übrigens auch.')],
  ['Guter Geschmack.',{image:2,team:-1},st('Mir hat noch keiner die Frisur geklaut. Warum eigentlich nicht?')],
@@ -638,7 +648,7 @@ frage('va11','start',DX,F=>['LeBaron sagt, das wird seine letzte Saison! Schon w
 frage('va12','start',WA,F=>['Ihre '+F.jahr+'. Saison. Ich war bei Ihrem ersten Spiel dabei.','Was würden Sie dem Jungen von damals sagen?'],[
  ['Kauf weniger Schuhe.',{image:3,coach:-1},[[WA,'Das hätte ich ihm damals auch gesagt.']]],
  ['Hör auf den Coach. Er hat meistens recht.',{coach:3,image:-2},co('Meistens?')],
- ['Merk dir die Namen. Sie werden dir fehlen.',{team:3,image:-1},['Am Abend klingelt dein Handy. Es sind fünf alte Mitspieler. Auf einmal.']]],F=>F.jahr>=8);
+ ['Merk dir die Namen. Sie werden dir fehlen.',{team:3,image:-1},['Am Abend klingelt dein Handy. Es sind fünf alte Mitspieler. Auf einmal.']]],F=>F.jahr>=8&&F.her!=='comeback');
 
 /* ---------- Neue Stars, Bestenliste, Pokal, MVP ---------- */
 frage('ns2','stern',WA,F=>[F.neuS.name+' ist jung, schnell und hungrig.','Wie lange können Sie ihn noch aufhalten?'],[

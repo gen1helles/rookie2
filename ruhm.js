@@ -37,7 +37,7 @@ function rennen(K){ const L=K.liga,alt=L.mvp,da=oben(K),sort=(a,b)=>b[1]-a[1]||(
 const mvpPlatz=(K,L=K.liga)=>L.mvp?L.mvp.findIndex(q=>q[0]==='ich')+1:0;
 
 /* ---------- All-Star-Wahl nach Block 2 ---------- */
-const imageVon=(K,id)=>{ const I=RW.allstar; if(id==='ich') return K.image; if(id==='milo') return Math.min(I.milo[2],I.milo[0]+I.milo[1]*K.liga.jahr); const w=id[3]; if(w==='2') return (X.st.zweiter(id.slice(0,3))||{}).key==='leb'?I.duo:I.star[0]+I.star[1]*(X.st.zweiter(id.slice(0,3))||{s:6}).s; if(w) return I.andere[0]+I.andere[1]*LG.person(K,id).g; return I.star[0]+I.star[1]*A.team(id).star.s; };
+const imageVon=(K,id)=>{ const I=RW.allstar; if(id==='ich') return K.image; if(id==='milo') return Math.min(I.milo[2],I.milo[0]+I.milo[1]*(K.liga.jahr+X.starts.vor(K))); const w=id[3]; if(w==='2') return (X.st.zweiter(id.slice(0,3))||{}).key==='leb'?I.duo:I.star[0]+I.star[1]*(X.st.zweiter(id.slice(0,3))||{s:6}).s; if(w) return I.andere[0]+I.andere[1]*LG.person(K,id).g; return I.star[0]+I.star[1]*A.team(id).star.s; };
 const wahlWert=(w,image)=>50*clamp((w-RW.allstar.von)/(RW.allstar.bis-RW.allstar.von),0,1.1)+image/2;
 function allstar(K){ const L=K.liga,vorn=(L.mvp||[]).slice(0,3).map(q=>q[0]),R=LG.rangliste(K).map(q=>({id:q.id,team:q.team,w:wahlWert(statWert(K,q.id),imageVon(K,q.id))+(vorn.includes(q.id)?200:0)})).sort((a,b)=>b.w-a.w), wahl=c=>R.filter(q=>A.team(q.team).conf===c), meine=wahl(A.team(L.team).conf), p=meine.findIndex(q=>q.id==='ich')+1;
  L.as={O:wahl('O').slice(0,RW.allstar.n).map(q=>q.id),W:wahl('W').slice(0,RW.allstar.n).map(q=>q.id),platz:p,neu:1}; if(p&&p<=RW.allstar.n){ gewinne(K,'as'); if(!L.verl) L.drei={geg:feld(K),an:0,ich:null}; } }
@@ -56,7 +56,7 @@ function defVon(K,id){ const L=K.liga; if(id==='ich'){ const m=meine(K); return 
 const rookies=K=>['milo',...A.IDS.slice(0,8).map(t=>t+'c')];
 /* Nach der regulären Saison */
 function ehren(K){ const L=K.liga,R=LG.rangliste(K),da=R.some(q=>q.ich); L.ehren=L.ehren||{}; L.geehrt=1; X.leg.mvp(K,L.mvp[0][0]); if(!da) return; if(L.mvp[0][0]==='ich'){ gewinne(K,'mvp'); X.leg.melde(K,['mvp']); } if(R[0].ich) gewinne(K,'top'); const ich=defVon(K,'ich'); L.def=[ich,Math.max(...R.filter(q=>!q.ich).map(q=>defVon(K,q.id)))].map(v=>Math.round(v*10)/10); if(L.def[0]>=L.def[1]) gewinne(K,'dpoy');
- if(L.jahr===1){ const w=wertVon(LG.werte(K,'ich')); if(!rookies(K).some(id=>statWert(K,id)>w)) gewinne(K,'roy'); } }
+ if(L.jahr===1&&!X.starts.alt(K)){ const w=wertVon(LG.werte(K,'ich')); if(!rookies(K).some(id=>statWert(K,id)>w)) gewinne(K,'roy'); } }
 /* Finals-MVP nach dem Titel: im Finale besser als beide Stars */
 const finWert=s=>wertVon([je(s,'pkt'),je(s,'a'),je(s,'r'),je(s,'s')]);
 function finale(K){ const L=K.liga; if(L.po.meister!==L.team||L.fin.sp<2) return; if(finWert(L.fin)>=Math.max(...L.po.finale.map(t=>wertVon(sollVon(K,t))))*RW.fmvp) gewinne(K,'fmvp'); }
@@ -88,10 +88,10 @@ function altern(K,a){ const Q=RW.alter,w=K.werte; if(a<Q.ab) return ''; const al
 /* Umlernen: Der Trainingsschwerpunkt bringt bei Würfen, Ballhandling und Passing noch bis zu +1 je Saison */
 const LERNT=['nah','mid','drei','ball','pass'], erfahren=L=>L.alter>=RW.alter.ab;
 function lerne(K,d){ const L=K.liga,F=A.fokusse(K).filter(k=>LERNT.includes(k)),R=[]; for(const k of F){ const n=Math.min(d/F.length,RW.alter.lern-(L.lern||0),A.luft(K,k)); if(n>.001){ R.push(X.plusWert(K,k,n)); L.lern=(L.lern||0)+n; } } return R.filter(q=>q[2]>q[1]); }
-const erfahrung=K=>K.liga.alter>=RW.erfahrung[0]&&K.spiel&&K.spiel.crunch?RW.erfahrung[1]:1;
+const erfahrung=K=>(X.starts.alt(K)||K.liga.alter>=RW.erfahrung[0])&&K.spiel&&K.spiel.crunch?RW.erfahrung[1]:1;
 
 /* ---------- Karriereende ---------- */
-const darf=K=>A.chronik(K).saisons.length>=RW.ende.ab, letzte=K=>!!K.liga.tour;
+const darf=K=>A.chronik(K).saisons.length>=X.starts.ab(K), letzte=K=>!!K.liga.tour;
 /* Abschiedstour ankündigen (vor der Saison, gilt) */
 function ankuendigen(K){ const L=K.liga; if(!darf(K)||L.los||L.tour) return; L.tour=1; A.moment(K,'abschied','Abschiedstour angekündigt'); if(X.abschied) K.szenen=X.abschied.szenen(K,'tour'); A.weiter(K); }
 /* Welches Ende? Der erste passende Eintrag gilt. Freiplatz-Legende: Turniersiege und Ausbau, siehe platz.js. */

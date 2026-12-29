@@ -46,7 +46,7 @@ with sync_playwright() as p:
             while not pg.query_selector('#kar [data-i]'): pg.click('#kW')
             pg.click('#kar [data-i="%d"]'%i)
             while ph()=='szene': pg.click('#kW')
-            a=ev('KARRIERE.ruhm.aussicht(KAR.K)'); pg.click('#kJ'); assert (ev('KAR.K.abtour')==1) if soll=='tour' else ev('KAR.K.ende.punkte')==a['dann'],soll
+            a=ev('KARRIERE.ruhm.aussicht(KAR.K)'); pg.click('#kJ'); assert ev('KAR.K.abtour===1||KAR.K.liga.tour===2') if soll=='tour' else ev('KAR.K.ende.punkte')==a['dann'],soll
             if soll=='ende': assert ev('KAR.K.szenen[0]')==('a_gipfel' if k=='szene:awegM' else 'a_ende'); print(k,'Punkte',a)
     for k in ('vitrine:frei','vitrine:freiM'):
         if hat(k): lade(ST[k]); bild(k[8:]+'_vitrine'); pg.click('#kF'); bild(k[8:]+'_frage'); pg.click('.tip summary'); bild(k[8:]+'_frage_mehr',99); pg.click('#kZ'); assert pg.query_selector('#kF')

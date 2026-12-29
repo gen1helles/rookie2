@@ -47,7 +47,7 @@ function schone(K){ const L=K.liga,W=[],v=L.verl; if(!darfSchonen(K)) return; co
 
 /* ---------- Kürzere Saison ----------
    Ab Saison 8 kann man nur die wichtigen Spiele selbst spielen: beide Topspiele je Block und das schwerste übrige, zusammen 12 von 20, dazu alle Playoffs. In den anderen steht man auch auf dem Feld, sie laufen aber im Zeitraffer. Damit daraus kein Nachteil wird, gewinnt man sie genauso oft, wie man selbst gewinnt (K.eig), und sie bringen die eigene Statistik im Schnitt. Kein Rekord, keine Energie, keine Verletzung. */
-const darfKurz=K=>K.liga.jahr>=BW.kurz.ab&&!X.oly.an(K), phi=x=>1/(1+Math.exp(-1.7*x));
+const darfKurz=K=>K.liga.jahr>=X.starts.kurz(K)&&!X.oly.an(K), phi=x=>1/(1+Math.exp(-1.7*x));
 const istAuto=(L,i)=>!L.po&&!!L.auto&&L.auto.includes(i)&&!!L.plan[i]&&!L.plan[i].top;
 /* Das nächste Spiel, das man selbst spielt */
 const naechstes=L=>{ let i=L.nr; while(istAuto(L,i)) i++; return i; };

@@ -61,7 +61,7 @@ const LISTE={
  milo2:{b:['abend'],w:F=>F.milo>=10,t:[MI,'Nachts auf den Freiplatz? So wie früher?'],a:[['Hinfahren',{milo:6,wurf:[1,1],en:-10},'Er führt 11 zu 9. Du sagst, es war dunkel.'],['„Morgen ist Spiel“',{en:6,milo:-5},'Er schickt ein Foto vom leeren Korb.']]},
  milo3:{b:['nachrichten'],t:'Umfrage im Fernsehen: „Wer ist besser, du oder Milo?“',a:[['Selbst abstimmen',{image:2,milo:-5},'Deine Stimme wurde live gezeigt.'],['Für Milo stimmen',{milo:7,image:-2},'Er hat für dich gestimmt. Jetzt steht es wieder gleich.']]},
  /* ---------- Rolle, Alter, Tabelle ---------- */
- rookie:{b:['kabine'],w:F=>F.jahr===1,t:'Rookie-Pflicht: Donuts für alle, sechs Uhr früh.',a:[['Donuts holen',{team:5,en:-6},'Zwölf Sorten. Euer Center nimmt elf.'],['Selbst backen',{p:.4,ja:{team:7},nein:{team:-1,en:-5}},['Sie wollen das Rezept.','Die Feuerwehr war sehr freundlich.']]]},
+ rookie:{b:['kabine'],w:F=>F.jahr===1&&F.her!=='comeback',t:'Rookie-Pflicht: Donuts für alle, sechs Uhr früh.',a:[['Donuts holen',{team:5,en:-6},'Zwölf Sorten. Euer Center nimmt elf.'],['Selbst backen',{p:.4,ja:{team:7},nein:{team:-1,en:-5}},['Sie wollen das Rezept.','Die Feuerwehr war sehr freundlich.']]]},
  alt1:{b:['behandlung'],w:F=>F.alter>=30,t:'Dein Knie knackt jetzt beim Aufstehen. Alle hören es.',a:[['Yoga mit Gus',{en:14,image:-2},'Es gibt ein Foto. Es ist nicht schön.'],['Ignorieren',{coach:2,en:-8},'Knack.']]},
  rand:{b:['ansprache'],w:F=>F.nr>=11&&F.platz>=7&&F.platz<=11,t:'Es wird knapp mit den Playoffs. Alle rechnen, keiner schläft.',a:[['Nachtschicht',{mit:[1,2],en:-13},'Um Mitternacht klappt der Spielzug endlich.'],['Alle ins Bett',{en:12,coach:-3},'Zum ersten Mal schnarchen alle gleichzeitig.']]},
  wetter:{b:['flughafen'],t:'Schneesturm. Der Flug fällt aus, der Zug braucht neun Stunden.',a:[['Zug fahren',{team:4,en:-9},'Ihr singt. Der Schaffner singt mit.'],['Privatflug zahlen',{en:7,geld:-2},'Warme Handtücher. Teure warme Handtücher.']]},
@@ -141,7 +141,7 @@ const LISTE={
  berater:{b:['buero'],w:F=>F.geld>=12000,t:'Dein Bankberater kommt mit Kuchen. Er will also etwas.',a:[['Geld anlegen',{p:.6,ja:{geld:4},nein:{geld:-3}},['Nächstes Mal bringt er Torte.','Nächstes Mal gibt es Knäckebrot.']],['Nur Kuchen',{en:5,image:-1},'Er schaut zu, wie du drei Stücke isst.']]},
 
  /* ---------- Alter und Jahre ---------- */
- koffer:{b:['hotel'],w:F=>F.jahr===1&&F.image<62,t:'Im Hotel kennt dich keiner. Du sollst die Koffer hochtragen.',a:[['Hochtragen',{team:5,en:-6},'Vierzehn Koffer. Acht Dollar Trinkgeld.'],['Autogrammkarte zeigen',{image:2,team:-3},'„Schönes Bild. Und wer ist das?“']]},
+ koffer:{b:['hotel'],w:F=>F.jahr===1&&F.her!=='comeback'&&F.image<62,t:'Im Hotel kennt dich keiner. Du sollst die Koffer hochtragen.',a:[['Hochtragen',{team:5,en:-6},'Vierzehn Koffer. Acht Dollar Trinkgeld.'],['Autogrammkarte zeigen',{image:2,team:-3},'„Schönes Bild. Und wer ist das?“']]},
  siezen:{b:['kabine'],w:F=>F.alter>=31,t:'Die Rookies sagen neuerdings Sie zu dir.',a:[['Verbieten',{team:4,image:-1},'„Alles klar, Sie.“'],['Genießen',{coach:3,team:-2},'Einer hält dir die Tür auf. Einer den Arm.']]},
  museum:{b:['museum'],w:F=>F.alter>=33&&F.titel>=1,t:'Dein Trikot hängt im Museum. Dabei spielst du noch.',a:[['Besuchen',{image:3,en:-5},'Der Wärter bittet dich, dich nicht anzufassen.'],['Zurückholen',{wurf:[1,1],image:-3},'Du trainierst darin. Es ist enger geworden.']]},
 
