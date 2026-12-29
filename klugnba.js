@@ -10,8 +10,8 @@
 const {Sim,rimD,dist,clamp,rand,lerp,pick}=S;
 /* merkt: so viele eigene Abschlüsse zählen, ab: so viele braucht es mindestens. allein, nah, drei: Anteil [ab da, voll]. klau: Griffe je Angriff [ab da, voll].
    doppel: so oft bei voller Klugheit und Gewohnheit. ab, haltung, tempo: der zweite Verteidiger kommt früher und schneller. frei: Zuschlag für den freien Mann nach dem Pass aus dem Doppeln, so viele Sekunden lang.
-   zwei: so viel schmaler wird das Feld im Meter, wenn zwei an ihm stehen, weite: so nah [innen, draußen]. wand: So stellt sich der zweite neben den ersten auf den Weg zum Korb [Meter vor Lukas innen, draußen und beim Wurf, zur Seite], voraus: so viele Sekunden denkt er voraus, wenn Lukas zieht, bleibt: so lange, hilfe: mehr volle Hilfe. dran: Meter näher am Dreier, step: so viel kürzer stolpert er. finte: so oft, kurz: Sekunden bis zurück, folgt: dann kommt der echte, vorbei: so lange steht man daneben */
-const KN={merkt:8,ab:4,allein:[.6,.9],nah:[.4,.8],drei:[.4,.8],klau:[.3,.65],doppel:.6,start:[.1,.45],haltung:.4,tempo:1.3,frei:.3,freiT:1.4,zwei:.65,weite:[1.75,2.05],wand:[1.05,.8,.5],voraus:.42,bleibt:5,hilfe:.3,dran:.45,step:.6,finte:.85,kurz:.17,folgt:.5,vorbei:1.1};
+   zwei: so viel schmaler wird das Feld im Meter, wenn zwei an ihm stehen, weite: so nah [innen, draußen]. wand: So stellt sich der zweite neben den ersten auf den Weg zum Korb [Meter vor Lukas innen, draußen und beim Wurf, zur Seite], voraus: so viele Sekunden denkt er voraus, wenn Lukas zieht, bleibt: so lange, hilfe: mehr volle Hilfe. dran: Meter näher am Dreier, step: so viel kürzer stolpert er. finte: so oft, kurz: Sekunden bis zurück, folgt: dann kommt der echte, vorbei: so lange steht man daneben. leg (Modus „Legende“): Feld im Meter mal [frei, voll bedrängt] */
+const KN={merkt:8,ab:4,allein:[.6,.9],nah:[.4,.8],drei:[.4,.8],klau:[.3,.65],doppel:.6,start:[.1,.45],haltung:.4,tempo:1.3,frei:.3,freiT:1.4,zwei:.65,weite:[1.75,2.05],wand:[1.05,.8,.5],voraus:.42,bleibt:5,hilfe:.3,dran:.45,step:.6,finte:.85,kurz:.17,folgt:.5,vorbei:1.1,leg:[.88,.62]};
 const RUFE={doppel:['Doppelt ihn!','Zwei auf ihn!','Zu zweit!'],nah:['Mitte zu!','Er zieht wieder!'],drei:['Bleib dran!','Nicht werfen lassen!'],klau:['Er greift gleich!','Täusch ihn!']};
 const st=(v,[a,b])=>clamp((v-a)/(b-a),0,1);
 /* Gewohnheiten aus den letzten Abschlüssen L ('nah','mid','drei','pass') und Griffen [Angriffe, Griffe] */
@@ -35,7 +35,7 @@ Object.assign(Sim.prototype,{
  knZwei(h){ if(!this.klug) return 0; let n=0; for(const d of this.D) if(d.fall<=0&&d.stun<=0&&dist(d,h)<KN.weite[rimD(h)>this.C.r3-.5?1:0]) n++; return n>1?1:0; },
  /* Stehen zwei zwischen ihm und dem Ring, gibt es keinen Dunk, nur den Korbleger. Über einen allein geht er */
  knWand(h){ let n=0; for(const d of this.D){ if(d.fall>0||d.stun>0) continue; const l=rimD(h)||1,g=dist(d,h); if(g<1.9&&rimD(d)<l+.1&&((d.x-h.x)*-h.x+(d.z-h.z)*-h.z)/((g||1)*l)>.35) n++; } return n>1; },
- win(c){ const w=alt.win.call(this,c),s=this.hero.shot; if(s&&!s.frei&&!this.def&&this.knZwei(this.hero)){ const f=1-KN.zwei*this.klug.q; w.p*=f; w.g*=.5+.5*f; } return w; },
+ win(c){ const w=alt.win.call(this,c),s=this.hero.shot; if(this.leg&&s&&!s.frei&&!this.def&&!this.ft){ const f=lerp(...KN.leg,Math.min(1,c/.78)); w.p*=f; w.g*=(1+f)/2; } if(s&&!s.frei&&!this.def&&this.knZwei(this.hero)){ const f=1-KN.zwei*this.klug.q; w.p*=f; w.g*=.5+.5*f; } return w; },
  variGap(d,gap,r){ const g=alt.variGap.call(this,d,gap,r),k=this.klug; return k&&r>this.C.r3-.8&&this.vari!=='sink'?Math.max(.8,g-KN.dran*k.drei*k.q):g; },
  /* Angetäuschter Handwechsel: kurz hinüber und zurück. Danach kommt sicher ein echter */
  lead(dt){ const a=this.ai,k=this.klug,war=this.cutT; alt.lead.call(this,dt); if(!k||!k.klau||!a) return;

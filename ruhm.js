@@ -12,7 +12,7 @@ const RW={
  dpoy:{s:3,b:3,r:.35,def:.12,ab:60}, block:{g:.35,f:.9,c:1.75},              // bester Verteidiger; Blocks der anderen je Position
  fmvp:1.08,                                                               // Finals-MVP: so viel besser als der eigene Star und der des Gegners muss man im Finale sein
  image:{mvp:4,fmvp:3,as:2,roy:2,top:2,dpoy:2,drei:3,pokal:1},
- punkte:{titel:12,bank:5,sup:8,heim:15,mvp:12,fmvp:8,as:3,roy:4,top:4,dpoy:4,pokal:1,meilen:3,treue:5}, hof:75, unsterblich:400,
+ punkte:{titel:12,bank:5,sup:8,heim:15,mvp:12,fmvp:8,as:3,roy:4,top:4,dpoy:4,pokal:1,meilen:3,treue:5}, legende0:.25, hof:75, unsterblich:400,
  meilen:{pkt:[3000,6000,9000,12000],a:[1000,2000,3000,4000],s:[300,600,900,1200]}, treue:5,
  alter:{ab:31,ath:3,alt:34,ath2:5,def:2,lern:1,spiel:.04,training:.1}, erfahrung:[32,1.1], // Abzug je Saison; so viel lernt man noch dazu; ab diesem Alter größeres grünes Feld in der Crunch Time
  ende:{frei:33,max:40}, legende:{lang:8,treue:5,liebling:70,titel:1,image:60},
@@ -67,7 +67,9 @@ const alle=K=>{ const L=K.liga,S=A.chronik(K).saisons; return [...S.map(e=>({...
 const pokale=K=>{ const S=alle(K),Z={}; for(const k of ['titel','bank','sup','heim',...EHREN.map(q=>q[0])]) Z[k]=S.reduce((s,e)=>s+(e[k]?1:0),0); return Z; };
 const treue=K=>{ const Z={}; for(const e of A.chronik(K).saisons) Z[e.team]=(Z[e.team]||0)+1; const [team,n]=Object.entries(Z).sort((a,b)=>b[1]-a[1])[0]||['',0]; return {team,n}; };
 const stufe=(K,k)=>{ const v=A.chronik(K).summe.liga.box[k]||0; return RW.meilen[k].filter(m=>v>=m).length; };
-function vermaechtnis(K){ const Z=pokale(K),P=RW.punkte,L=[], q=(n,z,p)=>{ if(z) L.push([n,z,z*p]); }; q('Titel',Z.titel-Z.bank-Z.sup-Z.heim,P.titel); q('Titel nach der Heimkehr',Z.heim,P.heim); q('Titel mit einem Superteam',Z.sup,P.sup); q('Titel als Bankspieler',Z.bank,P.bank); for(const [k,n] of EHREN) if(P[k]) q(n,Z[k],P[k]); for(const [k,n] of MEIL) q((RW.meilen[k][stufe(K,k)-1]||0).toLocaleString('de-DE')+' '+n,stufe(K,k),P.meilen); if(treue(K).n>=RW.treue) q('Vereinstreue',1,P.treue); L.push(...X.oly.posten(K));
+/* Modus „Legende“: Zuschlag auf Titel und Auszeichnungen jeder Saison, anteilig nach den Spielen in diesem Modus */
+const legBonus=K=>{ const P=RW.punkte,L=K.liga,w=[...A.chronik(K).saisons.map(e=>e.leg||0),...(!L||L.fertig?[]:[L.leg?L.leg[0]/L.leg[1]:0])]; return Math.round(alle(K).reduce((s,e,i)=>s+(w[i]?w[i]*((e.titel?e.bank?P.bank:e.sup?P.sup:e.heim?P.heim:P.titel:0)+EHREN.reduce((q,[k])=>q+(e[k]&&P[k]||0),0)):0),0)*RW.legende0); };
+function vermaechtnis(K){ const Z=pokale(K),P=RW.punkte,L=[], q=(n,z,p)=>{ if(z) L.push([n,z,z*p]); }; q('Titel',Z.titel-Z.bank-Z.sup-Z.heim,P.titel); q('Titel nach der Heimkehr',Z.heim,P.heim); q('Titel mit einem Superteam',Z.sup,P.sup); q('Titel als Bankspieler',Z.bank,P.bank); for(const [k,n] of EHREN) if(P[k]) q(n,Z[k],P[k]); for(const [k,n] of MEIL) q((RW.meilen[k][stufe(K,k)-1]||0).toLocaleString('de-DE')+' '+n,stufe(K,k),P.meilen); if(treue(K).n>=RW.treue) q('Vereinstreue',1,P.treue); L.push(...X.oly.posten(K)); { const b=legBonus(K); if(b) L.push(['Legende-Bonus',1,b]); }
  return {punkte:L.reduce((s,z)=>s+z[2],0),posten:L}; }
 /* Neue Stufe durch dieses Spiel? v0 = Karrieresumme davor */
 function meilen(K,b){ const S=A.chronik(K).summe.liga.box; for(const [k,n] of MEIL){ const m=RW.meilen[k].find(m=>S[k]>=m&&S[k]-b[k]<m); if(m){ const t=m.toLocaleString('de-DE')+' '+n; A.moment(K,'meilen',t+' in der Karriere',m); return t; } } return ''; }

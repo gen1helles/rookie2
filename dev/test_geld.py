@@ -1,8 +1,8 @@
 # Geld zwischen den Spielen im Browser: von Zuhause aus einkaufen, Betreuer, Sparziel, Freiplatz anzahlen, App mittendrin neu laden, Stand aus 0.13.0.
-# Aufruf: test_geld.py [Ordner für Bilder]. BREITE=360 davor für kleine Handys.
+# Aufruf: test_geld.py [Ordner für Bilder] [trainer|rest] (zwei Teile gleichzeitig, je eigener PORT; ohne = beide). BREITE=360 davor für kleine Handys.
 import os,sys,json,subprocess; sys.path.insert(0,os.path.dirname(os.path.abspath(__file__)))
 from seite import *
-D=sys.argv[1] if len(sys.argv)>1 else None; BR=int(os.environ.get('BREITE','412'))
+D=sys.argv[1] if len(sys.argv)>1 else None; TEIL=sys.argv[2] if len(sys.argv)>2 else ''; BR=int(os.environ.get('BREITE','412'))
 ST=json.loads(subprocess.run(['node',os.path.join(ROOT,'dev/nba_test.js'),'1','mittel','6','spaet','schnell'],env={**os.environ,'STAND':'nba:mitte,vorsaison,block,po,geld:spaeter','PLATZ':'0'},capture_output=True,text=True).stdout)
 with sync_playwright() as p:
     b,pg,errs=open_page(p,BR,860,1); pg.set_default_timeout(8000); nr=0; ev=pg.evaluate; ph=lambda: ev('KAR.K.phase')
@@ -16,10 +16,26 @@ with sync_playwright() as p:
         while ev('KAR.K&&KAR.K.meld?KAR.K.meld.length:0') and ev("KAR.K.phase!=='spiel'"): pg.click('#kW')
     def neu(): pg.goto(pg.url); pg.wait_for_function('window.__G',timeout=60000); pg.click('#kLos')
     def lade(w,geld=30000,**o):
-        K=json.loads(json.dumps(ST[w])); K['geld']=geld; K['besitz'].update(wohnen=['wg'] if 'wg' in str(K['besitz']['wohnen']) else K['besitz']['wohnen'][:1]); K['besitz']['an']['wohnen']=K['besitz']['wohnen'][0]; K['stab']={k:0 for k in K['stab']}; K['liga'].pop('stabZ',0); K['sparziel']=None; K.pop('kach',None); K.update(o)
+        K=json.loads(json.dumps(ST[w])); K['geld']=geld; K['besitz'].update(wohnen=['wg'] if 'wg' in str(K['besitz']['wohnen']) else K['besitz']['wohnen'][:1]); K['besitz']['an']['wohnen']=K['besitz']['wohnen'][0]; K['stab']={k:0 for k in K['stab']}; K['liga'].pop('stabZ',0); K['sparziel']=None; K.pop('kach',None); K.pop('zwei',None); K.update(o)
         ev("k=>{ KAR.heim(); localStorage.clear(); localStorage.setItem('rookie2_karriere',k); }",json.dumps(K)); neu()
     auf=lambda f: (ev("f=>document.querySelector('.fach[data-f='+f+']').open",f) or pg.click('.fach[data-f=%s] summary'%f),pg.wait_for_timeout(60))
     haus=lambda: pg.click('[data-s=haus]')
+    def trainer():
+        # Trainer mitten in der Saison: zweiter Schwerpunkt sofort wählbar, zu teure Stufe sagt, was fehlt, zu knappes Geld wird angesagt und gemeldet
+        st=lambda t,**o: {**ST['nba:mitte']['liga'],'stabZ':None,'fokus':'drei','fokus2':None,**o}; h2=lambda: pg.inner_text('#kar h2'); tr=lambda n: pg.click('[data-a=stab][value="trainer:%d"]'%n,force=True)
+        lade('nba:mitte',700,liga=st(0)); haus(); pg.click('#kB'); pg.wait_for_timeout(60); tr(2); assert 'fehlen' in pg.inner_text('.stab:nth-of-type(2) small') and ev('KAR.K.kasse.stab.trainer')==0; bild('zu_teuer',99)
+        tr(1); assert ev('KAR.K.kasse.stab.trainer')==1; pg.click('#kW'); assert 'zweiter' in h2(); neu(); assert 'zweiter' in h2(); pg.click('#fW button[value=drei]'); pg.click('#fW button[value=mid]'); pg.click('#fW button[value=pass]'); assert ev('KARRIERE.nba.fokusse(KAR.K)')==['drei','pass']; bild('zweiter',99); pg.click('#kW'); assert ph()=='nba' and pg.query_selector('.leben')
+        lade('nba:mitte',9000,liga=st(0)); ev('KAR.K.vertrag.gehalt=2000'); haus(); pg.click('#kB'); pg.wait_for_timeout(60); ev('KAR.K.geld=1300; KAR.K.liga.zahl=[]'); tr(2); assert 'Blockende' in pg.inner_text('#kar'); bild('knapp',99); pg.click('#kW'); bild('zweiter_2',99); pg.click('#kW'); assert ev('KAR.K.stab.trainer')==2
+        ev("()=>{ const K=KAR.K,L=K.liga; L.zt=L.block; L.raten=1; K.geld=300; K.spons=[]; K.schuh=null; KARRIERE.gd.zahltag(K); localStorage.setItem('rookie2_karriere',JSON.stringify(K)); }"); neu(); assert h2()=='Geld reicht nicht' and ev('KAR.K.stab.trainer')==1; bild('stufe_runter'); pg.click('#kW'); assert pg.query_selector('.leben')
+        # Stand bis 1.4.0: Trainer da, nur ein Schwerpunkt. Einmal wird gefragt, überspringen geht, danach in „Meine Stats“
+        lade('nba:mitte',9000,stab={'physio':0,'trainer':1,'berater':0,'analyst':0},liga=st(1)); assert 'zweiter' in h2(); pg.click('#kW'); neu(); assert pg.query_selector('.leben'); pg.click('[data-s=stat]'); bild('stats_zwei',99); pg.click('#kF'); pg.click('#fW button[value=mid]'); pg.click('#kW'); assert not pg.query_selector('#kF') and len(ev('KARRIERE.nba.fokusse(KAR.K)'))==2
+        # Sommer: Reicht das Geld nicht für alle, geht der Trainer eine Stufe herunter statt ganz weg
+        lade('nba:mitte',9000); ev("()=>{ const K=KAR.K; K.stab.trainer=2; K.geld=0; K.vertrag.gehalt=5000; K.bonus=null; K.spons=[]; K.besitz.extra=[]; KARRIERE.gd.oeffne(K); K.phase='geld'; localStorage.setItem('rookie2_karriere',JSON.stringify(K)); }"); neu()
+        while ev('KAR.K.meld.length'): pg.click('#kW')
+        assert ev('KAR.K.kasse.stab.trainer')==1 and 'nur noch' in pg.inner_text('#kar'); bild('sommer_runter',99)
+        lade('vorsaison',9000,stab={'physio':0,'trainer':1,'berater':0,'analyst':0}); pg.click('#kW'); assert 'zwei' in h2(); bild('vorsaison_zwei',99)
+    if TEIL!='rest': trainer()
+    if TEIL=='trainer': assert not errs,errs; print('ok',nr,'Bilder'); b.close(); sys.exit()
     # Vor dem Spiel: Sparziel, einkaufen, Rückweg
     lade('nba:mitte'); nr0=ev('KAR.K.liga.nr'); haus(); bild('zuhause'); halle(pg,'wohnen','anwesen'); bild('laden_wohnen')
     pg.click('.stern'); assert ev('KAR.K.sparziel')==['wohnen','anwesen']; bild('sparziel'); g=ev('KAR.K.geld')

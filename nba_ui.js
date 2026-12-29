@@ -49,9 +49,9 @@ const SEITEN={bez:blick('bez',K=>seiteUmfeld(K,weiter)),haus:blick('haus',K=>NBA
 
 /* ---------- Tabelle, Meine Stats, Ranglisten: hier darf mehr stehen, aber keine Sätze ---------- */
 function seiteTabelle(K,c){ const L=K.liga; c=c||T(L.team).conf; seite('<h2>Tabelle</h2>'+tabs([['O','Osten'],['W','Westen']],c)+tabelle(K,c),weiter); tabKlick(v=>seiteTabelle(K,v)); }
-function seiteStats(K){ const L=K.liga,C=A.chronik(K),s=L.sum,x=s.box,d=v=>s.sp?k1(v/s.sp):'–',q=(a,b)=>b?Math.round(a/b*100)+' %':'–',zu=()=>seiteStats(K),f=K.stab.trainer>1&&!L.fertig,R5=L.spiele.slice(-5).reverse(),vier=Z=>zahlen(Z).replace('"zahl"','"zahl vier"'),rek=[['pkt','Punkte'],['a','Assists'],['r','Rebounds'],['s','Steals'],['b','Blocks'],['t3','Dreier']];
+function seiteStats(K){ const L=K.liga,C=A.chronik(K),s=L.sum,x=s.box,d=v=>s.sp?k1(v/s.sp):'–',q=(a,b)=>b?Math.round(a/b*100)+' %':'–',zu=()=>seiteStats(K),f=(K.stab.trainer>1||K.stab.trainer&&!L.fokus2)&&!L.fertig,R5=L.spiele.slice(-5).reverse(),vier=Z=>zahlen(Z).replace('"zahl"','"zahl vier"'),rek=[['pkt','Punkte'],['a','Assists'],['r','Rebounds'],['s','Steals'],['b','Blocks'],['t3','Dreier']];
  seite('<h2>Meine Stats</h2>'+vier([[d(x.pkt),'Punkte'],[d(x.a),'Assists'],[d(x.r),'Rebounds'],[d(x.s),'Steals'],[d(x.b),'Blocks'],[q(x.t,x.w),'Würfe'],[q(x.t3,x.w3),'Dreier'],[s.sp?Math.round(s.min/s.sp):'–','Minuten']])
-  +`<h3>Werte<span>${Math.floor(R.gesamt(K.werte))}</span></h3>`+werteTafel()+'<div class="zwei">'+G('Moves','kM','leise')+G('Karte teilen','kTeil','leise')+'</div>'+(f?G('Schwerpunkte ändern','kF','leise'):'')+(L.posum.sp?'<h3>Playoffs</h3>'+schnitt3(L.posum):'')+(R5.length?`<h3>Letzte ${R5.length>1?R5.length+' Spiele':'Partie'}<span>Pkt</span><span>Ast</span><span>Reb</span></h3><div class="liste fuenf">`+R5.map(g=>`<div><i style="background:${hex(T(g[0]).jersey)}"></i><span>${T(g[0]).name} <small>${g[1]>g[2]?'S':'N'} ${g[1]}:${g[2]}</small></span><b>${g[5]}</b><b>${g[6]}</b><b>${g[7]}</b></div>`).join('')+'</div>':'')
+  +`<h3>Werte<span>${Math.floor(R.gesamt(K.werte))}</span></h3>`+werteTafel()+'<div class="zwei">'+G('Moves','kM','leise')+G('Karte teilen','kTeil','leise')+'</div>'+(f?G(K.stab.trainer>1?'Schwerpunkte ändern':'Zweiter Schwerpunkt','kF','leise'):'')+(L.posum.sp?'<h3>Playoffs</h3>'+schnitt3(L.posum):'')+(R5.length?`<h3>Letzte ${R5.length>1?R5.length+' Spiele':'Partie'}<span>Pkt</span><span>Ast</span><span>Reb</span></h3><div class="liste fuenf">`+R5.map(g=>`<div><i style="background:${hex(T(g[0]).jersey)}"></i><span>${T(g[0]).name} <small>${g[1]>g[2]?'S':'N'} ${g[1]}:${g[2]}</small></span><b>${g[5]}</b><b>${g[6]}</b><b>${g[7]}</b></div>`).join('')+'</div>':'')
   +'<h3>Karrierebestwerte</h3>'+zahlen(rek.map(r=>[C.rekorde[r[0]]?C.rekorde[r[0]].v:'–',r[1]])),weiter);
  KARTE.hoer(K,zu); klick('kM',()=>NBAUI.moves(K,zu)); if(f) klick('kF',()=>NBAUI.seiteFokus(K,zu)); }
 const kurzN=n=>n.replace(/\.$/,'').split(' ').pop();
@@ -84,7 +84,7 @@ function angebot(K){ const o=K.angebot,m=U.marke(o.id); zeige(`<h2>Sponsorenange
 
 /* ---------- Vor der Saison: erst Team und Ziel, dann der Fokus ---------- */
 function vorsaison(K){ const L=K.liga,t=T(L.team),V=K.vertrag,M=L.notiz||[],teil='v'+L.jahr; echo=null;
- if(gesehen===teil){ zeige(`<h2>Dein Trainingsfokus</h2>`+fokusWahl(A.fokusse(K))+G('In die Saison','kW'),0,ZUHAUSE.bild(K)); fokusKlick(k=>{ A.fokus(K,k); return A.fokusse(K); }); weg('kW',()=>A.losGehts(K)); return; }
+ if(gesehen===teil){ zeige(`<h2>${K.stab.trainer?'Wähle zwei Schwerpunkte':'Dein Trainingsfokus'}</h2>`+fokusWahl(A.fokusse(K))+G('In die Saison','kW'),0,ZUHAUSE.bild(K)); fokusKlick(k=>{ A.fokus(K,k); return A.fokusse(K); }); weg('kW',()=>A.losGehts(K)); return; }
  const satz=M.length?M[0].split('. ')[0].replace(/\.$/,''):''; // nur die wichtigste Neuigkeit, der Rest beim Antippen
  zeige(`<h2>${L.tour?'Letzte Saison':L.jahr+'. Saison'}</h2>`+tip(`<div class="karte" style="border-color:${hex(t.jersey)}"><b>${t.name}<i>${L.rolle}</i></b><span>Ziel: ${L.ziel.text}</span></div>`,`${A.CONF[t.conf]}. Coach: ${t.coach}. Star: ${t.star.name}. Vertrag bis zur ${V.bis}. Saison.`)
   +(satz?tip(`<div class="neues">${satz}</div>`,M.join(' ')!==satz+'.'?M.join('<br>'):''):'')+pokZ('Pokal','Spiel '+[0,1].map(i=>B.BW.slot[i+1][i]+1).join(' und '))+G('Weiter','kW')+(R.ruhm.darf(K)&&!L.tour?G('Abschiedstour','kT','leise'):'')+beide(K),0,ZUHAUSE.bild(K)); klick('kW',()=>{ gesehen=teil; vorsaison(K); }); if($('kT')) klick('kT',()=>NBAUI.tourFrage(K,()=>vorsaison(K))); dreiKlick(K); }
@@ -119,8 +119,8 @@ function pause(K){ const p=K.liga.pause,s=p.spiele.filter(q=>q[1]>q[2]).length; 
 
 /* ---------- Nach jedem Block: erst die Tabelle, dann die freien Tage ---------- */
 function block(K){ const L=K.liga,c=L.check,zu=L.nr>=LW.spiele,pl=A.platz(L),teil='b'+L.jahr+'.'+L.nr;
- if(gesehen===teil){ const not=(L.zahl||[]).find(e=>/ist weg/.test(e[0]));
-  zeige(`<h2>${L.wahl>0?L.wahl+(L.wahl>1?' freie Tage':' freier Tag'):'Freie Tage vorbei'}</h2>`+energie(K)+wahl(K)+(not?`<p class="mitte"><span class="chip rot">${not[0].replace(', zu teuer','')}</span></p>`:'')+(L.wahl>0?'':G('Weiter','kW'))+(zu?beide(K):`<button class="leise schk" id="kE"><span>Einkaufen</span><i>${U.dollar(K.geld)}</i></button>`),0,ZUHAUSE.bild(K));
+ if(gesehen===teil){ 
+  zeige(`<h2>${L.wahl>0?L.wahl+(L.wahl>1?' freie Tage':' freier Tag'):'Freie Tage vorbei'}</h2>`+energie(K)+wahl(K)+(L.wahl>0?'':G('Weiter','kW'))+(zu?beide(K):`<button class="leise schk" id="kE"><span>Einkaufen</span><i>${U.dollar(K.geld)}</i></button>`),0,ZUHAUSE.bild(K));
   wahlKlick(K,block); if($('kW')) weg('kW',()=>{ echo=null; A.blockFertig(K); }); if(zu) dreiKlick(K); else { weg('kE',()=>{ echo=null; R.gd.laden(K); }); KARTE.ecke(K); } return; }
  zeige(`<h2>${zu?pl<=8?'Playoffs erreicht!':'Saison vorbei':'Tabelle: Platz '+pl}</h2>`+tabelle(K,T(L.team).conf,1)
   +(c.von!==c.nach?tip(`<div class="karte" style="border-color:${R.FORM.einfluss[c.nach]>R.FORM.einfluss[c.von]?'#5dff9b':'#ff5a4a'}"><b><span>${c.nach} ${pfeil(R.FORM.einfluss[c.nach]-R.FORM.einfluss[c.von])}</span></b></div>`,c.text):'')+NBAUI.zielErgebnis(K)+G('Weiter','kW')+drei(K),0,BILDER.bild('ansprache',K));
