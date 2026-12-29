@@ -1,5 +1,5 @@
 'use strict';
-/* Hinweise für neue Spieler: ein kleines Fenster über dem Bildschirm, wenn etwas Wichtiges zum ersten Mal zählt. Jeder nur einmal je Handy, frühestens zwei Spiele nach dem letzten (Ausnahme: sofort).
+/* Hinweise für neue Spieler: ein kleines Fenster über dem Bildschirm, wenn etwas Wichtiges zum ersten Mal zählt. Jeder nur einmal je Handy, frühestens zwei Spiele nach dem letzten (Ausnahme sofort: schon nach dem nächsten Spiel).
    K.info = {schon: gezeigte Kennungen, um: Zeitpunkt des letzten, will: vorgemerkte}. rookie2_info merkt sie sich fürs ganze Handy, damit eine zweite Karriere nicht von vorn beginnt.
    Eintrag in LISTE (Reihenfolge = Vorrang): in: Phasen; wann(K); kennt(K): hat es schon selbst entdeckt, dann kommt nichts; titel, text (zusammen höchstens 20 Wörter); bild(K); zeig(K): Knopf „Ansehen“; kachel: leuchtet danach auf.
    HINWEIS.knopf(Kennung) ist das kleine i neben einer Überschrift, es öffnet den Hinweis noch einmal. */
@@ -44,7 +44,7 @@ const HINWEIS=(()=>{
  const von=K=>K.info||(K.info={schon:[],um:-9}), wo=K=>K.liga?100*K.liga.jahr+K.liga.nr+(K.liga.posum?K.liga.posum.sp:0):K.nr;
  let da=null,seit=0;
  function merke(K,id){ const I=von(K); if(!I.schon.includes(id)) I.schon.push(id); I.um=wo(K); const L=lies(); if(!L.includes(id)) try{ localStorage.setItem(KEY,JSON.stringify([...L,id])); }catch(x){} sichern(); }
- function naechster(K){ const I=von(K),L=lies(); return LISTE.find(h=>h.in.includes(K.phase)&&!I.schon.includes(h.id)&&!L.includes(h.id)&&(h.sofort||wo(K)-I.um>=ABSTAND)&&h.wann(K)&&!(h.kennt&&h.kennt(K))); }
+ function naechster(K){ const I=von(K),L=lies(); return LISTE.find(h=>h.in.includes(K.phase)&&!I.schon.includes(h.id)&&!L.includes(h.id)&&wo(K)-I.um>=(h.sofort?1:ABSTAND)&&h.wann(K)&&!(h.kennt&&h.kennt(K))); }
  const weg=()=>{ da=null; e.hidden=true; e.innerHTML=''; };
  /* selbst: kam von allein. Sonst hat man das kleine i angetippt, dann bleibt der Bildschirm, wie er ist. */
  function oeffne(K,h,selbst){ da=h.id; seit=Date.now(); const z=selbst&&h.zeig;

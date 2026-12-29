@@ -88,7 +88,7 @@ Online: https://gen1helles.github.io/rookie2/ (jeder Merge in `main` erscheint d
 
 **Fragen zu 1.5.0:** Merkt man, dass gute Gegner reagieren, und lohnt sich der Pass aus dem Doppeln? Ist „Legende“ schwer, aber fair? Sind freie Bälle jetzt zu schaffen?
 
-**Annahmen zu 1.5.0, die Lukas ändern kann:** Bonus 25 % nur auf Titel und Ehrungen, nicht auf Meilensteine. Schalter jederzeit, der Bonus zählt anteilig. Nicht gebaut: volles viertes Viertel im Entscheidungsspiel. Siegquoten: @@
+**Annahmen zu 1.5.0, die Lukas ändern kann:** Bonus 25 % nur auf Titel und Ehrungen, nicht auf Meilensteine. Schalter jederzeit, der Bonus zählt anteilig. Nicht gebaut: volles viertes Viertel im Entscheidungsspiel. Siegquoten in der Messung (je 300 Spiele, Streuung rund 3 Punkte, vorher zu jetzt): Freund Saison 95 zu 91 %, Playoffs 88 zu 84 %. Lukas-Niveau Saison 78 zu 80 %, Playoffs 72 zu 63 %. Mittlere und schwache Spieler etwa gleich. „Legende“: Freund Saison 75 %, Playoffs 60 %, Lukas-Niveau 52 und 41 %.
 
 **Als Nächstes:** 1.5.1 vier Angriffsszenen (Falle, Rücken zum Korb, Doppelpass, Letzter Angriff), dann 1.4.1 (zwei Einzelstücke, bekommt eine neue Nummer), dann die Store-Fassung.
 
