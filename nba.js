@@ -178,8 +178,8 @@ function klug(K){ const S=K.spiel,q=klugheit(K); if(!q||!S||!S.gw) return null; 
 const EINSATZ=[[3,2,2,2],[3,2,2,3],[3,3,3,3]];
 /* Ein neues Spiel. o: Topspiel, Rolle, Minuten, Zeiten der Abschnitte, Angriffe je Abschnitt */
 const neuS=o=>{ const seite=Math.random()<.5?'off':'def'; return {nba:1,m:0,g:0,min:0,nm:4,ab:0,k:0,side:seite,seite,ft:0,phase:'karte',crunch:0,ot:0,offen:null,box:X.box0(),foul:{off:0,def:0},raus:0,...X.leistung0(),anz:{off:0,def:0},seg:0,segN:0,zahl:{},nutz:{},akt:{nah:0,mid:0,drei:0,pass:0},gw:{a:[],g:[0,0]},ka:rand(-1,1),kb:rand(-1,1),kd:0,milo:0,eng:0,karte:null,last:0,sw:0,...o}; };
-/* Manchmal ein Einwurf kurz vor dem Ende eines Viertels */
-const einwurf=S=>{ if(S.plan&&Math.random()<X.EIN.p){ const q=1+Math.floor(Math.random()*(S.zeiten.length-1)); S.einAb=q; S.zeiten.splice(q,0,q*12-.034); S.plan=[...S.plan.slice(0,q),1,...S.plan.slice(q)]; } };
+/* Manchmal ein Einwurf kurz vor dem Ende eines Viertels, manchmal der letzte Angriff mit mehr Zeit (angriffe.js) */
+const einwurf=S=>{ if(!S.plan) return; const z=Math.random(),le=z>=X.EIN.p; if(z<X.EIN.p+X.LETZTER.p){ const q=1+Math.floor(Math.random()*(S.zeiten.length-1)); S[le?'leAb':'einAb']=q; S.zeiten.splice(q,0,q*12-(le?X.LETZTER.uhr/60:.034)); S.plan=[...S.plan.slice(0,q),1,...S.plan.slice(q)]; } };
 function start(K){ if(X.oly.an(K)) return X.oly.start(K); const L=K.liga,p=plan(K),bank=L.rolle==='Bank'&&X.er.lage(K)!=='start',top=!!p.top,wenig=K.coach<30; K.phase='spiel'; const n=top?(wenig?3:4):5;
  const S=K.spiel=neuS({top:p.top,rolle:L.rolle,soll:minuten(K),zeiten:top?(bank?[9,22,38]:[0,20,38]):(bank?[14,38]:[0,37]),n});
  X.er.anpfiff(K,S); if(!bank){ const z=S.zeiten[0]; S.zeiten=top?[z,13,25,38]:[z,14,26,37]; S.plan=EINSATZ[top?wenig?1:2:0]; S.n=S.plan[0]; } einwurf(S); X.er.vorlauf(K,S,()=>X.vor(K,S.zeiten[0])); K.er=null; const alt=X.we.gegner(K,p.g); S.karte={titel:S.zeiten[0]?'Du wirst eingewechselt':'Tip-Off',text:alt?alt.name+' deckt dich.':p.milo?'Dein Mann: '+N.RIVALE.name+'.':p.mi===0||stern(K).m?'Dein Mann: '+p.star.name+'.':'',spruch:p.top?X.um.auftrag(K,S,p):''}; }

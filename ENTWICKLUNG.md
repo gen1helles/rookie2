@@ -4,7 +4,7 @@ Online: https://gen1helles.github.io/rookie2/ (jeder Merge in `main` erscheint d
 
 **Wie etwas gebaut ist, steht je Bereich in `TECHNIK.md`.** Nicht am Stück lesen: `grep -n "^##" TECHNIK.md`, dann nur den passenden Abschnitt. Neue Technik dort eintragen, hier nur Stand, Regeln und Offenes.
 
-## Stand: Version 1.5.0.1 (29.12.2026), „Legende“
+## Stand: Version 1.5.1 (29.12.2026), vier Angriffsszenen
 - **Freies Spiel** auf dem Freiplatz (3 gegen 3) und in der Halle (5 gegen 5), Übungen, sechs Gegnerteams, vier Stufen.
 - **Karriere:** College, Draft, NBA mit Playoffs, Pokal, Trades, Verträgen, Geld, Beziehungen, Auszeichnungen, Karriereende und nächster Generation. Drei Spielstände.
 - **Neu in 1.0.3 (nur NBA):** Gegnerischer Star gefährlicher, mit eigener Form (glüht, kühlt ab, wenn Lukas ihn stoppt). Riskante Pässe zum Abfangen. Auszeit des Gegners nach einem Lauf, eigene Form -1. Eigene Punkte im Zeitraffer -15 %. Blitzszenen zeigen Fehlwürfe, Blocks und Ballverluste nach echter Quote. Bedrängte „gut“-Würfe fallen öfter, Trefferquote gleich. Testdaten bleiben über alle Versionen.
@@ -44,6 +44,7 @@ Online: https://gen1helles.github.io/rookie2/ (jeder Merge in `main` erscheint d
 - **Neu in 1.4.0.1 (nur NBA, Meldung eines Freundes):** Kommt der Trainer mitten in der Saison, wählt man den zweiten Schwerpunkt sofort (vorher erst im nächsten Sommer). Reicht das Geld für einen Betreuer nicht mehr, sagt das Spiel es (vorher stufte es den 2-Mio.-Trainer nach dem Block still auf 500.000 $ zurück). Eine zu teure Stufe zeigt beim Antippen, wie viel fehlt, eine zu knappe „Geld reicht nur bis Blockende“. Laufende Stände mit Trainer und nur einem Schwerpunkt werden einmal gefragt. Preise unverändert.
 - **Neu in 1.5.0 (nur NBA, Auftrag von Lukas): Kluge Gegner und Modus „Legende“.** Die besten Teams, der Rivale, Pokal- und Playoff-Gegner lesen Gewohnheiten: Wer immer selbst abschließt, wird öfter gedoppelt, der freie Mitspieler winkt mit gelbem Ring und trifft gut. Wer vom Dreier lebt, wird enger gedeckt, wer ständig nach dem Ball greift, bekommt einen angetäuschten Handwechsel (der zweite ist echt). In den Playoffs merken sie sich die Serie, der Coach sagt vor dem Spiel, was sie zustellen, der Rivale vergisst nie. Es zählt nur, was Lukas tut, nie seine Werte. Der Dunk über einen Mann bleibt, über zwei gibt es keinen. **Legende:** freiwillig unter „Vermächtnis“, jederzeit umschaltbar, engeres Timing, stärkere Gegner, dafür zählen Titel und Ehrungen 25 % mehr (anteilig nach Spielen). Info-Fenster einmal nach dem Update, Abzeichen auf der Teilen-Karte. **Helfen ist raus:** Selbst wer nach einer Sekunde reagiert, ließ 1,1 Punkte zu, Nichtstun 1,3. **Freier Ball und Ball erobern** hatten dieselbe Ursache, der Ball rollt jetzt länger.
 - **Neu in 1.5.0.1 (Wunsch von Lukas):** Ist „Legende“ an, wird der Trophäenschrank unter „Vermächtnis“ schwarz und golden mit Krone, Flammen und Funken. Beim Einschalten wird es dunkel und Feuer läuft am Rahmen hoch. Pokale aus Saisons, die mindestens zur Hälfte in „Legende“ gespielt wurden, behalten Schein und kleine Krone. Popup und Schalter sagen, was die 25 % sind: Vermächtnis-Punkte für Titel (15 statt 12) und Ehrungen.
+- **Neu in 1.5.1 (nur Halle, Auftrag von Lukas): Vier Angriffsszenen mit Ball.** **Falle:** Zwei Gegner ducken sich und stürzen los, vorher zum winkenden Mann passen oder zwischen ihnen durch. **Rücken zum Korb:** Der rote Bogen zeigt, auf welcher Seite der Gegner drückt, Joystick zur anderen dreht Lukas vorbei. **Doppelpass:** Zum winkenden Mann passen, bei „Lauf!“ zum Korb sprinten, der Ball kommt zurück. Diese drei kommen je rund zwei- bis dreimal je Saison, in Karriere und freiem Spiel. **Letzter Angriff (nur NBA):** Rund 9 Sekunden vor Viertelende bestimmt Lukas, wann er losgeht; bleiben nach dem Abschluss mehr als 2 Sekunden, greift der Gegner noch einmal an. Kommt nach Drehung oder Doppelpass ein Helfer unter den Korb, ist sein Mann frei. Testansicht: vier neue Knöpfe.
 - `FORMAT` ist 4, Stände seit 0.8 laufen weiter.
 - Reihenfolge der Versionen: 0.7 College, 0.8 NBA, 0.9 Beziehungen und Geld, 0.10 Karriere komplett, 0.11 Spielgefühl, 0.12 Aktionen und Spielzüge, 0.13 Look, 0.14 nichts geht verloren, 0.15 Einstieg, 0.16 Teilen-Karte, große Momente, Blitzszenen. Einzelheiten in den Pull Requests.
 
@@ -85,13 +86,17 @@ Online: https://gen1helles.github.io/rookie2/ (jeder Merge in `main` erscheint d
 
 **Noch nicht probiert (Lukas, 25.12.), Fragen bleiben:** Platzhirsch: Auf welchem Street Level wird es zu schwer, spielen Freunde die Wochen-Serie mit, stehen Sharpshooter richtig? Bildrate bei vollem Zaun. Verhandeln: spannend, ohne zu nerven? Ziele, Pokal, Playoffs: zu schwer? Computer: Trifft die Maus den gemeinten Mitspieler? Balance im Platzhirsch nur über `GW.schnitt`, `GW.lv` und Fehlerquoten der KI, nie über das grüne Feld.
 
-**Auftrag 1.3 bis 1.4 (Übergabe vom 26.12.):** 1.3.0, 1.3.1 und 1.4.0 fertig. Lukas zu 1.3.0: „Showroom ist super“. Als Nächstes 1.4.1 zwei Einzelstücke.
+**Auftrag 1.3 bis 1.4 (Übergabe vom 26.12.):** 1.3.0, 1.3.1 und 1.4.0 fertig. Lukas zu 1.3.0: „Showroom ist super“. Als Nächstes zwei Einzelstücke.
 
 **Fragen zu 1.5.0:** Merkt man, dass gute Gegner reagieren, und lohnt sich der Pass aus dem Doppeln? Ist „Legende“ schwer, aber fair? Sind freie Bälle jetzt zu schaffen?
 
 **Annahmen zu 1.5.0, die Lukas ändern kann:** Bonus 25 % nur auf Titel und Ehrungen, nicht auf Meilensteine. Schalter jederzeit, der Bonus zählt anteilig. Nicht gebaut: volles viertes Viertel im Entscheidungsspiel. Siegquoten in der Messung (je 300 Spiele, Streuung rund 3 Punkte, vorher zu jetzt): Freund Saison 95 zu 91 %, Playoffs 88 zu 84 %. Lukas-Niveau Saison 78 zu 80 %, Playoffs 72 zu 63 %, mit Pass aus dem Doppeln 71 %. Mittlere und schwache Spieler etwa gleich. „Legende“: Freund Saison 75 %, Playoffs 60 %, Lukas-Niveau 52 und 41 %.
 
-**Als Nächstes:** 1.5.1 vier Angriffsszenen (Falle, Rücken zum Korb, Doppelpass, Letzter Angriff), dann 1.4.1 (zwei Einzelstücke, bekommt eine neue Nummer), dann die Store-Fassung.
+**Als Nächstes:** zwei Einzelstücke (früher 1.4.1, bekommt eine neue Nummer), dann die Store-Fassung.
+
+**Fragen zu 1.5.1:** Erkennt er jede Szene ohne Erklärung und reicht die Zeit? Ist der rote Bogen beim Rücken zum Korb gut zu sehen, ohne zu viel zu verraten? Spielt er beim letzten Angriff wirklich die Uhr herunter?
+
+**Annahmen zu 1.5.1, die Lukas ändern kann:** Etwas mehr Szenen je Spiel als vorher (0, 1, 2: 34, 51, 15 %), dafür jede Art seltener. Letzter Angriff in jedem fünften NBA-Spiel als Starter oder Star, nicht im College und nicht im freien Spiel. Punkte je Szene mit menschlicher Reaktion (gut, mittel, langsam, rund): Falle 1,6/1,45/1,2, Rücken zum Korb 1,55/1,45/1,25, Doppelpass 1,55/1,5/1,15. Siegquoten wie in 1.5.0 (je 300 Spiele, Streuung rund 3 Punkte, vorher zu jetzt): Lukas-Niveau 78 zu 78 %, Freund 94 zu 92 %, „Legende“ 57 zu 56 % und 77 zu 80 %.
 
 **Fragen zu 1.4.0:** Fühlt sich Olümpia größer an als der Pokal? Fehlt ihm in diesem Sommer das Turnier auf dem Freiplatz? Ist die Medaille mit seinem Land zu leicht oder zu schwer?
 
